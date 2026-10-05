@@ -112,7 +112,7 @@ jobs:
           cd pd-admin-ui
           # node-sass 二进制走国内镜像，避免安装阶段下载超时
           npm config set sass_binary_site https://npmmirror.com/mirrors/node-sass
-          npm ci
+          npm install --registry=https://registry.npmmirror.com
           npm run build:docker
           docker build -t "pinda/pd-admin-ui:${TAG}" .
 
@@ -130,3 +130,4 @@ jobs:
 # v7: 最小化config测试
 # v8: 修复Maven命令拆行(-DskipTests command not found)
 # v9: jar复制到deploy/jars解决.dockerignore排除target导致COPY失败
+# v10: npm ci改为npm install(仓库无package-lock.json)
