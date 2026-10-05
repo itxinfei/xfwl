@@ -112,6 +112,8 @@ jobs:
           cd pd-admin-ui
           # node-sass 预编译 binding 走国内镜像
           npm config set sass_binary_site https://npmmirror.com/mirrors/node-sass
+          # npm 以 root 运行时默认把 install 脚本降权为 nobody，导致 node-sass 无法写 vendor/.node-gyp(EACCES)
+          npm config set unsafe-perm true
           # chromedriver 仅 e2e 测试用、构建不需要，跳过其二进制下载（否则下载失败）
           npm config set chromedriver_skip_download true
           # git:// 协议被内网防火墙拦截（eve 等 git 依赖），重写为 https
@@ -138,3 +140,4 @@ jobs:
 # v11: git协议重写修复eve依赖(git://被防火墙拦)
 # v12: 跳过chromedriver安装脚本+重建node-sass,重新排除target瘦身构建上下文
 # v13: 正常安装+chromedriver skip下载,node-sass走预编译binding
+# v14: unsafe-perm修复node-sass脚本被降权导致的EACCES
