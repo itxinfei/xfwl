@@ -110,14 +110,13 @@ jobs:
         run: |
           set -e
           cd pd-admin-ui
-          # node-sass 二进制走国内镜像，避免安装阶段下载超时
+          # node-sass 预编译 binding 走国内镜像
           npm config set sass_binary_site https://npmmirror.com/mirrors/node-sass
+          # chromedriver 仅 e2e 测试用、构建不需要，跳过其二进制下载（否则下载失败）
+          npm config set chromedriver_skip_download true
           # git:// 协议被内网防火墙拦截（eve 等 git 依赖），重写为 https
           git config --global url."https://github.com/".insteadOf "git://github.com/"
-          # 跳过安装脚本（chromedriver 仅 e2e 测试用、会下载二进制失败；前端构建不需要）
-          npm install --ignore-scripts --registry=https://registry.npmmirror.com
-          # 单独重建 node-sass（下载预编译 binding）
-          npm rebuild node-sass
+          npm install --registry=https://registry.npmmirror.com
           npm run build:docker
           docker build -t "pinda/pd-admin-ui:${TAG}" .
 
@@ -138,3 +137,4 @@ jobs:
 # v10: npm ci改为npm install(仓库无package-lock.json)
 # v11: git协议重写修复eve依赖(git://被防火墙拦)
 # v12: 跳过chromedriver安装脚本+重建node-sass,重新排除target瘦身构建上下文
+# v13: 正常安装+chromedriver skip下载,node-sass走预编译binding
