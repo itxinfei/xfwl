@@ -1,0 +1,119 @@
+# Gateway config (ASCII only). pub-key is a classpath resource.
+# Context-path /api is set here because bootstrap lacks it (Boot 2.2 uses logging.file.path).
+server:
+  port: 8760
+  servlet:
+    context-path: /api
+
+authentication:
+  user:
+    header-name: token
+    pub-key: client/pub.key
+
+logging:
+  file:
+    path: /data/projects/logs
+
+zuul:
+  ignore:
+    auth:
+      url:
+        - /anno
+        - /captcha
+  routes:
+    pd-oms:
+      path: /oms/**
+      serviceId: pd-oms
+    pd-work:
+      path: /work/**
+      serviceId: pd-work
+    pd-dispatch:
+      path: /dispatch/**
+      serviceId: pd-dispatch
+    pd-base:
+      path: /base/**
+      serviceId: pd-base
+    pd-user:
+      path: /user/**
+      serviceId: pd-user
+    pd-aggregation:
+      path: /aggregation/**
+      serviceId: pd-aggregation
+    pd-auth:
+      path: /auth/**
+      serviceId: pd-auth-server
+    pd-authority:
+      path: /authority/**
+      serviceId: pd-auth-server
+    pd-web-manager:
+      path: /web-manager/**
+      serviceId: pd-web-manager
+    pd-web-driver:
+      path: /web-driver/**
+      serviceId: pd-web-driver
+    pd-web-courier:
+      path: /web-courier/**
+      serviceId: pd-web-courier
+    pd-web-customer:
+      path: /web-customer/**
+      serviceId: pd-web-customer
+    pd-netty:
+      path: /netty-service/**
+      serviceId: pd-netty
+  ignored-services: '*'
+  sensitive-headers:
+
+ribbon:
+  ReadTimeout: 60000
+  ConnectTimeout: 60000
+
+hystrix:
+  command:
+    default:
+      execution:
+        isolation:
+          thread:
+            timeoutInMilliseconds: 60000
+
+spring:
+  redis:
+    host: 192.168.20.130
+    port: 6379
+
+pinda:
+  redis:
+    ip: 192.168.20.130
+    port: 6379
+    password: ""
+    database: 0
+
+j2cache:
+  config-location: classpath:j2cache.properties
+  open-spring-cache: true
+  cache-clean-mode: passive
+  allow-null-values: true
+  redis-client: lettuce
+  l2-cache-open: true
+  broadcast: net.oschina.j2cache.cache.support.redis.SpringRedisPubSubPolicy
+  L1:
+    provider_class: caffeine
+  L2:
+    provider_class: net.oschina.j2cache.cache.support.redis.SpringRedisProvider
+    config_section: lettuce
+  sync_ttl_to_redis: true
+  default_cache_null_object: false
+  serialization: json
+  lettuce:
+    mode: single
+    storage: generic
+    channel: j2cache
+    scheme: redis
+    hosts: 192.168.20.130:6379
+    password: ""
+    database: 0
+    maxTotal: 100
+    maxIdle: 10
+    minIdle: 10
+    timeout: 10000
+  caffeine:
+    properties: /j2cache/caffeine.properties
