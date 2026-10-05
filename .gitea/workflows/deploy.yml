@@ -114,3 +114,4 @@ jobs:
           docker compose -f deploy/apps/docker-compose.app.yml ps
 # v2: 启用仓库Actions unit后重试
 # v3: 恢复runner config.yaml后重试
+# v4: 修复docker.sock重复挂载
