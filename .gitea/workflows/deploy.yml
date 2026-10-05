@@ -119,7 +119,11 @@ jobs:
           # git:// 协议被内网防火墙拦截（eve 等 git 依赖），重写为 https
           git config --global url."https://github.com/".insteadOf "git://github.com/"
           npm install --registry=https://registry.npmmirror.com
+          # 显式指定产物目录名（不依赖可能编码异常的 .env.docker）
+          export VUE_APP_PROJECT_NAME=pinda
           npm run build:docker
+          # 校验产物存在再构建镜像
+          ls -la pinda && test -f pinda/index.html
           docker build -t "pinda/pd-admin-ui:${TAG}" .
 
       - name: 滚动部署
@@ -141,3 +145,4 @@ jobs:
 # v12: 跳过chromedriver安装脚本+重建node-sass,重新排除target瘦身构建上下文
 # v13: 正常安装+chromedriver skip下载,node-sass走预编译binding
 # v14: unsafe-perm修复node-sass脚本被降权导致的EACCES
+# v15: 显式export产物目录名并构建前校验pinda/index.html
