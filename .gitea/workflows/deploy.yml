@@ -146,3 +146,4 @@ jobs:
 # v13: 正常安装+chromedriver skip下载,node-sass走预编译binding
 # v14: unsafe-perm修复node-sass脚本被降权导致的EACCES
 # v15: 显式export产物目录名并构建前校验pinda/index.html
+# v16: Feign接口去掉类级@RequestMapping(消除与fallback的Ambiguous),pd-druid补mysql驱动
