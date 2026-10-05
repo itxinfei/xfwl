@@ -110,8 +110,11 @@ jobs:
         run: |
           set -e
           cd pd-admin-ui
-          # node-sass 二进制走国内镜像，避免安装阶段下载超时
+          # node-sass / chromedriver 二进制走国内镜像，避免安装阶段下载超时
           npm config set sass_binary_site https://npmmirror.com/mirrors/node-sass
+          npm config set chromedriver_cdnurl https://npmmirror.com/mirrors/chromedriver
+          # git:// 协议被内网防火墙拦截（eve 等 git 依赖），重写为 https
+          git config --global url."https://github.com/".insteadOf "git://github.com/"
           npm install --registry=https://registry.npmmirror.com
           npm run build:docker
           docker build -t "pinda/pd-admin-ui:${TAG}" .
@@ -131,3 +134,4 @@ jobs:
 # v8: 修复Maven命令拆行(-DskipTests command not found)
 # v9: jar复制到deploy/jars解决.dockerignore排除target导致COPY失败
 # v10: npm ci改为npm install(仓库无package-lock.json)
+# v11: git协议重写修复eve依赖(git://被防火墙拦)
