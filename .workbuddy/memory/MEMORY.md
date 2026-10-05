@@ -15,3 +15,10 @@
 
 ## 模块职责速查
 - pd-oms 订单/12级状态机/Drools运费/百度地图；pd-dispatch 调度/Quartz 5阶段/DFS路径规划；pd-work 执行/运单/运输任务闭环；pd-base 基础数据；pd-netty 轨迹(Netty+Kafka)；pd-user C端；pd-aggregation 聚合；pd-web 门户；pd-authority 鉴权。
+
+## 前端架构决策（2026-10-05）
+- **管理端（后台）**：继续用现有 `pd-admin-ui`（Vue2 + Element UI 2.12 + ECharts 4.2）。
+- **其余三端（司机/快递员/客户）统一用 uni-app 跨端方案**：一套 Vue 代码编译到 iOS/Android App + 微信/支付宝/百度小程序 + H5。理由：Vue 语法与现有团队技能一致；后端 `pd-web-driver/courier/customer` 三套 REST API 已就绪，uni-app 用 `uni.request` 直接调，无需改后端、不碰 JDK1.8 栈。
+- 移动端 UI 库推荐 **uView UI**（功能全，适合中大型）/ uni-ui（官方）；实时用 `uni.connectSocket` 对接 Netty 轨迹；地图用 `<map>`（App 配高德 Key），GPS `uni.getLocation`，扫码 `uni.scanCode`，POD 用 canvas 签名+拍照+GPS水印。
+- 注意：小程序后台持续 GPS 受限，司机强定位以 **App 端**为主；小程序适合客户寄件查询/快递员轻量操作。微信小程序需配 request 合法域名白名单。
+- 该决策记录在 docs/项目分析与友商对比.md「友商优势集中提炼」章节。
