@@ -116,3 +116,4 @@ jobs:
 # v3: 恢复runner config.yaml后重试
 # v4: 修复docker.sock重复挂载
 # v5: 重启runner后重试完整流水线
+# v6: 切换宿主机act_runner运行
