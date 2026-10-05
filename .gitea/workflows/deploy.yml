@@ -1,0 +1,75 @@
+# ============================================
+# 品达TMS 自动构建与部署（Gitea Actions）
+# push 到 master 后：Maven 打包 -> 构建 14 个微服务镜像 + 前端镜像 -> 滚动重启
+# ============================================
+name: build-deploy
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest   # 由 act_runner 用本地 ci/pinda-ci:latest 镜像启动
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 计算镜像 TAG（git 短提交号）
+        run: |
+          TAG=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          echo "本次构建 TAG=$TAG"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Maven 打包全部模块
+        run: >
+          mvn clean package
+          -DskipTests
+          -Dmaven.javadoc.skip=true
+          -B
+          -s docs/settings.xml
+
+      - name: 构建 14 个微服务镜像
+        run: |
+          set -e
+          # 服务名 : fat jar 相对仓库根的路径
+          # gateway / auth-server 的 jar 无版本后缀；其余模块带 -1.0.0-SNAPSHOT
+          SERVICES="
+          pd-gateway:pd-authority/pd-apps/pd-gateway/target/pd-gateway.jar
+          pd-auth-server:pd-authority/pd-apps/pd-auth/pd-auth-server/target/pd-auth-server.jar
+          pd-base:pd-base/target/pd-base-1.0.0-SNAPSHOT.jar
+          pd-oms:pd-oms/target/pd-oms-1.0.0-SNAPSHOT.jar
+          pd-work:pd-work/target/pd-work-1.0.0-SNAPSHOT.jar
+          pd-user:pd-user/target/pd-user-1.0.0-SNAPSHOT.jar
+          pd-dispatch:pd-dispatch/target/pd-dispatch-1.0.0-SNAPSHOT.jar
+          pd-aggregation:pd-aggregation/target/pd-aggregation-1.0.0-SNAPSHOT.jar
+          pd-netty:pd-netty/target/pd-netty-1.0.0-SNAPSHOT.jar
+          pd-druid:pd-druid/target/pd-druid-1.0.0-SNAPSHOT.jar
+          pd-web-manager:pd-web/pd-web-manager/target/pd-web-manager-1.0.0-SNAPSHOT.jar
+          pd-web-driver:pd-web/pd-web-driver/target/pd-web-driver-1.0.0-SNAPSHOT.jar
+          pd-web-courier:pd-web/pd-web-courier/target/pd-web-courier-1.0.0-SNAPSHOT.jar
+          pd-web-customer:pd-web/pd-web-customer/target/pd-web-customer-1.0.0-SNAPSHOT.jar
+          "
+          echo "$SERVICES" | grep -v '^[[:space:]]*$' | while IFS=: read -r svc jar; do
+            echo ">> build $svc ($jar)"
+            docker build -f deploy/apps/Dockerfile \
+              --build-arg JAR_FILE="$jar" \
+              -t "pinda/${svc}:${TAG}" .
+          done
+
+      - name: 构建前端镜像
+        run: |
+          set -e
+          cd pd-admin-ui
+          # node-sass 二进制走国内镜像，避免安装阶段下载超时
+          npm config set sass_binary_site https://npmmirror.com/mirrors/node-sass
+          npm ci
+          npm run build:docker
+          docker build -t "pinda/pd-admin-ui:${TAG}" .
+
+      - name: 滚动部署
+        run: |
+          export TAG
+          docker compose -f deploy/apps/docker-compose.app.yml up -d --remove-orphans
+          echo "部署完成，当前运行容器："
+          docker compose -f deploy/apps/docker-compose.app.yml ps
