@@ -13,7 +13,10 @@ jobs:
     runs-on: ubuntu-latest   # 由 act_runner 用本地 ci/pinda-ci:latest 镜像启动
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        # 不使用 actions/checkout（避免从 GitHub 下载依赖），直接匿名 clone 本仓库
+        run: |
+          rm -rf ./* ./.??*
+          git clone --depth 1 -b "${GITHUB_REF_NAME:-master}" "http://192.168.20.130:3000/pinda/pinda-tms.git" .
 
       - name: 计算镜像 TAG（git 短提交号）
         run: |
