@@ -25,12 +25,48 @@ jobs:
           echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Maven 打包全部模块
-        run: >
+        run: |
+          # CI 专用 settings：阿里云镜像 + rdc 私有仓库，localRepository 用挂载的 /root/.m2
+          cat > /tmp/ci-settings.xml <<'EOF'
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+            <localRepository>/root/.m2/repository</localRepository>
+            <servers>
+              <server><id>rdc-releases</id><username>ioo7VD</username><password>pQ2PlVFa3a</password></server>
+              <server><id>rdc-snapshots</id><username>ioo7VD</username><password>pQ2PlVFa3a</password></server>
+            </servers>
+            <mirrors>
+              <mirror>
+                <id>mirror</id>
+                <mirrorOf>!rdc-releases,!rdc-snapshots</mirrorOf>
+                <name>aliyun</name>
+                <url>https://maven.aliyun.com/nexus/content/groups/public</url>
+              </mirror>
+            </mirrors>
+            <profiles>
+              <profile>
+                <id>nexus</id>
+                <repositories>
+                  <repository><id>central</id><url>https://maven.aliyun.com/nexus/content/groups/public</url><releases><enabled>true</enabled></releases><snapshots><enabled>false</enabled></snapshots></repository>
+                  <repository><id>snapshots</id><url>https://maven.aliyun.com/nexus/content/groups/public</url><releases><enabled>false</enabled></releases><snapshots><enabled>true</enabled></snapshots></repository>
+                  <repository><id>rdc-releases</id><url>https://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/</url><releases><enabled>true</enabled></releases><snapshots><enabled>false</enabled></snapshots></repository>
+                  <repository><id>rdc-snapshots</id><url>https://repo.rdc.aliyun.com/repository/130518-snapshot-DMsWgc/</url><releases><enabled>false</enabled></releases><snapshots><enabled>true</enabled></snapshots></repository>
+                </repositories>
+                <pluginRepositories>
+                  <pluginRepository><id>central</id><url>https://maven.aliyun.com/nexus/content/groups/public</url><releases><enabled>true</enabled></releases><snapshots><enabled>false</enabled></snapshots></pluginRepository>
+                  <pluginRepository><id>snapshots</id><url>https://maven.aliyun.com/nexus/content/groups/public</url><releases><enabled>false</enabled></releases><snapshots><enabled>true</enabled></snapshots></pluginRepository>
+                  <pluginRepository><id>rdc-releases</id><url>https://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/</url><releases><enabled>true</enabled></releases><snapshots><enabled>false</enabled></snapshots></pluginRepository>
+                  <pluginRepository><id>rdc-snapshots</id><url>https://repo.rdc.aliyun.com/repository/130518-snapshot-DMsWgc/</url><releases><enabled>false</enabled></releases><snapshots><enabled>true</enabled></snapshots></pluginRepository>
+                </pluginRepositories>
+              </profile>
+            </profiles>
+            <activeProfiles><activeProfile>nexus</activeProfile></activeProfiles>
+          </settings>
+          EOF
           mvn clean package
           -DskipTests
           -Dmaven.javadoc.skip=true
           -B
-          -s docs/settings.xml
+          -s /tmp/ci-settings.xml
 
       - name: 构建 14 个微服务镜像
         run: |
