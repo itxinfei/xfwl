@@ -67,23 +67,37 @@ jobs:
       - name: 构建 14 个微服务镜像
         run: |
           set -e
-          # 服务名 : fat jar 相对仓库根的路径
-          # gateway / auth-server 的 jar 无版本后缀；其余模块带 -1.0.0-SNAPSHOT
+          # 把各模块 fat jar 复制到 deploy/jars（构建上下文内），避免 .dockerignore 排除 target
+          mkdir -p deploy/jars
+          cp pd-authority/pd-apps/pd-gateway/target/pd-gateway.jar deploy/jars/pd-gateway.jar
+          cp pd-authority/pd-apps/pd-auth/pd-auth-server/target/pd-auth-server.jar deploy/jars/pd-auth-server.jar
+          cp pd-base/target/pd-base-1.0.0-SNAPSHOT.jar deploy/jars/pd-base.jar
+          cp pd-oms/target/pd-oms-1.0.0-SNAPSHOT.jar deploy/jars/pd-oms.jar
+          cp pd-work/target/pd-work-1.0.0-SNAPSHOT.jar deploy/jars/pd-work.jar
+          cp pd-user/target/pd-user-1.0.0-SNAPSHOT.jar deploy/jars/pd-user.jar
+          cp pd-dispatch/target/pd-dispatch-1.0.0-SNAPSHOT.jar deploy/jars/pd-dispatch.jar
+          cp pd-aggregation/target/pd-aggregation-1.0.0-SNAPSHOT.jar deploy/jars/pd-aggregation.jar
+          cp pd-netty/target/pd-netty-1.0.0-SNAPSHOT.jar deploy/jars/pd-netty.jar
+          cp pd-druid/target/pd-druid-1.0.0-SNAPSHOT.jar deploy/jars/pd-druid.jar
+          cp pd-web/pd-web-manager/target/pd-web-manager-1.0.0-SNAPSHOT.jar deploy/jars/pd-web-manager.jar
+          cp pd-web/pd-web-driver/target/pd-web-driver-1.0.0-SNAPSHOT.jar deploy/jars/pd-web-driver.jar
+          cp pd-web/pd-web-courier/target/pd-web-courier-1.0.0-SNAPSHOT.jar deploy/jars/pd-web-courier.jar
+          cp pd-web/pd-web-customer/target/pd-web-customer-1.0.0-SNAPSHOT.jar deploy/jars/pd-web-customer.jar
           SERVICES="
-          pd-gateway:pd-authority/pd-apps/pd-gateway/target/pd-gateway.jar
-          pd-auth-server:pd-authority/pd-apps/pd-auth/pd-auth-server/target/pd-auth-server.jar
-          pd-base:pd-base/target/pd-base-1.0.0-SNAPSHOT.jar
-          pd-oms:pd-oms/target/pd-oms-1.0.0-SNAPSHOT.jar
-          pd-work:pd-work/target/pd-work-1.0.0-SNAPSHOT.jar
-          pd-user:pd-user/target/pd-user-1.0.0-SNAPSHOT.jar
-          pd-dispatch:pd-dispatch/target/pd-dispatch-1.0.0-SNAPSHOT.jar
-          pd-aggregation:pd-aggregation/target/pd-aggregation-1.0.0-SNAPSHOT.jar
-          pd-netty:pd-netty/target/pd-netty-1.0.0-SNAPSHOT.jar
-          pd-druid:pd-druid/target/pd-druid-1.0.0-SNAPSHOT.jar
-          pd-web-manager:pd-web/pd-web-manager/target/pd-web-manager-1.0.0-SNAPSHOT.jar
-          pd-web-driver:pd-web/pd-web-driver/target/pd-web-driver-1.0.0-SNAPSHOT.jar
-          pd-web-courier:pd-web/pd-web-courier/target/pd-web-courier-1.0.0-SNAPSHOT.jar
-          pd-web-customer:pd-web/pd-web-customer/target/pd-web-customer-1.0.0-SNAPSHOT.jar
+          pd-gateway:deploy/jars/pd-gateway.jar
+          pd-auth-server:deploy/jars/pd-auth-server.jar
+          pd-base:deploy/jars/pd-base.jar
+          pd-oms:deploy/jars/pd-oms.jar
+          pd-work:deploy/jars/pd-work.jar
+          pd-user:deploy/jars/pd-user.jar
+          pd-dispatch:deploy/jars/pd-dispatch.jar
+          pd-aggregation:deploy/jars/pd-aggregation.jar
+          pd-netty:deploy/jars/pd-netty.jar
+          pd-druid:deploy/jars/pd-druid.jar
+          pd-web-manager:deploy/jars/pd-web-manager.jar
+          pd-web-driver:deploy/jars/pd-web-driver.jar
+          pd-web-courier:deploy/jars/pd-web-courier.jar
+          pd-web-customer:deploy/jars/pd-web-customer.jar
           "
           echo "$SERVICES" | grep -v '^[[:space:]]*$' | while IFS=: read -r svc jar; do
             echo ">> build $svc ($jar)"
@@ -115,3 +129,4 @@ jobs:
 # v6: 切换宿主机act_runner运行
 # v7: 最小化config测试
 # v8: 修复Maven命令拆行(-DskipTests command not found)
+# v9: jar复制到deploy/jars解决.dockerignore排除target导致COPY失败
