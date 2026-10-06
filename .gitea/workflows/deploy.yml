@@ -118,11 +118,12 @@ jobs:
           npm config set chromedriver_skip_download true
           # git:// 协议被内网防火墙拦截（eve 等 git 依赖），重写为 https
           git config --global url."https://github.com/".insteadOf "git://github.com/"
-          npm install --registry=https://registry.npmmirror.com --no-audit --no-fund || \
+          # npm 偶发 cb() never called 挂起：timeout 强制超时退出，触发下方重试分支
+          timeout 900 npm install --registry=https://registry.npmmirror.com --no-audit --no-fund || \
             (echo "npm install 首次失败，清理缓存重试"; npm cache clean --force && \
-             npm install --registry=https://registry.npmmirror.com --no-audit --no-fund) || \
+             timeout 900 npm install --registry=https://registry.npmmirror.com --no-audit --no-fund) || \
             (echo "npm install 再次失败，最后一次重试"; sleep 5 && \
-             npm install --registry=https://registry.npmmirror.com --no-audit --no-fund)
+             timeout 900 npm install --registry=https://registry.npmmirror.com --no-audit --no-fund)
           # 显式指定产物目录名（不依赖可能编码异常的 .env.docker）
           export VUE_APP_PROJECT_NAME=pinda
           npm run build:docker
@@ -153,3 +154,5 @@ jobs:
 # v16: Feign接口去掉类级@RequestMapping(消除与fallback的Ambiguous),pd-druid补mysql驱动
 # v17: compose全服务注入redis/nacos环境变量(容器内127.0.0.1失效,显式指向宿主机)
 # v18: RoleServiceImpl@Lazy解除dataScopeContext构造器循环依赖;npm install失败自动重试(cb() never called)
+# v19: j2cache.yml redis地址环境变量化(REDIS_HOST),compose注入REDIS_HOST修复容器内验证码redis
+# v20: npm install加timeout 900(挂起也会被强制终止并触发重试,修复v19前端卡死9小时)
