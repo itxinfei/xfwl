@@ -74,7 +74,7 @@ services:
   # ---------- 网关与鉴权（profile=test） ----------
   pd-gateway:
     <<: *app-core
-    image: pinda/pd-gateway:${TAG:-latest}
+    image: pinda/pd-gateway:${PD_GATEWAY_TAG:-${TAG:-latest}}
     container_name: pd-gateway
     restart: unless-stopped
     ports: ["8760:8760"]
@@ -90,7 +90,7 @@ services:
 
   pd-auth-server:
     <<: *app-core
-    image: pinda/pd-auth-server:${TAG:-latest}
+    image: pinda/pd-auth-server:${PD_AUTH_SERVER_TAG:-${TAG:-latest}}
     container_name: pd-auth-server
     restart: unless-stopped
     ports: ["9000:9000"]
@@ -103,7 +103,7 @@ services:
   # ---------- 基础微服务 ----------
   pd-base:
     <<: *app-core
-    image: pinda/pd-base:${TAG:-latest}
+    image: pinda/pd-base:${PD_BASE_TAG:-${TAG:-latest}}
     container_name: pd-base
     restart: unless-stopped
     ports: ["8185:8185"]
@@ -115,7 +115,7 @@ services:
 
   pd-oms:
     <<: *app-core
-    image: pinda/pd-oms:${TAG:-latest}
+    image: pinda/pd-oms:${PD_OMS_TAG:-${TAG:-latest}}
     container_name: pd-oms
     restart: unless-stopped
     ports: ["8186:8186"]
@@ -127,7 +127,7 @@ services:
 
   pd-work:
     <<: *app-core
-    image: pinda/pd-work:${TAG:-latest}
+    image: pinda/pd-work:${PD_WORK_TAG:-${TAG:-latest}}
     container_name: pd-work
     restart: unless-stopped
     ports: ["8187:8187"]
@@ -139,7 +139,7 @@ services:
 
   pd-user:
     <<: *app-core
-    image: pinda/pd-user:${TAG:-latest}
+    image: pinda/pd-user:${PD_USER_TAG:-${TAG:-latest}}
     container_name: pd-user
     restart: unless-stopped
     ports: ["8189:8189"]
@@ -151,7 +151,7 @@ services:
 
   pd-dispatch:
     <<: *app-core
-    image: pinda/pd-dispatch:${TAG:-latest}
+    image: pinda/pd-dispatch:${PD_DISPATCH_TAG:-${TAG:-latest}}
     container_name: pd-dispatch
     restart: unless-stopped
     ports: ["8190:8190"]
@@ -163,7 +163,7 @@ services:
 
   pd-aggregation:
     <<: *app-core
-    image: pinda/pd-aggregation:${TAG:-latest}
+    image: pinda/pd-aggregation:${PD_AGGREGATION_TAG:-${TAG:-latest}}
     container_name: pd-aggregation
     restart: unless-stopped
     ports: ["8191:8191"]
@@ -176,7 +176,7 @@ services:
   # netty 承载长连接与直接内存，按 core 档给足堆外额度
   pd-netty:
     <<: *app-core
-    image: pinda/pd-netty:${TAG:-latest}
+    image: pinda/pd-netty:${PD_NETTY_TAG:-${TAG:-latest}}
     container_name: pd-netty
     restart: unless-stopped
     ports: ["8192:8192"]
@@ -188,7 +188,7 @@ services:
 
   pd-druid:
     <<: *app-small
-    image: pinda/pd-druid:${TAG:-latest}
+    image: pinda/pd-druid:${PD_DRUID_TAG:-${TAG:-latest}}
     container_name: pd-druid
     restart: unless-stopped
     ports: ["8193:8193"]
@@ -201,7 +201,7 @@ services:
   # ---------- Web 聚合层 ----------
   pd-web-manager:
     <<: *app-small
-    image: pinda/pd-web-manager:${TAG:-latest}
+    image: pinda/pd-web-manager:${PD_WEB_MANAGER_TAG:-${TAG:-latest}}
     container_name: pd-web-manager
     restart: unless-stopped
     ports: ["8161:8161"]
@@ -213,7 +213,7 @@ services:
 
   pd-web-driver:
     <<: *app-small
-    image: pinda/pd-web-driver:${TAG:-latest}
+    image: pinda/pd-web-driver:${PD_WEB_DRIVER_TAG:-${TAG:-latest}}
     container_name: pd-web-driver
     restart: unless-stopped
     ports: ["8162:8162"]
@@ -225,7 +225,7 @@ services:
 
   pd-web-courier:
     <<: *app-small
-    image: pinda/pd-web-courier:${TAG:-latest}
+    image: pinda/pd-web-courier:${PD_WEB_COURIER_TAG:-${TAG:-latest}}
     container_name: pd-web-courier
     restart: unless-stopped
     ports: ["8163:8163"]
@@ -237,7 +237,7 @@ services:
 
   pd-web-customer:
     <<: *app-small
-    image: pinda/pd-web-customer:${TAG:-latest}
+    image: pinda/pd-web-customer:${PD_WEB_CUSTOMER_TAG:-${TAG:-latest}}
     container_name: pd-web-customer
     restart: unless-stopped
     ports: ["8164:8164"]
@@ -250,7 +250,7 @@ services:
   # ---------- 管理后台前端 ----------
   pd-admin-ui:
     <<: *app-static
-    image: pinda/pd-admin-ui:${TAG:-latest}
+    image: pinda/pd-admin-ui:${PD_ADMIN_UI_TAG:-${TAG:-latest}}
     container_name: pd-admin-ui
     restart: unless-stopped
     ports: ["8080:80"]
