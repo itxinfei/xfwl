@@ -1,0 +1,11 @@
+# Shared header only. Datasource and MyBatis config live in each app's own dataId
+# (e.g. pd-auth-server-test.yml) to avoid type-alias conflicts and encoding issues.
+spring:
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
