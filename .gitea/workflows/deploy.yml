@@ -113,22 +113,45 @@ jobs:
           pd-web-courier:deploy/jars/pd-web-courier.jar
           pd-web-customer:deploy/jars/pd-web-customer.jar
           "
-          # 按"新 jar 与在跑镜像里的 jar 是否逐字节相同"决定要不要重建：
-          # 相同则把该服务的 tag 固定成它在跑的那个（compose 看到同一镜像字符串就不会重启它）
+          # 只重建"这次真的改到的服务"。
+          # 注意不能用 jar 的 sha256 判断：Spring Boot fat jar 不是可复现产物（zip 条目带构建
+          # 时间戳），实测同一份源码两次打包 pd-base 的摘要就不同（de6168d… vs 5043c87…）。
+          # 所以按 git 改动的模块路径判断，共享代码/构建定义一律视为全量。
+          PREV=$(for c in $(docker ps --format '{{.Names}}' | grep '^pd-'); do
+                    docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null | awk -F: '{print $2}';
+                  done | sort | uniq -c | sort -rn | head -1 | awk '{print $2}')
+          full=1
+          if [ -n "$PREV" ] && git cat-file -e "${PREV}^{commit}" 2>/dev/null; then
+            CHANGED=$(git diff --name-only "$PREV" HEAD 2>/dev/null)
+            echo "上次部署=$PREV，改动文件 $(printf '%s\n' "$CHANGED" | grep -c . ) 个"
+            full=0
+            # 根 pom / 公共模块 / 构建与部署定义变化 -> 全量
+            printf '%s\n' "$CHANGED" | grep -qE '^(pom\.xml|pd-common/|pd-service-api/|deploy/apps/|\.gitea/workflows/)' && full=1
+            # pd-authority、pd-web 下"非具体服务目录"的改动属于共享库
+            printf '%s\n' "$CHANGED" | grep -E '^pd-authority/' | grep -qvE '^pd-authority/pd-apps/(pd-gateway/|pd-auth/pd-auth-server/)' && full=1
+            printf '%s\n' "$CHANGED" | grep -E '^pd-web/' | grep -qvE '^pd-web/pd-web-(manager|driver|courier|customer)/' && full=1
+          else
+            echo "无法确定上次部署版本（PREV='${PREV:-空}'），本次全量构建"
+          fi
+          [ "$full" = "1" ] && echo "判定：全量重建" || echo "判定：只重建被改到的服务"
+
           built=0; skipped=0
           while IFS=: read -r svc jar; do
             [ -n "$svc" ] || continue
             env_name=$(printf '%s' "$svc" | tr 'a-z-' 'A-Z_')_TAG
-            cur=$(docker inspect -f '{{.Config.Image}}' "$svc" 2>/dev/null | awk -F: '{print $2}' || true)
-            old=""
-            if [ -n "$cur" ] && [ "$cur" != "latest" ] && docker image inspect "pinda/${svc}:${cur}" >/dev/null 2>&1; then
-              old=$(docker run --rm --entrypoint sha256sum "pinda/${svc}:${cur}" /app.jar 2>/dev/null | awk '{print $1}' || true)
-            fi
-            new=$(sha256sum "$jar" | awk '{print $1}')
-            if [ -n "$old" ] && [ "$old" = "$new" ]; then
-              echo "== 跳过 $svc：jar 与在跑的 ${cur} 一致（sha256 ${new:0:12}…），不重建不重启"
-              echo "${env_name}=${cur}" >> "$GITHUB_ENV"
-              skipped=$((skipped+1)); continue
+            case "$svc" in
+              pd-gateway)     own='pd-authority/pd-apps/pd-gateway/' ;;
+              pd-auth-server) own='pd-authority/pd-apps/pd-auth/pd-auth-server/' ;;
+              pd-web-*)       own="pd-web/${svc}/" ;;
+              *)              own="${svc}/" ;;
+            esac
+            if [ "$full" = "0" ] && ! printf '%s\n' "${CHANGED:-}" | grep -q "^$own"; then
+              cur=$(docker inspect -f '{{.Config.Image}}' "$svc" 2>/dev/null | awk -F: '{print $2}' || true)
+              if [ -n "$cur" ] && docker image inspect "pinda/${svc}:${cur}" >/dev/null 2>&1; then
+                echo "== 跳过 $svc（${own} 无改动，钉住在跑的 ${cur}，不重建不重启）"
+                echo "${env_name}=${cur}" >> "$GITHUB_ENV"
+                skipped=$((skipped+1)); continue
+              fi
             fi
             # 上下文只放这一个 jar（硬链接零拷贝）：以仓库根为上下文时每次要传 1.119GB
             mkdir -p ".ctx/${svc}"
@@ -217,3 +240,4 @@ jobs:
 # v21: 部署后清理构建残留(每服务保留最近5个tag+回收悬空镜像+封顶BuildKit缓存2GB),脚本在 deploy/ci/cleanup-images.sh
 # v22: 构建提速——apt/时区摘到一次性基础镜像 pinda/jre8-fontconfig:1（ARG 位置导致 14 个镜像各自重跑 apt），Maven -T 4 并行，前端无改动时 retag 跳过 npm+vue build
 # v23: 只构建有改动的服务——按 jar 的 sha256 与在跑镜像比对，相同则把该服务 tag 钉在旧值(compose 支持 PD_<SVC>_TAG 覆盖)不重建不重启；前端按目录 diff 同理；清理脚本去掉两次 docker system df(单次实测14s)
+# v24: 修正 v23 的判定依据——fat jar 不可复现（同源码两次打包 sha 不同），改为按 git 改动模块路径判断，共享模块/构建定义一律全量
