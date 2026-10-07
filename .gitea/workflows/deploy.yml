@@ -16,7 +16,8 @@ jobs:
         # 不使用 actions/checkout（避免从 GitHub 下载依赖），直接匿名 clone 本仓库
         run: |
           rm -rf ./* ./.??*
-          git clone --depth 1 -b "${GITHUB_REF_NAME:-master}" "http://192.168.20.130:3000/pinda/pinda-tms.git" .
+          # depth 50 而不是 1：增量构建要能 diff 到"上次部署的那个提交"
+          git clone --depth 50 -b "${GITHUB_REF_NAME:-master}" "http://192.168.20.130:3000/pinda/pinda-tms.git" .
 
       - name: 计算镜像 TAG（git 短提交号）
         run: |
@@ -31,8 +32,8 @@ jobs:
           <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
             <localRepository>/root/.m2/repository</localRepository>
             <servers>
-              <server><id>rdc-releases</id><username>ioo7VD</username><password>pQ2PlVFa3a</password></server>
-              <server><id>rdc-snapshots</id><username>ioo7VD</username><password>pQ2PlVFa3a</password></server>
+              <server><id>rdc-releases</id><username>${{ secrets.RDC_USERNAME }}</username><password>${{ secrets.RDC_PASSWORD }}</password></server>
+              <server><id>rdc-snapshots</id><username>${{ secrets.RDC_USERNAME }}</username><password>${{ secrets.RDC_PASSWORD }}</password></server>
             </servers>
             <mirrors>
               <mirror>
@@ -62,7 +63,20 @@ jobs:
             <activeProfiles><activeProfile>nexus</activeProfile></activeProfiles>
           </settings>
           EOF
-          mvn clean package -DskipTests -Dmaven.javadoc.skip=true -B -s /tmp/ci-settings.xml
+          mvn -T 4 clean package -DskipTests -Dmaven.javadoc.skip=true -B -s /tmp/ci-settings.xml
+
+      # 字体库+时区从每次构建的关键路径上摘出来：这个基础镜像只建一次并长期复用，
+      # 14 个服务镜像都 FROM 它。改 Dockerfile.base 时请把 tag 递增（:2）以触发重建。
+      - name: 准备运行时基础镜像
+        run: |
+          set -e
+          BASE=pinda/jre8-fontconfig:1
+          if docker image inspect "$BASE" >/dev/null 2>&1; then
+            echo "已存在 $BASE，跳过构建"
+          else
+            echo "构建 $BASE（约 1-2 分钟，只此一次）"
+            docker build -f deploy/apps/Dockerfile.base -t "$BASE" .
+          fi
 
       - name: 构建 14 个微服务镜像
         run: |
@@ -109,6 +123,16 @@ jobs:
       - name: 构建前端镜像
         run: |
           set -e
+          # 增量判断：以"当前在跑的 pd-admin-ui 镜像 tag"作为上次部署的前端版本，
+          # 若 pd-admin-ui/ 目录自那以后没改动，就只把旧镜像 retag 到新 TAG，跳过 npm install + vue build（实测省约 9 分钟）
+          PREV=$(docker inspect -f '{{.Config.Image}}' pd-admin-ui 2>/dev/null | awk -F: '{print $2}')
+          if [ -n "$PREV" ] && [ "$PREV" != "$TAG" ] && git cat-file -e "${PREV}^{commit}" 2>/dev/null \
+             && git diff --quiet "$PREV" HEAD -- pd-admin-ui/ 2>/dev/null; then
+            echo "pd-admin-ui 自 $PREV 以来无改动，retag 复用旧镜像，跳过前端构建"
+            docker tag "pinda/pd-admin-ui:${PREV}" "pinda/pd-admin-ui:${TAG}"
+            exit 0
+          fi
+          echo "本次需要构建前端（上次部署=$PREV，本次=$TAG）"
           cd pd-admin-ui
           # node-sass 预编译 binding 走国内镜像
           npm config set sass_binary_site https://npmmirror.com/mirrors/node-sass
@@ -171,3 +195,4 @@ jobs:
 # v19: j2cache.yml redis地址环境变量化(REDIS_HOST),compose注入REDIS_HOST修复容器内验证码redis
 # v20: npm install加timeout 900(挂起也会被强制终止并触发重试,修复v19前端卡死9小时)
 # v21: 部署后清理构建残留(每服务保留最近5个tag+回收悬空镜像+封顶BuildKit缓存2GB),脚本在 deploy/ci/cleanup-images.sh
+# v22: 构建提速——apt/时区摘到一次性基础镜像 pinda/jre8-fontconfig:1（ARG 位置导致 14 个镜像各自重跑 apt），Maven -T 4 并行，前端无改动时 retag 跳过 npm+vue build
