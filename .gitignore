@@ -54,3 +54,6 @@ docs/项目需要的jar/
 docs/superpowers/
 docs/zipkin-server-*.jar
 docs/settings.xml
+
+# 本地 agent 备份目录（含 Nacos 配置备份与口令），不入库
+.workbuddy/
