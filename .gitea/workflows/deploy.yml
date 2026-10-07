@@ -114,10 +114,11 @@ jobs:
           pd-web-customer:deploy/jars/pd-web-customer.jar
           "
           echo "$SERVICES" | grep -v '^[[:space:]]*$' | while IFS=: read -r svc jar; do
-            echo ">> build $svc ($jar)"
-            docker build -f deploy/apps/Dockerfile \
-              --build-arg JAR_FILE="$jar" \
-              -t "pinda/${svc}:${TAG}" .
+            # 上下文只放这一个 jar（硬链接，零拷贝）：以仓库根为上下文时每次要传 1.119GB
+            mkdir -p ".ctx/${svc}"
+            ln -f "$jar" ".ctx/${svc}/app.jar" 2>/dev/null || cp -f "$jar" ".ctx/${svc}/app.jar"
+            echo ">> build $svc ($(du -h ".ctx/${svc}/app.jar" | cut -f1))"
+            docker build -f deploy/apps/Dockerfile -t "pinda/${svc}:${TAG}" ".ctx/${svc}"
           done
 
       - name: 构建前端镜像
