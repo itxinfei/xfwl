@@ -162,6 +162,63 @@
             <ECharts :options="pointMapOption" width="100%" height="280px" class="task-detail__map" />
           </div>
 
+          <!-- 配载信息（C8《77》T5b）：方案号/装载率/封签号/扫码进度，方案由 BFF 按任务聚合，未配载不展示 -->
+          <div v-if="loadPlan || loadPlanError" class="task-detail__block">
+            <div class="task-detail__title">配载信息</div>
+            <el-alert
+              v-if="loadPlanError"
+              type="warning"
+              :closable="false"
+              show-icon
+              title="配载信息加载失败"
+              description="请稍后重试，或在「配载方案」列表按任务号查询"
+            />
+            <template v-else-if="loadPlan">
+              <el-descriptions :column="2" border size="small">
+                <el-descriptions-item label="方案号" :span="2">{{ loadPlan.planNo || "-" }}</el-descriptions-item>
+                <el-descriptions-item label="方案状态">
+                  <el-tag :type="planStatusTagType(loadPlan.status)" size="small">{{ planStatusLabel(loadPlan.status) }}</el-tag>
+                </el-descriptions-item>
+                <el-descriptions-item label="来源">{{ planSourceLabel(loadPlan.source) }}</el-descriptions-item>
+                <el-descriptions-item label="装载状态">{{ loadingStatusLabel(loadPlan.loadingStatus) }}</el-descriptions-item>
+                <el-descriptions-item label="封签号">{{ loadPlan.sealNo || "未封签" }}</el-descriptions-item>
+                <el-descriptions-item label="计划件数 / 已装">{{ planQtyText }}</el-descriptions-item>
+                <el-descriptions-item label="重量利用率">{{ planPercentText(loadPlan.weightUtilization) }}</el-descriptions-item>
+                <el-descriptions-item label="容积利用率">{{ planPercentText(loadPlan.volumeUtilization) }}</el-descriptions-item>
+                <el-descriptions-item label="计划 / 已装重量(kg)" :span="2">{{ planWeightText }}</el-descriptions-item>
+                <el-descriptions-item label="计划 / 已装体积(m³)" :span="2">{{ planVolumeText }}</el-descriptions-item>
+              </el-descriptions>
+
+              <div class="task-detail__scan">
+                <span>扫码进度：已装 {{ scanStats.loadedQuantity }}/{{ scanStats.plannedQuantity }} 件</span>
+                <el-progress :percentage="scanStats.percent" :stroke-width="12" />
+                <span class="task-detail__scan-counts">
+                  待装 {{ scanStats.waiting }} · 已装 {{ scanStats.loaded }} · 异常 {{ scanStats.exception }} · 豁免 {{ scanStats.exempt }}
+                </span>
+              </div>
+
+              <el-table :data="planOrderRows" border size="small" class="task-detail__plan-table">
+                <el-table-column label="装车顺序" prop="loadSeq" width="90" align="center" />
+                <el-table-column label="订单ID" min-width="150" show-overflow-tooltip>
+                  <template #default="scope">{{ scope.row.transportOrderId || scope.row.orderId || "-" }}</template>
+                </el-table-column>
+                <el-table-column label="货物" prop="cargoName" min-width="140" show-overflow-tooltip />
+                <el-table-column label="计划" prop="plannedQuantity" width="80" align="right" />
+                <el-table-column label="已装" prop="loadedQuantity" width="80" align="right" />
+                <el-table-column label="状态" width="90" align="center">
+                  <template #default="scope">
+                    <el-tag :type="loadOrderStatusTagType(scope.row.loadStatus)" size="small">
+                      {{ loadOrderStatusLabel(scope.row.loadStatus) }}
+                    </el-tag>
+                  </template>
+                </el-table-column>
+                <template #empty>
+                  <el-empty description="暂无装车清单" :image-size="60" />
+                </template>
+              </el-table>
+            </template>
+          </div>
+
           <div v-if="detail.transportOrders?.length" class="task-detail__block">
             <div class="task-detail__title">关联运单（{{ detail.transportOrders.length }}）</div>
             <div class="task-detail__orders">
@@ -196,6 +253,12 @@ import {
   type TaskTransportPageQuery,
   type TransportPoint,
 } from "@/api/transport-task";
+import LoadPlanAPI, {
+  LoadPlanStatus,
+  LoadPlanSource,
+  LoadOrderStatus,
+  type LoadPlan,
+} from "@/api/load-plan";
 
 // echarts/core 为模块单例：此处 registerMap 与全局 ECharts 组件共享同一份注册表，
 // 必须在模块求值阶段（早于组件 mounted）完成 china 地图注册，供 geo 坐标系散点使用。
@@ -229,6 +292,44 @@ const loadingStatusLabel = (status?: number) =>
       [LoadingStatus.FULL]: "满载",
     } as Record<number, string>
   )[status ?? -1] ?? "-";
+
+/** 配载方案状态选项（与 api/load-plan 枚举同口径） */
+const PLAN_STATUS_OPTIONS: { value: LoadPlanStatus; label: string; type: TagType }[] = [
+  { value: LoadPlanStatus.PENDING_MANUAL, label: "待人工", type: "warning" },
+  { value: LoadPlanStatus.CONFIRMED, label: "已确认", type: "primary" },
+  { value: LoadPlanStatus.LOADING, label: "装车中", type: "primary" },
+  { value: LoadPlanStatus.SEALED, label: "已封签", type: "success" },
+  { value: LoadPlanStatus.UNLOADED, label: "已卸车", type: "info" },
+  { value: LoadPlanStatus.CANCELLED, label: "已取消", type: "info" },
+];
+const planStatusLabel = (status?: number) =>
+  PLAN_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+const planStatusTagType = (status?: number): TagType =>
+  PLAN_STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+
+const planSourceLabel = (source?: number) =>
+  (
+    {
+      [LoadPlanSource.AUTO]: "自动调度",
+      [LoadPlanSource.MANUAL]: "人工调度",
+    } as Record<number, string>
+  )[source ?? -1] ?? "-";
+
+/** 清单装车状态选项（0待装 1已装 2异常 3人工豁免） */
+const LOAD_ORDER_STATUS_OPTIONS: { value: LoadOrderStatus; label: string; type: TagType }[] = [
+  { value: LoadOrderStatus.WAITING, label: "待装", type: "info" },
+  { value: LoadOrderStatus.LOADED, label: "已装", type: "success" },
+  { value: LoadOrderStatus.EXCEPTION, label: "异常", type: "danger" },
+  { value: LoadOrderStatus.MANUAL_EXEMPT, label: "豁免", type: "warning" },
+];
+const loadOrderStatusLabel = (status?: number) =>
+  LOAD_ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+const loadOrderStatusTagType = (status?: number): TagType =>
+  LOAD_ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+
+/** 利用率字段后端已是百分数（如 78.50），补百分号展示，空值给“-” */
+const planPercentText = (value?: number) =>
+  value == null ? "-" : `${Number(value).toFixed(1)}%`;
 
 /** 司机姓名拼接（任务可绑定多个司机） */
 const driverNames = (row: TaskTransportRecord) =>
@@ -295,6 +396,70 @@ const detailLoading = ref(false);
 const detail = ref<TaskTransportDetail>();
 /** 途经点（GET /point/{id}） */
 const points = ref<TransportPoint[]>([]);
+
+/** 配载方案（C8 T5b）：任务未配载时为 undefined（区块不展示）；加载失败单独标记，避免静默 */
+const loadPlan = ref<LoadPlan>();
+const loadPlanError = ref(false);
+
+/** 装车清单按装车顺序排序（loadSeq 缺失按原序） */
+const planOrderRows = computed(() =>
+  [...(loadPlan.value?.orders ?? [])].sort(
+    (a, b) => (a.loadSeq ?? 0) - (b.loadSeq ?? 0)
+  )
+);
+
+const planQtyText = computed(() => {
+  const p = loadPlan.value;
+  return p ? `${p.plannedQuantity ?? 0} / ${p.loadedQuantity ?? 0}` : "-";
+});
+const planWeightText = computed(() => {
+  const p = loadPlan.value;
+  return p ? `${p.plannedWeight ?? "-"} / ${p.loadedWeight ?? "-"}` : "-";
+});
+const planVolumeText = computed(() => {
+  const p = loadPlan.value;
+  return p ? `${p.plannedVolume ?? "-"} / ${p.loadedVolume ?? "-"}` : "-";
+});
+
+/** 扫码进度：优先按清单逐行统计；无清单时退回方案主表快照，避免出现 0/0 */
+const scanStats = computed(() => {
+  const orders = loadPlan.value?.orders ?? [];
+  let waiting = 0;
+  let loaded = 0;
+  let exception = 0;
+  let exempt = 0;
+  if (orders.length > 0) {
+    for (const order of orders) {
+      switch (order.loadStatus) {
+        case LoadOrderStatus.WAITING:
+          waiting++;
+          break;
+        case LoadOrderStatus.LOADED:
+          loaded++;
+          break;
+        case LoadOrderStatus.EXCEPTION:
+          exception++;
+          break;
+        case LoadOrderStatus.MANUAL_EXEMPT:
+          exempt++;
+          break;
+        default:
+          break;
+      }
+    }
+  }
+  const plannedQuantity =
+    orders.length > 0
+      ? orders.reduce((sum, o) => sum + (o.plannedQuantity ?? 0), 0)
+      : (loadPlan.value?.plannedQuantity ?? 0);
+  const loadedQuantity =
+    orders.length > 0
+      ? orders.reduce((sum, o) => sum + (o.loadedQuantity ?? 0), 0)
+      : (loadPlan.value?.loadedQuantity ?? 0);
+  const percent =
+    plannedQuantity > 0 ? Math.round((loadedQuantity / plannedQuantity) * 100) : 0;
+  return { waiting, loaded, exception, exempt, plannedQuantity, loadedQuantity, percent };
+});
 
 /** 途经点摊平视图：后端返回嵌套 markerPoint，表格与地图按扁平 lng/lat 取值 */
 const pointRows = computed(() =>
@@ -386,6 +551,8 @@ async function openDetail(row: TaskTransportRecord) {
   detailLoading.value = true;
   detail.value = undefined;
   points.value = [];
+  loadPlan.value = undefined;
+  loadPlanError.value = false;
   try {
     const [detailRes, pointsRes] = await Promise.all([
       TransportTaskAPI.getDetail(row.id),
@@ -393,6 +560,12 @@ async function openDetail(row: TaskTransportRecord) {
     ]);
     detail.value = detailRes;
     points.value = pointsRes ?? [];
+    // 配载方案不存在（data=null）是正常态；请求本身失败要显式标记，不静默
+    try {
+      loadPlan.value = (await LoadPlanAPI.byTask(row.id)) ?? undefined;
+    } catch {
+      loadPlanError.value = true;
+    }
   } finally {
     detailLoading.value = false;
   }
@@ -439,10 +612,26 @@ onMounted(loadList);
 
 /* 任务进度步骤条（T-046）：与描述区块视觉密度一致；已取消提示条与步骤条留白 */
 .task-detail__steps {
-  margin: 8px 0 4px;
+  margin: var(--space-2) 0 var(--space-1);
 }
 
 .task-detail__cancel-alert {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
+}
+
+/* 配载信息（C8 T5b）：扫码进度文本与状态统计弱化；清单表与描述区块留白 */
+.task-detail__scan {
+  margin-top: var(--space-3);
+}
+
+.task-detail__scan-counts {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-size: var(--font-tip);
+  color: var(--text-aux);
+}
+
+.task-detail__plan-table {
+  margin-top: var(--space-3);
 }
 </style>

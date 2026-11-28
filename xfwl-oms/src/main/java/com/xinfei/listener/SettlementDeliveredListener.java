@@ -1,7 +1,10 @@
 package com.xinfei.listener;
 
 import tools.jackson.databind.ObjectMapper;
+import com.xinfei.common.context.TenantContextHolder;
+import com.xinfei.common.utils.IdConverter;
 import com.xinfei.event.OrderDeliveredEvent;
+import com.xinfei.mapper.OrderMapper;
 import com.xinfei.service.SettlementService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.Exchange;
@@ -49,12 +52,20 @@ public class SettlementDeliveredListener {
     @Autowired
     private SettlementService settlementService;
 
+    @Autowired
+    private OrderMapper orderMapper;
+
     /**
      * 处理交付事件
      *
      * <p>消息为 JSON 字符串，自行反序列化。处理失败仅记录日志、不抛出：
      * 避免默认容器 requeue 导致消息无限重投；签收同步触发点
      * （OrderServiceImpl.updateById）已兜底，且 settle 支持幂等补偿重放。</p>
+     *
+     * <p><b>多租户</b>：MQ 消费线程没有请求头，必须先建立租户上下文再查询订单/落结算单，
+     * 否则租户插件拼 tenant_id=0 → 查不到订单 → 应收结算单静默不生成（D1）。
+     * 取值顺序：① 事件体 tenantId（EventPublisher 发布时自动补齐）；
+     * ② 事件无租户时按订单ID跨租户反查兜底（历史消息）。finally 清理防线程复用串租户。</p>
      */
     @RabbitListener(bindings = @QueueBinding(
             value = @Queue(value = OMS_ORDER_DELIVERED_QUEUE, durable = "true"),
@@ -62,8 +73,16 @@ public class SettlementDeliveredListener {
             key = ROUTING_KEY_ORDER_DELIVERED))
     public void onOrderDelivered(String message) {
         log.info("[结算-MQ] 收到订单交付事件: {}", message);
+        boolean systemContext = false;
         try {
             OrderDeliveredEvent event = objectMapper.readValue(message, OrderDeliveredEvent.class);
+            Long tenantId = resolveTenantId(event);
+            if (tenantId != null) {
+                TenantContextHolder.setTenantId(tenantId);
+                systemContext = true;
+            } else {
+                log.warn("[结算-MQ] 事件未携带租户且反查不到，本条将按租户0处理: orderId={}", event.getOrderId());
+            }
             // 拒收不产生应收结算
             if (!event.isSigned()) {
                 log.info("[结算-MQ] 订单[{}]为拒收，不生成结算单", event.getOrderId());
@@ -77,6 +96,33 @@ public class SettlementDeliveredListener {
         } catch (Exception e) {
             // 不外抛：防止消息无限重入队；靠幂等的 settle 与同步触发点补偿
             log.error("[结算-MQ] 交付事件处理异常（已记录，可人工/重放补偿）: message=" + message, e);
+        } finally {
+            if (systemContext) {
+                TenantContextHolder.clear();
+            }
         }
+    }
+
+    /**
+     * 解析事件租户：事件体优先（发布端已自动补齐），缺失时按订单ID跨租户反查兜底。
+     */
+    private Long resolveTenantId(OrderDeliveredEvent event) {
+        if (event.getTenantId() != null) {
+            return event.getTenantId();
+        }
+        Long orderIdValue = IdConverter.toLong(event.getOrderId());
+        if (orderIdValue == null) {
+            return null;
+        }
+        try {
+            Long tenantId = orderMapper.selectTenantIdById(orderIdValue);
+            if (tenantId != null && tenantId > 0) {
+                log.info("[结算-MQ] 事件无租户，按订单[{}]反查得租户[{}]", event.getOrderId(), tenantId);
+                return tenantId;
+            }
+        } catch (Exception e) {
+            log.error("[结算-MQ] 按订单[{}]反查租户失败", event.getOrderId(), e);
+        }
+        return null;
     }
 }

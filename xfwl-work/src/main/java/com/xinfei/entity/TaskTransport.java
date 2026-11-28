@@ -52,9 +52,59 @@ public class TaskTransport implements Serializable {
     private Integer assignedStatus;
 
     /**
-     * 满载状态：1半载 2满载 3空载
+     * 装载状态：1空载 2半载 3满载（C8《77》统一口径，旧注释"1半载2满载3空载"已废止）
      */
     private Integer loadingStatus;
+
+    /**
+     * 配载方案ID work_load_plan.id（C8《77》§7.1）
+     */
+    private Long planId;
+
+    /**
+     * 计划件数
+     */
+    private Integer plannedQuantity;
+
+    /**
+     * 计划总重量(kg)
+     */
+    private BigDecimal plannedWeight;
+
+    /**
+     * 计划总体积(m³)
+     */
+    private BigDecimal plannedVolume;
+
+    /**
+     * 已扫件数
+     */
+    private Integer loadedQuantity;
+
+    /**
+     * 已扫重量(kg，P0为申报/录入值)
+     */
+    private BigDecimal loadedWeight;
+
+    /**
+     * 已扫体积(m³，P0为申报/录入值)
+     */
+    private BigDecimal loadedVolume;
+
+    /**
+     * 载重利用率(%)
+     */
+    private BigDecimal weightUtilization;
+
+    /**
+     * 容积利用率(%)
+     */
+    private BigDecimal volumeUtilization;
+
+    /**
+     * 封签号
+     */
+    private String sealNo;
 
     /**
      * 车辆 base_truck.id

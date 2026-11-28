@@ -1,0 +1,15 @@
+package com.xinfei.mapper.loadplan;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.xinfei.entity.loadplan.WorkLoadScanEvent;
+import org.apache.ibatis.annotations.Mapper;
+
+/**
+ * 配载装车扫码事件 Mapper（只追加）
+ *
+ * @author catpaw
+ * @since 2026-11-26
+ */
+@Mapper
+public interface WorkLoadScanEventMapper extends BaseMapper<WorkLoadScanEvent> {
+}

@@ -6,7 +6,7 @@
 const GATEWAY = '/prod-api' // 容器 nginx 将 /prod-api/* 重写为网关 /api/*
 // #endif
 // #ifndef H5
-const GATEWAY = 'http://192.168.20.130:8760/api'
+const GATEWAY = 'http://192.168.20.88:8760/api'
 // #endif
 
 // 快递员端前缀

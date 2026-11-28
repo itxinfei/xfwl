@@ -228,11 +228,61 @@
         type="info"
         :closable="false"
         show-icon
-        title="派单将创建运输单并生成运输任务，订单进入待分配状态"
+        title="派单将按所选车辆创建配载方案并生成运输任务，订单进入待分配状态"
         class="dispatch-board__assign-alert"
       />
+
+      <!-- 配载预览：按线路全部可用车辆试算，不落库 -->
+      <div v-loading="previewLoading" class="dispatch-board__preview">
+        <template v-if="loadPreview">
+          <div class="dispatch-board__preview-title">
+            配载建议：{{ loadPreview.transportLineName || "线路" }} ·
+            {{ loadPreview.orderCount ?? 0 }} 单 · {{ formatNum(loadPreview.plannedWeight) }} kg /
+            {{ formatNum(loadPreview.plannedVolume) }} m³
+            <el-tag v-if="loadPreview.feasible" type="success" size="small">可一车/多车装载</el-tag>
+            <el-tag v-else type="danger" size="small">需人工处理</el-tag>
+          </div>
+          <el-table :data="loadPreview.bins ?? []" border size="small" class="dispatch-board__preview-table">
+            <el-table-column label="车辆" min-width="140">
+              <template #default="{ row }">{{ row.licensePlate || row.truckId || "-" }}</template>
+            </el-table-column>
+            <el-table-column label="司机" width="90">
+              <template #default="{ row }">{{ row.driverName || "-" }}</template>
+            </el-table-column>
+            <el-table-column label="装载件数" width="90" align="right">
+              <template #default="{ row }">{{ row.quantity ?? 0 }}</template>
+            </el-table-column>
+            <el-table-column label="重量/准载" width="130" align="right">
+              <template #default="{ row }">{{ formatNum(row.weight) }} / {{ formatNum(row.allowableLoad) }}</template>
+            </el-table-column>
+            <el-table-column label="体积/准容" width="130" align="right">
+              <template #default="{ row }">{{ formatNum(row.volume) }} / {{ formatNum(row.allowableVolume) }}</template>
+            </el-table-column>
+            <el-table-column label="利用率" width="120" align="center">
+              <template #default="{ row }">
+                {{ percentText(row.weightUtilization) }} / {{ percentText(row.volumeUtilization) }}
+              </template>
+            </el-table-column>
+            <template #empty>
+              <el-empty description="无可装车车辆" :image-size="40" />
+            </template>
+          </el-table>
+          <el-alert
+            v-for="(item, idx) in loadPreview.issues ?? []"
+            :key="idx"
+            type="warning"
+            :closable="false"
+            show-icon
+            :title="`${item.typeName || '异常'}：${item.message || item.guidance || ''}`"
+            class="dispatch-board__preview-issue"
+          />
+        </template>
+        <div v-else-if="previewLoaded && !previewLoading" class="dispatch-board__preview-empty">暂无可试算的车辆资源</div>
+      </div>
+
       <template #footer>
         <el-button @click="assignVisible = false">取消</el-button>
+        <el-button :loading="previewLoading" @click="handlePreview">配载预览</el-button>
         <el-button type="primary" :loading="assigning" @click="doAssign">确认派单</el-button>
       </template>
     </el-dialog>
@@ -250,6 +300,7 @@ import DispatchAPI, {
   type DispatchLine,
   type DispatchOrderPoint,
 } from "@/api/dispatch";
+import LoadPlanAPI, { type LoadPlanPreview } from "@/api/load-plan";
 import TraceAPI, { type LocationRecordItem } from "@/api/trace";
 import TruckAPI, { type TruckRecord } from "@/api/truck";
 import MapConfigAPI from "@/api/map-config";
@@ -358,6 +409,34 @@ function formatNum(value: number | undefined | null, fallback = "0"): string {
   if (value == null || !Number.isFinite(Number(value))) return fallback;
   const num = Number(value);
   return num % 1 === 0 ? String(num) : num.toFixed(1);
+}
+
+/** 利用率格式化：后端为百分数（如 85.5），展示保留一位 */
+function percentText(value: number | undefined | null): string {
+  if (value == null || !Number.isFinite(Number(value))) return "0.0%";
+  return `${Number(value).toFixed(1)}%`;
+}
+
+// ===== 配载预览（不落库，仅试算） =====
+const previewLoading = ref(false);
+const previewLoaded = ref(false);
+const loadPreview = ref<LoadPlanPreview | null>(null);
+
+async function handlePreview() {
+  if (!selected.value.length) {
+    ElMessage.warning("请先勾选待调度订单");
+    return;
+  }
+  previewLoading.value = true;
+  try {
+    loadPreview.value = await LoadPlanAPI.preview({ orderIds: selected.value });
+    previewLoaded.value = true;
+  } catch {
+    loadPreview.value = null;
+    previewLoaded.value = true;
+  } finally {
+    previewLoading.value = false;
+  }
 }
 
 /** 货物汇总是否有效（board 聚合 quantity/totalWeight/totalVolume，无数据显示 —） */
@@ -1067,7 +1146,9 @@ async function doAssign() {
       orderIds: selected.value,
       truckId,
     })) as DispatchAssignResult;
-    ElMessage.success(`派单成功：生成 ${result?.transportOrderCount ?? 0} 张运输单`);
+    ElMessage.success(
+      `派单成功：配载方案 ${result?.planId ?? "-"}，装载 ${result?.orderCount ?? 0} 张订单`
+    );
     assignVisible.value = false;
     selected.value = [];
     await loadBoard();
@@ -1119,8 +1200,8 @@ onBeforeUnmount(() => {
   // 三栏主体：左订单 / 中地图 / 右候选车辆
   &__main {
     display: flex;
-    gap: 12px;
     flex: 1;
+    gap: 12px;
     min-height: 0;
   }
 
@@ -1264,10 +1345,10 @@ onBeforeUnmount(() => {
     padding: 6px 8px;
     margin-top: 8px;
     overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--el-color-primary);
-    text-overflow: ellipsis;
     white-space: nowrap;
     background: var(--el-color-primary-light-9);
     border-radius: 6px;
@@ -1276,8 +1357,8 @@ onBeforeUnmount(() => {
   // 右栏：候选车辆
   &__trucks {
     display: flex;
-    flex-direction: column;
     flex-shrink: 0;
+    flex-direction: column;
     width: 312px;
   }
 
@@ -1312,8 +1393,8 @@ onBeforeUnmount(() => {
 
     // 不可派车辆弱化展示，悬停提示禁选原因
     &.is-disabled {
-      opacity: 0.55;
       cursor: not-allowed;
+      opacity: 0.55;
     }
   }
 
@@ -1326,19 +1407,19 @@ onBeforeUnmount(() => {
 
   &__truck-plate {
     overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   &__truck-meta {
     margin-top: 4px;
     overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 12px;
     color: var(--el-text-color-secondary);
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   &__truck-load {
@@ -1373,10 +1454,10 @@ onBeforeUnmount(() => {
     padding: 6px 8px;
     margin-top: 8px;
     overflow: hidden;
-    font-size: 12px;
-    white-space: nowrap;
     text-overflow: ellipsis;
+    font-size: 12px;
     color: var(--el-color-success);
+    white-space: nowrap;
     background: var(--el-color-success-light-9);
     border-radius: 6px;
   }
@@ -1446,6 +1527,37 @@ onBeforeUnmount(() => {
 
   &__assign-alert {
     margin-top: 12px;
+  }
+
+  // 配载预览区：试算结果表 + 原因码告警
+  &__preview {
+    min-height: var(--space-6);
+    margin-top: var(--space-3);
+
+    &-title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+      margin-bottom: var(--space-2);
+      font-size: var(--font-body);
+      color: var(--text-title);
+    }
+
+    &-table {
+      width: 100%;
+    }
+
+    &-issue {
+      margin-top: var(--space-2);
+    }
+
+    &-empty {
+      padding: var(--space-4) 0;
+      font-size: var(--font-aux);
+      color: var(--text-caption);
+      text-align: center;
+    }
   }
 
   // 派单弹窗车辆下拉：撑满描述项宽度，避免窄栏被挤成两三字符

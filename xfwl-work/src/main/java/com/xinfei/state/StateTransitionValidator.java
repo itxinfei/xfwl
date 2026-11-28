@@ -2,6 +2,8 @@ package com.xinfei.state;
 
 import com.xinfei.enums.OrderStatus;
 import com.xinfei.enums.OrderStatusTransitions;
+import com.xinfei.enums.loadplan.LoadPlanStatus;
+import com.xinfei.enums.pickuptask.PickupDispatchTaskStatus;
 import com.xinfei.enums.transportorder.TransportOrderSchedulingStatus;
 import com.xinfei.enums.transportorder.TransportOrderStatus;
 import com.xinfei.enums.transporttask.TransportTaskStatus;
@@ -46,6 +48,25 @@ public class StateTransitionValidator {
      */
     private static final Map<Integer, Set<Integer>> TRANSPORT_TASK_TRANSITIONS = new HashMap<>();
 
+    /**
+     * 取派件任务状态流转图（D7：此前该域无校验，CANCELLED 可被 handover 置回 CONFIRM）
+     *
+     * <p>实际代码路径（盘点全部 setStatus 调用点）：
+     * 揽收 PENDING→CONFIRM；交件 CONFIRM→COMPLETED；接件 PENDING→CONFIRM；
+     * 妥投 CONFIRM→COMPLETED；管理端/客户端取消 →CANCELLED。
+     * PENDING 直通 COMPLETED 一并放行（补单/数据修复场景），终态不可再流出。</p>
+     */
+    private static final Map<Integer, Set<Integer>> PICKUP_DISPATCH_TASK_TRANSITIONS = new HashMap<>();
+
+    /**
+     * 配载方案状态流转图（C8《77》§6.3）
+     *
+     * <p>DRAFT(1)→CONFIRMED(2)/CANCELLED(6)；CONFIRMED(2)→LOADING(3)/CANCELLED(6)；
+     * LOADING(3)→SEALED(4)/CANCELLED(6)；SEALED(4)→LOADING(3，发车前解封需权限)/UNLOADED(5)；
+     * UNLOADED(5)/CANCELLED(6) 为终态。</p>
+     */
+    private static final Map<Integer, Set<Integer>> LOAD_PLAN_TRANSITIONS = new HashMap<>();
+
     static {
         // 初始化运单状态流转规则（状态维度与调度状态维度分离，避免 code 冲突）
         initTransportOrderStatusTransitions();
@@ -53,6 +74,12 @@ public class StateTransitionValidator {
 
         // 初始化运输任务状态流转规则
         initTransportTaskTransitions();
+
+        // 初始化取派件任务状态流转规则（D7）
+        initPickupDispatchTaskTransitions();
+
+        // 初始化配载方案状态流转规则（C8《77》）
+        initLoadPlanTransitions();
     }
 
     /**
@@ -147,6 +174,74 @@ public class StateTransitionValidator {
         // 已完成、已取消 → 终态
         TRANSPORT_TASK_TRANSITIONS.put(TransportTaskStatus.COMPLETED.getCode(), Collections.emptySet());
         TRANSPORT_TASK_TRANSITIONS.put(TransportTaskStatus.CANCELLED.getCode(), Collections.emptySet());
+    }
+
+    /**
+     * 初始化取派件任务状态流转规则（D7）
+     *
+     * 待执行(1) → 进行中(2) / 待确认(3) / 已完成(4) / 已取消(5)
+     * 进行中(2) → 待确认(3) / 已完成(4) / 已取消(5)
+     * 待确认(3) → 已完成(4) / 已取消(5)
+     * 已完成(4) / 已取消(5) → 终态（不可倒退，尤防 CANCELLED 被接件/妥投重新激活）
+     */
+    private static void initPickupDispatchTaskTransitions() {
+        // 待执行 → 进行中 / 待确认 / 已完成 / 已取消
+        PICKUP_DISPATCH_TASK_TRANSITIONS.put(PickupDispatchTaskStatus.PENDING.getCode(), new HashSet<>(Arrays.asList(
+            PickupDispatchTaskStatus.PROCESSING.getCode(),
+            PickupDispatchTaskStatus.CONFIRM.getCode(),
+            PickupDispatchTaskStatus.COMPLETED.getCode(),
+            PickupDispatchTaskStatus.CANCELLED.getCode()
+        )));
+
+        // 进行中 → 待确认 / 已完成 / 已取消
+        PICKUP_DISPATCH_TASK_TRANSITIONS.put(PickupDispatchTaskStatus.PROCESSING.getCode(), new HashSet<>(Arrays.asList(
+            PickupDispatchTaskStatus.CONFIRM.getCode(),
+            PickupDispatchTaskStatus.COMPLETED.getCode(),
+            PickupDispatchTaskStatus.CANCELLED.getCode()
+        )));
+
+        // 待确认 → 已完成 / 已取消
+        PICKUP_DISPATCH_TASK_TRANSITIONS.put(PickupDispatchTaskStatus.CONFIRM.getCode(), new HashSet<>(Arrays.asList(
+            PickupDispatchTaskStatus.COMPLETED.getCode(),
+            PickupDispatchTaskStatus.CANCELLED.getCode()
+        )));
+
+        // 已完成、已取消 → 终态
+        PICKUP_DISPATCH_TASK_TRANSITIONS.put(PickupDispatchTaskStatus.COMPLETED.getCode(), Collections.emptySet());
+        PICKUP_DISPATCH_TASK_TRANSITIONS.put(PickupDispatchTaskStatus.CANCELLED.getCode(), Collections.emptySet());
+    }
+
+    /**
+     * 初始化配载方案状态流转规则（C8《77》§6.3）
+     */
+    private static void initLoadPlanTransitions() {
+        // 待人工 → 已确认 / 已取消
+        LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.DRAFT.getCode(), new HashSet<>(Arrays.asList(
+                LoadPlanStatus.CONFIRMED.getCode(),
+                LoadPlanStatus.CANCELLED.getCode()
+        )));
+
+        // 已确认 → 装车中 / 已取消
+        LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.CONFIRMED.getCode(), new HashSet<>(Arrays.asList(
+                LoadPlanStatus.LOADING.getCode(),
+                LoadPlanStatus.CANCELLED.getCode()
+        )));
+
+        // 装车中 → 已封签 / 已取消
+        LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.LOADING.getCode(), new HashSet<>(Arrays.asList(
+                LoadPlanStatus.SEALED.getCode(),
+                LoadPlanStatus.CANCELLED.getCode()
+        )));
+
+        // 已封签 → 装车中（发车前解封）/ 已卸车
+        LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.SEALED.getCode(), new HashSet<>(Arrays.asList(
+                LoadPlanStatus.LOADING.getCode(),
+                LoadPlanStatus.UNLOADED.getCode()
+        )));
+
+        // 已卸车、已取消 → 终态
+        LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.UNLOADED.getCode(), Collections.emptySet());
+        LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.CANCELLED.getCode(), Collections.emptySet());
     }
 
     /**
@@ -265,6 +360,35 @@ public class StateTransitionValidator {
     }
 
     /**
+     * 校验取派件任务状态流转是否合法（D7）
+     *
+     * @param currentStatus 当前状态（PickupDispatchTaskStatus.code）
+     * @param targetStatus 目标状态（PickupDispatchTaskStatus.code）
+     * @return 是否允许流转
+     */
+    public boolean validatePickupDispatchTaskTransition(Integer currentStatus, Integer targetStatus) {
+        if (currentStatus == null || targetStatus == null) {
+            log.warn("取派件任务状态校验失败：状态值不能为空");
+            return false;
+        }
+
+        Set<Integer> allowedTransitions = PICKUP_DISPATCH_TASK_TRANSITIONS.get(currentStatus);
+        if (allowedTransitions == null) {
+            log.warn("取派件任务状态校验失败：当前状态[{}]不存在或为终态", currentStatus);
+            return false;
+        }
+
+        boolean allowed = allowedTransitions.contains(targetStatus);
+        if (!allowed) {
+            log.warn("取派件任务状态流转非法：当前状态[{}]不能流转到目标状态[{}]",
+                PickupDispatchTaskStatus.lookup(currentStatus),
+                PickupDispatchTaskStatus.lookup(targetStatus));
+        }
+
+        return allowed;
+    }
+
+    /**
      * 获取订单允许的下一个状态
      *
      * @param currentStatus 当前状态
@@ -302,5 +426,54 @@ public class StateTransitionValidator {
      */
     public Set<Integer> getAllowedNextTransportTaskStatuses(Integer currentStatus) {
         return TRANSPORT_TASK_TRANSITIONS.getOrDefault(currentStatus, Collections.emptySet());
+    }
+
+    /**
+     * 获取取派件任务允许的下一个状态（D7）
+     *
+     * @param currentStatus 当前状态（PickupDispatchTaskStatus.code）
+     * @return 允许的下一个状态集合
+     */
+    public Set<Integer> getAllowedNextPickupDispatchTaskStatuses(Integer currentStatus) {
+        return PICKUP_DISPATCH_TASK_TRANSITIONS.getOrDefault(currentStatus, Collections.emptySet());
+    }
+
+    /**
+     * 校验配载方案状态流转是否合法（C8《77》§6.3）
+     *
+     * @param currentStatus 当前状态（LoadPlanStatus.code）
+     * @param targetStatus  目标状态（LoadPlanStatus.code）
+     * @return 是否允许流转
+     */
+    public boolean validateLoadPlanTransition(Integer currentStatus, Integer targetStatus) {
+        if (currentStatus == null || targetStatus == null) {
+            log.warn("配载方案状态校验失败：状态值不能为空");
+            return false;
+        }
+
+        Set<Integer> allowedTransitions = LOAD_PLAN_TRANSITIONS.get(currentStatus);
+        if (allowedTransitions == null) {
+            log.warn("配载方案状态校验失败：当前状态[{}]不存在或为终态", currentStatus);
+            return false;
+        }
+
+        boolean allowed = allowedTransitions.contains(targetStatus);
+        if (!allowed) {
+            log.warn("配载方案状态流转非法：当前状态[{}]不能流转到目标状态[{}]",
+                    LoadPlanStatus.lookup(currentStatus),
+                    LoadPlanStatus.lookup(targetStatus));
+        }
+
+        return allowed;
+    }
+
+    /**
+     * 获取配载方案允许的下一个状态（C8《77》§6.3）
+     *
+     * @param currentStatus 当前状态（LoadPlanStatus.code）
+     * @return 允许的下一个状态集合
+     */
+    public Set<Integer> getAllowedNextLoadPlanStatuses(Integer currentStatus) {
+        return LOAD_PLAN_TRANSITIONS.getOrDefault(currentStatus, Collections.emptySet());
     }
 }

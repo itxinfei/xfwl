@@ -1,8 +1,10 @@
 package com.xinfei.listener;
 
 import tools.jackson.databind.ObjectMapper;
+import com.xinfei.common.context.TenantContextHolder;
 import com.xinfei.enums.OrderStatus;
 import com.xinfei.enums.transportorder.TransportOrderStatus;
+import com.xinfei.event.DomainEvent;
 import com.xinfei.event.OrderConfirmedEvent;
 import com.xinfei.event.OrderDeliveredEvent;
 import com.xinfei.event.PickupCompletedEvent;
@@ -26,6 +28,12 @@ import org.springframework.stereotype.Component;
  * 1. QUEUE_ORDER_CONFIRMED - 订单确认事件
  * 2. QUEUE_PICKUP_COMPLETED - 揽收完成事件
  * 3. QUEUE_ORDER_DELIVERED - 订单交付事件
+ *
+ * <p><b>多租户</b>：MQ 消费线程没有请求头，事件体 tenantId 由发布端自动补齐；
+ * 监听器入口建立 {@link TenantContextHolder} 系统态上下文，线程内 Feign 调用
+ * （orderFeign/transportOrderFeign）经 RequestHeaderInterceptor 透传 tenantId 头，
+ * 下游多租户插件才能命中数据（D4：此前恒回落租户0，三端短信永不发送）。
+ * finally 清理防线程复用串租户。</p>
  *
  * @author Claude Code
  * @since 2026-07-01
@@ -62,13 +70,15 @@ public class OrderEventMQListener {
         log.info("[MQ监听] 收到订单确认事件: {}", message);
         try {
             OrderConfirmedEvent event = objectMapper.readValue(message, OrderConfirmedEvent.class);
-            log.info("[事件处理] 订单[{}]已确认，客户ID: {}，金额: {}",
-                event.getOrderId(), event.getMemberId(), event.getAmount());
+            runWithTenant(event, () -> {
+                log.info("[事件处理] 订单[{}]已确认，客户ID: {}，金额: {}",
+                    event.getOrderId(), event.getMemberId(), event.getAmount());
 
-            // 发送订单确认短信通知
-            sendOrderSms(event.getOrderId(), "您的寄件订单[" + event.getOrderNo() + "]已确认，快递员将尽快上门取件。");
+                // 发送订单确认短信通知
+                sendOrderSms(event.getOrderId(), "您的寄件订单[" + event.getOrderNo() + "]已确认，快递员将尽快上门取件。");
 
-            log.info("[事件处理] 订单确认事件处理完成: orderId={}", event.getOrderId());
+                log.info("[事件处理] 订单确认事件处理完成: orderId={}", event.getOrderId());
+            });
         } catch (Exception e) {
             log.error("[MQ监听] 订单确认事件处理失败: message=" + message, e);
             throw new RuntimeException(e); // 抛出异常，消息进入死信队列，避免数据丢失
@@ -93,27 +103,29 @@ public class OrderEventMQListener {
             // 1. 解析消息
             PickupCompletedEvent event = objectMapper.readValue(message, PickupCompletedEvent.class);
 
-            // 2. 记录日志
-            log.info("[事件处理] 订单[{}]已揽收，运单[{}]，快递员[{}]",
-                event.getOrderId(), event.getTransportOrderId(), event.getCourierId());
+            runWithTenant(event, () -> {
+                // 2. 记录日志
+                log.info("[事件处理] 订单[{}]已揽收，运单[{}]，快递员[{}]",
+                    event.getOrderId(), event.getTransportOrderId(), event.getCourierId());
 
-            // 3. 更新运单状态（如果CourierController中未同步处理）
-            // if (StringUtils.isNotBlank(event.getTransportOrderId())) {
-            //     TransportOrderDTO update = new TransportOrderDTO();
-            //     update.setId(event.getTransportOrderId());
-            //     update.setStatus(TransportOrderStatus.LOADED.getCode());
-            //     transportOrderFeign.updateById(update);
-            // }
+                // 3. 更新运单状态（如果CourierController中未同步处理）
+                // if (StringUtils.isNotBlank(event.getTransportOrderId())) {
+                //     TransportOrderDTO update = new TransportOrderDTO();
+                //     update.setId(event.getTransportOrderId());
+                //     update.setStatus(TransportOrderStatus.LOADED.getCode());
+                //     transportOrderFeign.updateById(update);
+                // }
 
-            // 4. 触发智能调度（如果需要立即调度）
-            // if (event.isNeedSchedule()) {
-            //     dispatchService.executeSchedule(event.getOrderId());
-            // }
+                // 4. 触发智能调度（如果需要立即调度）
+                // if (event.isNeedSchedule()) {
+                //     dispatchService.executeSchedule(event.getOrderId());
+                // }
 
-            // 5. 发送揽收完成短信通知
-            sendOrderSms(event.getOrderId(), "您的快件已被快递员揽收，正在运送途中。");
+                // 5. 发送揽收完成短信通知
+                sendOrderSms(event.getOrderId(), "您的快件已被快递员揽收，正在运送途中。");
 
-            log.info("[事件处理] 揽收完成事件处理完成: orderId={}", event.getOrderId());
+                log.info("[事件处理] 揽收完成事件处理完成: orderId={}", event.getOrderId());
+            });
 
         } catch (Exception e) {
             log.error("[MQ监听] 揽收完成事件处理失败: message=" + message, e);
@@ -140,47 +152,71 @@ public class OrderEventMQListener {
             // 1. 解析消息
             OrderDeliveredEvent event = objectMapper.readValue(message, OrderDeliveredEvent.class);
 
-            // 2. 记录日志
-            log.info("[事件处理] 订单[{}]已交付，签收状态: {}, 快递员: {}",
-                event.getOrderId(),
-                event.isSigned() ? "已签收" : "拒收",
-                event.getCourierId());
+            runWithTenant(event, () -> {
+                // 2. 记录日志
+                log.info("[事件处理] 订单[{}]已交付，签收状态: {}, 快递员: {}",
+                    event.getOrderId(),
+                    event.isSigned() ? "已签收" : "拒收",
+                    event.getCourierId());
 
-            // 3. 更新订单状态（如果CourierController.delivered()中未同步处理）
-            // OrderDTO update = new OrderDTO();
-            // update.setId(event.getOrderId());
-            // update.setStatus(event.isSigned() ?
-            //     OrderStatus.RECEIVED.getCode() :
-            //     OrderStatus.REJECTION.getCode());
-            // orderFeign.updateById(update);
+                // 3. 更新订单状态（如果CourierController.delivered()中未同步处理）
+                // OrderDTO update = new OrderDTO();
+                // update.setId(event.getOrderId());
+                // update.setStatus(event.isSigned() ?
+                //     OrderStatus.RECEIVED.getCode() :
+                //     OrderStatus.REJECTION.getCode());
+                // orderFeign.updateById(update);
 
-            // 4. 更新运单状态
-            // if (StringUtils.isNotBlank(event.getTransportOrderId())) {
-            //     TransportOrderDTO transportOrderUpdate = new TransportOrderDTO();
-            //     transportOrderUpdate.setId(event.getTransportOrderId());
-            //     transportOrderUpdate.setStatus(event.isSigned() ?
-            //         TransportOrderStatus.RECEIVED.getCode() :
-            //         TransportOrderStatus.REJECTED.getCode());
-            //     transportOrderFeign.updateById(transportOrderUpdate);
-            // }
+                // 4. 更新运单状态
+                // if (StringUtils.isNotBlank(event.getTransportOrderId())) {
+                //     TransportOrderDTO transportOrderUpdate = new TransportOrderDTO();
+                //     transportOrderUpdate.setId(event.getTransportOrderId());
+                //     transportOrderUpdate.setStatus(event.isSigned() ?
+                //         TransportOrderStatus.RECEIVED.getCode() :
+                //         TransportOrderStatus.REJECTED.getCode());
+                //     transportOrderFeign.updateById(transportOrderUpdate);
+                // }
 
-            // 5. 触发结算流程
-            // if (event.isNeedSettlement()) {
-            //     settlementService.settle(event.getOrderId());
-            // }
+                // 5. 触发结算流程
+                // if (event.isNeedSettlement()) {
+                //     settlementService.settle(event.getOrderId());
+                // }
 
-            // 6. 发送妥投/拒收短信通知
-            if (event.isSigned()) {
-                sendOrderSms(event.getOrderId(), "您的快件已被签收，感谢使用心飞物流。");
-            } else {
-                sendOrderSms(event.getOrderId(), "您的快件因未能送达，如有疑问请联系客服。");
-            }
+                // 6. 发送妥投/拒收短信通知
+                if (event.isSigned()) {
+                    sendOrderSms(event.getOrderId(), "您的快件已被签收，感谢使用心飞物流。");
+                } else {
+                    sendOrderSms(event.getOrderId(), "您的快件因未能送达，如有疑问请联系客服。");
+                }
 
-            log.info("[事件处理] 订单交付事件处理完成: orderId={}", event.getOrderId());
+                log.info("[事件处理] 订单交付事件处理完成: orderId={}", event.getOrderId());
+            });
 
         } catch (Exception e) {
             log.error("[MQ监听] 订单交付事件处理失败: message=" + message, e);
             throw new RuntimeException(e); // 抛出异常，消息进入死信队列，避免数据丢失
+        }
+    }
+
+    /**
+     * 在事件租户上下文中执行消费逻辑：事件体 tenantId 优先；
+     * 缺失（历史消息）时告警并按租户0执行，finally 清理防线程复用串租户。
+     */
+    private void runWithTenant(DomainEvent event, Runnable action) {
+        boolean systemContext = false;
+        if (event.getTenantId() != null) {
+            TenantContextHolder.setTenantId(event.getTenantId());
+            systemContext = true;
+        } else {
+            log.warn("[MQ监听] 事件未携带租户，本条按租户0处理: type={}, eventId={}",
+                    event.getEventType(), event.getEventId());
+        }
+        try {
+            action.run();
+        } finally {
+            if (systemContext) {
+                TenantContextHolder.clear();
+            }
         }
     }
 

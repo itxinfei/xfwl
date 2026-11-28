@@ -1,34 +1,36 @@
 package com.xinfei.service.impl;
 
-import com.xinfei.DTO.*;
-import com.xinfei.DTO.transportline.TransportLineDto;
-import com.xinfei.DTO.transportline.TransportTripsDto;
 import com.xinfei.common.exception.XfException;
-import com.xinfei.common.utils.DateUtils;
-import com.xinfei.entity.CacheLineDetailEntity;
+import com.xinfei.common.loadplan.model.LoadCargoItem;
+import com.xinfei.common.utils.Result;
+import com.xinfei.DTO.OrderClassifyGroupDTO;
+import com.xinfei.DTO.OrderDTO;
+import com.xinfei.DTO.OrderLineTripsTruckDriverDTO;
+import com.xinfei.DTO.TaskTransportDTO;
+import com.xinfei.DTO.TransportOrderDTO;
+import com.xinfei.DTO.transportline.TransportLineDto;
 import com.xinfei.enums.OrderStatus;
-import com.xinfei.enums.driverjob.DriverJobStatus;
+import com.xinfei.enums.loadplan.LoadPlanSource;
 import com.xinfei.enums.transportorder.TransportOrderSchedulingStatus;
-import com.xinfei.enums.transportorder.TransportOrderStatus;
 import com.xinfei.enums.transporttask.TransportTaskAssignedStatus;
-import com.xinfei.enums.transporttask.TransportTaskLoadingStatus;
 import com.xinfei.enums.transporttask.TransportTaskStatus;
-import com.xinfei.feign.DriverJobFeign;
+import com.xinfei.feign.LoadPlanFeign;
 import com.xinfei.feign.OrderFeign;
 import com.xinfei.feign.TransportOrderFeign;
 import com.xinfei.feign.TransportTaskFeign;
 import com.xinfei.feign.transportline.TransportLineFeign;
-import com.xinfei.feign.transportline.TransportTripsFeign;
+import com.xinfei.DTO.LoadPlanConfirmDTO;
 import com.xinfei.service.IBusinessOperationService;
+import com.xinfei.service.IScheduleExceptionOrderService;
 import com.xinfei.utils.IdConvert;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -36,12 +38,23 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * 配载落库编排实现（C8《77》§8.8-4）
+ *
+ * <p>职责：把配载引擎输出的可行分配项交给 WORK confirm（WORK 本地事务创建运单/任务/关联/方案/清单/
+ * 司机作业单），成功后再回写 OMS 订单状态与运输任务计划时间；失败登记异常单转人工并补偿。</p>
+ *
+ * <p>已删除原「先建无资源任务」逻辑，不再固定 {@code setLoadingStatus(HALF)}：装载状态由
+ * WORK confirm 按真实货量利用率计算回写。</p>
+ *
+ * @author catpaw
+ */
 @Slf4j
 @Service
 public class BusinessOperationServiceImpl implements IBusinessOperationService {
 
     @Autowired
-    private TransportTaskFeign transportTaskFeign;
+    private LoadPlanFeign loadPlanFeign;
 
     @Autowired
     private TransportOrderFeign transportOrderFeign;
@@ -50,237 +63,334 @@ public class BusinessOperationServiceImpl implements IBusinessOperationService {
     private OrderFeign orderFeign;
 
     @Autowired
-    private TransportTripsFeign transportTripsFeign;
+    private TransportTaskFeign transportTaskFeign;
 
     @Autowired
     private TransportLineFeign transportLineFeign;
 
     @Autowired
-    private DriverJobFeign driverJobFeign;
+    private IScheduleExceptionOrderService scheduleExceptionOrderService;
 
     @Override
-    public Map<String, TaskTransportDTO> createTransportOrderTask(List<OrderLineSimpleDTO> orderLineSimpleDTOS) {
-        log.info("创建运输任务，更新订单状态");
-        Map<String, TaskTransportDTO> result = new HashMap<>();
+    public void confirmLoadPlans(List<OrderLineTripsTruckDriverDTO> assignments, Long orgId) {
+        if (CollectionUtils.isEmpty(assignments)) {
+            return;
+        }
+        for (OrderLineTripsTruckDriverDTO assignment : assignments) {
+            try {
+                confirmOne(assignment, orgId);
+            } catch (Exception e) {
+                log.error("[C8] 分配项确认失败，登记异常单转人工: line={}, truck={}, err={}",
+                        assignment.getTransportLineId(),
+                        assignment.getTripsTruckDriverDTO() == null
+                                ? null : assignment.getTripsTruckDriverDTO().getTruckId(), e.getMessage());
+                registerManual(assignment, orgId, "自动配载确认失败：" + e.getMessage());
+            }
+        }
+    }
 
-        orderLineSimpleDTOS.forEach((orderLineSimpleDTO) -> {
-            CacheLineDetailEntity cacheLineDetail = orderLineSimpleDTO.getCacheLineDetailEntity();
-            List<OrderClassifyGroupDTO> orderClassifys = orderLineSimpleDTO.getOrderClassifyGroupDTOS();
-            log.info("当前线路：{} ,分组订单：{}", cacheLineDetail, orderClassifys);
-            // 用 Set 去重：新订单分类在下面 isNew() 分支内经 findByOrderId 收集一次，
-            // 循环外又经 findByOrderIds 批量收集一次，同一运单会出现两次；不去重则
-            // xfwl-work 批量插入 work_transport_order_task 产生两行相同关联，撞
-            // uk_order_task(tenant_id, transport_order_id, task_id) 唯一键，整批事务回滚。
-            Set<Long> transportOrderIds = new LinkedHashSet<>();
-            // 本线待推进状态的新订单（xfwl-oms String 边界）。
-            // 关键顺序：先收集、先建运输任务，任务创建成功后再把订单 网点入库(4)→待装车(5)，
-            // 否则建任务失败时订单已停在 5 且无任务关联——状态机没有 5→4 回退边，
-            // 下轮分类只查状态 4，该单永久漏调度（无补偿）。建任务在前，失败则什么都没改，
-            // XXL 下轮重试可干净重来。
-            List<String> newOrderIds = new ArrayList<>();
-            orderClassifys.forEach(orderClassify -> {
-                if (orderClassify.isNew()) {
-                    // 新订单 收集运单信息
-                    for (String orderId : orderClassify.getOrders()) {
-                        // 【P0优化】查询运单（下单时已预生成，理论上应该存在）
-                        // 订单ID为 xfwl-oms String 边界，调 xfwl-work Feign 前转 Long
-                        TransportOrderDTO transportOrderDto = transportOrderFeign.findByOrderId(IdConvert.toLong(orderId));
-                        if (transportOrderDto == null) {
-                            // 【健壮性】单个订单缺失运单不应中断整轮调度，
-                            // 记录错误并跳过该订单，避免影响其它线路/订单的正常调度。
-                            log.error("订单[{}]未找到关联运单，跳过该订单调度，请检查订单确认逻辑！", orderId);
-                            continue;
+    /**
+     * 单条分配项：幂等复用 → WORK confirm → OMS 推进 → 任务 enrichment；任一步失败均补偿并登记人工
+     */
+    private void confirmOne(OrderLineTripsTruckDriverDTO assignment, Long orgId) {
+        List<String> assignedOrderIds = assignment.getCargoItems() == null ? new ArrayList<>()
+                : assignment.getCargoItems().stream()
+                        .map(LoadCargoItem::getOrderId)
+                        .filter(StringUtils::isNotBlank)
+                        .distinct()
+                        .collect(Collectors.toList());
+        if (assignedOrderIds.isEmpty()) {
+            // 引擎不会产出无订单ID的分配项；真出现说明上游数据异常，必须转人工而不是静默丢单
+            registerManualFallback(assignment, orgId, "分配项缺少订单ID，需人工核查");
+            return;
+        }
+
+        // D3 幂等：本线运单已关联未终态任务时复用该任务，避免整链重试产生孤儿任务
+        Long reusableTaskId = findReusableTaskId(assignedOrderIds);
+
+        // 若复用任务已有有效方案（历史重试），直接视为已确认，仅补 OMS/任务回写
+        if (reusableTaskId != null && hasEffectivePlan(reusableTaskId)) {
+            log.info("[C8][D3] 任务[{}]已存在有效配载方案，跳过重复确认", reusableTaskId);
+            advanceNewOrders(assignment, orgId, assignedOrderIds);
+            enrichTask(assignment, reusableTaskId);
+            return;
+        }
+
+        LoadPlanConfirmDTO dto = buildConfirmDTO(assignment, reusableTaskId);
+        Result result = loadPlanFeign.confirm(dto);
+        Long planId = extractPlanId(result);
+        Long taskId = extractTaskId(result);
+        if (planId == null || taskId == null) {
+            String msg = result == null ? "xfwl-work 无响应" : String.valueOf(result.get("msg"));
+            throw new XfException("WORK 配载确认失败：" + msg);
+        }
+        log.info("[C8] 配载方案确认成功: planId={}, taskId={}, 订单数={}", planId, taskId, assignedOrderIds.size());
+
+        // OMS 新订单 网点入库(4)→待装车(5)；失败必须取消方案并复位运单调度标记
+        try {
+            advanceNewOrders(assignment, orgId, assignedOrderIds);
+        } catch (Exception e) {
+            compensateAfterOmsFailure(planId, assignedOrderIds);
+            throw new XfException("OMS 订单状态回写失败，已取消方案并转人工：" + e.getMessage());
+        }
+        enrichTask(assignment, taskId);
+    }
+
+    /**
+     * 组装 WORK confirm 入参（后端会按真实货量重算容量，这里只传快照与明细）
+     */
+    private LoadPlanConfirmDTO buildConfirmDTO(OrderLineTripsTruckDriverDTO assignment, Long reusableTaskId) {
+        LoadPlanConfirmDTO dto = new LoadPlanConfirmDTO();
+        dto.setTaskId(reusableTaskId);
+        dto.setClassifyId(assignment.getClassifyId());
+        dto.setTransportLineId(IdConvert.toLong(assignment.getTransportLineId()));
+        dto.setStartOrgId(assignment.getStartOrgId());
+        dto.setEndOrgId(assignment.getEndOrgId());
+        if (assignment.getTripsTruckDriverDTO() != null) {
+            dto.setTripsId(IdConvert.toLong(assignment.getTripsTruckDriverDTO().getTripsId()));
+            dto.setTruckId(IdConvert.toLong(assignment.getTripsTruckDriverDTO().getTruckId()));
+            dto.setDriverId(assignment.getTripsTruckDriverDTO().getDriverId());
+        }
+        dto.setTruckTypeId(assignment.getTruckTypeId());
+        dto.setSource(LoadPlanSource.AUTO_DISPATCH.getCode());
+        dto.setPlanDepartureTime(assignment.getDepartureTime());
+        dto.setAllowableLoad(assignment.getAllowableLoad());
+        dto.setAllowableVolume(assignment.getAllowableVolume());
+        dto.setMeasureLong(assignment.getMeasureLong());
+        dto.setMeasureWidth(assignment.getMeasureWidth());
+        dto.setMeasureHigh(assignment.getMeasureHigh());
+        dto.setRemark("自动调度配载");
+
+        List<LoadPlanConfirmDTO.Item> items = new ArrayList<>();
+        int seq = 1;
+        if (assignment.getCargoItems() != null) {
+            for (LoadCargoItem item : assignment.getCargoItems()) {
+                LoadPlanConfirmDTO.Item confirmItem = new LoadPlanConfirmDTO.Item();
+                confirmItem.setOrderId(IdConvert.toLong(item.getOrderId()));
+                confirmItem.setQuantity(item.getQuantity());
+                confirmItem.setWeight(item.getWeight());
+                confirmItem.setVolume(item.getVolume());
+                confirmItem.setLoadSeq(seq++);
+                items.add(confirmItem);
+            }
+        }
+        dto.setOrders(items);
+        return dto;
+    }
+
+    /**
+     * 查本批运单关联的未终态运输任务（D3 复用口径）
+     */
+    private Long findReusableTaskId(List<String> orderIds) {
+        List<Long> orderIdLongs = orderIds.stream().map(IdConvert::toLong).filter(Objects::nonNull).collect(Collectors.toList());
+        if (orderIdLongs.isEmpty()) {
+            return null;
+        }
+        List<TransportOrderDTO> transportOrders = transportOrderFeign.findByOrderIds(orderIdLongs);
+        if (CollectionUtils.isEmpty(transportOrders)) {
+            return null;
+        }
+        Set<Long> seen = new LinkedHashSet<>();
+        for (TransportOrderDTO transportOrder : transportOrders) {
+            if (transportOrder == null || transportOrder.getId() == null || !seen.add(transportOrder.getId())) {
+                continue;
+            }
+            List<TaskTransportDTO> tasks = transportTaskFeign.findAllByOrderIdOrTaskId(transportOrder.getId(), null);
+            if (CollectionUtils.isEmpty(tasks)) {
+                continue;
+            }
+            TaskTransportDTO active = tasks.stream()
+                    .filter(t -> t.getId() != null && !isFinalTransportTaskStatus(t.getStatus()))
+                    .findFirst().orElse(null);
+            if (active != null) {
+                log.info("[C8][D3] 运单[{}]命中未终态任务[{}]，复用该任务", transportOrder.getId(), active.getId());
+                return active.getId();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 任务是否已有有效配载方案（非 CANCELLED）；用于整链重试幂等
+     */
+    private boolean hasEffectivePlan(Long taskId) {
+        try {
+            Result r = loadPlanFeign.task(taskId);
+            return r != null && r.get("data") != null;
+        } catch (Exception e) {
+            log.warn("[C8] 查询任务[{}]配载方案失败，按无方案处理: {}", taskId, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * OMS 新订单（分组 startOrgId==currentOrgId）由 网点入库(4) 推进到 待装车(5)。
+     * Feign fallback 吞错返回 null 时显式转错，进入上方补偿。
+     */
+    private void advanceNewOrders(OrderLineTripsTruckDriverDTO assignment, Long orgId, List<String> assignedOrderIds) {
+        Set<String> assigned = new LinkedHashSet<>(assignedOrderIds);
+        Set<String> newOrderIds = new LinkedHashSet<>();
+        if (!CollectionUtils.isEmpty(assignment.getOrders())) {
+            for (OrderClassifyGroupDTO group : assignment.getOrders()) {
+                if (group != null && group.isNew() && !CollectionUtils.isEmpty(group.getOrders())) {
+                    for (String orderId : group.getOrders()) {
+                        if (assigned.contains(orderId)) {
+                            newOrderIds.add(orderId);
                         }
-                        transportOrderIds.add(transportOrderDto.getId());
-                        newOrderIds.add(orderId);
                     }
                 }
-                //  查询运单信息构建运单集合（work Feign 已 Long 化，订单 ID 在此边界转换）
-                List<Long> orderIds = orderClassify.getOrders().stream()
-                        .map(IdConvert::toLong)
-                        .filter(Objects::nonNull)
-                        .collect(Collectors.toList());
-                List<TransportOrderDTO> transportOrders = transportOrderFeign.findByOrderIds(orderIds);
-                transportOrderIds.addAll(transportOrders.stream()
-                        .map(TransportOrderDTO::getId)
-                        .collect(Collectors.toList()));
-            });
-
-            // 创建运输任务
-            TaskTransportDTO taskTranSportDto = new TaskTransportDTO();
-            taskTranSportDto.setStartOrgId(cacheLineDetail.getStartOrgId());
-            taskTranSportDto.setEndOrgId(cacheLineDetail.getEndOrgId());
-            taskTranSportDto.setStatus(TransportTaskStatus.PENDING.getCode());
-            taskTranSportDto.setAssignedStatus(TransportTaskAssignedStatus.TO_BE_DISTRIBUTED.getCode());
-            taskTranSportDto.setLoadingStatus(TransportTaskLoadingStatus.HALF.getCode());
-            taskTranSportDto.setTransportOrderIds(new ArrayList<>(transportOrderIds));
-            taskTranSportDto = transportTaskFeign.save(taskTranSportDto);
-            if (taskTranSportDto == null || taskTranSportDto.getId() == null) {
-                log.error("运输任务创建失败: line={}, start={}, end={}",
-                        cacheLineDetail.getTransportLineId(),
-                        cacheLineDetail.getStartOrgId(), cacheLineDetail.getEndOrgId());
-                throw new XfException("运输任务创建失败，请稍后重试");
             }
-
-            log.info("创建运输任务: {}", taskTranSportDto);
-
-            // 任务创建成功后，才把本线新订单 网点入库(4)→待装车(5)，使其退出下轮分类查询。
-            // 若推进失败（含 Feign fallback 吞错返回 null），必须把本线运单的调度标记
-            // 复位为待调度，否则会出现"任务已建但订单仍在状态4、运单却已标已调度"的
-            // 不一致：下轮重试重新分类这些订单却因运单 schedulingStatus=3 而漏处理。
-            try {
-                advanceNewOrders(newOrderIds);
-                // 调度成功：回写关联运单为"已调度"（此前主链路不回写，运单永远停在待调度）
-                markTransportOrdersScheduled(new ArrayList<>(transportOrderIds));
-            } catch (Exception e) {
-                log.error("运输任务[{}]已创建，但订单状态推进/运单回写失败，开始补偿复位本线运单调度标记",
-                        taskTranSportDto.getId(), e);
-                resetTransportOrdersForRetry(new ArrayList<>(transportOrderIds));
-                throw new XfException("运输任务已创建但订单状态更新失败，已复位待下轮重试，请关注");
-            }
-
-            // 线路管理运输任务 并返回（transportLineId 为 xfwl-base String 边界，作为 Map key 保持 String）
-            result.put(IdConvert.toStr(cacheLineDetail.getTransportLineId()), taskTranSportDto);
-
-        });
-        return result;
-    }
-
-    /**
-     * 运输任务创建成功后，批量把新订单由 网点入库(4) 推进到 待装车(5)。
-     * 状态机仅允许 4→5；Feign fallback 会吞掉远程异常返回 null，这里显式判空转错。
-     */
-    private void advanceNewOrders(List<String> newOrderIds) {
-        if (newOrderIds == null || newOrderIds.isEmpty()) {
-            return;
         }
         for (String orderId : newOrderIds) {
-            OrderDTO orderDto = new OrderDTO();
-            orderDto.setStatus(OrderStatus.FOR_LOADING.getCode());
-            OrderDTO updated = orderFeign.updateById(orderId, orderDto);
+            OrderDTO update = new OrderDTO();
+            update.setStatus(OrderStatus.FOR_LOADING.getCode());
+            OrderDTO updated = orderFeign.updateById(orderId, update);
             if (updated == null) {
-                // Feign fallback：远程调用 xfwl-oms 失败（断网/熔断/实例不可用）
-                throw new XfException("订单状态推进失败（xfwl-oms 不可用）: orderId=" + orderId);
+                throw new XfException("订单[" + orderId + "]状态推进失败（xfwl-oms 不可用）");
             }
-            log.info("更新订单状态为待装车: {}", orderId);
+        }
+        if (!newOrderIds.isEmpty()) {
+            log.info("[C8] OMS 新订单推进为待装车: {}", newOrderIds);
         }
     }
 
     /**
-     * 调度成功后批量回写运单 schedulingStatus=已调度。
+     * 补偿：OMS 回写失败后取消 WORK 方案并复位运单调度标记，避免"WORK 已派车、OMS 仍入库"
      */
-    private void markTransportOrdersScheduled(List<Long> transportOrderIds) {
-        if (transportOrderIds == null || transportOrderIds.isEmpty()) {
+    private void compensateAfterOmsFailure(Long planId, List<String> orderIds) {
+        try {
+            Result cancelResult = loadPlanFeign.cancel(planId, "OMS 订单状态回写失败，自动补偿取消");
+            if (cancelResult == null || !Integer.valueOf(0).equals(cancelResult.get("code"))) {
+                // fallback 只返回 Result.error 不抛错，必须判 code，否则会出现“假补偿成功”
+                log.error("[C8] 方案[{}]补偿取消未成功，需人工核查: {}", planId,
+                        cancelResult == null ? "xfwl-work 无响应" : cancelResult.get("msg"));
+            } else {
+                log.warn("[C8] 方案[{}]已补偿取消", planId);
+            }
+        } catch (Exception e) {
+            log.error("[C8] 方案[{}]补偿取消失败，需人工核查", planId, e);
+        }
+        List<Long> orderIdLongs = orderIds.stream().map(IdConvert::toLong).filter(Objects::nonNull).collect(Collectors.toList());
+        if (orderIdLongs.isEmpty()) {
             return;
         }
-        for (Long transportOrderId : transportOrderIds) {
-            TransportOrderDTO update = new TransportOrderDTO();
-            update.setId(transportOrderId);
-            update.setSchedulingStatus(TransportOrderSchedulingStatus.SCHEDULED.getCode());
-            TransportOrderDTO updated = transportOrderFeign.updateById(transportOrderId, update);
-            if (updated == null) {
-                // Feign fallback 吞错返回 null：显式转错，进入上方补偿复位，
-                // 避免运单 schedulingStatus 静默停留在待调度、任务却已建的不一致
-                throw new XfException("运单调度状态回写失败（xfwl-work 不可用）: transportOrderId=" + transportOrderId);
+        List<TransportOrderDTO> transportOrders = transportOrderFeign.findByOrderIds(orderIdLongs);
+        if (CollectionUtils.isEmpty(transportOrders)) {
+            return;
+        }
+        for (TransportOrderDTO transportOrder : transportOrders) {
+            if (transportOrder == null || transportOrder.getId() == null) {
+                continue;
+            }
+            try {
+                TransportOrderDTO reset = new TransportOrderDTO();
+                reset.setId(transportOrder.getId());
+                reset.setSchedulingStatus(TransportOrderSchedulingStatus.TO_BE_SCHEDULED.getCode());
+                transportOrderFeign.updateById(transportOrder.getId(), reset);
+            } catch (Exception ex) {
+                log.error("[C8] 补偿复位运单[{}]失败，需人工核查", transportOrder.getId(), ex);
             }
         }
     }
 
     /**
-     * 补偿：任务已建但后续状态回写失败时，把本线运单 schedulingStatus 复位为待调度(1)，
-     * 使下轮调度能重新分类并关联这些运单。best-effort：复位失败仅记录日志，不掩盖原始异常。
-     * 已建运输任务/关联行保留（PENDING 待分配状态，不影响重选重建），如需清理另立人工/兜底任务。
+     * 任务 enrichment：置已分配/待人工分配，补计划提货/到达/交付时间（confirm 只写计划发车时间）
      */
-    private void resetTransportOrdersForRetry(List<Long> transportOrderIds) {
-        for (Long transportOrderId : transportOrderIds) {
+    private void enrichTask(OrderLineTripsTruckDriverDTO assignment, Long taskId) {
+        TaskTransportDTO update = new TaskTransportDTO();
+        update.setAssignedStatus(assignment.getTripsTruckDriverDTO() != null
+                        && assignment.getTripsTruckDriverDTO().getDriverId() != null
+                ? TransportTaskAssignedStatus.DISTRIBUTED.getCode()
+                : TransportTaskAssignedStatus.MANUAL_DISTRIBUTED.getCode());
+        LocalDateTime departure = assignment.getDepartureTime();
+        update.setPlanPickUpTime(departure);
+        Long lineId = IdConvert.toLong(assignment.getTransportLineId());
+        LocalDateTime arrival = null;
+        if (lineId != null && departure != null) {
+            TransportLineDto line = transportLineFeign.fineById(IdConvert.toStr(lineId));
+            if (line != null && line.getEstimatedTime() != null) {
+                arrival = departure.plusMinutes(line.getEstimatedTime().longValue());
+            }
+        }
+        update.setPlanArrivalTime(arrival);
+        update.setPlanDeliveryTime(arrival);
+        TaskTransportDTO updated = transportTaskFeign.updateById(taskId, update);
+        if (updated == null) {
+            // 方案已确认、OMS 已推进：此处失败仅影响计划时间展示，登记异常单会让人工队列误报，只告警
+            log.error("[C8] 运输任务[{}]计划信息回写失败（xfwl-work 不可用），方案已生效，需人工补录计划时间", taskId);
+            return;
+        }
+        log.info("[C8] 运输任务[{}]已分配，计划发车={}, 计划到达={}", taskId, departure, arrival);
+    }
+
+    private boolean isFinalTransportTaskStatus(Integer status) {
+        return TransportTaskStatus.COMPLETED.getCode().equals(status)
+                || TransportTaskStatus.CANCELLED.getCode().equals(status);
+    }
+
+    /**
+     * 登记异常调度单转人工（best-effort）
+     */
+    private void registerManual(OrderLineTripsTruckDriverDTO assignment, Long orgId, String reason) {
+        if (assignment == null || CollectionUtils.isEmpty(assignment.getCargoItems())) {
+            return;
+        }
+        for (LoadCargoItem item : assignment.getCargoItems()) {
             try {
-                TransportOrderDTO reset = new TransportOrderDTO();
-                reset.setId(transportOrderId);
-                reset.setSchedulingStatus(TransportOrderSchedulingStatus.TO_BE_SCHEDULED.getCode());
-                TransportOrderDTO reseted = transportOrderFeign.updateById(transportOrderId, reset);
-                if (reseted == null) {
-                    log.error("补偿复位运单[{}]失败（xfwl-work 不可用，fallback 返回 null），需人工核查", transportOrderId);
-                } else {
-                    log.warn("补偿复位运单[{}] schedulingStatus=待调度", transportOrderId);
-                }
-            } catch (Exception ex) {
-                log.error("补偿复位运单[{}]失败，需人工核查（任务可能已建但运单仍标已调度）", transportOrderId, ex);
+                scheduleExceptionOrderService.registerExceptionOrder(item.getOrderId(), orgId, reason);
+            } catch (Exception e) {
+                log.error("[C8] 登记异常调度订单失败: orderId={}", item.getOrderId(), e);
             }
         }
     }
 
-    @Override
-    public void updateTransportTask(List<OrderLineTripsTruckDriverDTO> orderLineTripsTruckDriverDTOS, Map<String, TaskTransportDTO> transportTaskMap) {
-        log.info("updateTransportTask:begin");
-        orderLineTripsTruckDriverDTOS.forEach(orderLineTripsTruckDriverDTO -> {
-            String transportLineId = orderLineTripsTruckDriverDTO.getTransportLineId();
-            TripsTruckDriverDTO tripsTruckDriver = orderLineTripsTruckDriverDTO.getTripsTruckDriverDTO();
-
-            TransportTripsDto transportTrips = transportTripsFeign.fineById(tripsTruckDriver.getTripsId());
-            log.info("查询车次信息：{}", transportTrips);
-            if (transportTrips == null || StringUtils.isBlank(transportTrips.getDepartureTime())) {
-                log.error("车次[{}]不存在或无发车时间，跳过该线路司机作业单生成", tripsTruckDriver.getTripsId());
-                transportTaskMap.remove(transportLineId);
-                return;
+    /**
+     * 兜底登记：cargoItems 为空时退到分组订单，保证任何分配项都不会被静默丢弃
+     */
+    private void registerManualFallback(OrderLineTripsTruckDriverDTO assignment, Long orgId, String reason) {
+        if (assignment == null) {
+            return;
+        }
+        if (!CollectionUtils.isEmpty(assignment.getCargoItems())) {
+            registerManual(assignment, orgId, reason);
+            return;
+        }
+        if (CollectionUtils.isEmpty(assignment.getOrders())) {
+            log.warn("[C8] 分配项无订单信息，无法登记异常单: line={}, truck={}",
+                    assignment.getTransportLineId(),
+                    assignment.getTripsTruckDriverDTO() == null ? null
+                            : assignment.getTripsTruckDriverDTO().getTruckId());
+            return;
+        }
+        for (OrderClassifyGroupDTO group : assignment.getOrders()) {
+            if (group == null || CollectionUtils.isEmpty(group.getOrders())) {
+                continue;
             }
-            String[] departures = transportTrips.getDepartureTime().split(":");
-            LocalDateTime departureDate = LocalDateTime.now().withHour(Integer.parseInt(departures[0])).withMinute(Integer.parseInt(departures[1])).withSecond(00);
-
-            TransportLineDto transportLine = transportLineFeign.fineById(transportLineId);
-            if (transportLine == null || transportLine.getEstimatedTime() == null) {
-                log.error("线路[{}]不存在或无预计耗时，跳过该线路司机作业单生成", transportLineId);
-                transportTaskMap.remove(transportLineId);
-                return;
+            for (String orderId : group.getOrders()) {
+                try {
+                    scheduleExceptionOrderService.registerExceptionOrder(orderId, orgId, reason);
+                } catch (Exception e) {
+                    log.error("[C8] 兜底登记异常调度订单失败: orderId={}", orderId, e);
+                }
             }
-            LocalDateTime arrivalTime = departureDate.plusMinutes(transportLine.getEstimatedTime().longValue());
-
-            TaskTransportDTO taskTransportDTO = transportTaskMap.get(transportLineId);
-            if (taskTransportDTO == null) {
-                log.error("线路[{}]对应的运输任务不存在，跳过该线路司机作业单生成", transportLineId);
-                return;
-            }
-
-            // 创建司机任务（driverId 内部即 Long，直接装配）
-            DriverJobDTO driverJobDto = new DriverJobDTO();
-            driverJobDto.setStartOrgId(taskTransportDTO.getStartOrgId());
-            driverJobDto.setEndOrgId(taskTransportDTO.getEndOrgId());
-            driverJobDto.setStatus(DriverJobStatus.PENDING.getCode());
-            driverJobDto.setDriverId(tripsTruckDriver.getDriverId());
-            driverJobDto.setTaskTransportId(taskTransportDTO.getId());
-            driverJobDto.setPlanDepartureTime(DateUtils.shanghaiToUTC(departureDate));
-            driverJobDto.setPlanArrivalTime(DateUtils.shanghaiToUTC(arrivalTime));
-            DriverJobDTO savedDriverJob = driverJobFeign.save(driverJobDto);
-            if (savedDriverJob == null || savedDriverJob.getId() == null) {
-                log.error("司机作业单创建失败: taskId={}, driverId={}",
-                        taskTransportDTO.getId(), driverJobDto.getDriverId());
-                throw new XfException("司机作业单创建失败，请稍后重试");
-            }
-            log.info("创建司机任务:{}", savedDriverJob);
-            // 更新运输任务信息（车次/车辆ID为 xfwl-base String 边界，落 xfwl-work BIGINT 列前转换）
-            TaskTransportDTO taskTransportDTOUpdate = new TaskTransportDTO();
-            taskTransportDTOUpdate.setTransportOrderIds(taskTransportDTO.getTransportOrderIds());
-            taskTransportDTOUpdate.setAssignedStatus(TransportTaskAssignedStatus.DISTRIBUTED.getCode());
-            taskTransportDTOUpdate.setTripsId(IdConvert.toLong(tripsTruckDriver.getTripsId()));
-            taskTransportDTOUpdate.setTruckId(IdConvert.toLong(tripsTruckDriver.getTruckId()));
-            taskTransportDTOUpdate.setPlanDepartureTime(departureDate);// 计划发车时间
-            taskTransportDTOUpdate.setPlanArrivalTime(arrivalTime);// 计划到达时间
-            taskTransportDTOUpdate.setPlanPickUpTime(departureDate);// 计划提货
-            taskTransportDTOUpdate.setPlanDeliveryTime(arrivalTime);// 计划交付
-            transportTaskFeign.updateById(taskTransportDTO.getId(), taskTransportDTOUpdate);
-            log.info("更新运输任务信息:{}", taskTransportDTOUpdate);
-
-            // 临时数据中 删除已经分配的任务
-            transportTaskMap.remove(transportLineId);
-        });
-
-        // 未分配车辆 司机的运输任务改为手动分配
-        transportTaskMap.forEach((transportLineId, taskTransportDTO) -> {
-            TaskTransportDTO taskTransportDTOUpdate = new TaskTransportDTO();
-            taskTransportDTOUpdate.setTransportOrderIds(taskTransportDTO.getTransportOrderIds());
-            taskTransportDTOUpdate.setAssignedStatus(TransportTaskAssignedStatus.MANUAL_DISTRIBUTED.getCode());
-            transportTaskFeign.updateById(taskTransportDTO.getId(), taskTransportDTOUpdate);
-            log.info("运输任务改为手动分配:{}", taskTransportDTO.getId());
-        });
+        }
     }
 
+    private Long extractPlanId(Result result) {
+        Object data = result == null ? null : result.get("data");
+        if (!(data instanceof Map)) {
+            return null;
+        }
+        Object value = ((Map<?, ?>) data).get("id");
+        return value instanceof Number ? ((Number) value).longValue() : null;
+    }
+
+    private Long extractTaskId(Result result) {
+        Object data = result == null ? null : result.get("data");
+        if (!(data instanceof Map)) {
+            return null;
+        }
+        Object value = ((Map<?, ?>) data).get("taskId");
+        return value instanceof Number ? ((Number) value).longValue() : null;
+    }
 }

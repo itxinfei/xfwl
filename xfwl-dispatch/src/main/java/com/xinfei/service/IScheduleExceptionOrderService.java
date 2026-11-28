@@ -35,4 +35,14 @@ public interface IScheduleExceptionOrderService extends IService<ScheduleExcepti
      * @return 是否成功
      */
     boolean markHandled(Long id, String remark);
+
+    /**
+     * 按订单收敛其所有待处理异常登记（D3：订单已推进/异常消除时调用，
+     * 使定时重试任务不再反复捞起该订单所属机构）
+     *
+     * @param orderId 订单ID（xfwl-oms String 边界）
+     * @param remark  处理备注
+     * @return 实际标记条数
+     */
+    int markHandledByOrderId(String orderId, String remark);
 }

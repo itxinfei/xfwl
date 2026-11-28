@@ -1,7 +1,13 @@
 package com.xinfei.DTO;
+
+import com.xinfei.common.loadplan.model.LoadCargoItem;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -15,6 +21,7 @@ import java.util.Objects;
 @Data
 @Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class OrderClassifyGroupDTO {
     private Long id;
     // 分组维度 key
@@ -68,15 +75,24 @@ public class OrderClassifyGroupDTO {
      */
     private List<String> orders;
 
-    public OrderClassifyGroupDTO(Long id, String key, Long startOrgId, Long endOrgId, Integer orderType, String goodsType, Long currentOrgId, List<String> orders) {
-        this.id = id;
-        this.key = key;
-        this.startOrgId = startOrgId;
-        this.endOrgId = endOrgId;
-        this.goodsType = goodsType;
-        this.orderType = orderType;
-        this.orders = orders;
-        this.currentOrgId = currentOrgId;
-        setKey(this.key);
-    }
+    /**
+     * 计划件数（C8 分类阶段批量汇总，申报口径）
+     */
+    private Integer plannedQuantity;
+
+    /**
+     * 计划总重量 kg（C8 分类阶段批量汇总，申报口径）
+     */
+    private BigDecimal plannedWeight;
+
+    /**
+     * 计划总体积 m³（C8 分类阶段批量汇总，申报口径）
+     */
+    private BigDecimal plannedVolume;
+
+    /**
+     * 引擎输入货量项（调度内部透传，不落库；transportLineId 由线路规划后补全）
+     */
+    @Builder.Default
+    private List<LoadCargoItem> cargoItems = new ArrayList<>();
 }

@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -323,7 +324,11 @@ public class TaskTransportServiceImpl extends
         // 交付成功后触发运单/订单联动
         if (result) {
             try {
-                syncStatusOnComplete(id);
+                boolean synced = syncStatusOnComplete(id);
+                if (!synced) {
+                    // D8：同步未完全成功时明确告警，避免"任务已完成但运单/订单未联动"被静默吞掉
+                    log.error("运输任务[{}]交付后状态同步未完全成功，详见同步日志，需人工核查", id);
+                }
             } catch (Exception e) {
                 log.error("运输任务[{}]交付后状态同步失败", id, e);
             }
@@ -366,9 +371,10 @@ public class TaskTransportServiceImpl extends
                     .map(TransportOrderTask::getTransportOrderId)
                     .collect(Collectors.toList());
             log.info("运输任务[{}]关联{}个运单，开始同步状态", id, transportOrderIds.size());
-
             // ① 运单状态 → 到达终端网点(4)、调度状态 → 已调度(3)
-            transportOrderIds.forEach(transportOrderId -> {
+            // D8：与下方订单侧 successCount/failCount 同口径收集失败明细，避免整段吞异常后无从核查
+            List<Long> failedTransportOrderIds = new ArrayList<>();
+            for (Long transportOrderId : transportOrderIds) {
                 TransportOrderDTO orderDTO = new TransportOrderDTO();
                 orderDTO.setStatus(TransportOrderStatus.ARRIVED_END.getCode());
                 orderDTO.setSchedulingStatus(TransportOrderSchedulingStatus.SCHEDULED.getCode());
@@ -377,9 +383,10 @@ public class TaskTransportServiceImpl extends
                     log.info("更新运单[{}]状态为: 到达终端网点({})",
                         transportOrderId, TransportOrderStatus.ARRIVED_END.getCode());
                 } catch (Exception e) {
+                    failedTransportOrderIds.add(transportOrderId);
                     log.warn("更新运单[{}]状态为到达终端网点失败（状态流转或远程调用异常）", transportOrderId, e);
                 }
-            });
+            }
 
             // ② 订单状态 → 网点出库(7)。xfwl-oms 尚未切库，OrderFeign/OrderDTO 仍是 String id 契约，
             //    故此处把 Long 订单ID转成 String 再调用；最终签收/拒收由快递员妥投确认。
@@ -413,6 +420,13 @@ public class TaskTransportServiceImpl extends
                 }
             }
             log.info("运输任务[{}]订单状态同步完成，成功:{}, 失败:{}", id, successCount, failCount);
+            // D8：任一联动失败即返回 false，由调用方落 error 告警（dev 阶段先走日志告警，
+            // 后续如需接 iot_alarm_record 人工上报通道再增强，不在此静默）
+            if (!failedTransportOrderIds.isEmpty() || failCount > 0) {
+                log.error("运输任务[{}]交付后状态同步存在失败：运单失败{}条{}，订单失败{}条，需人工核查",
+                    id, failedTransportOrderIds.size(), failedTransportOrderIds, failCount);
+                return false;
+            }
             return true;
 
         } catch (Exception e) {

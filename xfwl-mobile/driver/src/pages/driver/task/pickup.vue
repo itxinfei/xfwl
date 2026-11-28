@@ -9,6 +9,8 @@
       <text class="tip">请上传提货照片作为提货凭证</text>
     </view>
 
+    <view v-if="errorText" class="gate-error">{{ errorText }}</view>
+
     <!-- 修改点：拍照上传，禁 base64 直塞业务请求体 -->
     <view class="card upload-card">
       <u-upload
@@ -42,6 +44,7 @@
 import { ref } from 'vue'
 import ActionBar from '@/components/ActionBar.vue'
 import { cargoPickUp, cargoDetail, attachmentUpload } from '@/common/api/driver'
+import { LOAD_PLAN_STATUS, loadPlanByTask } from '@/common/api/loadPlan'
 import { onLoad } from '@dcloudio/uni-app'
 
 // 修改点：作业单 id（容错：taskTransportId 实为 DriverJobId）
@@ -51,6 +54,10 @@ const picture = ref('')
 const submitting = ref(false)
 // 任务运单号（扫码核对基准，《70》§3.2②）
 const expectOrderNo = ref('')
+// 发运门禁（C8《77》§8.7）：配载方案必须已封签；后端同样强校验，此处仅前置提示
+const sealed = ref(false)
+// 门禁查询失败的可说明文案（request 已统一 toast 具体原因，这里保留页面内提示）
+const errorText = ref('')
 
 // 扫码核对：扫到的文本与任务运单号比对提示
 function onVerifyScan() {
@@ -100,6 +107,10 @@ async function onConfirm() {
     uni.showToast({ title: '请先上传提货照片', icon: 'none' })
     return
   }
+  if (!sealed.value) {
+    uni.showToast({ title: '请先完成装车核验并封签后再发运', icon: 'none' })
+    return
+  }
   submitting.value = true
   try {
     // 修改点：不传 status，仅传 id + 提货照片
@@ -115,15 +126,30 @@ async function onConfirm() {
 
 onLoad((opt: any) => {
   id.value = opt.taskTransportId || opt.id || ''
-  // 取任务运单号作核对基准（失败不阻塞提货流程）
+  // 取任务运单号作核对基准（失败不阻塞提货流程）；同步检查配载封签门禁
   if (id.value) {
     cargoDetail(id.value)
-      .then((t: any) => {
+      .then(async (t: any) => {
         expectOrderNo.value = (t && t.tranOrderNum) || ''
+        const taskId = t && t.transportTaskId
+        if (!taskId) {
+          sealed.value = false
+          return
+        }
+        try {
+          const plan = (await loadPlanByTask(String(taskId))) || null
+          sealed.value = !!plan && plan.status === LOAD_PLAN_STATUS.SEALED
+        } catch (e) {
+          // 门禁查询失败按未封签处理，由后端最终拦截
+          sealed.value = false
+          errorText.value = '发运门禁校验失败，请稍后重试'
+        }
       })
       .catch(() => {
         // 不阻断提货流程，但必须给可见反馈，不能静默吞掉
         uni.showToast({ title: '运单号核对信息加载失败，请留意手动核对', icon: 'none' })
+        sealed.value = false
+        errorText.value = '任务信息加载失败，发运门禁可能未生效'
       })
   }
 })
@@ -154,6 +180,14 @@ onLoad((opt: any) => {
   font-size: var(--f-aux);
   color: var(--c-text-3);
   margin-top: var(--s-2);
+}
+.gate-error {
+  padding: var(--s-3);
+  background: var(--c-primary-light);
+  border-radius: var(--r-md);
+  font-size: var(--f-aux);
+  color: var(--c-danger);
+  margin-bottom: var(--s-3);
 }
 .upload-card {
   padding: var(--s-4);

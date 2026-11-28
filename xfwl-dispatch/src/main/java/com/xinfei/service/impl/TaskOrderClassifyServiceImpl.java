@@ -8,10 +8,13 @@ import com.xinfei.DTO.AreaDTO;
 import com.xinfei.common.geo.GeoClient;
 import com.xinfei.common.utils.EntCoordSyncJob;
 import com.xinfei.common.utils.Result;
+import com.xinfei.DTO.OrderCargoDto;
 import com.xinfei.DTO.OrderDTO;
+import com.xinfei.common.loadplan.model.LoadCargoItem;
 import com.xinfei.entity.OrderClassifyEntity;
 import com.xinfei.entity.OrderClassifyOrderEntity;
 import com.xinfei.enums.OrderStatus;
+import com.xinfei.feign.CargoFeign;
 import com.xinfei.feign.OrderFeign;
 import com.xinfei.feign.AreaFeign;
 import com.xinfei.feign.agency.AgencyScopeFeign;
@@ -27,9 +30,9 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -43,7 +46,7 @@ import java.util.stream.Collectors;
  * 逐单 {@code areaFeign} 查区划，单机构百单级会把数据库事务持锁时间拉到分钟级，威胁库整体可用性。</p>
  *
  * <p>改造要点：
- * 1. 将"拉订单 + 拼地址/调地图（全部远程/外网调用）"从事务中移出，仅 {@link #saveRecord} 落库保持事务；
+ * 1. 将"拉订单 + 拼地址/调地图（全部远程/外网调用）"从事务中移出，仅分类结果落库保持事务；
  * 2. {@code execute} 入口一次性扫描本批所有订单涉及的省/市/区 id，批量调用一次 {@code areaFeign}
  *    （{@code XfCompletableFuture.areaMapFuture}）拿到 {@code Map<Long, AreaDTO>} 并透传进拼地址逻辑，
  *    删除内部逐单 {@code .get()} 阻塞远程查；
@@ -67,6 +70,10 @@ public class TaskOrderClassifyServiceImpl implements ITaskOrderClassifyService {
     private IOrderClassifyOrderService orderClassifyOrderService;
     @Autowired
     private AreaFeign areaFeign;
+    @Autowired
+    private CargoFeign cargoFeign;
+    @Autowired
+    private TaskOrderClassifyRecordService taskOrderClassifyRecordService;
 
     /**
      * 百度地理编码（地址→经纬度）本地缓存：10 分钟 TTL。
@@ -131,9 +138,14 @@ public class TaskOrderClassifyServiceImpl implements ITaskOrderClassifyService {
             orderClassifyGroupDTOS.add(orderClassifyGroupDTO);
         });
 
+        // ============ 货量汇总（C8《77》§8.8-1）：批量查货物，补分组件数/重量/体积 ============
+        // 一次性批量调用 CargoFeign.list，禁止逐单 N+1；货量缺失/非法的订单保留在分组内但标记不完整，
+        // 由后续配载环节转人工，不影响其余订单调度。
+        attachCargoMeasures(orderClassifyGroupDTOS);
+
         // ============ 以下为「事务」阶段：仅落库 ============
-        // 将分类结果保存到数据库（独立事务，避免远程调用占用数据库长事务）
-        saveRecord(orderClassifyGroupDTOS,jobId,logId);
+        // 将分类结果保存到数据库（独立 Bean 持有独立事务，避免远程调用占用数据库长事务）
+        taskOrderClassifyRecordService.saveRecord(orderClassifyGroupDTOS, jobId, logId);
 
         return orderClassifyGroupDTOS;
     }
@@ -147,6 +159,125 @@ public class TaskOrderClassifyServiceImpl implements ITaskOrderClassifyService {
         // xfwl-oms 边界：currentAgencyId 为 String
         orderSearchDTO.setCurrentAgencyId(IdConvert.toStr(orgId));
         return orderSearchDTO;
+    }
+
+    /**
+     * 批量汇总分组货量（C8《77》§8.8-1）
+     *
+     * <p>一次 {@code CargoFeign.list(orderIds)} 拉取本批全部订单货物，按订单聚合件数/重量/体积，
+     * 写入分组的 plannedQuantity/plannedWeight/plannedVolume 与引擎输入 cargoItems。</p>
+     *
+     * <p>口径：优先取货物的 totalWeight/totalVolume，为空时回退 weight/volume；同一订单多条货物累加。
+     * 货量缺失或数值非法（件数/重量/体积任一非正）的订单由配载引擎记为缺货量异常并转人工。</p>
+     *
+     * @param groups 待补货量的分类分组
+     */
+    private void attachCargoMeasures(List<OrderClassifyGroupDTO> groups) {
+        if (CollectionUtils.isEmpty(groups)) {
+            return;
+        }
+        Set<String> orderIdSet = new LinkedHashSet<>();
+        for (OrderClassifyGroupDTO group : groups) {
+            if (group.getOrders() == null) {
+                continue;
+            }
+            for (String orderId : group.getOrders()) {
+                if (StringUtils.isNotBlank(orderId)) {
+                    orderIdSet.add(orderId.trim());
+                }
+            }
+        }
+        if (orderIdSet.isEmpty()) {
+            return;
+        }
+
+        List<OrderCargoDto> cargos = null;
+        try {
+            cargos = cargoFeign.list(new ArrayList<>(orderIdSet));
+        } catch (Exception e) {
+            // Feign 降级/远程不可用：不阻断调度，货量统一视为缺失转人工
+            log.warn("[C8] 批量查询订单货量失败，本批订单转人工配载: {}", e.getMessage());
+        }
+        Map<String, CargoAggregate> aggregateMap = new HashMap<>();
+        if (cargos != null) {
+            for (OrderCargoDto cargo : cargos) {
+                if (cargo == null || StringUtils.isBlank(cargo.getOrderId())) {
+                    continue;
+                }
+                CargoAggregate agg = aggregateMap.computeIfAbsent(cargo.getOrderId().trim(),
+                        k -> new CargoAggregate());
+                agg.add(cargo);
+            }
+        }
+
+        for (OrderClassifyGroupDTO group : groups) {
+            if (group.getOrders() == null || group.getOrders().isEmpty()) {
+                continue;
+            }
+            int qty = 0;
+            BigDecimal weight = BigDecimal.ZERO;
+            BigDecimal volume = BigDecimal.ZERO;
+            boolean ready = true;
+            List<LoadCargoItem> items = new ArrayList<>();
+            for (String orderId : group.getOrders()) {
+                if (StringUtils.isBlank(orderId)) {
+                    ready = false;
+                    continue;
+                }
+                String key = orderId.trim();
+                CargoAggregate agg = aggregateMap.get(key);
+                int itemQty = agg == null ? 0 : agg.quantity;
+                BigDecimal itemWeight = agg == null ? BigDecimal.ZERO : agg.weight;
+                BigDecimal itemVolume = agg == null ? BigDecimal.ZERO : agg.volume;
+                boolean itemReady = itemQty > 0 && itemWeight.signum() > 0 && itemVolume.signum() > 0;
+                if (!itemReady) {
+                    ready = false;
+                }
+                qty += itemQty;
+                weight = weight.add(itemWeight);
+                volume = volume.add(itemVolume);
+                items.add(LoadCargoItem.builder()
+                        .orderId(key)
+                        .startOrgId(group.getStartOrgId())
+                        .endOrgId(group.getEndOrgId())
+                        .currentOrgId(group.getCurrentOrgId())
+                        .quantity(itemQty)
+                        .weight(itemWeight)
+                        .volume(itemVolume)
+                        .build());
+            }
+            group.setPlannedQuantity(qty);
+            group.setPlannedWeight(weight);
+            group.setPlannedVolume(volume);
+            group.setCargoItems(items);
+            if (!ready) {
+                log.warn("[C8] 分组[key={}]存在货量缺失/非法订单，不参与自动配载，订单数={}",
+                        group.getKey(), group.getOrders().size());
+            }
+        }
+    }
+
+    /**
+     * 单订单货量聚合累加器（申报口径）
+     */
+    private static final class CargoAggregate {
+        private int quantity;
+        private BigDecimal weight = BigDecimal.ZERO;
+        private BigDecimal volume = BigDecimal.ZERO;
+
+        private void add(OrderCargoDto cargo) {
+            this.quantity += cargo.getQuantity() == null ? 0 : cargo.getQuantity();
+            BigDecimal w = cargo.getTotalWeight() != null && cargo.getTotalWeight().signum() > 0
+                    ? cargo.getTotalWeight() : cargo.getWeight();
+            BigDecimal v = cargo.getTotalVolume() != null && cargo.getTotalVolume().signum() > 0
+                    ? cargo.getTotalVolume() : cargo.getVolume();
+            if (w != null) {
+                this.weight = this.weight.add(w);
+            }
+            if (v != null) {
+                this.volume = this.volume.add(v);
+            }
+        }
     }
 
     /**
@@ -201,60 +332,6 @@ public class TaskOrderClassifyServiceImpl implements ITaskOrderClassifyService {
         } catch (NumberFormatException e) {
             return null;
         }
-    }
-
-    /**
-     * 保存订单分类结果（独立事务，仅此处持有数据库事务，不再包裹任何远程/外网调用）
-     * @param orderClassifyGroupDTOS
-     * @param jobId
-     * @param logId
-     */
-    @Transactional(rollbackFor = Exception.class)
-    private void saveRecord(List<OrderClassifyGroupDTO> orderClassifyGroupDTOS, Long jobId, Long logId) {
-        orderClassifyGroupDTOS.forEach(item -> {
-            if (item.isNew()) {
-                log.info("新订单 保存分组信息");
-                OrderClassifyEntity entity = new OrderClassifyEntity();
-                entity.setClassify(item.getKey());
-                entity.setJobId(jobId);
-                entity.setJobLogId(logId);
-                if (!entity.getClassify().equals("ERROR")) {
-                    entity.setStartOrgId(item.getStartOrgId());
-                    entity.setEndOrgId(item.getEndOrgId());
-                }
-                entity.setTotal(item.getOrders().size());
-
-                // 先保存主表，由 MyBatis-Plus 回填雪花ID，再构造关联明细
-                orderClassifyService.save(entity);
-                item.setId(entity.getId());
-
-                List<OrderClassifyOrderEntity> orderClassifyOrders = item.getOrders().stream().map((orderId) -> {
-                    OrderClassifyOrderEntity orderClassifyOrderEntity = new OrderClassifyOrderEntity();
-                    // 订单ID为 xfwl-oms String 边界，落库 BIGINT 前转换
-                    orderClassifyOrderEntity.setOrderId(IdConvert.toLong(orderId));
-                    orderClassifyOrderEntity.setClassifyId(entity.getId());
-                    return orderClassifyOrderEntity;
-                }).collect(Collectors.toList());
-
-                orderClassifyOrderService.saveBatch(orderClassifyOrders);
-            } else {
-                log.info("中转订单，查询分组信息");
-                List<String> orderIds = new ArrayList<>(item.getOrders());
-                log.info("当前分组的订单id：{}", orderIds);
-                LambdaQueryWrapper<OrderClassifyOrderEntity> wrapper = new LambdaQueryWrapper<>();
-                wrapper.in(OrderClassifyOrderEntity::getOrderId, IdConvert.toLongList(orderIds));
-                List<OrderClassifyOrderEntity> orderClassifyOrders = orderClassifyOrderService.list(wrapper);
-                // 不出意外只会查到一个订单分类id
-                Set<Long> orderClassifyIds = orderClassifyOrders.stream().map(OrderClassifyOrderEntity::getClassifyId).collect(Collectors.toSet());
-                log.info("查询订单分组id:{}", orderClassifyIds);
-                if (CollectionUtils.isEmpty(orderClassifyIds)) {
-                    log.error("中转订单异常:{}", orderIds);
-                    // 修改点：原 continue 位于 forEach 的 lambda 内（非循环），改为 return 跳过当前元素
-                    return;
-                }
-                item.setId(orderClassifyIds.iterator().next());
-            }
-        });
     }
 
     /**

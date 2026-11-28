@@ -9,6 +9,9 @@ import com.xinfei.enums.pickuptask.PickupDispatchTaskAssignedStatus;
 import com.xinfei.enums.pickuptask.PickupDispatchTaskStatus;
 import com.xinfei.mapper.TaskPickupDispatchMapper;
 import com.xinfei.service.ITaskPickupDispatchService;
+import com.xinfei.state.StateTransitionValidator;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -17,10 +20,50 @@ import java.util.List;
 /**
  * 取件、派件任务信息表 服务实现类
  */
+@Slf4j
 @Service
 public class TaskPickupDispatchServiceImpl
         extends ServiceImpl<TaskPickupDispatchMapper, TaskPickupDispatch>
         implements ITaskPickupDispatchService {
+
+    @Autowired
+    private StateTransitionValidator stateTransitionValidator;
+
+    /**
+     * 修改取派件任务（重写以接入状态流转校验，D7）
+     *
+     * <p>揽收、交件、接件、妥投、取消等所有状态变更最终都经过 {@code updateById}，
+     * 在此统一校验状态流转；仅当 status 真正发生变化时才校验，避免普通字段更新被误拦截。</p>
+     *
+     * @param taskPickupDispatch 待更新的任务（需包含 id）
+     * @return 是否更新成功；状态流转非法时返回 false 并记录错误日志
+     */
+    @Override
+    public boolean updateById(TaskPickupDispatch taskPickupDispatch) {
+        if (taskPickupDispatch == null || taskPickupDispatch.getId() == null) {
+            log.warn("取派件任务更新失败：任务ID为空");
+            return false;
+        }
+
+        // 读取当前持久化状态，用于校验流转合法性
+        TaskPickupDispatch existing = getById(taskPickupDispatch.getId());
+        if (existing == null) {
+            log.warn("取派件任务[{}]不存在，无法更新", taskPickupDispatch.getId());
+            return false;
+        }
+
+        // 仅在 status 发生变化时校验（D7：防 CANCELLED 被接件/妥投重新激活、防终态倒退）
+        Integer newStatus = taskPickupDispatch.getStatus();
+        if (newStatus != null && !newStatus.equals(existing.getStatus())) {
+            if (!stateTransitionValidator.validatePickupDispatchTaskTransition(existing.getStatus(), newStatus)) {
+                log.error("取派件任务[{}]状态流转非法：当前状态[{}]不能流转到[{}]",
+                    taskPickupDispatch.getId(), existing.getStatus(), newStatus);
+                return false;
+            }
+        }
+
+        return super.updateById(taskPickupDispatch);
+    }
 
     @Override
     public TaskPickupDispatch saveTaskPickupDispatch(TaskPickupDispatch taskPickupDispatch) {

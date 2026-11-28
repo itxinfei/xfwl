@@ -1,11 +1,13 @@
 package com.xinfei.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.xinfei.DTO.OrderDTO;
 import com.xinfei.DTO.OrderSearchDTO;
+import com.xinfei.common.exception.XfException;
 import com.xinfei.common.geo.GeoClient;
 import com.xinfei.common.utils.IdConverter;
 import com.xinfei.entity.Order;
@@ -87,7 +89,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
         // 状态维度校验（仅在 status 发生变化时校验；流转规则单源化至 OrderStatusTransitions，与 xfwl-work 同源）
         Integer newStatus = order.getStatus();
-        if (newStatus != null && !newStatus.equals(existing.getStatus())) {
+        boolean statusChanged = newStatus != null && !newStatus.equals(existing.getStatus());
+        if (statusChanged) {
             if (!OrderStatusTransitions.canTransition(existing.getStatus(), newStatus)) {
                 log.error("订单[{}]状态流转非法：当前状态[{}]不能流转到[{}]",
                     order.getId(), existing.getStatus(), newStatus);
@@ -95,7 +98,21 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
             }
         }
 
-        boolean updated = super.updateById(order);
+        boolean updated;
+        if (statusChanged) {
+            // 并发控制（D6）：条件更新 where id=? and status=旧值，仅当库中状态未被并发改动时才写入。
+            // 消除"读旧态→校验→写入"窗口内的状态倒退（如签收与取消互踩、6 倒回 5）。
+            LambdaUpdateWrapper<Order> wrapper = new LambdaUpdateWrapper<>();
+            wrapper.eq(Order::getId, order.getId())
+                    .eq(Order::getStatus, existing.getStatus());
+            updated = baseMapper.update(order, wrapper) > 0;
+            if (!updated) {
+                throw new XfException("订单[" + order.getId() + "]状态已被并发修改（期望当前状态["
+                        + existing.getStatus() + "]，目标状态[" + newStatus + "]），请刷新后重试");
+            }
+        } else {
+            updated = super.updateById(order);
+        }
 
         // 签收成功后触发结算：签收的 Feign 回写必经此处，是不依赖 MQ 配置的同步触发点，
         // 与交付事件 MQ 监听双触发；settle 为 REQUIRES_NEW 独立事务且幂等，不影响签收结果
@@ -360,6 +377,13 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         }
 
         Double distance = geoClient.drivingDistance(begin, end);
+        if (distance == null) {
+            // AK 未配置或百度服务异常：契约允许返 null，直接拆箱会 NPE 500；此处降级为空距离，
+            // 由 calculateAmount 既有的 distance==null 分支给出可解释结果（《76》D11）
+            log.warn("[订单距离计算] 驾车路线距离不可用（AK 未配置/服务异常），本次不计距离");
+            orderDTO.setDistance(null);
+            return orderDTO;
+        }
         DecimalFormat decimalFormat = new DecimalFormat("#.##");
         String distanceStr = decimalFormat.format(distance / 1000);
 

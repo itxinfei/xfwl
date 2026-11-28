@@ -1,6 +1,8 @@
 package com.xinfei.state;
 
 import com.xinfei.enums.OrderStatus;
+import com.xinfei.enums.loadplan.LoadPlanStatus;
+import com.xinfei.enums.pickuptask.PickupDispatchTaskStatus;
 import com.xinfei.enums.transportorder.TransportOrderSchedulingStatus;
 import com.xinfei.enums.transportorder.TransportOrderStatus;
 import com.xinfei.enums.transporttask.TransportTaskStatus;
@@ -158,6 +160,76 @@ public class StateTransitionValidatorTest {
             TransportTaskStatus.COMPLETED.getCode(), TransportTaskStatus.CANCELLED.getCode()));
     }
 
+    // ==================== 取派件任务状态机（G-7 / D7）====================
+
+    @Test
+    public void testPickupDispatchTaskNormalFlow() {
+        Integer pending = PickupDispatchTaskStatus.PENDING.getCode();
+        Integer processing = PickupDispatchTaskStatus.PROCESSING.getCode();
+        Integer confirm = PickupDispatchTaskStatus.CONFIRM.getCode();
+        Integer completed = PickupDispatchTaskStatus.COMPLETED.getCode();
+        Integer cancelled = PickupDispatchTaskStatus.CANCELLED.getCode();
+
+        // 待执行 → 进行中 / 待确认 / 已完成 / 已取消（揽收直进待确认、交件直进已完成等真实路径）
+        assertTrue(validator.validatePickupDispatchTaskTransition(pending, processing));
+        assertTrue(validator.validatePickupDispatchTaskTransition(pending, confirm));
+        assertTrue(validator.validatePickupDispatchTaskTransition(pending, completed));
+        assertTrue(validator.validatePickupDispatchTaskTransition(pending, cancelled));
+        // 进行中 → 待确认 / 已完成 / 已取消
+        assertTrue(validator.validatePickupDispatchTaskTransition(processing, confirm));
+        assertTrue(validator.validatePickupDispatchTaskTransition(processing, completed));
+        assertTrue(validator.validatePickupDispatchTaskTransition(processing, cancelled));
+        // 待确认 → 已完成 / 已取消（交件/妥投/取消）
+        assertTrue(validator.validatePickupDispatchTaskTransition(confirm, completed));
+        assertTrue(validator.validatePickupDispatchTaskTransition(confirm, cancelled));
+    }
+
+    @Test
+    public void testPickupDispatchTaskCancelledCannotBeReactivated() {
+        // G-7 核心场景：接件（handover）把 CANCELLED 置 CONFIRM，必须拦截
+        assertFalse(validator.validatePickupDispatchTaskTransition(
+            PickupDispatchTaskStatus.CANCELLED.getCode(), PickupDispatchTaskStatus.CONFIRM.getCode()));
+        // 已取消 → 其余任何状态一律拦截
+        assertFalse(validator.validatePickupDispatchTaskTransition(
+            PickupDispatchTaskStatus.CANCELLED.getCode(), PickupDispatchTaskStatus.PENDING.getCode()));
+        assertFalse(validator.validatePickupDispatchTaskTransition(
+            PickupDispatchTaskStatus.CANCELLED.getCode(), PickupDispatchTaskStatus.COMPLETED.getCode()));
+    }
+
+    @Test
+    public void testPickupDispatchTaskCompletedIsTerminal() {
+        // 已完成 → 任何状态均拦截（含重复妥投导致的回退）
+        assertFalse(validator.validatePickupDispatchTaskTransition(
+            PickupDispatchTaskStatus.COMPLETED.getCode(), PickupDispatchTaskStatus.PENDING.getCode()));
+        assertFalse(validator.validatePickupDispatchTaskTransition(
+            PickupDispatchTaskStatus.COMPLETED.getCode(), PickupDispatchTaskStatus.CONFIRM.getCode()));
+        assertFalse(validator.validatePickupDispatchTaskTransition(
+            PickupDispatchTaskStatus.COMPLETED.getCode(), PickupDispatchTaskStatus.CANCELLED.getCode()));
+    }
+
+    @Test
+    public void testPickupDispatchTaskIllegalJumpRejected() {
+        // 未知状态码与空状态必须拦截
+        assertFalse(validator.validatePickupDispatchTaskTransition(999999,
+            PickupDispatchTaskStatus.CONFIRM.getCode()));
+        assertFalse(validator.validatePickupDispatchTaskTransition(null,
+            PickupDispatchTaskStatus.CONFIRM.getCode()));
+    }
+
+    @Test
+    public void testGetAllowedNextPickupDispatchTaskStatuses() {
+        Set<Integer> pendingNext = validator.getAllowedNextPickupDispatchTaskStatuses(
+            PickupDispatchTaskStatus.PENDING.getCode());
+        assertNotNull(pendingNext);
+        assertEquals(4, pendingNext.size());
+        assertTrue(pendingNext.contains(PickupDispatchTaskStatus.CONFIRM.getCode()));
+
+        // 终态与未知状态返回空集合而非异常
+        assertEquals(0, validator.getAllowedNextPickupDispatchTaskStatuses(
+            PickupDispatchTaskStatus.CANCELLED.getCode()).size());
+        assertEquals(0, validator.getAllowedNextPickupDispatchTaskStatuses(999999).size());
+    }
+
     // ==================== 允许的下一个状态查询 ====================
 
     @Test
@@ -175,5 +247,59 @@ public class StateTransitionValidatorTest {
         Set<Integer> allowed = validator.getAllowedNextOrderStatuses(999999);
         assertNotNull(allowed);
         assertEquals(0, allowed.size());
+    }
+
+    // ==================== 配载方案状态机（C8《77》§6.3） ====================
+
+    @Test
+    public void testLoadPlanNormalFlow() {
+        // 待人工 → 已确认
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.DRAFT.getCode(), LoadPlanStatus.CONFIRMED.getCode()));
+        // 已确认 → 装车中 → 已封签 → 已卸车
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.CONFIRMED.getCode(), LoadPlanStatus.LOADING.getCode()));
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.LOADING.getCode(), LoadPlanStatus.SEALED.getCode()));
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.SEALED.getCode(), LoadPlanStatus.UNLOADED.getCode()));
+    }
+
+    @Test
+    public void testLoadPlanUnsealAndCancel() {
+        // 发车前解封：已封签 → 装车中
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.SEALED.getCode(), LoadPlanStatus.LOADING.getCode()));
+        // 取消：待人工/已确认/装车中 → 已取消
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.DRAFT.getCode(), LoadPlanStatus.CANCELLED.getCode()));
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.CONFIRMED.getCode(), LoadPlanStatus.CANCELLED.getCode()));
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.LOADING.getCode(), LoadPlanStatus.CANCELLED.getCode()));
+    }
+
+    @Test
+    public void testLoadPlanIllegalJumpRejected() {
+        // 待人工直接封签：跳变拦截（必须先装车）
+        assertFalse(validator.validateLoadPlanTransition(
+            LoadPlanStatus.DRAFT.getCode(), LoadPlanStatus.SEALED.getCode()));
+        // 已卸车回退装车中：终态不可流出
+        assertFalse(validator.validateLoadPlanTransition(
+            LoadPlanStatus.UNLOADED.getCode(), LoadPlanStatus.LOADING.getCode()));
+        // 已取消不可激活
+        assertFalse(validator.validateLoadPlanTransition(
+            LoadPlanStatus.CANCELLED.getCode(), LoadPlanStatus.CONFIRMED.getCode()));
+    }
+
+    @Test
+    public void testGetAllowedNextLoadPlanStatuses() {
+        Set<Integer> fromConfirmed = validator.getAllowedNextLoadPlanStatuses(LoadPlanStatus.CONFIRMED.getCode());
+        assertTrue(fromConfirmed.contains(LoadPlanStatus.LOADING.getCode()));
+        assertTrue(fromConfirmed.contains(LoadPlanStatus.CANCELLED.getCode()));
+        assertFalse(fromConfirmed.contains(LoadPlanStatus.UNLOADED.getCode()));
+
+        Set<Integer> fromTerminal = validator.getAllowedNextLoadPlanStatuses(LoadPlanStatus.UNLOADED.getCode());
+        assertEquals(0, fromTerminal.size());
     }
 }

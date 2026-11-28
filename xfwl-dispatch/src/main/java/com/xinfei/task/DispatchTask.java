@@ -2,7 +2,6 @@ package com.xinfei.task;
 import com.xinfei.DTO.OrderClassifyGroupDTO;
 import com.xinfei.DTO.OrderLineSimpleDTO;
 import com.xinfei.DTO.OrderLineTripsTruckDriverDTO;
-import com.xinfei.DTO.TaskTransportDTO;
 import com.xinfei.service.IBusinessOperationService;
 import com.xinfei.service.IScheduleJobService;
 import com.xinfei.service.ITaskOrderClassifyService;
@@ -16,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import java.util.List;
-import java.util.Map;
 /**
  * 调度任务，每个机构都有一个任务
  */
@@ -53,17 +51,14 @@ public class DispatchTask {
         List<OrderLineSimpleDTO> orderLineSimpleDTOS = routePlanningService.execute(orderClassifys, businessId, jobId, logId, params);
         log.info("[{}] 路线规划完成:{}", LOGID, orderLineSimpleDTOS);
 
-        //  创建运输任务； 关联运单
-        Map<String, TaskTransportDTO> transportTaskMap = businessOperationService.createTransportOrderTask(orderLineSimpleDTOS);
-        log.info("[{}] 运输任务创建完成:{}", LOGID, transportTaskMap);
+        // 配载调度：货量汇总 → 候选车辆（含 GPS/占用过滤）→ 规则引擎多车拆分（C8《77》§8.8）
+        List<OrderLineTripsTruckDriverDTO> assignments = truckSchedulingService.execute(
+                orderLineSimpleDTOS, businessId, jobId, logId, businessId);
+        log.info("[{}] 配载分配项:{}", LOGID, assignments);
 
-        // 车次 车辆 司机
-        List<OrderLineTripsTruckDriverDTO> orderLineTripsTruckDriverDTOS = truckSchedulingService.execute(orderLineSimpleDTOS, businessId, jobId, logId, businessId);
-        log.info("[{}] 规划车次车辆司机:{}", LOGID, orderLineTripsTruckDriverDTOS);
-
-        //  完善运输任务信息； 创建司机作业任务；
-        businessOperationService.updateTransportTask(orderLineTripsTruckDriverDTOS, transportTaskMap);
-        log.info("[{}] 安排车次车辆司机,当前机构调度结束！！！！！", LOGID);
+        // WORK confirm 落库（本地事务）+ OMS 回写 + 任务 enrichment；缺资源已在调度阶段登记异常单
+        businessOperationService.confirmLoadPlans(assignments, businessId);
+        log.info("[{}] 配载确认完成,当前机构调度结束！！！！！", LOGID);
     }
 
     /**

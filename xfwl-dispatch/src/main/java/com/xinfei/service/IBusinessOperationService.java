@@ -1,26 +1,27 @@
 package com.xinfei.service;
 
-import com.xinfei.DTO.OrderLineSimpleDTO;
 import com.xinfei.DTO.OrderLineTripsTruckDriverDTO;
-import com.xinfei.DTO.TaskTransportDTO;
 
 import java.util.List;
-import java.util.Map;
 
+/**
+ * 调度落库编排服务（C8《77》§8.8-4）
+ *
+ * <p>原「先建无资源运输任务再找车」的两段式流程已废弃：现在由配载引擎产出可行分配项后，
+ * 再调用 WORK 本地事务 confirm 一次性落库。</p>
+ *
+ * @author catpaw
+ */
 public interface IBusinessOperationService {
-    /**
-     * 创建运输任务 更新运单
-     *
-     * @param orderLineSimpleDTOS
-     * @return 运输任务id
-     */
-    Map<String, TaskTransportDTO> createTransportOrderTask(List<OrderLineSimpleDTO> orderLineSimpleDTOS);
 
     /**
-     * 更新运输任务 创建司机作业单
+     * 对配载可行分配项调用 WORK confirm 落库，并回写 OMS/运输任务。
      *
-     * @param orderLineTripsTruckDriverDTOS
-     * @param transportTaskMap
+     * <p>单条分配失败仅登记异常单转人工，不中断其余线路/分配项；
+     * OMS 回写失败时补偿取消方案并复位运单调度标记。</p>
+     *
+     * @param assignments 配载分配项（每条对应一辆车/一个任务）
+     * @param orgId       当前机构ID（异常单登记用）
      */
-    void updateTransportTask(List<OrderLineTripsTruckDriverDTO> orderLineTripsTruckDriverDTOS, Map<String, TaskTransportDTO> transportTaskMap);
+    void confirmLoadPlans(List<OrderLineTripsTruckDriverDTO> assignments, Long orgId);
 }

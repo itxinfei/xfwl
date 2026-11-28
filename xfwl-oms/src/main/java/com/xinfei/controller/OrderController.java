@@ -12,6 +12,7 @@ import com.xinfei.DTO.OrderSearchDTO;
 import com.xinfei.common.exception.XfException;
 import com.xinfei.common.context.RequestContext;
 import com.xinfei.common.utils.IdConverter;
+import com.xinfei.common.utils.PageQuery;
 import com.xinfei.common.utils.PageResponse;
 import com.xinfei.common.utils.Result;
 import com.xinfei.controller.support.CoordinateParser;
@@ -310,11 +311,15 @@ public class OrderController {
      */
     @PostMapping("/page")
     public PageResponse<OrderDTO> findByPage(@RequestBody OrderDTO orderDTO) {
+        // D-05 / 《76》D9：分页入参先归一，禁止 page=0、pageSize=100000 原样透传打穿全表
+        int[] normalized = PageQuery.normalize(orderDTO.getPage(), orderDTO.getPageSize());
+        int page = normalized[0];
+        int pageSize = normalized[1];
         Order queryOrder = orderConverter.toEntity(orderDTO);
-        IPage<Order> orderIPage = orderService.findByPage(orderDTO.getPage(), orderDTO.getPageSize(), queryOrder);
+        IPage<Order> orderIPage = orderService.findByPage(page, pageSize, queryOrder);
         List<OrderDTO> dtoList = new ArrayList<>();
         orderIPage.getRecords().forEach(order -> dtoList.add(orderConverter.toDto(order)));
-        return PageResponse.<OrderDTO>builder().items(dtoList).pagesize(orderDTO.getPageSize()).page(orderDTO.getPage()).counts(orderIPage.getTotal())
+        return PageResponse.<OrderDTO>builder().items(dtoList).pagesize(pageSize).page(page).counts(orderIPage.getTotal())
                 .pages(orderIPage.getPages()).build();
     }
 

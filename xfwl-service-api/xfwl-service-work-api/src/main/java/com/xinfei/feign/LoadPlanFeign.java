@@ -1,0 +1,85 @@
+package com.xinfei.feign;
+
+import com.xinfei.common.utils.Result;
+import com.xinfei.DTO.LoadPlanAdjustDTO;
+import com.xinfei.DTO.LoadPlanConfirmDTO;
+import com.xinfei.DTO.LoadPlanQueryDTO;
+import com.xinfei.DTO.LoadPlanScanDTO;
+import com.xinfei.DTO.LoadPlanSealDTO;
+import com.xinfei.feign.fallback.LoadPlanFeignFallback;
+import io.swagger.v3.oas.annotations.Hidden;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 配载方案内部 Feign（C8《77》§8.2），对接 xfwl-work /load-plan。
+ *
+ * <p>自动调度与 BFF 通过本接口完成"货量汇总 → 方案确认 → 扫码/封签 → 发运"链路；
+ * 关键结果一律判空：返回 null 即视为失败，调用方必须转人工或补偿，不允许静默成功。</p>
+ */
+@FeignClient(value = "xfwl-work", fallback = LoadPlanFeignFallback.class, path = "/load-plan")
+@Hidden
+public interface LoadPlanFeign {
+
+    @PostMapping("/confirm")
+    Result confirm(@RequestBody LoadPlanConfirmDTO dto);
+
+    @GetMapping("/{id}")
+    Result detail(@PathVariable("id") Long id);
+
+    /**
+     * 方案分页：WORK 控制器统一返回 {@link Result}（code/msg/data），data 内才是分页对象，
+     * 因此这里声明为 Result，由调用方解析 data；直接声明 PageResponse 会得到全空分页。
+     */
+    @PostMapping("/page")
+    Result page(@RequestBody(required = false) LoadPlanQueryDTO query,
+                @RequestParam(value = "page", required = false) Integer page,
+                @RequestParam(value = "pageSize", required = false) Integer pageSize);
+
+    @GetMapping("/task/{taskId}")
+    Result task(@PathVariable("taskId") Long taskId);
+
+    @GetMapping("/active")
+    Result active(@RequestParam(value = "truckId", required = false) Long truckId,
+                  @RequestParam(value = "driverId", required = false) Long driverId);
+
+    /** 批量在途占用车辆ID（调度候选去重用） */
+    @PostMapping("/active/trucks")
+    Result occupiedTrucks(@RequestBody List<Long> truckIds);
+
+    @PostMapping("/{id}/adjust")
+    Result adjust(@PathVariable("id") Long id, @RequestBody LoadPlanAdjustDTO dto);
+
+    @PostMapping("/{id}/scan")
+    Result scan(@PathVariable("id") Long id, @RequestBody LoadPlanScanDTO dto);
+
+    @PostMapping("/{id}/seal")
+    Result seal(@PathVariable("id") Long id, @RequestBody(required = false) LoadPlanSealDTO dto);
+
+    @PostMapping("/{id}/unseal")
+    Result unseal(@PathVariable("id") Long id,
+                  @RequestParam(value = "remark", required = false) String remark);
+
+    @PostMapping("/{id}/manual-confirm")
+    Result manualConfirm(@PathVariable("id") Long id,
+                         @RequestParam("transportOrderId") Long transportOrderId,
+                         @RequestParam(value = "exceptionCode", required = false) String exceptionCode,
+                         @RequestParam(value = "exceptionRemark", required = false) String exceptionRemark);
+
+    @PostMapping("/{id}/cancel")
+    Result cancel(@PathVariable("id") Long id,
+                  @RequestParam(value = "reason", required = false) String reason);
+
+    @PostMapping("/{id}/departure")
+    Result departure(@PathVariable("id") Long id);
+
+    @PostMapping("/{id}/arrival")
+    Result arrival(@PathVariable("id") Long id);
+}

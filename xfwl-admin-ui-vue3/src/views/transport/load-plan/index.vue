@@ -1,0 +1,509 @@
+<template>
+  <div class="page-container">
+    <el-card class="page-content" shadow="never">
+      <!-- 筛选区 -->
+      <el-form class="page-search" :model="query" inline>
+        <el-form-item label="方案号" prop="planNo">
+          <el-input v-model="query.planNo" placeholder="方案号（模糊）" clearable @keyup.enter="handleSearch" />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-select v-model="query.status" placeholder="全部状态" clearable>
+            <el-option v-for="item in STATUS_OPTIONS" :key="item.value" :value="item.value" :label="item.label" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="来源" prop="source">
+          <el-select v-model="query.source" placeholder="全部来源" clearable>
+            <el-option :value="LoadPlanSource.AUTO" label="自动调度" />
+            <el-option :value="LoadPlanSource.MANUAL" label="人工调度" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="handleSearch">查询</el-button>
+          <el-button @click="handleReset">重置</el-button>
+        </el-form-item>
+      </el-form>
+
+      <div class="page-table-wrapper">
+        <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
+          <el-table-column prop="planNo" label="方案号" min-width="160" show-overflow-tooltip />
+          <el-table-column prop="taskId" label="任务号" width="110" align="right" />
+          <el-table-column prop="transportLineName" label="线路" min-width="150" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.transportLineName || row.transportLineId || "-" }}</template>
+          </el-table-column>
+          <el-table-column prop="tripsName" label="车次" min-width="120" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.tripsName || row.tripsId || "-" }}</template>
+          </el-table-column>
+          <el-table-column label="车辆" min-width="130">
+            <template #default="{ row }">
+              <div>{{ row.licensePlate || row.truckId || "-" }}</div>
+              <div class="page-text-sub">{{ row.truckTypeName }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="driverName" label="司机" width="100">
+            <template #default="{ row }">{{ row.driverName || row.driverId || "-" }}</template>
+          </el-table-column>
+          <el-table-column label="起 → 止" min-width="170" show-overflow-tooltip>
+            <template #default="{ row }">{{ orgText(row.startOrgName, row.startOrgId) }} → {{ orgText(row.endOrgName, row.endOrgId) }}</template>
+          </el-table-column>
+          <el-table-column prop="status" label="状态" width="100" align="center">
+            <template #default="{ row }">
+              <el-tag :type="statusTagType(row.status)" effect="plain">{{ statusLabel(row.status) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="loadingStatus" label="装载状态" width="90" align="center">
+            <template #default="{ row }">
+              <el-tag v-if="row.loadingStatus" :type="loadingTagType(row.loadingStatus)" size="small">
+                {{ loadingLabel(row.loadingStatus) }}
+              </el-tag>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="计划/已装件数" width="120" align="right">
+            <template #default="{ row }">{{ row.loadedQuantity ?? 0 }} / {{ row.plannedQuantity ?? 0 }}</template>
+          </el-table-column>
+          <el-table-column label="重量 kg（已装/计划）" width="140" align="right">
+            <template #default="{ row }">{{ num(row.loadedWeight) }} / {{ num(row.plannedWeight) }}</template>
+          </el-table-column>
+          <el-table-column label="体积 m³（已装/计划）" width="140" align="right">
+            <template #default="{ row }">{{ num(row.loadedVolume) }} / {{ num(row.plannedVolume) }}</template>
+          </el-table-column>
+          <el-table-column label="载重利用率" width="110" align="right">
+            <template #default="{ row }">{{ percent(row.weightUtilization) }}</template>
+          </el-table-column>
+          <el-table-column label="容积利用率" width="110" align="right">
+            <template #default="{ row }">{{ percent(row.volumeUtilization) }}</template>
+          </el-table-column>
+          <el-table-column prop="sealNo" label="封签号" width="120" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.sealNo || "-" }}</template>
+          </el-table-column>
+          <el-table-column prop="planDepartureTime" label="计划发车" width="160">
+            <template #default="{ row }">{{ formatTime(row.planDepartureTime) }}</template>
+          </el-table-column>
+          <el-table-column label="异常" width="110" align="center">
+            <template #default="{ row }">
+              <el-tag v-if="row.failReason" type="danger" size="small">{{ row.failReason }}</el-tag>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" fixed="right" width="180" align="center">
+            <template #default="{ row }">
+              <el-button type="primary" link size="small" @click="openDetail(row as LoadPlan)">详情</el-button>
+              <el-button
+                v-if="canSeal(row as LoadPlan)"
+                v-hasPerm="['loadplan:operate']"
+                type="primary"
+                link
+                size="small"
+                @click="handleSeal(row as LoadPlan)"
+              >封签</el-button>
+              <el-button
+                v-if="row.status === LoadPlanStatus.SEALED"
+                v-hasPerm="['loadplan:operate']"
+                type="warning"
+                link
+                size="small"
+                @click="handleUnseal(row as LoadPlan)"
+              >解封</el-button>
+              <el-button
+                v-if="canCancel(row as LoadPlan)"
+                v-hasPerm="['loadplan:operate']"
+                type="danger"
+                link
+                size="small"
+                @click="handleCancel(row as LoadPlan)"
+              >取消</el-button>
+            </template>
+          </el-table-column>
+          <template #empty>
+            <el-empty description="暂无配载方案" :image-size="60" />
+          </template>
+        </el-table>
+      </div>
+
+      <div class="page-pagination">
+        <el-pagination
+          v-model:current-page="query.page"
+          v-model:page-size="query.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="total"
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="loadList"
+          @current-change="loadList"
+        />
+      </div>
+    </el-card>
+
+    <!-- 方案详情抽屉 -->
+    <el-drawer v-model="detailVisible" title="配载方案详情" size="720px">
+      <div v-loading="detailLoading" class="lp-detail">
+        <el-result v-if="detailError" icon="error" title="详情加载失败" sub-title="请检查网络后重试">
+          <template #extra>
+            <el-button type="primary" @click="reloadDetail">重新加载</el-button>
+          </template>
+        </el-result>
+        <template v-else-if="detail">
+          <div class="lp-detail__header">
+            <div>
+              <div class="lp-detail__title">{{ detail.planNo || detail.id }}</div>
+              <div class="page-text-sub">任务号 {{ detail.taskId ?? "-" }} · {{ sourceLabel(detail.source) }}</div>
+            </div>
+            <el-button v-hasPerm="['loadplan:operate']" @click="handlePrint">打印装车单</el-button>
+          </div>
+
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="状态">
+              <el-tag :type="statusTagType(detail.status)" effect="plain">{{ statusLabel(detail.status) }}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="装载状态">
+              <el-tag v-if="detail.loadingStatus" :type="loadingTagType(detail.loadingStatus)">
+                {{ loadingLabel(detail.loadingStatus) }}
+              </el-tag>
+              <span v-else>-</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="线路">
+              {{ detail.transportLineName || detail.transportLineId || "-" }}
+            </el-descriptions-item>
+            <el-descriptions-item label="车次">{{ detail.tripsName || detail.tripsId || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="车辆">
+              {{ detail.licensePlate || detail.truckId || "-" }}
+              <span class="page-text-sub">{{ detail.truckTypeName }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="司机">{{ detail.driverName || detail.driverId || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="起始机构">{{ orgText(detail.startOrgName, detail.startOrgId) }}</el-descriptions-item>
+            <el-descriptions-item label="目的机构">{{ orgText(detail.endOrgName, detail.endOrgId) }}</el-descriptions-item>
+            <el-descriptions-item label="计划发车">{{ formatTime(detail.planDepartureTime) }}</el-descriptions-item>
+            <el-descriptions-item label="封签号">{{ detail.sealNo || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="计划件数/重量/体积" :span="2">
+              {{ detail.plannedQuantity ?? 0 }} 件 ·
+              {{ num(detail.plannedWeight) }} kg ·
+              {{ num(detail.plannedVolume) }} m³
+            </el-descriptions-item>
+            <el-descriptions-item label="已装件数/重量/体积" :span="2">
+              {{ detail.loadedQuantity ?? 0 }} 件 ·
+              {{ num(detail.loadedWeight) }} kg ·
+              {{ num(detail.loadedVolume) }} m³
+            </el-descriptions-item>
+            <el-descriptions-item label="载重利用率">{{ percent(detail.weightUtilization) }}</el-descriptions-item>
+            <el-descriptions-item label="容积利用率">{{ percent(detail.volumeUtilization) }}</el-descriptions-item>
+            <el-descriptions-item v-if="detail.failReason" label="异常原因" :span="2">
+              <el-tag type="danger">{{ detail.failReason }}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item v-if="detail.cancelReason" label="取消原因" :span="2">{{ detail.cancelReason }}</el-descriptions-item>
+            <el-descriptions-item v-if="detail.remark" label="备注" :span="2">{{ detail.remark }}</el-descriptions-item>
+          </el-descriptions>
+
+          <div class="lp-detail__block">
+            <div class="lp-detail__block-title">装车清单（{{ detail.orders?.length ?? 0 }}）</div>
+            <el-table :data="sortedOrders" border size="small">
+              <el-table-column prop="loadSeq" label="装车顺序" width="90" align="center" />
+              <el-table-column prop="orderId" label="订单ID" min-width="120" show-overflow-tooltip />
+              <el-table-column prop="cargoName" label="货物" min-width="130" show-overflow-tooltip>
+                <template #default="{ row }">{{ row.cargoName || "-" }}</template>
+              </el-table-column>
+              <el-table-column label="计划" width="150" align="right">
+                <template #default="{ row }">
+                  {{ row.plannedQuantity ?? 0 }} 件 · {{ num(row.plannedWeight) }}kg · {{ num(row.plannedVolume) }}m³
+                </template>
+              </el-table-column>
+              <el-table-column label="已装" width="150" align="right">
+                <template #default="{ row }">
+                  {{ row.loadedQuantity ?? 0 }} 件 · {{ num(row.loadedWeight) }}kg · {{ num(row.loadedVolume) }}m³
+                </template>
+              </el-table-column>
+              <el-table-column label="装车状态" width="100" align="center">
+                <template #default="{ row }">
+                  <el-tag :type="loadOrderTagType(row.loadStatus)" size="small">
+                    {{ loadOrderLabel(row.loadStatus) }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="90" align="center">
+                <template #default="{ row }">
+                  <el-button
+                    v-if="row.loadStatus === LoadOrderStatus.EXCEPTION && canExempt"
+                    v-hasPerm="['loadplan:operate']"
+                    type="primary"
+                    link
+                    size="small"
+                    @click="handleExempt(row)"
+                  >人工豁免</el-button>
+                  <span v-else>-</span>
+                </template>
+              </el-table-column>
+              <template #empty>
+                <el-empty description="暂无装车清单" :image-size="48" />
+              </template>
+            </el-table>
+          </div>
+        </template>
+      </div>
+    </el-drawer>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import LoadPlanAPI, {
+  LoadPlanStatus,
+  LoadPlanSource,
+  LoadingStatus,
+  LoadOrderStatus,
+  type LoadPlan,
+  type LoadPlanQuery,
+} from "@/api/load-plan";
+
+type TagType = "primary" | "success" | "info" | "warning" | "danger";
+
+const STATUS_OPTIONS: { value: LoadPlanStatus; label: string; type: TagType }[] = [
+  { value: LoadPlanStatus.PENDING_MANUAL, label: "待人工", type: "warning" },
+  { value: LoadPlanStatus.CONFIRMED, label: "已确认", type: "primary" },
+  { value: LoadPlanStatus.LOADING, label: "装车中", type: "primary" },
+  { value: LoadPlanStatus.SEALED, label: "已封签", type: "success" },
+  { value: LoadPlanStatus.UNLOADED, label: "已卸车", type: "success" },
+  { value: LoadPlanStatus.CANCELLED, label: "已取消", type: "info" },
+];
+
+const statusLabel = (status?: number) =>
+  STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+const statusTagType = (status?: number): TagType =>
+  STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+
+const loadingLabel = (status?: number) =>
+  ({ [LoadingStatus.EMPTY]: "空载", [LoadingStatus.HALF]: "半载", [LoadingStatus.FULL]: "满载" } as Record<number, string>)[
+    status ?? -1
+  ] ?? "-";
+const loadingTagType = (status?: number): TagType =>
+  status === LoadingStatus.FULL ? "success" : status === LoadingStatus.HALF ? "warning" : "info";
+
+const loadOrderLabel = (status?: number) =>
+  ({
+    [LoadOrderStatus.WAITING]: "待装",
+    [LoadOrderStatus.LOADED]: "已装",
+    [LoadOrderStatus.EXCEPTION]: "异常",
+    [LoadOrderStatus.MANUAL_EXEMPT]: "已豁免",
+  } as Record<number, string>)[status ?? -1] ?? "-";
+const loadOrderTagType = (status?: number): TagType => {
+  if (status === LoadOrderStatus.LOADED || status === LoadOrderStatus.MANUAL_EXEMPT) return "success";
+  if (status === LoadOrderStatus.EXCEPTION) return "danger";
+  return "info";
+};
+
+const sourceLabel = (source?: number) => (source === LoadPlanSource.AUTO ? "自动调度" : source === LoadPlanSource.MANUAL ? "人工调度" : "-");
+
+/** 未封签/未卸车均可取消；已封签必须先解封（WORK 侧门禁：DRAFT/CONFIRMED/LOADING 可取消） */
+const canCancel = (row: LoadPlan) =>
+  [LoadPlanStatus.PENDING_MANUAL, LoadPlanStatus.CONFIRMED, LoadPlanStatus.LOADING].includes(
+    row.status as LoadPlanStatus
+  );
+/** 已确认/装车中可封签；封签是发运门禁 */
+const canSeal = (row: LoadPlan) =>
+  [LoadPlanStatus.CONFIRMED, LoadPlanStatus.LOADING].includes(row.status as LoadPlanStatus);
+
+const query = ref<LoadPlanQuery>({ page: 1, pageSize: 10 });
+const list = ref<LoadPlan[]>([]);
+const total = ref(0);
+const loading = ref(false);
+
+const detailVisible = ref(false);
+const detailLoading = ref(false);
+const detailError = ref(false);
+const detail = ref<LoadPlan | null>(null);
+
+const sortedOrders = computed(() =>
+  [...(detail.value?.orders ?? [])].sort((a, b) => (a.loadSeq ?? 0) - (b.loadSeq ?? 0))
+);
+/** 仅已确认/装车中方案允许人工豁免（WORK 侧强校验） */
+const canExempt = computed(() =>
+  !!detail.value &&
+  [LoadPlanStatus.CONFIRMED, LoadPlanStatus.LOADING].includes(detail.value.status as LoadPlanStatus)
+);
+
+const num = (value?: number | string | null) => {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? n.toFixed(2).replace(/\.?0+$/, "") : "0";
+};
+const percent = (value?: number | string | null) => {
+  const n = Number(value ?? 0);
+  return `${Number.isFinite(n) ? n.toFixed(1) : "0.0"}%`;
+};
+const orgText = (name?: string, id?: string) => name || id || "-";
+/** LocalDateTime 序列化形如 2026-11-27T10:00:00，展示去掉 T */
+const formatTime = (value?: string) => (value ? value.replace("T", " ").slice(0, 19) : "-");
+
+async function loadList() {
+  loading.value = true;
+  try {
+    const res = await LoadPlanAPI.page(query.value);
+    list.value = res?.items ?? [];
+    total.value = res?.counts ?? 0;
+  } catch {
+    list.value = [];
+    total.value = 0;
+  } finally {
+    loading.value = false;
+  }
+}
+
+function handleSearch() {
+  query.value.page = 1;
+  loadList();
+}
+
+function handleReset() {
+  query.value = { page: 1, pageSize: query.value.pageSize };
+  loadList();
+}
+
+async function openDetail(row: LoadPlan) {
+  detailVisible.value = true;
+  detailError.value = false;
+  detailLoading.value = true;
+  detail.value = null;
+  try {
+    detail.value = await LoadPlanAPI.detail(row.id);
+  } catch {
+    detailError.value = true;
+  } finally {
+    detailLoading.value = false;
+  }
+}
+
+function reloadDetail() {
+  if (detail.value) {
+    openDetail(detail.value);
+  }
+}
+
+/** 封签：封签号是发运门禁凭证，允许留空由 WORK 生成 */
+async function handleSeal(row: LoadPlan) {
+  try {
+    await ElMessageBox.confirm(`确认对方案 ${row.planNo || row.id} 封签？封签后方可发运。`, "封签确认", {
+      type: "warning",
+      confirmButtonText: "封签",
+      cancelButtonText: "取消",
+    });
+  } catch {
+    return;
+  }
+  const sealNo = await ElMessageBox.prompt("请输入封签号（留空由系统生成）", "封签", {
+    inputValue: "",
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+  }).catch(() => null);
+  if (!sealNo) {
+    return;
+  }
+  await LoadPlanAPI.seal(row.id, { sealNo: sealNo.value || undefined });
+  ElMessage.success("封签成功");
+  await loadList();
+  if (detail.value?.id === row.id) {
+    await openDetail(row);
+  }
+}
+
+async function handleUnseal(row: LoadPlan) {
+  try {
+    await ElMessageBox.confirm(`确认对方案 ${row.planNo || row.id} 解封？解封后可继续调整清单。`, "解封确认", {
+      type: "warning",
+      confirmButtonText: "解封",
+      cancelButtonText: "取消",
+    });
+  } catch {
+    return;
+  }
+  const remark = await ElMessageBox.prompt("请输入解封原因", "解封", {
+    inputValue: "",
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+  }).catch(() => null);
+  if (!remark) {
+    return;
+  }
+  await LoadPlanAPI.unseal(row.id, remark.value || undefined);
+  ElMessage.success("解封成功");
+  await loadList();
+  if (detail.value?.id === row.id) {
+    await openDetail(row);
+  }
+}
+
+async function handleCancel(row: LoadPlan) {
+  const reason = await ElMessageBox.prompt("请输入取消原因（将释放车辆与任务绑定）", "取消配载方案", {
+    inputPlaceholder: "取消原因",
+    confirmButtonText: "确认取消",
+    cancelButtonText: "再想想",
+    type: "warning",
+  }).catch(() => null);
+  if (!reason) {
+    return;
+  }
+  await LoadPlanAPI.cancel(row.id, reason.value || undefined);
+  ElMessage.success("方案已取消");
+  await loadList();
+}
+
+/** 异常件人工豁免：WORK 仅允许已确认/装车中方案，入参为运单ID（清单行 transportOrderId） */
+async function handleExempt(order: { transportOrderId?: string; loadStatus?: number }) {
+  if (!detail.value) {
+    return;
+  }
+  if (!order.transportOrderId) {
+    ElMessage.warning("该清单行缺少运单ID，无法人工豁免");
+    return;
+  }
+  const remark = await ElMessageBox.prompt("请输入豁免原因", "异常件人工豁免", {
+    inputPlaceholder: "豁免原因",
+    confirmButtonText: "确定豁免",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).catch(() => null);
+  if (!remark) {
+    return;
+  }
+  await LoadPlanAPI.manualConfirm(detail.value.id, {
+    transportOrderId: order.transportOrderId,
+    exceptionCode: "MANUAL_EXEMPT",
+    exceptionRemark: remark.value || undefined,
+  });
+  ElMessage.success("已人工豁免");
+  await openDetail(detail.value);
+  await loadList();
+}
+
+function handlePrint() {
+  window.print();
+}
+
+onMounted(loadList);
+</script>
+
+<style scoped lang="scss">
+/* 仅使用 DESIGN.md token；区块间距走全局变量 */
+.lp-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lp-detail__header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lp-detail__title {
+  font-size: var(--font-sub);
+  font-weight: 600;
+  color: var(--text-title);
+}
+
+.lp-detail__block-title {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-body);
+  font-weight: 600;
+  color: var(--text-title);
+}
+</style>

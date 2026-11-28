@@ -91,4 +91,36 @@ public class ScheduleExceptionOrderServiceImpl extends ServiceImpl<ScheduleExcep
         update.setHandleTime(LocalDateTime.now());
         return updateById(update);
     }
+
+    /**
+     * 按订单收敛其所有待处理异常登记（D3）
+     *
+     * <p>同一订单可能存在多条 PENDING 登记（唯一索引仅约束单条，历史数据/并发场景下可能多条），
+     * 逐条 markHandled；无待处理记录时静默返回 0。</p>
+     */
+    @Override
+    public int markHandledByOrderId(String orderId, String remark) {
+        if (StringUtils.isBlank(orderId)) {
+            return 0;
+        }
+        Long orderIdLong = IdConvert.toLong(orderId);
+        if (orderIdLong == null) {
+            log.warn("[异常调度] 订单[{}]ID非法，跳过收敛", orderId);
+            return 0;
+        }
+        LambdaQueryWrapper<ScheduleExceptionOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ScheduleExceptionOrder::getOrderId, orderIdLong)
+            .eq(ScheduleExceptionOrder::getStatus, ScheduleExceptionOrder.STATUS_PENDING);
+        List<ScheduleExceptionOrder> pendingList = list(wrapper);
+        int count = 0;
+        for (ScheduleExceptionOrder record : pendingList) {
+            if (markHandled(record.getId(), remark)) {
+                count++;
+            }
+        }
+        if (count > 0) {
+            log.info("[异常调度] 订单[{}] {} 条待处理登记已收敛为已处理：{}", orderId, count, remark);
+        }
+        return count;
+    }
 }

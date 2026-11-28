@@ -12,6 +12,7 @@ import com.xinfei.service.ISettlementOrderService;
 import com.xinfei.service.SettlementService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -138,7 +139,18 @@ public class SettlementServiceImpl implements SettlementService {
         settlement.setStatus(SettlementOrder.STATUS_PENDING);
         settlement.setCreateTime(now);
         settlement.setUpdateTime(now);
-        settlementOrderService.save(settlement);
+        try {
+            settlementOrderService.save(settlement);
+        } catch (DuplicateKeyException e) {
+            // 并发窗口：两个线程同时通过上方 check-then-insert 检查后，后到者撞 uk_order_id。
+            // 这是幂等兜底路径而非错误——回查既有单直接返回，不记 error、不外抛。
+            SettlementOrder existed = settlementOrderService.getOne(
+                    new LambdaQueryWrapper<SettlementOrder>()
+                            .eq(SettlementOrder::getOrderId, orderIdValue));
+            log.info("[结算] 订单[{}]结算单已由并发请求生成，幂等返回: settlementNo={}",
+                    orderId, existed == null ? "unknown" : existed.getSettlementNo());
+            return;
+        }
 
         log.info("[结算] 订单[{}]结算单已生成: settlementNo={}, 应收金额={}",
                 orderId, settlement.getSettlementNo(), amount);

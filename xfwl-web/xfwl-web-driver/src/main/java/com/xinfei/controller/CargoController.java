@@ -16,6 +16,7 @@ import com.xinfei.common.utils.PageResponse;
 import com.xinfei.common.utils.Result;
 import com.xinfei.util.Rx;
 import com.xinfei.enums.OrderStatus;
+import com.xinfei.enums.loadplan.LoadPlanStatus;
 import com.xinfei.enums.driverjob.DriverJobStatus;
 import com.xinfei.enums.pickuptask.PickupDispatchTaskAssignedStatus;
 import com.xinfei.enums.pickuptask.PickupDispatchTaskStatus;
@@ -90,7 +91,10 @@ public class CargoController {
 
     private final DriverExceptionReportFeign driverExceptionReportFeign;
 
-    public CargoController(PickupDispatchTaskFeign pickupDispatchTaskFeign, AgencyScopeFeign agencyScopeFeign, OrderFeign orderFeign, TransportTaskFeign transportTaskFeign, DriverJobFeign driverJobFeign, OrgFeign orgFeign, AreaFeign areaFeign, TransportOrderFeign transportOrderFeign, TransportTripsFeign transportTripsFeign, UserFeign userFeign,CourierScopeFeign courierScopeFeign, DriverExceptionReportFeign driverExceptionReportFeign) {
+    /** C8《77》配载方案 Feign：发运前校验封签并走 WORK departure 权威推进 */
+    private final LoadPlanFeign loadPlanFeign;
+
+    public CargoController(PickupDispatchTaskFeign pickupDispatchTaskFeign, AgencyScopeFeign agencyScopeFeign, OrderFeign orderFeign, TransportTaskFeign transportTaskFeign, DriverJobFeign driverJobFeign, OrgFeign orgFeign, AreaFeign areaFeign, TransportOrderFeign transportOrderFeign, TransportTripsFeign transportTripsFeign, UserFeign userFeign,CourierScopeFeign courierScopeFeign, DriverExceptionReportFeign driverExceptionReportFeign, LoadPlanFeign loadPlanFeign) {
         this.pickupDispatchTaskFeign = pickupDispatchTaskFeign;
         this.agencyScopeFeign = agencyScopeFeign;
         this.orderFeign = orderFeign;
@@ -103,6 +107,7 @@ public class CargoController {
         this.userFeign = userFeign;
         this.courierScopeFeign = courierScopeFeign;
         this.driverExceptionReportFeign = driverExceptionReportFeign;
+        this.loadPlanFeign = loadPlanFeign;
     }
 
     @SneakyThrows
@@ -469,63 +474,55 @@ public class CargoController {
             log.info("断点续提：作业单{}上次提货中途失败，允许继续提货", driverJob.getId());
         }
 
+        // C8《77》§8.7 发运门禁与权威推进：先经 WORK departure（其自带“必须已封签”门禁），
+        // 成功后再由 BFF 补写凭证并回写 OMS；任务/作业单/运单的状态推进不再由本方法重复写。
+        Result departureDeny = requireSealedAndDeparture(taskTransportId, taskTransport.getStatus());
+        if (departureDeny != null) {
+            return departureDeny;
+        }
+
         Long startOrgId = driverJob.getStartOrgId();
         // Feign 直接返回裸 DTO，远程不存在或降级时为 null
         OrgDTO org = orgFeign.get(startOrgId);
         if (org == null) {
             return Result.error(ErrorCode.ONTHEWAY, "起始机构不存在");
         }
-        // 修改司机作业单
-        DriverJobDTO driverJobUpdate = new DriverJobDTO();
-        driverJobUpdate.setStatus(DriverJobStatus.PROCESSING.getCode());
-        driverJobUpdate.setStartHandover(org.getManager());
-        //driverJobUpdate.setActualArrivalTime(LocalDateTime.now());
-        DriverJobDTO driverJobResult = driverJobFeign.updateById(driverJob.getId(), driverJobUpdate);
+
+        // 提货凭证（照片/经纬度/实际提货时间）由 BFF 补写；不含状态字段，避免与 departure 的状态推进冲突
+        TaskTransportDTO proofUpdate = new TaskTransportDTO();
+        proofUpdate.setId(taskTransportId);
+        proofUpdate.setCargoPicture(taskTransportDTO.getCargoPicture());
+        proofUpdate.setPickupPicture(taskTransportDTO.getPickupPicture());
+        proofUpdate.setPickupLatitude(taskTransportDTO.getPickupLatitude());
+        proofUpdate.setPickupLongitude(taskTransportDTO.getPickupLongitude());
+        proofUpdate.setActualPickUpTime(LocalDateTime.now());
+        TaskTransportDTO proofResult = transportTaskFeign.updateById(taskTransportId, proofUpdate);
+        if (proofResult == null) {
+            log.error("提货失败：提货凭证写入未生效 taskTransportId={}", taskTransportId);
+            throw new XfException("提货凭证写入失败", 500);
+        }
+
+        // 司机作业单：departure 已将状态推到 PROCESSING，这里只补交接人（不设状态，避免覆盖）
+        DriverJobDTO driverJobProof = new DriverJobDTO();
+        driverJobProof.setId(driverJob.getId());
+        driverJobProof.setStartHandover(org.getManager());
+        DriverJobDTO driverJobResult = driverJobFeign.updateById(driverJob.getId(), driverJobProof);
         if (driverJobResult == null) {
-            // Feign 走了降级返回 null，远程写未生效，抛异常回滚全局事务，避免留下半提货物状态
-            log.error("提货失败：司机作业单更新未生效 driverJobId={}", driverJob.getId());
-            throw new XfException("司机作业单更新失败", 500);
+            log.error("提货失败：司机作业单交接人写入未生效 driverJobId={}", driverJob.getId());
+            throw new XfException("司机作业单交接人写入失败", 500);
         }
-        // 修改运输任务表
-        TaskTransportDTO taskTransportUpdate = new TaskTransportDTO();
-        taskTransportUpdate.setIds(taskTransport.getIds());
-        taskTransportUpdate.setTransportOrderIds(taskTransport.getTransportOrderIds());
-        taskTransportUpdate.setStatus(TransportTaskStatus.PROCESSING.getCode());
-        taskTransportUpdate.setCargoPicture(taskTransportDTO.getCargoPicture());
-        taskTransportUpdate.setPickupPicture(taskTransportDTO.getPickupPicture());
-        taskTransportUpdate.setPickupLatitude(taskTransportDTO.getPickupLatitude());
-        taskTransportUpdate.setPickupLongitude(taskTransportDTO.getPickupLongitude());
-        taskTransportUpdate.setActualPickUpTime(LocalDateTime.now());
-        taskTransportUpdate.setActualDepartureTime(taskTransportUpdate.getActualPickUpTime());
-
-        TaskTransportDTO transportTaskResult = transportTaskFeign.updateById(taskTransportId, taskTransportUpdate);
-        if (transportTaskResult == null) {
-            log.error("提货失败：运输任务更新未生效 taskTransportId={}", taskTransportId);
-            throw new XfException("运输任务更新失败", 500);
-        }
-
 
         List<Long> transportOrderIds = taskTransport.getTransportOrderIds();
 
-        // 修改运单
-        for (Long transportOrderId : transportOrderIds) {
-            TransportOrderDTO transportOrderDTO = new TransportOrderDTO();
-            transportOrderDTO.setStatus(TransportOrderStatus.LOADED.getCode());
-            TransportOrderDTO updateResult = transportOrderFeign.updateById(transportOrderId, transportOrderDTO);
-            if (updateResult == null) {
-                log.error("提货失败：运单状态更新未生效 transportOrderId={}", transportOrderId);
-                throw new XfException("运单状态更新失败", 500);
-            }
-            log.info("修改运单状态: {} {}", transportOrderId, transportOrderDTO);
-        }
-
-        // 修改订单
+        // 修改订单（OMS 侧由 BFF 回写：WORK departure 不推 OMS）
         for (Long transportOrderId : transportOrderIds) {
             // 获取订单id
             TransportOrderDTO transportOrder = transportOrderFeign.findById(transportOrderId);
             if (transportOrder == null || transportOrder.getOrderId() == null) {
-                log.warn("运单不存在或无关联订单: transportOrderId={}", transportOrderId);
-                continue;
+                // D8：与交付（finish）口径一致，不允许静默跳过——否则运单已 LOADED、订单停 网点入库(5) 脱钩，
+                // 且任务/作业单已推进，司机端却收到成功。抛错让 App 明确失败并可重试。
+                log.error("提货失败：运单不存在或无关联订单: transportOrderId={}", transportOrderId);
+                throw new XfException("运单不存在或无关联订单", 500);
             }
             String orderId = String.valueOf(transportOrder.getOrderId());
             // 修改订单状态
@@ -541,6 +538,41 @@ public class CargoController {
             log.info("修改订单状态和当前机构: {} {}", orderId, orderDTO);
         }
         return Result.ok();
+    }
+
+    /**
+     * C8《77》§8.7 发运门禁与权威推进。
+     *
+     * <p>无配载方案（任务未走配载闭环）或未 SEALED 一律阻断；任务已处于在途（上次 departure
+     * 成功后的断点重试）幂等放行；否则调用 WORK {@code departure}，由 WORK 本地事务推进
+     * 任务/作业单/运单状态并写实际发车时间，BFF 不再重复写这些状态。</p>
+     */
+    private Result requireSealedAndDeparture(Long taskTransportId, Integer taskStatus) {
+        Result taskResult = loadPlanFeign.task(taskTransportId);
+        Object data = taskResult == null ? null : taskResult.get("data");
+        if (!(data instanceof Map)) {
+            return Result.error(400, "未找到配载方案，请先完成配载封签后再发运");
+        }
+        Object statusValue = ((Map<?, ?>) data).get("status");
+        Object planIdValue = ((Map<?, ?>) data).get("id");
+        if (!(planIdValue instanceof Number) || !(statusValue instanceof Number)) {
+            return Result.error(400, "配载方案数据异常，请刷新后重试");
+        }
+        if (((Number) statusValue).intValue() != LoadPlanStatus.SEALED.getCode()) {
+            return Result.error(400, "请先完成装车核验并封签");
+        }
+        if (TransportTaskStatus.PROCESSING.getCode().equals(taskStatus)) {
+            log.info("运输任务{}已在途，跳过重复发运", taskTransportId);
+            return null;
+        }
+        Result departureResult = loadPlanFeign.departure(((Number) planIdValue).longValue());
+        if (departureResult == null || !Integer.valueOf(0).equals(departureResult.get("code"))) {
+            log.warn("[C8] 发运失败: taskId={}, msg={}", taskTransportId,
+                    departureResult == null ? "xfwl-work 无响应" : departureResult.get("msg"));
+            return Result.error(400, departureResult == null ? "xfwl-work 不可用，发运失败"
+                    : String.valueOf(departureResult.get("msg")));
+        }
+        return null;
     }
 
     @Operation(summary = "交付")

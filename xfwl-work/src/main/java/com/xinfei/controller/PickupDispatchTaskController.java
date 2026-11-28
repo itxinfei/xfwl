@@ -66,7 +66,11 @@ public class PickupDispatchTaskController {
         if (dispatch.getCourierId() != null) {
             dispatch.setAssignedStatus(PickupDispatchTaskAssignedStatus.DISTRIBUTED.getCode());
         }
-        taskPickupDispatchService.updateById(dispatch);
+        // D7：状态流转非法时 ServiceImpl 返回 false，此处转异常快速失败（避免静默落库造成状态倒退）
+        boolean updated = taskPickupDispatchService.updateById(dispatch);
+        if (!updated) {
+            throw new XfException("取派件任务状态流转非法: " + id);
+        }
         return dto;
     }
 

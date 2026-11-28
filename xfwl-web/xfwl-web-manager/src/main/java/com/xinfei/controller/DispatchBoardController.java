@@ -1,20 +1,23 @@
 package com.xinfei.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.xinfei.DTO.LoadPlanConfirmDTO;
+import com.xinfei.DTO.OrderCargoDto;
 import com.xinfei.DTO.OrderDTO;
 import com.xinfei.DTO.OrderSearchDTO;
 import com.xinfei.DTO.OrgDTO;
-import com.xinfei.DTO.TaskTransportDTO;
-import com.xinfei.DTO.TransportOrderDTO;
 import com.xinfei.DTO.transportline.TransportLineDto;
+import com.xinfei.DTO.truck.TruckDto;
+import com.xinfei.DTO.truck.TruckTypeDto;
 import com.xinfei.common.utils.Result;
 import com.xinfei.enums.OrderStatus;
+import com.xinfei.enums.loadplan.LoadPlanSource;
+import com.xinfei.feign.LoadPlanFeign;
 import com.xinfei.feign.OrderFeign;
 import com.xinfei.feign.OrgFeign;
-import com.xinfei.feign.TransportOrderFeign;
-import com.xinfei.feign.TransportTaskFeign;
 import com.xinfei.feign.transportline.TransportLineFeign;
 import com.xinfei.feign.truck.TruckFeign;
+import com.xinfei.feign.truck.TruckTypeFeign;
 import com.xinfei.util.Rx;
 import com.xinfei.vo.dispatch.DispatchAssignForm;
 import com.xinfei.vo.dispatch.DispatchBoardVO;
@@ -31,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -50,7 +54,7 @@ import java.util.stream.Stream;
  * <ol>
  *   <li>{@code POST /dispatch/board/page} 待调度订单 + 可用线路聚合（地图静态要素）</li>
  *   <li>{@code GET  /dispatch/line/{fromId}/{toId}} 线路方案（派单前预览路径）</li>
- *   <li>{@code POST /dispatch/assign} 一键派单（建运输单 → 建运输任务）</li>
+ *   <li>{@code POST /dispatch/assign} 一键派单（走配载确认链路，容量强校验在 WORK 侧）</li>
  * </ol>
  *
  * <p>车辆实时位置不在本聚合内：前端直连 {@code GET /api/netty-service/trace/latestAll}（xfwl-netty 公开端点），
@@ -66,9 +70,9 @@ public class DispatchBoardController {
     private final OrderFeign orderFeign;
     private final OrgFeign orgFeign;
     private final TransportLineFeign transportLineFeign;
-    private final TransportOrderFeign transportOrderFeign;
-    private final TransportTaskFeign transportTaskFeign;
     private final TruckFeign truckFeign;
+    private final TruckTypeFeign truckTypeFeign;
+    private final LoadPlanFeign loadPlanFeign;
 
     /** 线路一次性拉取上限：TransportLineFeign 无起止机构过滤参数，内存过滤前先限流防超大结果集 */
     private static final int LINE_QUERY_LIMIT = 2000;
@@ -104,7 +108,11 @@ public class DispatchBoardController {
                 .collect(Collectors.toList());
     }
 
-    @Operation(summary = "一键派单（建运输单 + 建运输任务）")
+    /**
+     * 一键派单：改造后统一走配载确认链路（WORK confirm 本地事务建运单/任务/关联/方案/清单），
+     * 不再保留绕过容量校验的旧建单路径。
+     */
+    @Operation(summary = "一键派单（走配载确认，容量强校验在 WORK 侧）")
     @PostMapping("/assign")
     @SaCheckPermission("dispatch:board:assign")
     public Object assign(@RequestBody DispatchAssignForm form) {
@@ -115,7 +123,8 @@ public class DispatchBoardController {
             return Result.error(400, "请选择承运车辆");
         }
         // 车辆存在性校验：避免前端传入已删除车辆导致建出无主运输任务
-        if (truckFeign.fineById(form.getTruckId()) == null) {
+        TruckDto truck = truckFeign.fineById(form.getTruckId());
+        if (truck == null) {
             return Result.error(400, "承运车辆不存在或已停用");
         }
 
@@ -124,60 +133,104 @@ public class DispatchBoardController {
             return Result.error(404, "订单不存在或已变更状态");
         }
 
-        // 起始机构 = 订单当前入库网点；目的机构取该网点第一条可用线路的终点
+        // 起始机构 = 订单当前入库网点；目的机构取该网点第一条启用线路的终点
         String startOrgId = orders.get(0).getCurrentAgencyId();
-        List<DispatchBoardVO.Line> candidates = loadLines().stream()
+        DispatchBoardVO.Line matched = loadLines().stream()
                 .filter(line -> Objects.equals(line.getStartOrgId(), startOrgId))
-                .collect(Collectors.toList());
-        if (candidates.isEmpty()) {
+                .findFirst().orElse(null);
+        if (matched == null) {
             return Result.error(400, "起始网点没有可用线路，请先在「运输线路」维护");
         }
-        String endOrgId = candidates.get(0).getEndOrgId();
 
-        // 1) 建运输单（work_transport_order 是运单与运输任务的关联载体，每单一张）
-        List<Long> transportOrderIds = new ArrayList<>();
+        TruckTypeDto truckType = StringUtils.isBlank(truck.getTruckTypeId())
+                ? null : truckTypeFeign.fineById(truck.getTruckTypeId());
+        BigDecimal allowableLoad = truck.getAllowableLoad() != null && truck.getAllowableLoad().signum() > 0
+                ? truck.getAllowableLoad() : (truckType == null ? null : truckType.getAllowableLoad());
+        BigDecimal allowableVolume = truck.getAllowableVolume() != null && truck.getAllowableVolume().signum() > 0
+                ? truck.getAllowableVolume() : (truckType == null ? null : truckType.getAllowableVolume());
+
+        LoadPlanConfirmDTO dto = new LoadPlanConfirmDTO();
+        dto.setTransportLineId(toLong(matched.getId()));
+        dto.setTripsId(toLong(form.getTripsId()));
+        dto.setTruckId(toLong(form.getTruckId()));
+        dto.setStartOrgId(toLong(startOrgId));
+        dto.setEndOrgId(toLong(matched.getEndOrgId()));
+        dto.setSource(LoadPlanSource.MANUAL.getCode());
+        dto.setAllowableLoad(allowableLoad);
+        dto.setAllowableVolume(allowableVolume);
+        dto.setMeasureLong(truckType == null ? null : truckType.getMeasureLong());
+        dto.setMeasureWidth(truckType == null ? null : truckType.getMeasureWidth());
+        dto.setMeasureHigh(truckType == null ? null : truckType.getMeasureHigh());
+        dto.setRemark("调度看板一键派单");
+
+        int seq = 1;
+        List<LoadPlanConfirmDTO.Item> items = new ArrayList<>();
         for (OrderDTO order : orders) {
-            Long orderId = toLong(order.getId());
-            if (orderId == null) {
+            if (order == null || StringUtils.isBlank(order.getId())) {
                 continue;
             }
-            TransportOrderDTO dto = new TransportOrderDTO();
-            dto.setOrderId(orderId);
-            TransportOrderDTO created = transportOrderFeign.save(dto);
-            if (created != null && created.getId() != null) {
-                transportOrderIds.add(created.getId());
+            OrderCargoDto cargo = order.getOrderCargoDto();
+            Integer quantity = cargo == null || cargo.getQuantity() == null ? 0 : cargo.getQuantity();
+            BigDecimal weight = cargo == null ? BigDecimal.ZERO
+                    : firstPositive(cargo.getTotalWeight(), cargo.getWeight());
+            BigDecimal volume = cargo == null ? BigDecimal.ZERO
+                    : firstPositive(cargo.getTotalVolume(), cargo.getVolume());
+            // 前端可以点按钮，但后端必须拦：货量不齐不允许建单，避免带残缺清单的方案进 WORK
+            if (quantity <= 0 || weight.signum() <= 0 || volume.signum() <= 0) {
+                return Result.error(400, "订单[" + order.getId() + "]件数/重量/体积缺失，请先补录货量");
             }
+            LoadPlanConfirmDTO.Item item = new LoadPlanConfirmDTO.Item();
+            item.setOrderId(toLong(order.getId()));
+            item.setQuantity(quantity);
+            item.setWeight(weight);
+            item.setVolume(volume);
+            item.setLoadSeq(seq++);
+            items.add(item);
         }
-        if (transportOrderIds.isEmpty()) {
-            return Result.error(500, "运输单创建失败");
+        if (items.isEmpty()) {
+            return Result.error(400, "没有可派单的订单");
         }
+        dto.setOrders(items);
 
-        // 2) 建运输任务并关联运单（xfwl-work saveWithRelations 会置待执行/待分配状态）
-        TaskTransportDTO taskDTO = new TaskTransportDTO();
-        taskDTO.setStartOrgId(toLong(startOrgId));
-        taskDTO.setEndOrgId(toLong(endOrgId));
-        taskDTO.setTruckId(toLong(form.getTruckId()));
-        Long tripsId = toLong(form.getTripsId());
-        if (tripsId != null) {
-            taskDTO.setTripsId(tripsId);
-        }
-        taskDTO.setTransportOrderIds(transportOrderIds);
-        TaskTransportDTO task = transportTaskFeign.save(taskDTO);
-        // fallback 熔断时 save 返回 null：此时已建的运单成孤儿，必须抛异常让事务回滚，
-        // 不能返回成功让前端误以为派单完成
-        if (task == null || task.getId() == null) {
-            throw new IllegalStateException("运输任务创建失败（xfwl-work 不可用），派单已回滚");
+        Result result = loadPlanFeign.confirm(dto);
+        if (result == null || !Integer.valueOf(0).equals(result.get("code"))) {
+            log.warn("[DSP] 一键派单失败: truck={}, orders={}, msg={}", form.getTruckId(), items.size(),
+                    result == null ? "xfwl-work 无响应" : result.get("msg"));
+            return result == null ? Result.error("xfwl-work 不可用，派单失败") : result;
         }
 
         // 返回「不含 code 的裸 Map」由 GlobalResponseAdvice 包成 {code,msg,data}：
         // Result 继承 HashMap 且 ok(map) 是扁平 putAll，自带 code 会被 Advice 原样放行，
         // 前端 request.ts 取 body.data 得到 undefined（曾导致提示「生成 0 张运输单」）
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("transportOrderCount", transportOrderIds.size());
-        data.put("taskId", task.getId());
+        data.put("planId", extractLong(result, "id"));
+        data.put("taskId", extractLong(result, "taskId"));
+        data.put("orderCount", items.size());
         data.put("startOrgId", startOrgId);
-        data.put("endOrgId", endOrgId);
+        data.put("endOrgId", matched.getEndOrgId());
         return data;
+    }
+
+    private BigDecimal firstPositive(BigDecimal... values) {
+        if (values == null) {
+            return null;
+        }
+        for (BigDecimal value : values) {
+            if (value != null && value.signum() > 0) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    /** 从 WORK Result 的嵌套 data map 中取 Long 字段（Feign 反序列化后为 LinkedHashMap） */
+    private Long extractLong(Result result, String key) {
+        Object data = result == null ? null : result.get("data");
+        if (!(data instanceof Map)) {
+            return null;
+        }
+        Object value = ((Map<?, ?>) data).get(key);
+        return value instanceof Number ? ((Number) value).longValue() : null;
     }
 
     /** 待调度订单（网点入库状态）：经所属网点坐标上地图 */

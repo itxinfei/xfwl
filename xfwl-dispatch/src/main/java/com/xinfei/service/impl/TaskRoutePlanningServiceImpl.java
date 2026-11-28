@@ -6,7 +6,9 @@ import com.xinfei.DTO.transportline.TransportLineDto;
 import com.xinfei.entity.CacheLineDetailEntity;
 import com.xinfei.entity.CacheLineEntity;
 import com.xinfei.entity.CacheLineUseEntity;
+import com.xinfei.enums.OrderStatus;
 import com.xinfei.enums.ScheduleParams;
+import com.xinfei.feign.OrderFeign;
 import com.xinfei.feign.transportline.TransportLineFeign;
 import com.xinfei.service.ICacheLineDetailService;
 import com.xinfei.service.ICacheLineService;
@@ -50,6 +52,8 @@ public class TaskRoutePlanningServiceImpl implements ITaskRoutePlanningService {
     private ICacheLineUseService cacheLineUseService;
     @Autowired
     private IScheduleExceptionOrderService scheduleExceptionOrderService;
+    @Autowired
+    private OrderFeign orderFeign;
 
     /**
      * 起始线路缓存：key=起点机构id，value=该起点发出的所有线路。
@@ -85,6 +89,14 @@ public class TaskRoutePlanningServiceImpl implements ITaskRoutePlanningService {
             log.info("异常订单{}条", errorOrderIds.size());
             for (String errorOrderId : errorOrderIds) {
                 try {
+                    // D3：登记前先判订单是否已离开待调度池（已推进/已取消），
+                    // 已离开说明异常已消除（人工补全机构后已被正常调度），把历史 PENDING 登记
+                    // 收敛为已处理，避免重试任务每 10 分钟反复捞起该机构。
+                    if (isOrderAlreadyLeftPendingPool(errorOrderId)) {
+                        scheduleExceptionOrderService.markHandledByOrderId(
+                            errorOrderId, "订单已离开待调度池，异常自动消除");
+                        continue;
+                    }
                     scheduleExceptionOrderService.registerExceptionOrder(
                         errorOrderId, orgId, "起始/目的机构信息缺失，无法完成线路规划");
                 } catch (Exception e) {
@@ -136,6 +148,24 @@ public class TaskRoutePlanningServiceImpl implements ITaskRoutePlanningService {
         List<OrderLineSimpleDTO> orderLineSimpleDTOS = buildOrderLineSimpleDTOS(orderLineDTOS);
 
         return orderLineSimpleDTOS;
+    }
+
+    /**
+     * 判断订单是否已离开待调度池（D3）
+     *
+     * <p>ERROR 分组只可能来自待调度池（网点入库(4)）的订单；若订单当前已不是 4
+     * （推进到后续状态或被取消），说明它已被处理，无需再作为异常单重试。
+     * 查询失败或订单缺失时保守返回 false（不误收敛真实异常）。</p>
+     *
+     * @param orderId 订单ID（xfwl-oms String 边界）
+     * @return 已离开待调度池返回 true
+     */
+    private boolean isOrderAlreadyLeftPendingPool(String orderId) {
+        OrderDTO orderDto = orderFeign.findById(orderId);
+        if (orderDto == null || orderDto.getStatus() == null) {
+            return false;
+        }
+        return !OrderStatus.OUTLETS_WAREHOUSE.getCode().equals(orderDto.getStatus());
     }
 
     /**

@@ -212,3 +212,12 @@ docs/install-mcp.ps1
 
 # filter-branch 残留目录（不入库）
 .git-rewrite/
+
+# ===== 2026-11-28 AI 工具私域与临时产物（不进任何 remote）=====
+# Cursor / Trae 本地配置目录
+.cursor/
+.trae/
+# 一次性临时导出（Nacos 探测等）
+.tmp_*.json
+# 带时间戳的本地备份（如 AGENTS.md.bak-20261127-093046）
+*.bak-*

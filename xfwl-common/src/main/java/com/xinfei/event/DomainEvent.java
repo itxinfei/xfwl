@@ -50,6 +50,16 @@ public abstract class DomainEvent implements Serializable {
      */
     private String eventVersion = "1.0";
 
+    /**
+     * 发布方租户ID（多租户）。
+     *
+     * <p>MQ 消费线程没有 HTTP 请求头，下游按 tenant_id=0 过滤会查不到数据
+     * （如签收结算监听收不到租户 → 应收结算单静默不生成）。发布时由
+     * {@code EventPublisher} 从请求头/系统态上下文自动补齐；消费端入口据此
+     * 建立 {@code TenantContextHolder}，缺失时再走机构反查兜底。</p>
+     */
+    private Long tenantId;
+
     public DomainEvent(String eventType) {
         this.eventId = java.util.UUID.randomUUID().toString();
         this.eventType = eventType;

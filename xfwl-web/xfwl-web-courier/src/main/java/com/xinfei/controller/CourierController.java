@@ -550,6 +550,10 @@ public class CourierController {
         if (PickupDispatchTaskStatus.COMPLETED.getCode().equals(pickupDispatchTaskDto.getStatus())) {
             return Result.error(400, "任务已妥投，请勿重复操作");
         }
+        // D7：已取消任务不允许再妥投（终态不可激活），明确拒绝而非依赖下游校验静默失败
+        if (PickupDispatchTaskStatus.CANCELLED.getCode().equals(pickupDispatchTaskDto.getStatus())) {
+            return Result.error(400, "任务已取消，无法妥投");
+        }
         // ===== 校验通过，开始三连写：运单 → 订单 → 派件任务 =====
         TransportOrderDTO transportOrderDtoUpdate = new TransportOrderDTO();
         transportOrderDtoUpdate.setStatus(state ? TransportOrderStatus.RECEIVED.getCode() : TransportOrderStatus.REJECTED.getCode());

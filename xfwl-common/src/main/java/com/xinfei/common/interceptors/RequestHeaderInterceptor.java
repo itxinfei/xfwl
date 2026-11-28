@@ -1,6 +1,7 @@
 package com.xinfei.common.interceptors;
 
 import com.xinfei.common.context.AsyncRequestHeaders;
+import com.xinfei.common.context.TenantContextHolder;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
 import org.apache.commons.lang3.StringUtils;
@@ -19,8 +20,9 @@ import jakarta.servlet.http.HttpServletRequest;
  * 导致查询恒空）。
  *
  * <p>取值顺序：① 当前 HTTP 请求头（请求线程内的 Feign 调用）；② {@link AsyncRequestHeaders}
- * 抓取的快照（{@code CompletableFuture} 等异步线程内的 Feign 富化调用，该线程没有请求上下文）。
- * 两处都缺失时不写头，下游按系统态/租户 0 处理。
+ * 抓取的快照（{@code CompletableFuture} 等异步线程内的 Feign 富化调用，该线程没有请求上下文）；
+ * ③ {@link TenantContextHolder} 系统态上下文（MQ 消费/定时任务线程，监听器入口已 setTenantId）。
+ * 三处都缺失时不写头，下游按系统态/租户 0 处理。
  */
 @Component
 public class RequestHeaderInterceptor implements RequestInterceptor {
@@ -41,7 +43,8 @@ public class RequestHeaderInterceptor implements RequestInterceptor {
     }
 
     /**
-     * 解析要透传的头：请求线程优先取当前请求；异步线程回退取 AsyncRequestHeaders 快照。
+     * 解析要透传的头：请求线程优先取当前请求；异步线程回退取 AsyncRequestHeaders 快照；
+     * MQ/定时任务线程再回退取 TenantContextHolder（仅租户头有意义，用户头无系统态来源）。
      */
     private String resolveHeader(String name) {
         ServletRequestAttributes attributes =
@@ -54,6 +57,17 @@ public class RequestHeaderInterceptor implements RequestInterceptor {
             }
         }
         // 异步富化线程：RequestContextHolder 为空，回退到提交线程抓的头快照
-        return AsyncRequestHeaders.get(name);
+        String snapshotValue = AsyncRequestHeaders.get(name);
+        if (StringUtils.isNotBlank(snapshotValue)) {
+            return snapshotValue;
+        }
+        // MQ 消费/定时任务线程：租户头可取系统态上下文（监听器入口 setTenantId）
+        if (AsyncRequestHeaders.TENANT_ID.equals(name)) {
+            Long tenantId = TenantContextHolder.getTenantId();
+            if (tenantId != null) {
+                return String.valueOf(tenantId);
+            }
+        }
+        return null;
     }
 }

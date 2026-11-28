@@ -4,6 +4,9 @@ import "element-plus/es/components/message/style/css";
 import App from "./App.vue";
 
 import "element-plus/theme-chalk/dark/css-vars.css";
+// 设计 Token（颜色/间距/圆角/字号唯一口径）+ Element Plus 主题接线，须在组件库变量之后加载
+import "@/tokens.css";
+import "@/theme/lib-bridge.css";
 // 全量 Element Plus 样式：一次性 SCSS 编译引入（替代 unplugin 逐组件 importStyle:"sass"，消除 dev 卡死）
 import "@/styles/element-plus/index.scss";
 import "@/styles/index.scss";

@@ -91,12 +91,14 @@ export interface DispatchAssignParams {
   tripsId?: string;
 }
 
-/** 派单结果 */
+/** 派单结果（走配载确认链路：WORK confirm 返回方案 id 与任务 id） */
 export interface DispatchAssignResult {
-  /** 创建的运输单数 */
-  transportOrderCount: number;
+  /** 配载方案 id */
+  planId?: string;
   /** 新建的运输任务 id */
   taskId?: string;
+  /** 本次装载订单数 */
+  orderCount: number;
   startOrgId?: string;
   endOrgId?: string;
 }

@@ -2,11 +2,14 @@ package com.xinfei.mq;
 
 import tools.jackson.databind.ObjectMapper;
 import com.xinfei.event.DomainEvent;
+import com.xinfei.common.context.TenantContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.concurrent.TimeUnit;
 
@@ -53,13 +56,24 @@ public class EventPublisher {
      */
     public <T extends DomainEvent> void publish(T event) {
         String eventId = event.getEventId();
+        // 多租户补齐：MQ 消费线程没有请求上下文，事件必须自带租户，
+        // 否则下游按 tenant_id=0 过滤恒空（结算/短信静默丢失）。
+        if (event.getTenantId() == null) {
+            Long tenantId = resolvePublishTenantId();
+            if (tenantId != null) {
+                event.setTenantId(tenantId);
+            } else {
+                log.warn("[事件发布] 事件未携带租户且当前线程无租户上下文，消费端将回落租户0: type={}, eventId={}",
+                        event.getEventType(), eventId);
+            }
+        }
         for (int attempt = 1; attempt <= MAX_RETRY_COUNT; attempt++) {
             try {
                 String routingKey = event.getEventType();
                 String message = objectMapper.writeValueAsString(event);
 
-                log.info("[事件发布] 发布事件: type={}, eventId={}, routingKey={}, attempt={}/{}",
-                    event.getEventType(), eventId, routingKey, attempt, MAX_RETRY_COUNT);
+                log.info("[事件发布] 发布事件: type={}, eventId={}, tenantId={}, routingKey={}, attempt={}/{}",
+                        event.getEventType(), eventId, event.getTenantId(), routingKey, attempt, MAX_RETRY_COUNT);
 
                 rabbitTemplate.convertAndSend(EXCHANGE_DOMAIN_EVENT, routingKey, message);
 
@@ -80,6 +94,27 @@ public class EventPublisher {
             }
         }
         log.error("[事件发布] 事件发布最终失败（已重试{}次）: eventId={}", MAX_RETRY_COUNT, eventId);
+    }
+
+    /**
+     * 解析发布线程的租户ID：① 当前 HTTP 请求头 tenantId（网关登录后注入）；
+     * ② 系统态线程上下文 {@link TenantContextHolder}（定时任务等）。
+     * 两者都缺失返回 null，由消费端按自身兜底策略处理。
+     */
+    private Long resolvePublishTenantId() {
+        ServletRequestAttributes attributes =
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes != null) {
+            String header = attributes.getRequest().getHeader("tenantId");
+            if (header != null && !header.trim().isEmpty()) {
+                try {
+                    return Long.parseLong(header.trim());
+                } catch (NumberFormatException ignored) {
+                    // 非法头值落到下一级
+                }
+            }
+        }
+        return TenantContextHolder.getTenantId();
     }
 
     /**
