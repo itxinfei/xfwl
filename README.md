@@ -47,7 +47,7 @@
 
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
-> 心飞物流TMS 是一套开源的运输管理系统：管理端、客户端、快递员端、司机端四个端共用同一套后端，技术栈是 JDK 25 + Spring Boot 4.1.3 + Vue 3.5。业务从寄件、订单、智能调度、作业、轨迹到回单；调度规则写在 Drools 里，轨迹接入是自己搭的 Netty 服务，认证用 Sa-Token，支持多租户。
+> 心飞物流TMS 是一套开源的运输管理系统：管理端、客户端、快递员端、司机端四个端共用同一套后端，技术栈是 JDK 25 + Spring Boot 4.0.10 + Vue 3.5。业务从寄件、订单、智能调度、作业、轨迹到回单；调度规则写在 Drools 里，轨迹接入是自己搭的 Netty 服务，认证用 Sa-Token，支持多租户。
 
 <p align="center">
 <b><a href="#sec-tech"><code>15</code></a></b> 个微服务 · <b><code>4</code></b> 个端 · <b><code>106</code></b> 条功能需求 · <b><code>71</code></b> 张数据表 · <b><code>27</code></b> 项技术栈
@@ -106,7 +106,7 @@
 | 能力                       | 心飞物流TMS            | 同类开源 TMS      | 商业 TMS     |
 | ------------------------ | ----------------- | ------------- | ---------- |
 | 四端协同（管理+客户+快递员+司机）       | ✅                 | ❌ 仅管理端        | ✅          |
-| JDK 25 + Spring Boot 4.1 | ✅                 | ❌ 多为 JDK 8    | 部分已升级      |
+| JDK 25 + Spring Boot 4.0 | ✅                 | ❌ 多为 JDK 8    | 部分已升级      |
 | 多租户 SaaS                 | ✅                 | ❌             | ✅          |
 | 智能调度（Drools 规则引擎）        | ✅                 | ❌ if-else 硬编码 | ✅          |
 | Netty 自建轨迹接入             | ✅                 | ❌             | ✅          |
@@ -289,13 +289,13 @@ xinfei-tms/
 | 分类 | 技术 | 版本 | 说明 |
 |---|---|---|---|
 | **基础** | JDK | 25 (LTS) | 虚拟线程支持 |
-| | Spring Boot | 4.1.3 | Boot 4 大版本，Jakarta EE 10 |
-| | Spring Cloud | 2025.1.2 | 配套 Boot 4.1 |
+| | Spring Boot | 4.0.10 | Boot 4 大版本，Jakarta EE 10 |
+| | Spring Cloud | 2025.1.1 | 配套 Boot 4.0 |
 | | Spring Cloud Alibaba | 2025.1.0.0 | Nacos 注册/配置 |
 | | Spring Cloud Gateway | 5.0.2 | 响应式网关（WebFlux） |
 | **持久层** | MyBatis-Plus | 3.5.17 | boot4 starter，MyBatis-Spring 4.0.0 |
 | | Druid | 1.2.28 | boot4 starter 连接池 |
-| | MySQL | 8.0.x | utf8mb4 单库分域 |
+| | MySQL | 8.4.13 | utf8mb4 单库分域 |
 | **认证** | Sa-Token | 1.46.0 | boot4 starter，多租户 |
 | **规则引擎** | Drools | 8.38.0.Final | 运费计算与调度规则 |
 | **调度** | XXL-Job | 2.4.1 | 分布式任务调度 |
@@ -714,7 +714,7 @@ A: 个人学习、研究、教学、毕设免费；企业商用（生产环境�
 **Q: Gitee 仓库页为什么显示"未知许可证"？**  
 A: BUSL-1.1 是较新的协议，暂未被 Gitee 平台的许可证徽章收录，属平台限制；协议全文以仓库 [LICENSE](LICENSE) 文件为准，不影响授权效力。
 
-**Q: 技术栈为什么这么新（JDK 25 + Spring Boot 4.1）？**  
+**Q: 技术栈为什么这么新（JDK 25 + Spring Boot 4.0）？**  
 A: 2026 年的新项目没有历史包袱，直接采用最新 LTS，避免日后被迫升级。
 
 **Q: 有文档吗？**  

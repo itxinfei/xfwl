@@ -42,7 +42,7 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
-> Xinfei TMS is an open-source transportation management system: the admin console and the customer, courier and driver apps share one backend, built on JDK 25 + Spring Boot 4.1.3 + Vue 3.5. The chain runs from booking, orders, intelligent dispatch and operations through tracking to proof of delivery. Dispatch rules live in Drools, tracking ingestion is a self-built Netty service, and auth is Sa-Token with multi-tenancy.
+> Xinfei TMS is an open-source transportation management system: the admin console and the customer, courier and driver apps share one backend, built on JDK 25 + Spring Boot 4.0.10 + Vue 3.5. The chain runs from booking, orders, intelligent dispatch and operations through tracking to proof of delivery. Dispatch rules live in Drools, tracking ingestion is a self-built Netty service, and auth is Sa-Token with multi-tenancy.
 
 <p align="center">
 <b><a href="#sec-tech"><code>15</code></a></b> microservices · <b><code>4</code></b> apps · <b><code>106</code></b> functional requirements · <b><code>71</code></b> database tables · <b><code>27</code></b> technologies
@@ -94,7 +94,7 @@ Xinfei TMS puts resource preparation, ordering, dispatch, transport, delivery, s
 | # | Point | Note |
 | --- | --- | --- |
 | 1 | **4 ends, one backend** | Admin, customer, courier and driver apps; most open-source TMS ship only an admin console |
-| 2 | **JDK 25 + Spring Boot 4.1.3 + Vue 3.5** | Current stack; most similar projects still sit on JDK 8 + SB 2.x + Vue 2 |
+| 2 | **JDK 25 + Spring Boot 4.0.10 + Vue 3.5** | Current stack; most similar projects still sit on JDK 8 + SB 2.x + Vue 2 |
 | 3 | **Dispatch via Drools + XXL-Job** | Rules and freight calculation sit in a rule engine instead of if-else; distributed scheduling replaces Quartz |
 | 4 | **Self-built Netty tracking ingestion** | `xfwl-netty` is a separate service with no third-party SDK |
 | 5 | **Sa-Token multi-tenancy** | One codebase serving several tenants |
@@ -112,7 +112,7 @@ Xinfei TMS puts resource preparation, ordering, dispatch, transport, delivery, s
 | Capability | Xinfei TMS | Similar open-source TMS | Commercial TMS |
 | --- | --- | --- | --- |
 | 4-end synergy (Admin+Customer+Courier+Driver) | ✅ | ❌ admin only | ✅ |
-| JDK 25 + Spring Boot 4.1 | ✅ | ❌ mostly JDK 8 | partially |
+| JDK 25 + Spring Boot 4.0 | ✅ | ❌ mostly JDK 8 | partially |
 | Multi-tenant SaaS | ✅ | ❌ | ✅ |
 | Intelligent dispatch (Drools) | ✅ | ❌ if-else | ✅ |
 | Netty self-built tracking ingestion | ✅ | ❌ | ✅ |
@@ -282,13 +282,13 @@ To lower the deployment and ops barrier for small and mid-sized customers, the r
 | Category | Technology | Version | Notes |
 |---|---|---|---|
 | **Core** | JDK | 25 (LTS) | Virtual threads |
-| | Spring Boot | 4.1.1 | Jakarta EE 10 |
-| | Spring Cloud | 2025.1.2 | Aligned with Boot 4.1 |
+| | Spring Boot | 4.0.10 | Jakarta EE 10 |
+| | Spring Cloud | 2025.1.1 | Aligned with Boot 4.0 |
 | | Spring Cloud Alibaba | 2025.1.0.0 | Nacos registry/config |
 | | Spring Cloud Gateway | 5.0.2 | Reactive (WebFlux) |
 | **Persistence** | MyBatis-Plus | 3.5.17 | boot4 starter, MyBatis-Spring 4.0.0 |
 | | Druid | 1.2.28 | boot4 starter connection pool |
-| | MySQL | 8.0.x | utf8mb4, single-db-by-domain |
+| | MySQL | 8.4.13 | utf8mb4, single-db-by-domain |
 | **Auth** | Sa-Token | 1.46.0 | boot4 starter, multi-tenant |
 | **Rule Engine** | Drools | 8.38.0.Final | Freight calculation & dispatch rules |
 | **Scheduling** | XXL-Job | 2.4.1 | Distributed task scheduling |
@@ -412,7 +412,7 @@ Business tables all live in **one MySQL database** (`xinfei_tms`), prefixed by b
 
 ### 7.1 Environment &amp; Stack
 
-- **Backend**: JDK 25 + Spring Boot 4.1.3 + Spring Cloud 2025.1.4 (Spring Cloud Alibaba 2025.1.0.0), Nacos registry/config, OpenFeign, Spring Cloud Gateway auth, Sa-Token multi-tenant auth, XXL-Job, Drools.
+- **Backend**: JDK 25 + Spring Boot 4.0.10 + Spring Cloud 2025.1.1 (Spring Cloud Alibaba 2025.1.0.0), Nacos registry/config, OpenFeign, Spring Cloud Gateway auth, Sa-Token multi-tenant auth, XXL-Job, Drools.
 - **Frontend**: Admin `xfwl-admin-ui-vue3` (Vue 3 + Vite + Element Plus + Pinia + ECharts); Mobile uni-app (Vue 3 / Vite + uview-plus) for 3 apps.
 - **Storage &amp; middleware**: MySQL (single-db-by-domain), Redis cache, RabbitMQ, Druid; MinIO &amp; ES are planned (see §6.4).
 - **Support**: unified auth center (Sa-Token multi-tenant + captcha), gateway anti-direct-access, Netty tracking ingestion.
@@ -702,7 +702,7 @@ A Star is enough.
 | Time | Progress |
 | --- | --- |
 | 2026-09 | ✅ Project kickoff: 4-end skeleton + 13 microservices + full business closed loop |
-| 2026-10 | ✅ Stack modernization: JDK 25 + SB 4.1.1 + Vue3 + Sa-Token multi-tenant + XXL-Job |
+| 2026-10 | ✅ Stack modernization: JDK 25 + SB 4.0.10 + Vue3 + Sa-Token multi-tenant + XXL-Job |
 | 2026-Q4 | 🔲 Tracking pipeline: Kafka + TDengine / Yingyan + ES waybill search |
 | 2027-H1 | 🔲 OR-Tools route planning + MinIO POD + Doris reports |
 | 2027-H2 | 🔲 Spring AI assistant + POD OCR + dynamic ETA |
@@ -719,7 +719,7 @@ A: Free for personal learning, research, teaching and graduation projects; comme
 **Q: Why does Gitee show "Unknown license"?**
 A: BUSL-1.1 is a newer license not yet indexed by Gitee's badge catalog — a platform limitation. The authoritative text is the [LICENSE](LICENSE) file in this repo, which remains fully effective.
 
-**Q: Why such a modern stack (JDK 25 + Spring Boot 4.1)?**
+**Q: Why such a modern stack (JDK 25 + Spring Boot 4.0)?**
 A: A new project in 2026 carries no legacy baggage; we adopt the latest LTS to avoid forced upgrades later.
 
 **Q: Is there documentation?**
