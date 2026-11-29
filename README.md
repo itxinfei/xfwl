@@ -47,7 +47,7 @@
 
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
-> 心飞物流TMS 是一套开源的运输管理系统：管理端、客户端、快递员端、司机端四个端共用同一套后端，技术栈是 JDK 25 + Spring Boot 4.1.1 + Vue 3.5。业务从寄件、订单、智能调度、作业、轨迹到回单；调度规则写在 Drools 里，轨迹接入是自己搭的 Netty 服务，认证用 Sa-Token，支持多租户。
+> 心飞物流TMS 是一套开源的运输管理系统：管理端、客户端、快递员端、司机端四个端共用同一套后端，技术栈是 JDK 25 + Spring Boot 4.1.3 + Vue 3.5。业务从寄件、订单、智能调度、作业、轨迹到回单；调度规则写在 Drools 里，轨迹接入是自己搭的 Netty 服务，认证用 Sa-Token，支持多租户。
 
 <p align="center">
 <b><a href="#sec-tech"><code>15</code></a></b> 个微服务 · <b><code>4</code></b> 个端 · <b><code>106</code></b> 条功能需求 · <b><code>71</code></b> 张数据表 · <b><code>27</code></b> 项技术栈
@@ -289,7 +289,7 @@ xinfei-tms/
 | 分类 | 技术 | 版本 | 说明 |
 |---|---|---|---|
 | **基础** | JDK | 25 (LTS) | 虚拟线程支持 |
-| | Spring Boot | 4.1.1 | Boot 4 大版本，Jakarta EE 10 |
+| | Spring Boot | 4.1.3 | Boot 4 大版本，Jakarta EE 10 |
 | | Spring Cloud | 2025.1.2 | 配套 Boot 4.1 |
 | | Spring Cloud Alibaba | 2025.1.0.0 | Nacos 注册/配置 |
 | | Spring Cloud Gateway | 5.0.2 | 响应式网关（WebFlux） |
