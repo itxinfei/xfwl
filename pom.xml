@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.3</version>
+        <version>4.0.10</version>
         <relativePath/>
     </parent>
 
@@ -37,7 +37,7 @@
         <!-- 编译目标：JDK 25 LTS（2026-10 升级；Spring Boot 4.1.3 要求 Java 17+，上限 Java 26，JDK25 完全兼容） -->
         <java.version>25</java.version>
         <!-- Spring Cloud 版本信息：Boot 4.1 配套线（2025.1.x，对应 Spring Cloud 2025.1.2） -->
-        <spring-cloud.version>2025.1.4</spring-cloud.version>
+        <spring-cloud.version>2025.1.1</spring-cloud.version>
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
         <!-- 鉴权：Sa-Token（本次拍板，替代 Shiro） -->
         <sa-token.version>1.46.0</sa-token.version>
