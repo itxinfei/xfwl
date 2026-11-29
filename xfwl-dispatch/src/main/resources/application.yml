@@ -158,8 +158,10 @@ schedule:
 xxl:
   job:
     admin:
-      addresses: ${XXL_JOB_ADMIN:http://192.168.20.88:8090/xxl-job-admin}
-    accessToken: ${XXL_JOB_ACCESS_TOKEN:}
+      # 调度中心 3.5.0：端口 8086，context path 为 /（带 /xxl-job-admin 前缀会 404）
+      addresses: ${XXL_JOB_ADMIN:http://192.168.20.88:8086}
+    # 3.5.0 起 AccessToken 为执行器维度，须与 xxl_job_group.access_token 一致
+    accessToken: ${XXL_JOB_ACCESS_TOKEN:xfwl_job_token_2026}
     executor:
       appname: xinfei-dispatch
       port: ${XXL_JOB_EXECUTOR_PORT:9999}
