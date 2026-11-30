@@ -39,7 +39,7 @@
 
 | Item | Description |
 | --- | --- |
-| Entry | [GitHub Pages](https://itxinfei.github.io/xfwl/) · [Cloudflare](https://xfwl.pages.dev/) (same static build) |
+| Entry | [GitHub Pages](https://itxinfei.github.io/xfwl-demo/) · [Cloudflare](https://xfwl.pages.dev/) (same static build) |
 | Account | `admin` / `123456`, any captcha (any credentials are accepted) |
 | What works | Menus, tables, filters, pagination, dialogs, permission tree, dictionaries, alerts and dashboard charts are real components — click anything |
 | What doesn't | No backend calls at all; create / edit / delete only raise a toast, nothing is written |
@@ -210,7 +210,7 @@ Booking → Order creation → Intelligent dispatch (Drools) → Driver accepts
 ### 6.0 Project Structure
 
 ```
-xinfei-tms/
+xfwl/
 ├── Microservices (15)
 │   ├── xfwl-gateway/           # Unified gateway (Spring Cloud Gateway)
 │   ├── xfwl-auth/              # Auth center (Sa-Token + multi-tenant)
@@ -416,7 +416,7 @@ Business tables all live in **one MySQL database** (`xinfei_tms`), prefixed by b
 
 ```bash
 git clone https://gitee.com/itxinfei/xfwl.git
-cd xinfei-tms
+cd xfwl
 docker-compose up -d        # start middleware: MySQL / Redis / RabbitMQ / Nacos
 # ① Initialize the database: DDL & seed scripts are bundled in the pre-built VM image (see "10. Pre-built VM Image");
 #    the sql/ directory is not distributed with this repo — contact the author if needed

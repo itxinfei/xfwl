@@ -77,4 +77,4 @@ if (-not $GitHubOnly) {
     }
 }
 
-Write-Host "完成：https://itxinfei.github.io/xfwl/  |  https://$CfProject.pages.dev/" -ForegroundColor Green
+Write-Host "完成：https://itxinfei.github.io/xfwl-demo/  |  https://$CfProject.pages.dev/" -ForegroundColor Green

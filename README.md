@@ -8,14 +8,14 @@
 </p>
 
 <p align="center">
-  <a href="https://itxinfei.github.io/xfwl/"><b>🖥 在线演示（GitHub Pages）</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl-demo/"><b>🖥 在线演示（GitHub Pages）</b></a> ·
   <a href="https://xfwl.pages.dev/"><b>☁ 在线演示（Cloudflare）</b></a>
 </p>
 
 <p align="center">
   <a href="https://gitee.com/itxinfei/xfwl" target="_blank">Gitee</a> ·
-  <a href="https://github.com/itxinfei/xinfei-tms" target="_blank">GitHub</a> ·
-  <a href="https://itxinfei.github.io/xinfei-tms/">项目主页</a>
+  <a href="https://github.com/itxinfei/xfwl" target="_blank">GitHub</a> ·
+  <a href="https://itxinfei.github.io/xfwl/">项目主页</a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@
 
 | 项目 | 说明 |
 | --- | --- |
-| 入口 | [GitHub Pages](https://itxinfei.github.io/xfwl/) · [Cloudflare](https://xfwl.pages.dev/)（同一份静态页面） |
+| 入口 | [GitHub Pages](https://itxinfei.github.io/xfwl-demo/) · [Cloudflare](https://xfwl.pages.dev/)（同一份静态页面） |
 | 账号 | `admin` / `123456`，验证码随便填（演示站任意账号均可登录） |
 | 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点 |
 | 不会干什么 | 不发任何后端请求，新增/编辑/删除只弹提示，不写库 |
@@ -258,7 +258,7 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 
 ```bash
 git clone https://gitee.com/itxinfei/xfwl.git
-cd xinfei-tms
+cd xfwl
 docker-compose up -d          # MySQL / Redis / RabbitMQ / Nacos
 # 依次启动 xfwl-auth → xfwl-gateway → 业务微服务
 cd xfwl-admin-ui-vue3 && pnpm i && pnpm dev

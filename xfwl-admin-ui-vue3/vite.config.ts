@@ -27,7 +27,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
   const outDirName = env.VITE_DEMO === "true" ? "dist-demo" : "dist";
 
   return {
-    // 演示站可能部署在子路径（如 GitHub Pages 的 /xinfei-tms/demo/），由 VITE_BASE 控制
+    // 演示站可能部署在子路径（如 GitHub Pages 的 /xfwl-demo/），由 VITE_BASE 控制
     base: env.VITE_BASE || "/",
     resolve: {
       alias: {
