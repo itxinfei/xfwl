@@ -203,7 +203,7 @@ const UserIcon = markRaw(User);
 const LockIcon = markRaw(Lock);
 
 const loginFormData = ref<LoginRequest>({
-  username: "demo",
+  username: "admin",
   password: "123456",
   captchaId: "",
   captchaCode: "",
@@ -219,12 +219,12 @@ const loginRules = computed(() => ({
   captchaCode: [{ required: true, trigger: "blur", message: t("login.message.captchaCode.required") }],
 }));
 
-// 四端统一演示账号 demo/123456（必须是 sys_user 中真实存在的账号，口径见《57-账号密码与凭据总表》）
+// 四端统一演示账号 admin/123456（演示模式下任意账号密码均可登录，此组合仅用于预填）
 /**
  * 一键填充演示账号
  */
 function fillDemoAccount(): void {
-  loginFormData.value.username = "demo";
+  loginFormData.value.username = "admin";
   loginFormData.value.password = "123456";
 }
 

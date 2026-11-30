@@ -297,6 +297,8 @@ tmp-verify/
 !/docs/logo/**
 !/docs/badges/
 !/docs/badges/**
+!/docs/demo/
+!/docs/demo/**
 !/docs/site/
 !/docs/site/**
 !/docs/screenshots/

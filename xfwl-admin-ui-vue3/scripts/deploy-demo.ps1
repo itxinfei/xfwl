@@ -1,19 +1,24 @@
 # 作者：心飞为你飞
 # 主页：https://gitee.com/itxinfei
-# 描述：一键发布演示站——构建一次产物，同时更新 GitHub Pages(itxinfei/xfwl) 与 Cloudflare Pages(xfwl)
+# 仓库：https://github.com/itxinfei/xfwl
+# 描述：一键发布演示页——构建产物直接并入主仓库 docs/demo/，官网与演示同属一个站点
 #
 # 用法：
-#   pwsh scripts/deploy-demo.ps1                        # 两端都发
-#   pwsh scripts/deploy-demo.ps1 -GitHubOnly            # 只发 GitHub Pages
-#   pwsh scripts/deploy-demo.ps1 -CloudflareOnly        # 只发 Cloudflare
-#   pwsh scripts/deploy-demo.ps1 -SkipBuild             # 复用已有 dist-demo（只改了部署侧配置时）
-#   pwsh scripts/deploy-demo.ps1 -BuildApps             # 同时重建三端 App 演示（customer/courier/driver）
+#   pwsh scripts/deploy-demo.ps1                  # 构建 + 同步 + 提交推送主仓库 + Cloudflare
+#   pwsh scripts/deploy-demo.ps1 -GitHubOnly      # 只提交推送主仓库（不动 Cloudflare）
+#   pwsh scripts/deploy-demo.ps1 -CloudflareOnly  # 只发 Cloudflare（不动 git）
+#   pwsh scripts/deploy-demo.ps1 -SkipBuild       # 复用已有 dist-demo（只改了部署侧配置时）
+#   pwsh scripts/deploy-demo.ps1 -BuildApps       # 同时重建三端 App 演示（customer/courier/driver）
+#
+# 产出位置（都在主仓库里，跟随 docs/ 一起发布）：
+#   docs/demo/admin/        后台管理端演示
+#   docs/demo/app/<端>/     移动端 H5 演示
 #
 # 前置：
-#   - GitHub 已登录（gh auth login 或已配置 credential）
+#   - 主仓库 remote 已配好并登录（GitHub 推送凭据）
 #   - Cloudflare 需设置 $env:CLOUDFLARE_API_TOKEN（带 Cloudflare Pages: Edit 权限）
-#   - 三端 App 产物落在 <端>\dist\build\h5，脚本会合并进 dist-demo\app\<端>；各端 manifest.json
-#     的 h5.router.base 必须与部署子路径 /app/<端>/ 一致，否则 tabBar 图标会按根路径 404
+#   - 三端 App 产物落在 <端>\dist\build\h5；各端 manifest.json 的 h5.router.base 必须与部署子路径
+#     /demo/app/<端>/ 一致，否则 tabBar 图标会按根路径 404
 param(
     [switch]$GitHubOnly,
     [switch]$CloudflareOnly,
@@ -22,14 +27,15 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $PSScriptRoot
-$PublishRepo = Join-Path (Split-Path -Parent $Root) ".demo-publish"
-$RepoUrl = "https://github.com/itxinfei/xfwl-demo.git"
-$CfProject = "xfwl-demo"
+$Root = Split-Path -Parent $PSScriptRoot                 # xfwl-admin-ui-vue3
+$RepoRoot = Split-Path -Parent $Root                     # xfwl 主仓库
+$DocsDemo = Join-Path $RepoRoot "docs\demo"
+$AdminOut = Join-Path $DocsDemo "admin"
 $Dist = Join-Path $Root "dist-demo"
+$CfProject = "xfwl"
 
 if (-not $SkipBuild) {
-    Write-Host "[1/5] 构建演示站（相对 base，一份产物两端通用）" -ForegroundColor Cyan
+    Write-Host "[1/5] 构建演示页（相对 base，挂任意子路径都能跑）" -ForegroundColor Cyan
     Push-Location $Root
     try {
         $env:NODE_OPTIONS = "--max-old-space-size=6144"
@@ -42,8 +48,8 @@ if (-not $SkipBuild) {
 
 if (-not (Test-Path (Join-Path $Dist "index.html"))) { throw "缺少 $Dist\index.html，请先构建" }
 
-# App 演示三端：先按需构建，再把已有产物合并进 dist-demo\app\<端>（两端同一份目录一起发）
-$Mobile = Join-Path (Split-Path -Parent $Root) "xfwl-mobile"
+# App 演示三端：先按需构建，再把已有产物合并进 dist-demo\app\<端>
+$Mobile = Join-Path $RepoRoot "xfwl-mobile"
 $Ends = @("customer", "courier", "driver")
 if ($BuildApps) {
     Write-Host "[2/5] 构建三端 App 演示（demo 模式）" -ForegroundColor Cyan
@@ -71,39 +77,34 @@ foreach ($end in $Ends) {
     }
 }
 
+Write-Host "[3/5] 同步产物到主仓库 docs/demo" -ForegroundColor Cyan
+robocopy $Dist $AdminOut /MIR /NFL /NDL /NJH /NJS | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "同步 admin 失败，退出码 $LASTEXITCODE" }
+$srcApps = Join-Path $Dist "app"
+if (Test-Path $srcApps) {
+    robocopy $srcApps (Join-Path $DocsDemo "app") /MIR /NFL /NDL /NJH /NJS | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "同步 app 失败，退出码 $LASTEXITCODE" }
+}
+
 if (-not $CloudflareOnly) {
-    Write-Host "[3/5] 同步产物到演示仓库 $PublishRepo" -ForegroundColor Cyan
-    if (-not (Test-Path (Join-Path $PublishRepo ".git"))) {
-        git clone $RepoUrl $PublishRepo
-        if ($LASTEXITCODE -ne 0) { throw "clone $RepoUrl 失败" }
-    } else {
-        git -C $PublishRepo pull --ff-only
-    }
-
-    # 镜像覆盖，保留 .git
-    robocopy $Dist $PublishRepo /MIR /XD (Join-Path $PublishRepo ".git") /NFL /NDL /NJH /NJS | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "robocopy 同步失败，退出码 $LASTEXITCODE" }
-    # /MIR 会删掉 .nojekyll（源里没有），必须重建，否则下划线分包被 Jekyll 忽略导致白屏
-    New-Item -ItemType File -Path (Join-Path $PublishRepo ".nojekyll") -Force | Out-Null
-
-    Write-Host "[4/5] 提交并推送 GitHub Pages" -ForegroundColor Cyan
-    git -C $PublishRepo add -A
-    $changed = (git -C $PublishRepo status --porcelain | Measure-Object).Count
+    Write-Host "[4/5] 提交并推送主仓库（只提交 docs/demo 相关路径）" -ForegroundColor Cyan
+    git -C $RepoRoot add -- docs/demo .gitignore
+    $changed = (git -C $RepoRoot status --porcelain -- docs/demo .gitignore | Measure-Object).Count
     if ($changed -eq 0) {
         Write-Host "  产物无变化，跳过提交"
     } else {
-        git -C $PublishRepo commit -q -m "chore: 更新演示站产物 $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
-        git -C $PublishRepo push
-        if ($LASTEXITCODE -ne 0) { throw "推送到 $RepoUrl 失败" }
+        git -C $RepoRoot commit -q -m "chore: 更新演示站产物 $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+        git -C $RepoRoot push
+        if ($LASTEXITCODE -ne 0) { throw "推送到主仓库失败" }
     }
 }
 
 if (-not $GitHubOnly) {
     Write-Host "[5/5] 部署到 Cloudflare Pages($CfProject)" -ForegroundColor Cyan
     if (-not $env:CLOUDFLARE_API_TOKEN) { throw "缺少环境变量 CLOUDFLARE_API_TOKEN" }
-    Push-Location $Root
+    Push-Location (Join-Path $RepoRoot "docs")
     try {
-        wrangler pages deploy $Dist --project-name $CfProject --branch main --commit-dirty=true
+        wrangler pages deploy . --project-name $CfProject --branch main --commit-dirty=true
         if ($LASTEXITCODE -ne 0) { throw "wrangler 部署失败，退出码 $LASTEXITCODE" }
     } finally {
         Pop-Location
@@ -111,5 +112,8 @@ if (-not $GitHubOnly) {
 }
 
 Write-Host "完成：" -ForegroundColor Green
-Write-Host "  后台  https://itxinfei.github.io/xfwl-demo/  |  https://$CfProject.pages.dev/" -ForegroundColor Green
-Write-Host "  客户端 App  https://itxinfei.github.io/xfwl-demo/app/customer/  |  https://$CfProject.pages.dev/app/customer/" -ForegroundColor Green
+Write-Host "  官网       https://itxinfei.github.io/xfwl/" -ForegroundColor Green
+Write-Host "  后台演示   https://itxinfei.github.io/xfwl/demo/admin/" -ForegroundColor Green
+Write-Host "  客户端 H5  https://itxinfei.github.io/xfwl/demo/app/customer/" -ForegroundColor Green
+Write-Host "  快递员端   https://itxinfei.github.io/xfwl/demo/app/courier/" -ForegroundColor Green
+Write-Host "  司机端     https://itxinfei.github.io/xfwl/demo/app/driver/" -ForegroundColor Green

@@ -16,7 +16,7 @@ import { resolveDemo } from "./mock";
 export const isDemo = import.meta.env.VITE_DEMO === "true";
 
 /** 演示账号：任意账号密码都能登录，这里给出页面预填的组合方便访客直接体验 */
-export const DEMO_ACCOUNT = { username: "demo", password: "123456" };
+export const DEMO_ACCOUNT = { username: "admin", password: "123456" };
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
