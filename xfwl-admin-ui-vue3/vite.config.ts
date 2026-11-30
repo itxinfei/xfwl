@@ -23,8 +23,12 @@ const pathSrc = resolve(import.meta.dirname, "src");
 
 export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, process.cwd());
+  // 演示站构建单独产出目录，避免覆盖正式环境产物
+  const outDirName = env.VITE_DEMO === "true" ? "dist-demo" : "dist";
 
   return {
+    // 演示站可能部署在子路径（如 GitHub Pages 的 /xinfei-tms/demo/），由 VITE_BASE 控制
+    base: env.VITE_BASE || "/",
     resolve: {
       alias: {
         "@": pathSrc,
@@ -91,7 +95,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       {
         name: "dist-version",
         closeBundle() {
-          const distDir = resolve(import.meta.dirname, "dist");
+          const distDir = resolve(import.meta.dirname, outDirName);
           if (!existsSync(distDir)) {
             mkdirSync(distDir, { recursive: true });
           }
@@ -216,6 +220,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     },
     // 构建配置（Vite 8 使用 Rolldown + Oxc）
     build: {
+      outDir: outDirName,
       chunkSizeWarningLimit: 1200, // chunk 大小警告阈值
       reportCompressedSize: false,
       cssMinify: "lightningcss", // Vite 8 默认使用 Lightning CSS 压缩

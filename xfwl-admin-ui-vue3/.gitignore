@@ -3,8 +3,11 @@ node_modules/
 
 # Build output
 dist/
+dist-demo/
 dist-ssr/
 stats.html
+# 演示站验收截图（本地核对用，不进仓库）
+_demo-shots/
 
 # Local env files
 *.local
