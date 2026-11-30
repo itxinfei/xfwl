@@ -266,3 +266,6 @@ _site/
 tmp-verify/
 .impeccable/
 .wrangler/
+
+# 演示站发布仓库本地克隆（仅部署用，不入库）
+.demo-publish/
