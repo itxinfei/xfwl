@@ -78,7 +78,8 @@ foreach ($end in $Ends) {
 }
 
 Write-Host "[3/5] 同步产物到主仓库 docs/demo" -ForegroundColor Cyan
-robocopy $Dist $AdminOut /MIR /NFL /NDL /NJH /NJS | Out-Null
+# 只同步后台自身产物；app 子目录单独同步到 docs/demo/app，避免在 admin 下出现重复的一份
+robocopy $Dist $AdminOut /MIR /XD (Join-Path $Dist "app") /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "同步 admin 失败，退出码 $LASTEXITCODE" }
 $srcApps = Join-Path $Dist "app"
 if (Test-Path $srcApps) {
@@ -94,8 +95,14 @@ if (-not $CloudflareOnly) {
         Write-Host "  产物无变化，跳过提交"
     } else {
         git -C $RepoRoot commit -q -m "chore: 更新演示站产物 $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+        # 两个远端都推，保证 Gitee 与 GitHub 内容一致（github 远端不存在时跳过）
         git -C $RepoRoot push
-        if ($LASTEXITCODE -ne 0) { throw "推送到主仓库失败" }
+        if ($LASTEXITCODE -ne 0) { throw "推送到 Gitee 失败" }
+        $remotes = git -C $RepoRoot remote
+        if ($remotes -contains "github") {
+            git -C $RepoRoot push github master
+            if ($LASTEXITCODE -ne 0) { throw "推送到 GitHub 失败" }
+        }
     }
 }
 
@@ -105,9 +112,20 @@ if (-not $GitHubOnly) {
     if (Test-Path $Staging) { Remove-Item $Staging -Recurse -Force }
     New-Item -ItemType Directory -Path $Staging -Force | Out-Null
     # Cloudflare 的根目录没有项目名这一层，客户端 H5 的绝对 base 是 /xfwl/...，
-    # 所以把整站放到 /xfwl/ 子目录下，保证 CF 与 GitHub Pages 路径完全一致
-    robocopy (Join-Path $RepoRoot "docs") (Join-Path $Staging "xfwl") /E /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "复制 docs 到 staging 失败，退出码 $LASTEXITCODE" }
+    # 所以把整站放到 /xfwl/ 子目录下，保证 CF 与 GitHub Pages 路径完全一致。
+    # 只复制 git 跟踪的文件：docs 工作区里还留着未入库的内部资料（需求文档、中间件手册、宣传视频），
+    # 整目录 robocopy 会把它们一起传到公网。
+    $target = Join-Path $Staging "xfwl"
+    New-Item -ItemType Directory -Path $target -Force | Out-Null
+    $tracked = git -C $RepoRoot -c core.quotepath=false ls-files -- docs
+    foreach ($rel in $tracked) {
+        $dstRel = $rel.Substring(5)                       # 去掉前缀 "docs/"
+        $dstPath = Join-Path $target $dstRel
+        $dstDir = Split-Path -Parent $dstPath
+        if (-not (Test-Path $dstDir)) { New-Item -ItemType Directory -Path $dstDir -Force | Out-Null }
+        Copy-Item -LiteralPath (Join-Path $RepoRoot $rel) -Destination $dstPath -Force
+    }
+    Write-Host "  staging 文件数 $($tracked.Count)" -ForegroundColor DarkGray
     $landing = @'
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>心飞物流 TMS</title>
@@ -118,6 +136,13 @@ if (-not $GitHubOnly) {
     [IO.File]::WriteAllText((Join-Path $Staging "_redirects"), "/ /xfwl/ 302`n", (New-Object Text.UTF8Encoding($false)))
     Push-Location $Staging
     try {
+        # 项目不存在时先建（Pages 项目名 = 站点子域 xfwl.pages.dev）
+        $projects = (wrangler pages project list 2>$null | Out-String)
+        if ($projects -notmatch $CfProject) {
+            Write-Host "  Pages 项目 $CfProject 不存在，先创建" -ForegroundColor DarkGray
+            wrangler pages project create $CfProject --production-branch main
+            if ($LASTEXITCODE -ne 0) { throw "创建 Cloudflare Pages 项目失败" }
+        }
         wrangler pages deploy . --project-name $CfProject --branch main --commit-dirty=true
         if ($LASTEXITCODE -ne 0) { throw "wrangler 部署失败，退出码 $LASTEXITCODE" }
     } finally {
