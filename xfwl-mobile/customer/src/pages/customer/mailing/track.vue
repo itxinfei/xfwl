@@ -22,8 +22,11 @@
       <view class="track-tip">订单调度后将展示实时轨迹</view>
     </view>
     <template v-else>
+      <!-- 演示环境无地图 key：用静态路线示意图替代原生地图，其余交互保持一致 -->
+      <image v-if="demoMap" class="track-map" :src="demoMapSrc" mode="widthFix" />
       <!-- 地图（H5 端 uni-app 原生 map；坐标已转 GCJ-02） -->
       <map
+        v-else
         class="track-map"
         :latitude="center.lat"
         :longitude="center.lng"
@@ -53,6 +56,27 @@ import { trace } from '../../../common/api/index.js';
 import { safeToGcj02 } from '../../../common/utils/coord.js';
 import { statusInfo } from '../../../common/utils/order.js';
 import { MAP_SUCCESS, MAP_PRIMARY, MAP_LINE } from '../../../common/theme.js';
+import { isDemo } from '../../../demo/mock.js';
+
+// 演示站不加载第三方地图（无 key、无外网依赖）：用本地静态路线示意图替代
+const demoMap = isDemo();
+const demoMapSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="750" height="460" viewBox="0 0 750 460">'
+  + '<rect width="750" height="460" fill="#F2F3F5"/>'
+  + '<path d="M 96 352 C 250 312, 320 222, 430 200 S 600 160, 654 128" stroke="#DCDFE4" stroke-width="6" fill="none"/>'
+  + '<path d="M 96 352 C 250 312, 320 222, 430 200" stroke="#CC0029" stroke-width="6" fill="none" stroke-linecap="round"/>'
+  + '<circle cx="96" cy="352" r="11" fill="#00A870"/>'
+  + '<circle cx="654" cy="128" r="11" fill="#CC0029"/>'
+  + '<circle cx="322" cy="222" r="6" fill="#8A9099"/>'
+  + '<circle cx="430" cy="200" r="6" fill="#8A9099"/>'
+  + '<circle cx="588" cy="166" r="6" fill="#8A9099"/>'
+  + '<text x="114" y="360" font-size="20" fill="#1F2329" font-family="PingFang SC,Microsoft YaHei,sans-serif">武汉 洪山区珞喻路网点</text>'
+  + '<text x="524" y="112" font-size="20" fill="#1F2329" font-family="PingFang SC,Microsoft YaHei,sans-serif">长沙 岳麓区</text>'
+  + '<text x="334" y="212" font-size="17" fill="#626E7E" font-family="PingFang SC,Microsoft YaHei,sans-serif">赤壁</text>'
+  + '<text x="442" y="192" font-size="17" fill="#626E7E" font-family="PingFang SC,Microsoft YaHei,sans-serif">岳阳</text>'
+  + '<text x="28" y="44" font-size="17" fill="#8A9099" font-family="PingFang SC,Microsoft YaHei,sans-serif">演示环境 · 路线示意</text>'
+  + '</svg>'
+);
 
 const id = ref('');
 const loading = ref(false);

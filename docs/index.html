@@ -68,8 +68,8 @@ code{font-family:var(--mono)}
 .nav.scrolled{border-bottom-color:var(--line);box-shadow:0 6px 24px -18px rgba(11,18,32,.28)}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
 .nav-brand img{height:34px;width:auto}
-.nav-links{display:none;align-items:center;gap:26px;font-size:14px;font-weight:500;color:var(--text)}
-.nav-links a{transition:color .2s}
+.nav-links{display:none;align-items:center;gap:22px;font-size:14px;font-weight:500;color:var(--text);flex:0 1 auto;min-width:0}
+.nav-links a{transition:color .2s;white-space:nowrap}
 .nav-links a:hover{color:var(--red)}
 .nav-actions{display:none;align-items:center;gap:10px}
 .nav-cta{
@@ -203,6 +203,11 @@ code{font-family:var(--mono)}
 }
 .demo-entry a:hover{color:var(--red-deep)}
 .demo-entry .sep{color:var(--line)}
+.demo-inline{
+  margin-left:12px;font-size:13px;font-weight:600;
+  color:var(--red);white-space:nowrap;vertical-align:middle;
+}
+.demo-inline:hover{color:var(--red-deep)}
 .sec.pain,.sec.flow,.sec.shots,.sec.start,.sec.compare,.sec.faq,.sec.stack{background:var(--card)}
 .sec.ends,.sec.features,.sec.milestones,.sec.contribute{background:var(--paper)}
 
@@ -432,11 +437,19 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
 .reveal.in{opacity:1;transform:none}
 
-/* ===== 响应式 ===== */
-@media (min-width:640px){
+/* ===== 导航断点：菜单与操作按钮分开，避免中等宽度被压成两行 ===== */
+@media (min-width:1024px){
   .nav-links{display:flex}
   .nav-actions{display:inline-flex}
   .nav-toggle{display:none}
+}
+/* 1024–1179：只保留两个主按钮，仓库入口在正文与页脚可见 */
+@media (max-width:1179px){
+  .nav-cta.nav-extra{display:none}
+}
+
+/* ===== 响应式 ===== */
+@media (min-width:640px){
   .grid3{grid-template-columns:repeat(2,1fr)}
   .ends-grid{grid-template-columns:repeat(2,1fr)}
   .flow-grid{grid-template-columns:repeat(2,1fr)}
@@ -495,11 +508,15 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5-6-3.5z"/></svg>
         在线演示
       </a>
-      <a class="nav-cta ghost" href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener" aria-label="GitHub 仓库">
+      <a class="nav-cta ghost" href="https://itxinfei.github.io/xfwl-demo/app/customer/" aria-label="App 演示">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M11 19.4h2"/></svg>
+        App 演示
+      </a>
+      <a class="nav-cta ghost nav-extra" href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener" aria-label="GitHub 仓库">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
         GitHub
       </a>
-      <a class="nav-cta ghost" href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">
+      <a class="nav-cta ghost nav-extra" href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
         查看仓库
       </a>
@@ -539,6 +556,10 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
         <a class="btn btn-primary" href="https://itxinfei.github.io/xfwl-demo/">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5-6-3.5z"/></svg>
           在线演示（假数据）
+        </a>
+        <a class="btn btn-ghost" href="https://itxinfei.github.io/xfwl-demo/app/customer/">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M11 19.4h2"/></svg>
+          App 演示
         </a>
         <a class="btn btn-ghost" href="#quickstart">5 分钟跑起来</a>
         <a class="btn btn-ghost" href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">Gitee 仓库</a>
@@ -849,7 +870,7 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
         </div>
       </div>
       <div class="shot-group">
-        <h3>移动三端 App</h3>
+        <h3>移动三端 App<a class="demo-inline" href="https://itxinfei.github.io/xfwl-demo/app/customer/" target="_blank" rel="noopener">在线玩 H5 →</a></h3>
         <div class="shot-grid">
           <figure class="shot mobile" data-cap="客户端 · 心飞速运 · 寄件 / 查物流 H5">
             <div class="frame"><img src="screenshots/mobile-customer-home.png" alt="客户端心飞速运截图"></div>

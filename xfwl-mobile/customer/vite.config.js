@@ -1,8 +1,12 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import uni from '@dcloudio/vite-plugin-uni'
 import { fileURLToPath, URL } from 'node:url'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+  // 演示构建用 .env.demo 的 VITE_BASE 部署到子路径；默认根路径
+  base: env.VITE_BASE || '/',
   plugins: [uni()],
   resolve: {
     alias: {
@@ -24,4 +28,5 @@ export default defineConfig({
       },
     },
   },
+  }
 })

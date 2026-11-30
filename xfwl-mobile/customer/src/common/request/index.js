@@ -6,6 +6,8 @@
    - code===0 成功；401 清 token 跳登录（无 refreshToken，禁止静默刷新）
    ============================================ */
 
+import { isDemo, resolveDemo, DEMO_MISS } from '../../demo/mock.js';
+
 const BASE_URL = (import.meta.env && import.meta.env.VITE_API_BASE) || '/prod-api';
 
 /**
@@ -14,6 +16,18 @@ const BASE_URL = (import.meta.env && import.meta.env.VITE_API_BASE) || '/prod-ap
  * @returns {Promise<any>} 成功返回 res.data（业务数据）
  */
 export function request(options) {
+  // 演示模式：不落网络，按路径直接返回本地假数据（构建产物零后端依赖）
+  if (isDemo()) {
+    return new Promise((resolve) => {
+      const mockLoading = !!(options && options.loading);
+      if (mockLoading) uni.showLoading({ title: '加载中...' });
+      const mock = resolveDemo(options.url, options.method || 'GET', options.data || {});
+      setTimeout(() => {
+        if (mockLoading) uni.hideLoading();
+        resolve(mock === DEMO_MISS ? {} : mock);
+      }, 80);
+    });
+  }
   return new Promise((resolve, reject) => {
     const token = uni.getStorageSync('xfwl_token') || '';
     // loading 参数：调用方传 { loading: true } 时统一提示（finally 兜底关闭）

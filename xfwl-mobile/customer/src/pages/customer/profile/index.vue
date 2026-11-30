@@ -87,7 +87,7 @@ const menuGroups = [
     title: '设置',
     items: [
       { text: '地址簿', icon: 'list-dot', click: goAddress },
-      { text: '联系客服', icon: 'server', click: goService },
+      { text: '联系客服', icon: 'chat', click: goService },
     ],
   },
   {

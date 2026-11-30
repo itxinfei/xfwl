@@ -61,6 +61,8 @@ Thumbs.db
 !xfwl-admin-ui-vue3/.env.production
 # 演示站构建必备（VITE_DEMO / VITE_BASE），不含任何密钥，需要入库才能复现产线
 !xfwl-admin-ui-vue3/.env.demo
+# 移动三端 App 演示（VITE_DEMO / VITE_BASE），同样不含密钥
+!xfwl-mobile/*/.env.demo
 
 # IDE/工具配置（本地个人工具，非项目代码）
 .codebuddy/

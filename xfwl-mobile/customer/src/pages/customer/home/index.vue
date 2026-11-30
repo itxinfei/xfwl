@@ -40,11 +40,18 @@
       </view>
     </view>
 
-    <!-- 次要入口降为一行文字链接，不参与主视觉竞争 -->
-    <view class="secondary">
-      <text class="t-body link" @click="goAddress">地址簿</text>
-      <text class="t-body link" @click="goAgency">网点查询</text>
-      <text class="t-body link" @click="goPriceQuery">运费查询</text>
+    <!-- 次要入口：三宫格图标卡，不做下划线文字链 -->
+    <view class="quick-grid">
+      <view
+        v-for="q in quickLinks"
+        :key="q.text"
+        class="card quick-item"
+        hover-class="card-hover"
+        @click="q.click"
+      >
+        <u-icon :name="q.icon" color="var(--c-primary)" size="24" />
+        <text class="t-sub quick-text">{{ q.text }}</text>
+      </view>
     </view>
   </view>
 </template>
@@ -98,6 +105,12 @@ const goAddress = () => uni.navigateTo({ url: '/pages/customer/address/list' });
 const goAgency = () => uni.navigateTo({ url: '/pages/customer/agency/list' });
 const goPriceQuery = () => uni.navigateTo({ url: '/pages/customer/price/query' });
 
+const quickLinks = [
+  { text: '地址簿', icon: 'map', click: goAddress },
+  { text: '网点查询', icon: 'home', click: goAgency },
+  { text: '运费查询', icon: 'rmb', click: goPriceQuery },
+];
+
 const goSearch = () => {
   const kw = waybillNo.value.trim();
   if (!kw) {
@@ -142,10 +155,20 @@ onShow(() => {
 .count-side { display: flex; flex-direction: column; align-items: flex-end; }
 .count-side :deep(.u-button) { margin-top: var(--s-2); }
 .is-error { color: var(--c-error); }
-.secondary {
+.quick-grid {
   display: flex;
-  justify-content: space-around;
-  padding: var(--s-6) 0;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
 }
-.link { color: var(--c-text-3); text-decoration: underline; }
+.quick-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-5) 0;
+  margin: 0;
+}
+.quick-text { margin-top: var(--s-2); }
 </style>

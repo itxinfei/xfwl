@@ -9,7 +9,8 @@
 
 <p align="center">
   <a href="https://itxinfei.github.io/xfwl-demo/"><b>🖥 在线演示（GitHub Pages）</b></a> ·
-  <a href="https://xfwl-demo.pages.dev/"><b>☁ 在线演示（Cloudflare）</b></a>
+  <a href="https://xfwl-demo.pages.dev/"><b>☁ 在线演示（Cloudflare）</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl-demo/app/customer/"><b>📱 App 演示（心飞速运 H5）</b></a>
 </p>
 
 <p align="center">
@@ -42,11 +43,12 @@
 
 | 项目 | 说明 |
 | --- | --- |
-| 入口 | [GitHub Pages](https://itxinfei.github.io/xfwl-demo/) · [Cloudflare](https://xfwl-demo.pages.dev/)（同一份静态页面） |
-| 账号 | `admin` / `123456`，验证码随便填（演示站任意账号均可登录） |
-| 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点 |
+| 后台入口 | [GitHub Pages](https://itxinfei.github.io/xfwl-demo/) · [Cloudflare](https://xfwl-demo.pages.dev/)（同一份静态页面） |
+| App 入口 | 客户端 · 心飞速运 H5：[GitHub Pages](https://itxinfei.github.io/xfwl-demo/app/customer/) · [Cloudflare](https://xfwl-demo.pages.dev/app/customer/) |
+| 账号 | `demo` / `123456`（后台与 App 通用），验证码随便填（App 页已固定显示 8462） |
+| 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点；App 端寄件、查单、轨迹、地址簿都能走通 |
 | 不会干什么 | 不发任何后端请求，新增/编辑/删除只弹提示，不写库 |
-| 怎么做的 | 前端代码零改动，只替换 axios adapter 返回本地 JSON；`VITE_BASE=./`，同一份产物两端通用 |
+| 怎么做的 | 后台只替换 axios adapter 返回本地 JSON；App 端 `VITE_DEMO=true` 时在 `uni.request` 前置一层假数据，页面代码零改动；`VITE_BASE=./`，同一份产物两端通用 |
 
 > 演示站的价值是“先看再跑”。想验证后端能力，请按下面的启动步骤在自己机器上跑。
 

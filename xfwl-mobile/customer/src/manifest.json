@@ -94,7 +94,7 @@
        若未来改为外层 nginx 按路径分发（剥前缀到容器根），再改回 /customer/ */
     "h5" : {
         "router" : {
-            "base" : "/"
+            "base" : "/app/customer/"
         },
         "title" : "心飞速运",
         "template" : "index.html"
