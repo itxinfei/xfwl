@@ -43,7 +43,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 入口 | [GitHub Pages](https://itxinfei.github.io/xfwl/) · [Cloudflare](https://xfwl.pages.dev/)（同一份静态页面） |
-| 账号 | `demo` / `123456`，验证码随便填 |
+| 账号 | `admin` / `123456`，验证码随便填（演示站任意账号均可登录） |
 | 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点 |
 | 不会干什么 | 不发任何后端请求，新增/编辑/删除只弹提示，不写库 |
 | 怎么做的 | 前端代码零改动，只替换 axios adapter 返回本地 JSON；`VITE_BASE=./`，同一份产物两端通用 |
@@ -273,7 +273,7 @@ node node_modules/vite/bin/vite.js build --mode demo     # 产出 dist-demo
 node node_modules/vite/bin/vite.js preview --mode demo --port 4173
 ```
 
-开发账号：`admin / 123456`（演示站用 `demo / 123456`）；生产必须更换。
+开发账号：`admin / 123456`（演示站任意账号密码均可登录）；生产必须更换。
 
 ---
 

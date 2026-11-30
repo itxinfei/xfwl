@@ -33,9 +33,19 @@
 <b><a href="#sec-tech"><code>15</code></a></b> microservices · <b><code>4</code></b> apps · <b><code>106</code></b> functional requirements · <b><code>71</code></b> database tables · <b><code>27</code></b> technologies
 </p>
 
-<p align="center">
-<b>Live demo</b>: <a href="https://itxinfei.github.io/xinfei-tms/" target="_blank">https://itxinfei.github.io/xinfei-tms/</a> ｜ Account <code>admin / 123456</code>
-</p>
+---
+
+## Live Demo
+
+| Item | Description |
+| --- | --- |
+| Entry | [GitHub Pages](https://itxinfei.github.io/xfwl/) · [Cloudflare](https://xfwl.pages.dev/) (same static build) |
+| Account | `admin` / `123456`, any captcha (any credentials are accepted) |
+| What works | Menus, tables, filters, pagination, dialogs, permission tree, dictionaries, alerts and dashboard charts are real components — click anything |
+| What doesn't | No backend calls at all; create / edit / delete only raise a toast, nothing is written |
+| How it's faked | Zero frontend code changes — the axios adapter is swapped for local JSON; `VITE_BASE=./`, the same build serves both hosts |
+
+> The demo's value is "look before you run". To verify the backend, run it locally with the Quick Start below.
 
 ---
 
