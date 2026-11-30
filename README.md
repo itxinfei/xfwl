@@ -19,9 +19,37 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/license.svg" alt="License"/>
-  <img src="docs/badges/jdk.svg" alt="JDK 25"/>
   <a href="https://gitee.com/itxinfei/xfwl/stargazers"><img src="https://gitee.com/itxinfei/xfwl/badge/star.svg?theme=gvp" alt="star"/></a>
+  <a href="https://gitee.com/itxinfei/xfwl/members"><img src="https://gitee.com/itxinfei/xfwl/badge/fork.svg?theme=gvp" alt="fork"/></a>
+  <a href="https://github.com/itxinfei/xinfei-tms"><img src="https://img.shields.io/badge/GitHub-xinfei--tms-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"/></a>
+  <a href="https://github.com/itxinfei/xinfei-tms/stargazers"><img src="https://img.shields.io/github/stars/itxinfei/xinfei-tms?style=flat-square&logo=github&color=yellow" alt="GitHub stars"/></a>
+</p>
+
+<p align="center">
+  <img src="docs/badges/license.svg" alt="License"/>
+  <img src="docs/badges/spring-cloud.svg" alt="Spring Cloud"/>
+  <img src="docs/badges/jdk.svg" alt="JDK 25"/>
+  <img src="docs/badges/gateway.svg" alt="Spring Cloud Gateway"/>
+  <img src="docs/badges/sa-token.svg" alt="Sa-Token"/>
+  <img src="docs/badges/nacos.svg" alt="Nacos"/>
+  <img src="docs/badges/mysql.svg" alt="MySQL"/>
+  <img src="docs/badges/redis.svg" alt="Redis"/>
+  <img src="docs/badges/minio.svg" alt="MinIO"/>
+  <img src="docs/badges/elasticsearch.svg" alt="Elasticsearch"/>
+  <img src="docs/badges/xxl-job.svg" alt="XXL-Job"/>
+  <img src="docs/badges/kafka.svg" alt="Kafka"/>
+  <img src="docs/badges/drools.svg" alt="Drools"/>
+  <img src="docs/badges/or-tools.svg" alt="OR-Tools"/>
+  <img src="docs/badges/spring-ai.svg" alt="Spring AI"/>
+  <img src="docs/badges/kuaidi100.svg" alt="快递100"/>
+  <img src="docs/badges/doris.svg" alt="Apache Doris"/>
+  <img src="docs/badges/flowable.svg" alt="Flowable"/>
+  <img src="docs/badges/jimu-report.svg" alt="积木报表"/>
+  <img src="docs/badges/debezium.svg" alt="Debezium"/>
+  <img src="docs/badges/resilience4j.svg" alt="Resilience4j"/>
+  <img src="docs/badges/mapstruct.svg" alt="MapStruct"/>
+  <img src="docs/badges/zipkin.svg" alt="Zipkin"/>
+  <img src="docs/badges/druid.svg" alt="Druid"/>
 </p>
 
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
