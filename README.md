@@ -1,6 +1,6 @@
 <div align="center">
 
-<p align="center"><img src="docs/brand/logo-full-login.png" alt="心飞物流 TMS" width="240"/></p>
+<p align="center"><img src="docs/brand/banner.png" alt="心飞物流 · XINFEI LOGISTICS" width="100%"/></p>
 
 <h1>心飞物流 TMS</h1>
 
