@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://itxinfei.github.io/xfwl/"><b>🖥 在线演示（GitHub Pages）</b></a> ·
-  <a href="https://xfwl-demo.pages.dev/"><b>☁ 在线演示（Cloudflare）</b></a>
+  <a href="https://xfwl.pages.dev/"><b>☁ 在线演示（Cloudflare）</b></a>
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@
 
 | 项目 | 说明 |
 | --- | --- |
-| 入口 | <https://itxinfei.github.io/xfwl/>（GitHub Pages）· <https://xfwl-demo.pages.dev/>（Cloudflare） |
+| 入口 | <https://itxinfei.github.io/xfwl/>（GitHub Pages）· <https://xfwl.pages.dev/>（Cloudflare） |
 | 账号 | `demo` / `123456`，验证码随便填 |
 | 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点 |
 | 不会干什么 | 不发任何后端请求，新增/编辑/删除只弹提示，不写库 |

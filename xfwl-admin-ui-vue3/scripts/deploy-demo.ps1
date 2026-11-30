@@ -1,6 +1,6 @@
 # 作者：心飞为你飞
 # 主页：https://gitee.com/itxinfei
-# 描述：一键发布演示站——构建一次产物，同时更新 GitHub Pages(itxinfei/xfwl) 与 Cloudflare Pages(xfwl-demo)
+# 描述：一键发布演示站——构建一次产物，同时更新 GitHub Pages(itxinfei/xfwl) 与 Cloudflare Pages(xfwl)
 #
 # 用法：
 #   pwsh scripts/deploy-demo.ps1                        # 两端都发
@@ -21,7 +21,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $PublishRepo = Join-Path (Split-Path -Parent $Root) ".demo-publish"
 $RepoUrl = "https://github.com/itxinfei/xfwl.git"
-$CfProject = "xfwl-demo"
+$CfProject = "xfwl"
 $Dist = Join-Path $Root "dist-demo"
 
 if (-not $SkipBuild) {
