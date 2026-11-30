@@ -91,5 +91,13 @@
     "uniStatistics": {  
         "enable": false
     },
+    /* 演示站子路径：部署到主仓库 docs/demo/app/driver/，与 .env.demo 的 VITE_BASE 保持一致 */
+    "h5" : {
+        "router" : {
+            "base" : "/xfwl/demo/app/driver/"
+        },
+        "title" : "心飞司机",
+        "template" : "index.html"
+    },
     "vueVersion" : "3"
 }

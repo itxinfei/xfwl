@@ -101,13 +101,28 @@ if (-not $CloudflareOnly) {
 
 if (-not $GitHubOnly) {
     Write-Host "[5/5] 部署到 Cloudflare Pages($CfProject)" -ForegroundColor Cyan
-    if (-not $env:CLOUDFLARE_API_TOKEN) { throw "缺少环境变量 CLOUDFLARE_API_TOKEN" }
-    Push-Location (Join-Path $RepoRoot "docs")
+    $Staging = Join-Path $Root ".cf-staging"
+    if (Test-Path $Staging) { Remove-Item $Staging -Recurse -Force }
+    New-Item -ItemType Directory -Path $Staging -Force | Out-Null
+    # Cloudflare 的根目录没有项目名这一层，客户端 H5 的绝对 base 是 /xfwl/...，
+    # 所以把整站放到 /xfwl/ 子目录下，保证 CF 与 GitHub Pages 路径完全一致
+    robocopy (Join-Path $RepoRoot "docs") (Join-Path $Staging "xfwl") /E /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "复制 docs 到 staging 失败，退出码 $LASTEXITCODE" }
+    $landing = @'
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>心飞物流 TMS</title>
+<meta http-equiv="refresh" content="0;url=/xfwl/"></head>
+<body><a href="/xfwl/">进入 心飞物流 TMS</a></body></html>
+'@
+    [IO.File]::WriteAllText((Join-Path $Staging "index.html"), $landing, (New-Object Text.UTF8Encoding($false)))
+    [IO.File]::WriteAllText((Join-Path $Staging "_redirects"), "/ /xfwl/ 302`n", (New-Object Text.UTF8Encoding($false)))
+    Push-Location $Staging
     try {
         wrangler pages deploy . --project-name $CfProject --branch main --commit-dirty=true
         if ($LASTEXITCODE -ne 0) { throw "wrangler 部署失败，退出码 $LASTEXITCODE" }
     } finally {
         Pop-Location
+        Remove-Item $Staging -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 

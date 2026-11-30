@@ -39,11 +39,14 @@
 
 | Item | Description |
 | --- | --- |
-| Entry | [Same site, /demo/admin/](https://itxinfei.github.io/xfwl/demo/admin/) — a simulated admin panel hosted inside the project site |
-| Account | `admin` / `123456`, any captcha (any credentials are accepted) |
+| Admin entry | [Same site, /demo/admin/](https://itxinfei.github.io/xfwl/demo/admin/) — a simulated admin panel hosted inside the project site |
+| Customer entry | [/demo/app/customer/](https://itxinfei.github.io/xfwl/demo/app/customer/) — customer H5 (booking, tracking, address book) |
+| Courier entry | [/demo/app/courier/](https://itxinfei.github.io/xfwl/demo/app/courier/) — courier H5 (pickup/delivery tasks, barcode scan, route replay) |
+| Driver entry | [/demo/app/driver/](https://itxinfei.github.io/xfwl/demo/app/driver/) — driver H5 (transport tasks, load plan & sealing, location reporting) |
+| Account | `admin` / `123456` for all four, any captcha (the mobile pages pin the image to 8462) |
 | What works | Menus, tables, filters, pagination, dialogs, permission tree, dictionaries, alerts and dashboard charts are real components — click anything |
 | What doesn't | No backend calls at all; create / edit / delete only raise a toast, nothing is written |
-| How it's faked | Zero frontend code changes — the axios adapter is swapped for local JSON; `VITE_BASE=./`, so the same build runs under any sub-path |
+| How it's faked | Admin swaps the axios adapter for local JSON; the three mobile apps front `uni.request` with `src/demo/mock.js` when `VITE_DEMO=true` — zero page-code changes. Each build sets `VITE_BASE=/xfwl/demo/app/<end>/` and ships under that sub-path of this site |
 
 > The demo's value is "look before you run". To verify the backend, run it locally with the Quick Start below.
 

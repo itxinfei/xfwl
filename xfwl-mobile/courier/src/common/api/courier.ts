@@ -11,11 +11,14 @@ import {
   TENANT_CODE,
 } from '../config'
 import { get, post, put, handle401 } from '../request'
+import { isDemo, DEMO_CAPTCHA_SRC, DEMO_ATTACHMENT } from '../../demo/mock.js'
 // 签收二态 / 异常类型常量（定义在 constants.ts，便于页面从本模块统一引入）
 export { DELIVERED_SIGN, DELIVERED_REJECT, COURIER_EXCEPTION_TYPES } from '../constants'
 
 // ============ 鉴权（三端共用 xfwl-auth）============
 export function captchaSrc(key: string): string {
+  // 演示模式不请求验证码接口，直接给内联图片，输入任意验证码即可登录
+  if (isDemo()) return DEMO_CAPTCHA_SRC
   return CAPTCHA_URL + '?key=' + key
 }
 export function loginApi(data: {
@@ -60,6 +63,8 @@ export function attachmentUpload(
   filePath: string,
   bizType = 'courier'
 ): Promise<{ id: string; url: string }> {
+  // 演示模式：不上传，直接返回本地占位图（照片 / 签名展示用）
+  if (isDemo()) return Promise.resolve({ ...DEMO_ATTACHMENT })
   const token = uni.getStorageSync(TOKEN_KEY)
   const header: Record<string, string> = {}
   if (token) header[TOKEN_HEADER] = token

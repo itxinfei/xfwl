@@ -84,6 +84,7 @@
 import { ref, computed } from 'vue'
 import StatusBlock from '@/components/StatusBlock.vue'
 import { pickupDispatchPage } from '@/common/api/courier'
+import { isDemo } from '@/demo/mock.js'
 import { taskStatusView, taskTypeView } from '@/common/constants'
 import { maskName } from '@/common/utils/desensitive'
 import { onShow, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
@@ -198,6 +199,10 @@ function goDetail(id: string) {
 
 // 扫一扫接单：解析运单号跳详情
 function onScan() {
+  if (isDemo()) {
+    uni.navigateTo({ url: '/pages/courier/task/detail?id=PD20261130001' })
+    return
+  }
   uni.scanCode({
     success: (res) => {
       const id = (res.result || '').trim()

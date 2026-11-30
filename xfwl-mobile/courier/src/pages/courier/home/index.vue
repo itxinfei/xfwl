@@ -58,6 +58,7 @@
 // 快递员工作台：扫码优先 + 取派计数三态；无装饰控件、无可点击但无落地的入口
 import { ref } from 'vue'
 import { courierCount } from '@/common/api/courier'
+import { isDemo } from '@/demo/mock.js'
 import { onShow } from '@dcloudio/uni-app'
 
 const ctaStyle = { height: 'var(--s-13)', fontSize: 'var(--f-sub)' }
@@ -77,6 +78,11 @@ function goStats() {
 
 // 扫码接单：解析运单号后跳详情；取消扫码也给出明确反馈
 function onScan() {
+  // H5 演示环境没有摄像头扫码能力，直接打开一条示例任务
+  if (isDemo()) {
+    uni.navigateTo({ url: '/pages/courier/task/detail?id=PD20261130001' })
+    return
+  }
   uni.scanCode({
     success: (res) => {
       const id = (res.result || '').trim()
@@ -104,8 +110,8 @@ async function loadCount() {
       courierCount({ taskType: 1 }),
       courierCount({ taskType: 2 }),
     ])
-    pickupCount.value = Number(p) || 0
-    dispatchCount.value = Number(d) || 0
+    pickupCount.value = Number((p && p.count) ?? p) || 0
+    dispatchCount.value = Number((d && d.count) ?? d) || 0
     stat.value = true
     statFailed.value = false
   } catch (e) {

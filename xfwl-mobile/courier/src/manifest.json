@@ -91,5 +91,13 @@
     "uniStatistics": {  
         "enable": false
     },
+    /* H5 演示部署路径：挂在主站子路径 docs/demo/app/courier/，与 .env.demo 的 VITE_BASE 保持一致 */
+    "h5" : {
+        "router" : {
+            "base" : "/xfwl/demo/app/courier/"
+        },
+        "title" : "心飞快递员",
+        "template" : "index.html"
+    },
     "vueVersion" : "3"
 }

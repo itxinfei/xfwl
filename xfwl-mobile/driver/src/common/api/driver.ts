@@ -11,10 +11,13 @@ import {
   TENANT_CODE,
 } from '../config'
 import { get, post, put, handle401 } from '../request'
+import { isDemo, DEMO_CAPTCHA_SRC, DEMO_ATTACHMENT } from '../../demo/mock.js'
 import { enqueueOffline } from '../utils/offline'
 
 // ============ 鉴权（三端共用 xfwl-auth）============
 export function captchaSrc(key: string): string {
+  // 演示模式不请求验证码接口，直接给内联图片，输入任意验证码即可登录
+  if (isDemo()) return DEMO_CAPTCHA_SRC
   return CAPTCHA_URL + '?key=' + key
 }
 export function loginApi(data: {
@@ -56,6 +59,8 @@ export function attachmentUpload(
   filePath: string,
   bizType = 'driver'
 ): Promise<{ id: string; url: string }> {
+  // 演示模式：不上传，直接返回本地占位图（提货 / 送达 / 异常照片展示用）
+  if (isDemo()) return Promise.resolve({ ...DEMO_ATTACHMENT })
   const token = uni.getStorageSync(TOKEN_KEY)
   const header: Record<string, string> = {}
   if (token) header[TOKEN_HEADER] = token
@@ -153,6 +158,8 @@ export function traceReplay(businessId: string, type = 'truck') {
 // body：businessId,name,phone,licensePlate,type,lng,lat,currentTime,team,transportTaskId,coordSystem,source
 // source 统一 'MOBILE'，coordSystem 统一 'WGS84'
 export function locationPush(data: any) {
+  // 演示模式不真发定位，直接成功，避免落进离线队列反复重试
+  if (isDemo()) return Promise.resolve({ success: true })
   const token = uni.getStorageSync(TOKEN_KEY)
   const header: Record<string, string> = { 'content-type': 'application/json' }
   if (token) header[TOKEN_HEADER] = token

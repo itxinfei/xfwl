@@ -1,0 +1,335 @@
+/**
+ * 作者：心飞为你飞
+ * 主页：https://gitee.com/itxinfei
+ * 仓库：https://github.com/itxinfei/xfwl
+ * 描述：司机端演示假数据层——按接口路径返回本地数据，不发任何后端请求
+ */
+
+/* ============================================
+ * 演示模式（VITE_DEMO=true 时生效）
+ * 只在构建演示页时启用；正常开发/生产构建照旧走网关。
+ * 契约：request 已把 code===0 解包，本层直接返回 data 部分。
+ * ============================================ */
+
+const DEMO_FLAG = (import.meta.env && import.meta.env.VITE_DEMO) === 'true';
+
+export const isDemo = () => DEMO_FLAG;
+
+/** 未匹配接口的占位返回（避免页面因 undefined 崩） */
+export const DEMO_MISS = Symbol('demo-miss');
+
+const pad = (n) => String(n).padStart(2, '0');
+const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const hoursAgo = (n) => {
+  const d = new Date();
+  d.setHours(d.getHours() - n, 0, 0, 0);
+  return fmt(d);
+};
+
+export const DEMO_USER = {
+  id: 3001,
+  userId: 3001,
+  name: '张伟',
+  nickname: '张伟',
+  account: 'admin',
+  phone: '13800138002',
+  mobile: '13800138002',
+  licensePlate: '鄂A·D8821',
+  licenseNo: '420102198805201234',
+  team: '武汉一车队',
+  roleCode: 'DRIVER',
+  roleName: '司机',
+  tenantCode: 'xinfei',
+};
+
+const AGENCY = (name, address, lng, lat) => ({ name, address, lng, lat });
+
+/* ---------- 任务 ---------- */
+const TASKS = [
+  {
+    id: 'DJ20261130001',
+    taskNo: 'XFTMS20261130001',
+    status: 1,
+    tranOrderNum: 'YWD2026113000118',
+    startAgency: AGENCY('武汉东西湖分拨中心', '武汉市东西湖区走马岭大道 9 号', 114.128, 30.622),
+    endAgency: AGENCY('长沙雨花分拨中心', '长沙市雨花区万家丽中路 168 号', 113.016, 28.135),
+    cargoName: '电商小件',
+    planQuantity: 12,
+  },
+  {
+    id: 'DJ20261130002',
+    taskNo: 'XFTMS20261130002',
+    status: 1,
+    tranOrderNum: 'YWD2026113000126',
+    startAgency: AGENCY('武汉东西湖分拨中心', '武汉市东西湖区走马岭大道 9 号', 114.128, 30.622),
+    endAgency: AGENCY('郑州中原分拨中心', '郑州市中原区中原西路 96 号', 113.625, 34.746),
+    cargoName: '家电机柜',
+    planQuantity: 6,
+  },
+  {
+    id: 'DJ20261130003',
+    taskNo: 'XFTMS20261130003',
+    status: 1,
+    tranOrderNum: 'YWD2026113000133',
+    startAgency: AGENCY('武汉东西湖分拨中心', '武汉市东西湖区走马岭大道 9 号', 114.128, 30.622),
+    endAgency: AGENCY('南昌青山湖分拨中心', '南昌市青山湖区京东大道 1188 号', 115.949, 28.702),
+    cargoName: '食品生鲜',
+    planQuantity: 18,
+  },
+];
+
+const ON_THE_WAY = {
+  id: 'DJ20261129008',
+  taskNo: 'XFTMS20261129008',
+  status: 2,
+  tranOrderNum: 'YWD2026112900861',
+  startAgency: AGENCY('武汉东西湖分拨中心', '武汉市东西湖区走马岭大道 9 号', 114.128, 30.622),
+  endAgency: AGENCY('长沙雨花分拨中心', '长沙市雨花区万家丽中路 168 号', 113.016, 28.135),
+  cargoName: '电商小件',
+  planQuantity: 14,
+  actualDepartureTime: hoursAgo(5),
+};
+
+const HISTORY = [
+  {
+    id: 'DJ20261128005',
+    taskNo: 'XFTMS20261128005',
+    status: 4,
+    tranOrderNum: 'YWD2026112800512',
+    startAgency: AGENCY('武汉东西湖分拨中心', '武汉市东西湖区走马岭大道 9 号', 114.128, 30.622),
+    endAgency: AGENCY('合肥蜀山分拨中心', '合肥市蜀山区合作化南路 66 号', 117.227, 31.821),
+    actualArrivalTime: '2026-11-28 19:42',
+  },
+  {
+    id: 'DJ20261127011',
+    taskNo: 'XFTMS20261127011',
+    status: 4,
+    tranOrderNum: 'YWD2026112701139',
+    startAgency: AGENCY('武汉东西湖分拨中心', '武汉市东西湖区走马岭大道 9 号', 114.128, 30.622),
+    endAgency: AGENCY('宜昌伍家岗分拨中心', '宜昌市伍家岗区东山大道 188 号', 111.361, 30.644),
+    actualArrivalTime: '2026-11-27 15:07',
+  },
+  {
+    id: 'DJ20261126004',
+    taskNo: 'XFTMS20261126004',
+    status: 4,
+    tranOrderNum: 'YWD2026112600427',
+    startAgency: AGENCY('武汉东西湖分拨中心', '武汉市东西湖区走马岭大道 9 号', 114.128, 30.622),
+    endAgency: AGENCY('长沙雨花分拨中心', '长沙市雨花区万家丽中路 168 号', 113.016, 28.135),
+    actualArrivalTime: '2026-11-26 21:16',
+  },
+  {
+    id: 'DJ20261125009',
+    taskNo: 'XFTMS20261125009',
+    status: 4,
+    tranOrderNum: 'YWD2026112500966',
+    startAgency: AGENCY('武汉东西湖分拨中心', '武汉市东西湖区走马岭大道 9 号', 114.128, 30.622),
+    endAgency: AGENCY('郑州中原分拨中心', '郑州市中原区中原西路 96 号', 113.625, 34.746),
+    actualArrivalTime: '2026-11-25 18:53',
+  },
+];
+
+/* ---------- 关联订单 ---------- */
+const ORDERS = [
+  { id: 'O20261130001', orderNumber: 'XFTMS202611300001', status: 7 },
+  { id: 'O20261130002', orderNumber: 'XFTMS202611300002', status: 7 },
+  { id: 'O20261130003', orderNumber: 'XFTMS202611300003', status: 1 },
+];
+
+/* ---------- 配载方案 ---------- */
+const PLAN_ORDERS = [
+  { id: 'LP1', transportOrderId: 'YWD2026113000118', orderId: 'O20261130001', cargoName: '电商小件 A 组', plannedQuantity: 6, loadedQuantity: 6, loadStatus: 1 },
+  { id: 'LP2', transportOrderId: 'YWD2026113000119', orderId: 'O20261130002', cargoName: '电商小件 B 组', plannedQuantity: 4, loadedQuantity: 2, loadStatus: 0 },
+  { id: 'LP3', transportOrderId: 'YWD2026113000120', orderId: 'O20261130003', cargoName: '易碎品（外包装破损）', plannedQuantity: 2, loadedQuantity: 0, loadStatus: 2 },
+];
+
+const PLAN = {
+  id: 'LP202611300001',
+  planNo: 'PLAN-20261130-WH-01',
+  taskId: 'DJ20261130001',
+  status: 3, // 装车中
+  source: 1,
+  driverId: 3001,
+  plannedQuantity: 12,
+  plannedWeight: 6800,
+  plannedVolume: 22.5,
+  loadedQuantity: 8,
+  loadedWeight: 4600,
+  loadedVolume: 15.1,
+  weightUtilization: 0.68,
+  volumeUtilization: 0.67,
+  loadingStatus: 1,
+  sealNo: '',
+  remark: '演示数据：第 3 组为异常件，可演示人工豁免',
+  planDepartureTime: hoursAgo(-2),
+  orders: PLAN_ORDERS,
+};
+
+/* ---------- 车辆 ---------- */
+const CAR = {
+  id: 'CAR8821',
+  licensePlate: '鄂A·D8821',
+  brand: '东风',
+  carModel: '天龙 KL 6×4 载货车',
+  load: '18',
+  monitorStatus: 'online',
+  driverName: '张伟',
+  phone: '13800138002',
+};
+
+/* ---------- 轨迹 ---------- */
+const TRACE_NODES = [
+  { lng: 114.128, lat: 30.622, time: hoursAgo(5) },
+  { lng: 114.05, lat: 30.42, time: hoursAgo(4) },
+  { lng: 113.89, lat: 30.09, time: hoursAgo(3) },
+  { lng: 113.72, lat: 29.681, time: hoursAgo(2) },
+  { lng: 113.4, lat: 29.1, time: hoursAgo(1) },
+  { lng: 113.24, lat: 28.68, time: hoursAgo(0) },
+];
+
+/* ---------- 演示验证码图 ---------- */
+const CAPTCHA_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="44">' +
+  '<rect width="120" height="44" rx="4" fill="#f2f3f5"/>' +
+  '<text x="14" y="30" font-size="21" font-family="Consolas,monospace" fill="#d4380d" transform="rotate(-6 14 30)">8</text>' +
+  '<text x="40" y="29" font-size="21" font-family="Consolas,monospace" fill="#0958d9" transform="rotate(5 40 29)">4</text>' +
+  '<text x="66" y="31" font-size="21" font-family="Consolas,monospace" fill="#389e0d" transform="rotate(-4 66 31)">6</text>' +
+  '<text x="92" y="29" font-size="21" font-family="Consolas,monospace" fill="#d4380d" transform="rotate(7 92 29)">2</text>' +
+  '</svg>';
+
+export const DEMO_CAPTCHA_SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CAPTCHA_SVG);
+
+/** 上传接口的演示返回值（提货 / 送达 / 异常照片） */
+export const DEMO_ATTACHMENT = {
+  id: '/static/logo-120.png',
+  url: '/static/logo-120.png',
+};
+
+/* ---------- 工具 ---------- */
+function pageOf(list, data) {
+  const page = Number(data && data.page) || 1;
+  const pagesize = Number(data && data.pagesize) || 10;
+  return {
+    items: list.slice((page - 1) * pagesize, page * pagesize),
+    counts: list.length,
+  };
+}
+
+function detailOf(id) {
+  const t =
+    TASKS.find((x) => x.id === id || x.taskNo === id) ||
+    [ON_THE_WAY, ...HISTORY].find((x) => x.id === id || x.taskNo === id) ||
+    TASKS[0];
+  return {
+    id: t.id,
+    taskNo: t.taskNo,
+    status: t.status,
+    tranOrderNum: t.tranOrderNum,
+    startAgency: t.startAgency,
+    endAgency: t.endAgency,
+    cargoName: t.cargoName,
+    planQuantity: t.planQuantity,
+    actualDepartureTime: t.actualDepartureTime || '',
+    actualArrivalTime: t.actualArrivalTime || '',
+  };
+}
+
+function planOfTask(taskId) {
+  // 只有第一条任务有配载方案，其余按"尚未配载"返回 null（页面对 null 有专门空态）
+  const t = String(taskId || '');
+  if (t.includes('DJ20261130001') || t.includes('XFTMS20261130001')) return { ...PLAN };
+  return null;
+}
+
+/** 按路径匹配返回 data（未匹配返回 DEMO_MISS） */
+export function resolveDemo(url = '', method = 'GET', data = {}) {
+  const path = String(url).split('?')[0];
+  const m = String(method).toUpperCase();
+
+  // 鉴权
+  if (path.includes('/auth/anno/login')) {
+    return { token: { token: 'demo-token-driver-2026', expire: 7200 }, user: DEMO_USER };
+  }
+  if (path.includes('/auth/anno/logout')) {
+    return {};
+  }
+
+  // 待提货 / 历史 分页
+  if (path.includes('/business/cargo/wait')) {
+    return pageOf(TASKS, data);
+  }
+  if (path.includes('/business/cargo/history')) {
+    return pageOf(HISTORY, data);
+  }
+  // 在途：页面按数组处理，返回单元素数组
+  if (path.includes('/business/cargo/onTheWay')) {
+    return [ON_THE_WAY];
+  }
+
+  // 详情 / 关联订单
+  if (path.includes('/business/cargo/detail')) {
+    return detailOf(data && data.id);
+  }
+  if (path.includes('/business/cargo/orders')) {
+    return ORDERS;
+  }
+
+  // 提货 / 送达 / 异常上报
+  if (path.includes('/business/cargo/pickUp') || path.includes('/business/cargo/finish')) {
+    return { success: true };
+  }
+  if (path.includes('/business/cargo/exception/report')) {
+    return { success: true, reportNo: 'EX' + Date.now() };
+  }
+
+  // 车辆 / 用户
+  if (path.includes('/business/car/info')) {
+    return { ...CAR };
+  }
+  if (path.includes('/user/profile')) {
+    return { ...DEMO_USER };
+  }
+
+  // 配载方案
+  if (path.includes('/business/load-plan/task/')) {
+    const taskId = path.split('/business/load-plan/task/')[1] || ''
+    return planOfTask(taskId)
+  }
+  if (path.includes('/business/load-plan/') && path.includes('/scan')) {
+    // 重复扫码演示：包含 DUPLICATE 的条码返回 false（未重复计数）
+    const code = String((data && data.scanCode) || '')
+    return !code.includes('DUPLICATE')
+  }
+  if (path.includes('/business/load-plan/') && path.includes('/seal')) {
+    return { sealNo: 'SEAL-20261130-0086' }
+  }
+  if (path.includes('/business/load-plan/') && path.includes('/exception')) {
+    return { success: true }
+  }
+
+  // 轨迹
+  if (path.includes('/trace/latest')) {
+    const last = TRACE_NODES[TRACE_NODES.length - 1];
+    return { lng: last.lng, lat: last.lat, time: last.time };
+  }
+  if (path.includes('/trace/replay')) {
+    return TRACE_NODES.map((n, i) => ({ lng: n.lng, lat: n.lat, time: n.time, seq: i + 1 }));
+  }
+
+  // 定位上报（不需要返回值内容）
+  if (path.includes('/netty/push')) {
+    return { success: true };
+  }
+
+  // 基础数据
+  if (path.includes('/common/area/simple')) {
+    return [
+      { id: 420100, name: '武汉市', parentId: 420000 },
+      { id: 420111, name: '洪山区', parentId: 420100 },
+      { id: 420106, name: '武昌区', parentId: 420100 },
+      { id: 420105, name: '汉阳区', parentId: 420100 },
+    ];
+  }
+
+  return DEMO_MISS;
+}

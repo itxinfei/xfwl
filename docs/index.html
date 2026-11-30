@@ -443,8 +443,8 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
   .nav-actions{display:inline-flex}
   .nav-toggle{display:none}
 }
-/* 1024–1179：只保留两个主按钮，仓库入口在正文与页脚可见 */
-@media (max-width:1179px){
+/* 1024–1599：只保留两个主按钮，仓库入口在正文与页脚可见 */
+@media (max-width:1599px){
   .nav-cta.nav-extra{display:none}
 }
 
@@ -508,9 +508,17 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5-6-3.5z"/></svg>
         在线演示
       </a>
-      <a class="nav-cta ghost" href="./demo/app/customer/" aria-label="App 演示">
+      <a class="nav-cta ghost" href="./demo/app/customer/" aria-label="客户端 H5 演示">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M11 19.4h2"/></svg>
-        App 演示
+        客户端 H5
+      </a>
+      <a class="nav-cta ghost nav-extra" href="./demo/app/courier/" aria-label="快递员端演示">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 4l9 4.5v7L12 20 3 15.5v-7Z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></svg>
+        快递员端
+      </a>
+      <a class="nav-cta ghost nav-extra" href="./demo/app/driver/" aria-label="司机端演示">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2z"/><path d="M13 9h4.5l3.5 3.5V16h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/></svg>
+        司机端
       </a>
       <a class="nav-cta ghost nav-extra" href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener" aria-label="GitHub 仓库">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -559,7 +567,15 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
         </a>
         <a class="btn btn-ghost" href="./demo/app/customer/">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M11 19.4h2"/></svg>
-          App 演示
+          客户端 H5 演示
+        </a>
+        <a class="btn btn-ghost" href="./demo/app/courier/">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 4l9 4.5v7L12 20 3 15.5v-7Z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></svg>
+          快递员端演示
+        </a>
+        <a class="btn btn-ghost" href="./demo/app/driver/">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2z"/><path d="M13 9h4.5l3.5 3.5V16h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/></svg>
+          司机端演示
         </a>
         <a class="btn btn-ghost" href="#quickstart">5 分钟跑起来</a>
         <a class="btn btn-ghost" href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">Gitee 仓库</a>
@@ -845,8 +861,14 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
       <h2 class="section-title">来自真实运行环境的实测画面</h2>
       <p class="section-sub">以下截图均采集自 2026-10-12 真实运行环境（部署服务器内网地址 192.168.20.130，仅内网可访问、外网不可达），点击可放大查看。</p>
       <div class="demo-entry">
-        <span class="txt">不想看静态截图？<b>在线演示</b>就是这个站点里的 <code>/demo/admin/</code> 页面：同一套后台界面，数据全部是假数据，随便点、随便改，不会写任何库。</span>
-        <a href="./demo/admin/" target="_blank" rel="noopener">打开后台演示 →</a>
+        <span class="txt">不想看静态截图？<b>在线演示</b>就是这个站点里的四个子目录：同一套界面，数据全部是假数据，不接任何后端，随便点、随便改，不会写任何库。</span>
+        <a href="./demo/admin/" target="_blank" rel="noopener">后台管理端 →</a>
+        <span class="sep">/</span>
+        <a href="./demo/app/customer/" target="_blank" rel="noopener">客户端 H5 →</a>
+        <span class="sep">/</span>
+        <a href="./demo/app/courier/" target="_blank" rel="noopener">快递员端 →</a>
+        <span class="sep">/</span>
+        <a href="./demo/app/driver/" target="_blank" rel="noopener">司机端 →</a>
       </div>
     </div>
     <div class="shot-groups">
@@ -868,7 +890,7 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
         </div>
       </div>
       <div class="shot-group">
-        <h3>移动端 App<a class="demo-inline" href="./demo/app/customer/" target="_blank" rel="noopener">在线玩客户端 H5 →</a></h3>
+        <h3>移动端 App<a class="demo-inline" href="./demo/app/customer/" target="_blank" rel="noopener">客户端 H5 →</a><a class="demo-inline" href="./demo/app/courier/" target="_blank" rel="noopener">快递员端 →</a><a class="demo-inline" href="./demo/app/driver/" target="_blank" rel="noopener">司机端 →</a></h3>
         <div class="shot-grid">
           <figure class="shot mobile" data-cap="客户端 · 心飞速运 · 寄件 / 查物流 H5">
             <div class="frame"><img src="screenshots/mobile-customer-home.png" alt="客户端心飞速运截图"></div>
@@ -1196,6 +1218,8 @@ cd xfwl-admin-ui-vue3 && pnpm i && pnpm dev
         <ul>
           <li><a href="./demo/admin/" target="_blank" rel="noopener">后台演示</a></li>
           <li><a href="./demo/app/customer/" target="_blank" rel="noopener">客户端 H5 演示</a></li>
+          <li><a href="./demo/app/courier/" target="_blank" rel="noopener">快递员端演示</a></li>
+          <li><a href="./demo/app/driver/" target="_blank" rel="noopener">司机端演示</a></li>
           <li><a href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">Gitee 仓库</a></li>
           <li><a href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener">GitHub 仓库</a></li>
           <li><a href="#architecture">架构设计</a></li>

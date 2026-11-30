@@ -1,6 +1,7 @@
 // 统一请求封装：JWT 自动附加、401 清 token 跳登录、统一错误提示、返回结构归一化
 // 修改点：三端复用，无需改动（token 头字段为 token，非 Authorization）。
 import { TOKEN_KEY, TOKEN_HEADER, LOGIN_PAGE } from '../config'
+import { isDemo, resolveDemo, DEMO_MISS } from '../../demo/mock.js'
 
 export interface ApiResult<T = any> {
   code: number
@@ -19,6 +20,13 @@ export function request<T = any>(
   data?: any,
   options: { header?: Record<string, string>; needToken?: boolean } = {}
 ): Promise<T> {
+  // 演示模式：不落网络，按路径直接返回本地假数据（演示产物零后端依赖）
+  if (isDemo()) {
+    return new Promise<T>((resolve) => {
+      const mock = resolveDemo(url, method, data)
+      setTimeout(() => resolve((mock === DEMO_MISS ? {} : mock) as unknown as T), 80)
+    })
+  }
   const needToken = options.needToken !== false
   const header: Record<string, string> = {
     'content-type': 'application/json',

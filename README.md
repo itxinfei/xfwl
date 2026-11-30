@@ -9,7 +9,9 @@
 
 <p align="center">
   <a href="https://itxinfei.github.io/xfwl/demo/admin/"><b>🖥 后台演示（在线）</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/demo/app/customer/"><b>📱 App 演示（心飞速运 H5）</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/customer/"><b>📱 客户端 H5 演示</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/courier/"><b>📦 快递员端演示</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/driver/"><b>🚚 司机端演示</b></a> ·
   <a href="https://itxinfei.github.io/xfwl/"><b>🌐 项目官网</b></a>
 </p>
 
@@ -44,11 +46,13 @@
 | 项目 | 说明 |
 | --- | --- |
 | 后台入口 | [本站 /demo/admin/](https://itxinfei.github.io/xfwl/demo/admin/)（挂在官网同一站点下的模拟后台） |
-| App 入口 | 客户端 · 心飞速运 H5：[/demo/app/customer/](https://itxinfei.github.io/xfwl/demo/app/customer/)（本站内，H5 假数据） |
-| 账号 | `admin` / `123456`（后台与 App 通用），验证码随便填（App 页已固定显示 8462） |
-| 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点；App 端寄件、查单、轨迹、地址簿都能走通 |
+| 客户端入口 | 心飞速运 H5：[/demo/app/customer/](https://itxinfei.github.io/xfwl/demo/app/customer/)（本站内，H5 假数据） |
+| 快递员端入口 | 心飞快递员 H5：[/demo/app/courier/](https://itxinfei.github.io/xfwl/demo/app/courier/)（本站内，取派件任务 + 扫码 + 轨迹） |
+| 司机端入口 | 心飞司机宝 H5：[/demo/app/driver/](https://itxinfei.github.io/xfwl/demo/app/driver/)（本站内，运输任务 + 配载装车 + 轨迹） |
+| 账号 | `admin` / `123456`（后台与三端通用），验证码随便填（移动端页已固定显示 8462） |
+| 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点；客户端寄件、查单、轨迹、地址簿，快递员端取件/派件/签收/异常上报/轨迹回放，司机端提货/送达/配载扫码/装车封签/位置上报都能走通 |
 | 不会干什么 | 不发任何后端请求，新增/编辑/删除只弹提示，不写库 |
-| 怎么做的 | 后台只替换 axios adapter 返回本地 JSON；App 端 `VITE_DEMO=true` 时在 `uni.request` 前置一层假数据，页面代码零改动；`VITE_BASE=./`，同一份产物两端通用 |
+| 怎么做的 | 后台只替换 axios adapter 返回本地 JSON；三个移动端在 `VITE_DEMO=true` 时于 `uni.request` 前置一层假数据（`src/demo/mock.js`），页面代码零改动；各自 `VITE_BASE=/xfwl/demo/app/<端>/` 挂在本站子路径下 |
 
 > 演示站的价值是“先看再跑”。想验证后端能力，请按下面的启动步骤在自己机器上跑。
 
