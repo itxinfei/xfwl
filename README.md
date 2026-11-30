@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/debezium.svg" alt="Debezium"/> <img src="docs/badges/resilience4j.svg" alt="Resilience4j"/> <img src="docs/badges/mapstruct.svg" alt="MapStruct"/> <img src="docs/badges/zipkin.svg" alt="Zipkin"/>
+  <img src="docs/badges/debezium.svg" alt="Debezium"/> <img src="docs/badges/resilience4j.svg" alt="Resilience4j"/> <img src="docs/badges/mapstruct.svg" alt="MapStruct"/> <img src="docs/badges/zipkin.svg" alt="Zipkin"/> <img src="docs/badges/netty.svg" alt="Netty"/> <img src="docs/badges/baidu-map.svg" alt="百度地图"/>
 </p>
 
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>

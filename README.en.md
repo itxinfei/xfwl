@@ -8,34 +8,19 @@
 </p>
 
 <p>
-  <img src="docs/badges/license.svg" alt="License"/>
-  <img src="docs/badges/spring-cloud.svg" alt="Spring Cloud"/>
-  <img src="docs/badges/jdk.svg" alt="JDK 25"/>
-  <img src="docs/badges/gateway.svg" alt="Spring Cloud Gateway"/>
-  <img src="docs/badges/sa-token.svg" alt="Sa-Token"/>
-  <img src="docs/badges/nacos.svg" alt="Nacos"/>
-  <img src="docs/badges/mysql.svg" alt="MySQL"/>
-  <img src="docs/badges/redis.svg" alt="Redis"/>
-  <img src="docs/badges/rustfs.svg" alt="RustFS"/>
-  <img src="docs/badges/elasticsearch.svg" alt="Elasticsearch"/>
-  <img src="docs/badges/xxl-job.svg" alt="XXL-Job"/>
-  <img src="docs/badges/kafka.svg" alt="Kafka"/>
-  <img src="docs/badges/drools.svg" alt="Drools"/>
-  <img src="docs/badges/or-tools.svg" alt="OR-Tools"/>
-  <img src="docs/badges/spring-ai.svg" alt="Spring AI"/>
-  <img src="docs/badges/kuaidi100.svg" alt="Kuaidi100"/>
-  <img src="docs/badges/doris.svg" alt="Apache Doris"/>
-  <img src="docs/badges/flowable.svg" alt="Flowable"/>
-  <img src="docs/badges/jimu-report.svg" alt="JimuReport"/>
-  <img src="docs/badges/debezium.svg" alt="Debezium"/>
-  <img src="docs/badges/resilience4j.svg" alt="Resilience4j"/>
-  <img src="docs/badges/mapstruct.svg" alt="MapStruct"/>
-  <img src="docs/badges/zipkin.svg" alt="Zipkin"/>
-  <img src="docs/badges/druid.svg" alt="Druid"/>
-  <img src="docs/badges/baidu-map.svg" alt="Baidu Map"/>
-  <img src="docs/badges/netty.svg" alt="Netty"/>
-  <img src="docs/badges/vue.svg" alt="Vue"/>
-  <img src="docs/badges/uniapp.svg" alt="uni-app"/>
+  <img src="docs/badges/spring-cloud.svg" alt="Spring Cloud"/> <img src="docs/badges/gateway.svg" alt="Spring Cloud Gateway"/> <img src="docs/badges/jdk.svg" alt="JDK 25"/> <img src="docs/badges/sa-token.svg" alt="Sa-Token"/> <img src="docs/badges/nacos.svg" alt="Nacos"/> <img src="docs/badges/vue.svg" alt="Vue 3"/> <img src="docs/badges/uniapp.svg" alt="uni-app"/>
+</p>
+
+<p>
+  <img src="docs/badges/mysql.svg" alt="MySQL 8.4"/> <img src="docs/badges/redis.svg" alt="Redis"/> <img src="docs/badges/rustfs.svg" alt="RustFS"/> <img src="docs/badges/elasticsearch.svg" alt="Elasticsearch"/> <img src="docs/badges/kafka.svg" alt="Kafka"/> <img src="docs/badges/doris.svg" alt="Apache Doris"/> <img src="docs/badges/druid.svg" alt="Druid"/>
+</p>
+
+<p>
+  <img src="docs/badges/xxl-job.svg" alt="XXL-Job"/> <img src="docs/badges/drools.svg" alt="Drools"/> <img src="docs/badges/or-tools.svg" alt="OR-Tools"/> <img src="docs/badges/spring-ai.svg" alt="Spring AI"/> <img src="docs/badges/flowable.svg" alt="Flowable"/> <img src="docs/badges/jimu-report.svg" alt="JimuReport"/> <img src="docs/badges/kuaidi100.svg" alt="Kuaidi100"/>
+</p>
+
+<p>
+  <img src="docs/badges/debezium.svg" alt="Debezium"/> <img src="docs/badges/resilience4j.svg" alt="Resilience4j"/> <img src="docs/badges/mapstruct.svg" alt="MapStruct"/> <img src="docs/badges/zipkin.svg" alt="Zipkin"/> <img src="docs/badges/netty.svg" alt="Netty"/> <img src="docs/badges/baidu-map.svg" alt="Baidu Map"/>
 </p>
 
 </div>
@@ -733,13 +718,6 @@ A: uni-app 3-end architecture (App / H5 / Mini-Program); currently H5-first. A r
 <a id="sec-contrib"></a>
 
 ## 14. Contributing
-
-<div align="center">
-
-<img src="https://gitee.com/itxinfei/xfwl/badge/star.svg" alt="Gitee Stars"/>
-<img src="https://gitee.com/itxinfei/xfwl/badge/fork.svg" alt="Gitee Forks"/>
-
-</div>
 
 Issues and Pull Requests are welcome! For environment setup, commit conventions, development rules and the PR workflow, see [CONTRIBUTING.md](CONTRIBUTING.md). Please discuss the direction in an Issue before submitting a PR. **Do NOT report security vulnerabilities via public Issues** — see [SECURITY.md](SECURITY.md) for the disclosure channel; community standards: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
