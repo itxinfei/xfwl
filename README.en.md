@@ -291,7 +291,7 @@ To lower the deployment and ops barrier for small and mid-sized customers, the r
 | | MySQL | 8.4.13 | utf8mb4, single-db-by-domain |
 | **Auth** | Sa-Token | 1.46.0 | boot4 starter, multi-tenant |
 | **Rule Engine** | Drools | 8.38.0.Final | Freight calculation & dispatch rules |
-| **Scheduling** | XXL-Job | 2.4.1 | Distributed task scheduling |
+| **Scheduling** | XXL-Job | 3.5.0 | Distributed task scheduling |
 | **Others** | FastJSON2 | 2.0.53 | JSON serialization |
 | | springdoc-openapi | 3.1.1 | API docs (Boot4 compatible) |
 | | MapStruct | 1.6.3 | DTO/Entity mapping |
@@ -307,7 +307,7 @@ To lower the deployment and ops barrier for small and mid-sized customers, the r
 | Redis | 7.x | 6379 | Cache + session |
 | Nacos | 2.3.2 | 8848 / 9848 | Registry + config center |
 | RabbitMQ | 3.12 | 5672 / 15672 | Message bus |
-| XXL-Job | 2.4.1 | 8090 | Distributed scheduling |
+| XXL-Job | 3.5.0 | 8090 | Distributed scheduling |
 
 #### Frontend Stack
 
@@ -326,7 +326,7 @@ To lower the deployment and ops barrier for small and mid-sized customers, the r
 | --- | --- |
 | **JDK 25 Virtual Threads** | Higher throughput on IO-heavy scenarios, lower thread overhead |
 | **Drools 8.38 rule engine** | Configurable, hot-reloadable freight &amp; business rules |
-| **XXL-Job 2.4.1 distributed scheduling** | Unified orchestration of dispatch &amp; periodic tasks (replaces Quartz) |
+| **XXL-Job 3.5.0 distributed scheduling** | Unified orchestration of dispatch &amp; periodic tasks (replaces Quartz) |
 | **Sa-Token + JWT multi-tenant auth** | Unified login, stateless auth, multi-tenant &amp; captcha |
 | **Spring Cloud Gateway** | Routing, login-state validation &amp; anti-direct-access |
 | **Netty** | High-concurrency TCP channel for tracking reporting &amp; device access |

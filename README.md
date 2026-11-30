@@ -19,37 +19,19 @@
 </p>
 
 <p align="center">
-  <a href="https://gitee.com/itxinfei/xfwl/stargazers"><img src="https://gitee.com/itxinfei/xfwl/badge/star.svg?theme=gvp" alt="star"/></a>
-  <a href="https://gitee.com/itxinfei/xfwl/members"><img src="https://gitee.com/itxinfei/xfwl/badge/fork.svg?theme=gvp" alt="fork"/></a>
-  <a href="https://github.com/itxinfei/xinfei-tms"><img src="https://img.shields.io/badge/GitHub-xinfei--tms-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"/></a>
-  <a href="https://github.com/itxinfei/xinfei-tms/stargazers"><img src="https://img.shields.io/github/stars/itxinfei/xinfei-tms?style=flat-square&logo=github&color=yellow" alt="GitHub stars"/></a>
+  <img src="docs/badges/spring-cloud.svg" alt="Spring Cloud"/> <img src="docs/badges/gateway.svg" alt="Spring Cloud Gateway"/> <img src="docs/badges/jdk.svg" alt="JDK 25"/> <img src="docs/badges/sa-token.svg" alt="Sa-Token"/> <img src="docs/badges/nacos.svg" alt="Nacos"/> <img src="docs/badges/vue.svg" alt="Vue 3"/> <img src="docs/badges/uniapp.svg" alt="uni-app"/>
 </p>
 
 <p align="center">
-  <img src="docs/badges/license.svg" alt="License"/>
-  <img src="docs/badges/spring-cloud.svg" alt="Spring Cloud"/>
-  <img src="docs/badges/jdk.svg" alt="JDK 25"/>
-  <img src="docs/badges/gateway.svg" alt="Spring Cloud Gateway"/>
-  <img src="docs/badges/sa-token.svg" alt="Sa-Token"/>
-  <img src="docs/badges/nacos.svg" alt="Nacos"/>
-  <img src="docs/badges/mysql.svg" alt="MySQL"/>
-  <img src="docs/badges/redis.svg" alt="Redis"/>
-  <img src="docs/badges/rustfs.svg" alt="RustFS"/>
-  <img src="docs/badges/elasticsearch.svg" alt="Elasticsearch"/>
-  <img src="docs/badges/xxl-job.svg" alt="XXL-Job"/>
-  <img src="docs/badges/kafka.svg" alt="Kafka"/>
-  <img src="docs/badges/drools.svg" alt="Drools"/>
-  <img src="docs/badges/or-tools.svg" alt="OR-Tools"/>
-  <img src="docs/badges/spring-ai.svg" alt="Spring AI"/>
-  <img src="docs/badges/kuaidi100.svg" alt="快递100"/>
-  <img src="docs/badges/doris.svg" alt="Apache Doris"/>
-  <img src="docs/badges/flowable.svg" alt="Flowable"/>
-  <img src="docs/badges/jimu-report.svg" alt="积木报表"/>
-  <img src="docs/badges/debezium.svg" alt="Debezium"/>
-  <img src="docs/badges/resilience4j.svg" alt="Resilience4j"/>
-  <img src="docs/badges/mapstruct.svg" alt="MapStruct"/>
-  <img src="docs/badges/zipkin.svg" alt="Zipkin"/>
-  <img src="docs/badges/druid.svg" alt="Druid"/>
+  <img src="docs/badges/mysql.svg" alt="MySQL 8.4"/> <img src="docs/badges/redis.svg" alt="Redis"/> <img src="docs/badges/rustfs.svg" alt="RustFS"/> <img src="docs/badges/elasticsearch.svg" alt="Elasticsearch"/> <img src="docs/badges/kafka.svg" alt="Kafka"/> <img src="docs/badges/doris.svg" alt="Apache Doris"/> <img src="docs/badges/druid.svg" alt="Druid"/>
+</p>
+
+<p align="center">
+  <img src="docs/badges/xxl-job.svg" alt="XXL-Job"/> <img src="docs/badges/drools.svg" alt="Drools"/> <img src="docs/badges/or-tools.svg" alt="OR-Tools"/> <img src="docs/badges/spring-ai.svg" alt="Spring AI"/> <img src="docs/badges/flowable.svg" alt="Flowable"/> <img src="docs/badges/jimu-report.svg" alt="积木报表"/> <img src="docs/badges/kuaidi100.svg" alt="快递100"/>
+</p>
+
+<p align="center">
+  <img src="docs/badges/debezium.svg" alt="Debezium"/> <img src="docs/badges/resilience4j.svg" alt="Resilience4j"/> <img src="docs/badges/mapstruct.svg" alt="MapStruct"/> <img src="docs/badges/zipkin.svg" alt="Zipkin"/>
 </p>
 
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
@@ -251,7 +233,7 @@ xfwl-monolith/     单体装配层        xfwl-common/ + xfwl-service-api/  支�
 | 持久 | MyBatis-Plus 3.5.17 · Druid 1.2.28 · MySQL 8.4.13 |
 | 认证 | Sa-Token 1.46.0（多租户） |
 | 规则 | Drools 8.38.0.Final（调度与计费）· OR-Tools 9.12（配载，缺失时降级规则引擎） |
-| 调度 | XXL-Job 2.4.1 |
+| 调度 | XXL-Job 3.5.0 |
 | 中间件 | Nacos · Redis · RabbitMQ · MySQL |
 | 前端 | Vue 3.5.41 · Vite 8.2.1 · Element Plus 2.14.4 · TypeScript 6.0.3 · Pinia · ECharts |
 | 移动 | uni-app（Vue 3）· uview-plus |
