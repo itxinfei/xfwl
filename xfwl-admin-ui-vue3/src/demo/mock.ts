@@ -6,6 +6,7 @@
  */
 
 import routes from "./data/routes.json";
+import demoPages from "./data/pages.json";
 
 /** 演示站统一时间基准：以访问当天为“今天”，避免截图里的日期越放越旧 */
 const TODAY = new Date();
@@ -467,6 +468,27 @@ function emptyPage(config: any) {
   };
 }
 
+type DemoPageEntry = { rows: Record<string, unknown>[]; total: number; method: string; kind: string };
+
+/** 把逐页假数据包成各页面能读懂的分页壳（items/records/list + counts/total 全给） */
+function pageShell(rows: Record<string, unknown>[], config: any) {
+  const params = config?.data ?? config?.params ?? {};
+  const page = Number(params.page ?? params.pageNo ?? 1) || 1;
+  const size = Number(params.pageSize ?? params.size ?? 10) || 10;
+  return {
+    items: rows,
+    counts: rows.length,
+    page,
+    pagesize: size,
+    pages: 1,
+    records: rows,
+    total: rows.length,
+    list: rows,
+    totalCount: rows.length,
+    rows,
+  };
+}
+
 /** 未知写操作统一返回成功空值 */
 const WRITE_OK = null;
 
@@ -540,6 +562,22 @@ export function resolveDemo(config: any): DemoHit {
   }
   if (/\/api\/manager\/order-manager\/order\/([^/]+)\/reprice$/.test(url)) {
     return { data: { amount: 72.5 } };
+  }
+
+  // 逐页演示数据：scripts/gen-demo-pages.py 按各页表格列定义生成，保证单元格不空
+  const pageEntry = (demoPages as Record<string, DemoPageEntry>)[url];
+  if (pageEntry) {
+    if (url === "/api/v1/menus") {
+      // 菜单页按树渲染，平铺数据要补 children，否则树表格初始化会抛错落到"加载失败"
+      const rows = (pageEntry.rows as any[]).map((row) => ({ ...row, children: [] as any[] }));
+      rows.forEach((row, index) => {
+        if (index < 2) {
+          row.children = [{ ...rows[index + 1], id: `${row.id}-1`, children: [] }];
+        }
+      });
+      return { data: rows };
+    }
+    return { data: pageEntry.kind === "page" ? pageShell(pageEntry.rows, config) : pageEntry.rows };
   }
 
   if (isWrite(method, url)) return { data: WRITE_OK };

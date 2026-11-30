@@ -1,0 +1,5001 @@
+{
+ "/api/netty-service/alarm": {
+  "rows": [
+   {
+    "transportTaskId": "TT20261131000",
+    "truckId": "TRK1000",
+    "driverId": "DRV1000",
+    "alarmContent": "车辆超速：时速 92km/h，限速 80km/h",
+    "alarmType": 1,
+    "alarmTime": "2026-11-28 08:00:00",
+    "status": 1,
+    "id": "XF20261100",
+    "key": "心飞供应链1",
+    "label": "心飞供应链1",
+    "longitude": 114.2,
+    "latitude": 30.5
+   },
+   {
+    "transportTaskId": "TT20261131001",
+    "truckId": "TRK1001",
+    "driverId": "DRV1001",
+    "alarmContent": "偏离规划线路 12km",
+    "alarmType": 2,
+    "alarmTime": "2026-11-29 09:07:00",
+    "status": 2,
+    "id": "XF20261101",
+    "key": "江城物流2",
+    "label": "江城物流2",
+    "longitude": 114.21,
+    "latitude": 30.51
+   },
+   {
+    "transportTaskId": "TT20261131002",
+    "truckId": "TRK1002",
+    "driverId": "DRV1002",
+    "alarmContent": "冷链温度 -2℃ 高于阈值",
+    "alarmType": 1,
+    "alarmTime": "2026-11-30 10:14:00",
+    "status": 1,
+    "id": "XF20261102",
+    "key": "中科精密3",
+    "label": "中科精密3",
+    "longitude": 114.22,
+    "latitude": 30.52
+   },
+   {
+    "transportTaskId": "TT20261131003",
+    "truckId": "TRK1003",
+    "driverId": "DRV1003",
+    "alarmContent": "长时间停留 45 分钟",
+    "alarmType": 2,
+    "alarmTime": "2026-11-28 11:21:00",
+    "status": 2,
+    "id": "XF20261103",
+    "key": "云途电商仓4",
+    "label": "云途电商仓4",
+    "longitude": 114.23,
+    "latitude": 30.53
+   },
+   {
+    "transportTaskId": "TT20261131004",
+    "truckId": "TRK1004",
+    "driverId": "DRV1004",
+    "alarmContent": "GPS 信号中断 18 分钟",
+    "alarmType": 1,
+    "alarmTime": "2026-11-29 12:28:00",
+    "status": 1,
+    "id": "XF20261104",
+    "key": "吉泰机电5",
+    "label": "吉泰机电5",
+    "longitude": 114.24,
+    "latitude": 30.54
+   },
+   {
+    "transportTaskId": "TT20261131005",
+    "truckId": "TRK1005",
+    "driverId": "DRV1005",
+    "alarmContent": "车辆超速：时速 92km/h，限速 80km/h",
+    "alarmType": 2,
+    "alarmTime": "2026-11-30 13:35:00",
+    "status": 2,
+    "id": "XF20261105",
+    "key": "恒信工贸6",
+    "label": "恒信工贸6",
+    "longitude": 114.25,
+    "latitude": 30.55
+   },
+   {
+    "transportTaskId": "TT20261131006",
+    "truckId": "TRK1006",
+    "driverId": "DRV1006",
+    "alarmContent": "偏离规划线路 12km",
+    "alarmType": 1,
+    "alarmTime": "2026-11-28 14:42:00",
+    "status": 1,
+    "id": "XF20261106",
+    "key": "光谷电子7",
+    "label": "光谷电子7",
+    "longitude": 114.26,
+    "latitude": 30.56
+   },
+   {
+    "transportTaskId": "TT20261131007",
+    "truckId": "TRK1007",
+    "driverId": "DRV1007",
+    "alarmContent": "冷链温度 -2℃ 高于阈值",
+    "alarmType": 2,
+    "alarmTime": "2026-11-29 15:49:00",
+    "status": 2,
+    "id": "XF20261107",
+    "key": "欧派家居8",
+    "label": "欧派家居8",
+    "longitude": 114.27,
+    "latitude": 30.57
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/carrier/page": {
+  "rows": [
+   {
+    "code": "XF-1000",
+    "name": "心飞供应链",
+    "contactName": "赵子涵",
+    "contactPhone": "138****0111",
+    "licenseNo": "鄂A12345",
+    "createTime": "2026-11-28 08:00:00",
+    "licensePlate": "鄂A·D1000",
+    "allowableLoad": 9000,
+    "allowableVolume": 12.0,
+    "phone": "138****0111",
+    "carrierName": "心飞供应链1",
+    "licenseExpiry": "心飞供应链1",
+    "settleType": 1,
+    "status": 1,
+    "truckTypeId": "TT-1000",
+    "id": "XF20261100"
+   },
+   {
+    "code": "XF-1001",
+    "name": "江城物流",
+    "contactName": "钱雨桐",
+    "contactPhone": "139****0222",
+    "licenseNo": "鄂A12346",
+    "createTime": "2026-11-29 09:07:00",
+    "licensePlate": "鄂A·D1001",
+    "allowableLoad": 9400,
+    "allowableVolume": 20.5,
+    "phone": "139****0222",
+    "carrierName": "江城物流2",
+    "licenseExpiry": "江城物流2",
+    "settleType": 2,
+    "status": 2,
+    "truckTypeId": "TT-1001",
+    "id": "XF20261101"
+   },
+   {
+    "code": "XF-1002",
+    "name": "中科精密",
+    "contactName": "孙浩然",
+    "contactPhone": "138****0333",
+    "licenseNo": "鄂A12347",
+    "createTime": "2026-11-30 10:14:00",
+    "licensePlate": "鄂A·D1002",
+    "allowableLoad": 9800,
+    "allowableVolume": 29.0,
+    "phone": "138****0333",
+    "carrierName": "中科精密3",
+    "licenseExpiry": "中科精密3",
+    "settleType": 1,
+    "status": 1,
+    "truckTypeId": "TT-1002",
+    "id": "XF20261102"
+   },
+   {
+    "code": "XF-1003",
+    "name": "云途电商仓",
+    "contactName": "李思远",
+    "contactPhone": "139****0444",
+    "licenseNo": "鄂A12348",
+    "createTime": "2026-11-28 11:21:00",
+    "licensePlate": "鄂A·D1003",
+    "allowableLoad": 10200,
+    "allowableVolume": 37.5,
+    "phone": "139****0444",
+    "carrierName": "云途电商仓4",
+    "licenseExpiry": "云途电商仓4",
+    "settleType": 2,
+    "status": 2,
+    "truckTypeId": "TT-1003",
+    "id": "XF20261103"
+   },
+   {
+    "code": "XF-1004",
+    "name": "吉泰机电",
+    "contactName": "周嘉怡",
+    "contactPhone": "138****0555",
+    "licenseNo": "鄂A12349",
+    "createTime": "2026-11-29 12:28:00",
+    "licensePlate": "鄂A·D1004",
+    "allowableLoad": 10600,
+    "allowableVolume": 46.0,
+    "phone": "138****0555",
+    "carrierName": "吉泰机电5",
+    "licenseExpiry": "吉泰机电5",
+    "settleType": 1,
+    "status": 1,
+    "truckTypeId": "TT-1004",
+    "id": "XF20261104"
+   },
+   {
+    "code": "XF-1005",
+    "name": "恒信工贸",
+    "contactName": "吴宇航",
+    "contactPhone": "139****0666",
+    "licenseNo": "鄂A12350",
+    "createTime": "2026-11-30 13:35:00",
+    "licensePlate": "鄂A·D1005",
+    "allowableLoad": 11000,
+    "allowableVolume": 54.5,
+    "phone": "139****0666",
+    "carrierName": "恒信工贸6",
+    "licenseExpiry": "恒信工贸6",
+    "settleType": 2,
+    "status": 2,
+    "truckTypeId": "TT-1005",
+    "id": "XF20261105"
+   },
+   {
+    "code": "XF-1006",
+    "name": "光谷电子",
+    "contactName": "郑雅婷",
+    "contactPhone": "138****0777",
+    "licenseNo": "鄂A12351",
+    "createTime": "2026-11-28 14:42:00",
+    "licensePlate": "鄂A·D1006",
+    "allowableLoad": 11400,
+    "allowableVolume": 63.0,
+    "phone": "138****0777",
+    "carrierName": "光谷电子7",
+    "licenseExpiry": "光谷电子7",
+    "settleType": 1,
+    "status": 1,
+    "truckTypeId": "TT-1006",
+    "id": "XF20261106"
+   },
+   {
+    "code": "XF-1007",
+    "name": "欧派家居",
+    "contactName": "王俊杰",
+    "contactPhone": "139****0888",
+    "licenseNo": "鄂A12352",
+    "createTime": "2026-11-29 15:49:00",
+    "licensePlate": "鄂A·D1007",
+    "allowableLoad": 11800,
+    "allowableVolume": 71.5,
+    "phone": "139****0888",
+    "carrierName": "欧派家居8",
+    "licenseExpiry": "欧派家居8",
+    "settleType": 2,
+    "status": 2,
+    "truckTypeId": "TT-1007",
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/price-agreement/page": {
+  "rows": [
+   {
+    "memberId": "M1000",
+    "discount": 0.8,
+    "priceType": 10.0,
+    "price": 12.0,
+    "status": 1,
+    "weightMin": 10.0,
+    "weightMax": 10.0,
+    "id": "XF20261100"
+   },
+   {
+    "memberId": "M1001",
+    "discount": 0.82,
+    "priceType": 17.5,
+    "price": 20.5,
+    "status": 2,
+    "weightMin": 17.5,
+    "weightMax": 17.5,
+    "id": "XF20261101"
+   },
+   {
+    "memberId": "M1002",
+    "discount": 0.84,
+    "priceType": 25.0,
+    "price": 29.0,
+    "status": 1,
+    "weightMin": 25.0,
+    "weightMax": 25.0,
+    "id": "XF20261102"
+   },
+   {
+    "memberId": "M1003",
+    "discount": 0.86,
+    "priceType": 32.5,
+    "price": 37.5,
+    "status": 2,
+    "weightMin": 32.5,
+    "weightMax": 32.5,
+    "id": "XF20261103"
+   },
+   {
+    "memberId": "M1004",
+    "discount": 0.88,
+    "priceType": 40.0,
+    "price": 46.0,
+    "status": 1,
+    "weightMin": 40.0,
+    "weightMax": 40.0,
+    "id": "XF20261104"
+   },
+   {
+    "memberId": "M1005",
+    "discount": 0.9,
+    "priceType": 47.5,
+    "price": 54.5,
+    "status": 2,
+    "weightMin": 47.5,
+    "weightMax": 47.5,
+    "id": "XF20261105"
+   },
+   {
+    "memberId": "M1006",
+    "discount": 0.92,
+    "priceType": 55.0,
+    "price": 63.0,
+    "status": 1,
+    "weightMin": 55.0,
+    "weightMax": 55.0,
+    "id": "XF20261106"
+   },
+   {
+    "memberId": "M1007",
+    "discount": 0.94,
+    "priceType": 62.5,
+    "price": 71.5,
+    "status": 2,
+    "weightMin": 62.5,
+    "weightMax": 62.5,
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/decision-log/page": {
+  "rows": [
+   {
+    "businessId": "XF20261131000",
+    "reasonDetail": "客户临时变更收货时间",
+    "operator": "王磊",
+    "operateTime": "2026-11-28 08:00:00",
+    "businessType": 1,
+    "reasonEnum": "心飞供应链1"
+   },
+   {
+    "businessId": "XF20261131001",
+    "reasonDetail": "车辆故障改派备用车",
+    "operator": "李静",
+    "operateTime": "2026-11-29 09:07:00",
+    "businessType": 2,
+    "reasonEnum": "江城物流2"
+   },
+   {
+    "businessId": "XF20261131002",
+    "reasonDetail": "线路拥堵改走备选路线",
+    "operator": "张伟",
+    "operateTime": "2026-11-30 10:14:00",
+    "businessType": 1,
+    "reasonEnum": "中科精密3"
+   },
+   {
+    "businessId": "XF20261131003",
+    "reasonDetail": "价格协商后调整运费",
+    "operator": "陈晨",
+    "operateTime": "2026-11-28 11:21:00",
+    "businessType": 2,
+    "reasonEnum": "云途电商仓4"
+   },
+   {
+    "businessId": "XF20261131004",
+    "reasonDetail": "客户临时变更收货时间",
+    "operator": "刘洋",
+    "operateTime": "2026-11-29 12:28:00",
+    "businessType": 1,
+    "reasonEnum": "吉泰机电5"
+   },
+   {
+    "businessId": "XF20261131005",
+    "reasonDetail": "车辆故障改派备用车",
+    "operator": "赵敏",
+    "operateTime": "2026-11-30 13:35:00",
+    "businessType": 2,
+    "reasonEnum": "恒信工贸6"
+   },
+   {
+    "businessId": "XF20261131006",
+    "reasonDetail": "线路拥堵改走备选路线",
+    "operator": "周涛",
+    "operateTime": "2026-11-28 14:42:00",
+    "businessType": 1,
+    "reasonEnum": "光谷电子7"
+   },
+   {
+    "businessId": "XF20261131007",
+    "reasonDetail": "价格协商后调整运费",
+    "operator": "吴倩",
+    "operateTime": "2026-11-29 15:49:00",
+    "businessType": 2,
+    "reasonEnum": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/transfor-center/bussiness/driver/page": {
+  "rows": [
+   {
+    "name": "赵子涵",
+    "workNumber": "XF-1000",
+    "mobile": "138****0111",
+    "age": 28,
+    "id": "XF20261100",
+    "fleet": {
+     "id": "FLE-1000",
+     "name": "武汉一车队"
+    },
+    "truck": {
+     "id": "TRK1000",
+     "licensePlate": "鄂A·D1000",
+     "onlineStatus": 1
+    },
+    "transportLine": {
+     "id": "TRA-1000",
+     "name": "武汉 → 长沙"
+    },
+    "truckTransportLine": {
+     "name": "心飞供应链1"
+    },
+    "userId": "U1000"
+   },
+   {
+    "name": "钱雨桐",
+    "workNumber": "XF-1001",
+    "mobile": "139****0222",
+    "age": 31,
+    "id": "XF20261101",
+    "fleet": {
+     "id": "FLE-1001",
+     "name": "武汉二车队"
+    },
+    "truck": {
+     "id": "TRK1001",
+     "licensePlate": "鄂A·D1001",
+     "onlineStatus": 2
+    },
+    "transportLine": {
+     "id": "TRA-1001",
+     "name": "武汉 → 郑州"
+    },
+    "truckTransportLine": {
+     "name": "江城物流2"
+    },
+    "userId": "U1001"
+   },
+   {
+    "name": "孙浩然",
+    "workNumber": "XF-1002",
+    "mobile": "138****0333",
+    "age": 34,
+    "id": "XF20261102",
+    "fleet": {
+     "id": "FLE-1002",
+     "name": "长沙车队"
+    },
+    "truck": {
+     "id": "TRK1002",
+     "licensePlate": "鄂A·D1002",
+     "onlineStatus": 1
+    },
+    "transportLine": {
+     "id": "TRA-1002",
+     "name": "武汉 → 南昌"
+    },
+    "truckTransportLine": {
+     "name": "中科精密3"
+    },
+    "userId": "U1002"
+   },
+   {
+    "name": "李思远",
+    "workNumber": "XF-1003",
+    "mobile": "139****0444",
+    "age": 37,
+    "id": "XF20261103",
+    "fleet": {
+     "id": "FLE-1003",
+     "name": "郑州车队"
+    },
+    "truck": {
+     "id": "TRK1003",
+     "licensePlate": "鄂A·D1003",
+     "onlineStatus": 2
+    },
+    "transportLine": {
+     "id": "TRA-1003",
+     "name": "武汉 → 长沙"
+    },
+    "truckTransportLine": {
+     "name": "云途电商仓4"
+    },
+    "userId": "U1003"
+   },
+   {
+    "name": "周嘉怡",
+    "workNumber": "XF-1004",
+    "mobile": "138****0555",
+    "age": 40,
+    "id": "XF20261104",
+    "fleet": {
+     "id": "FLE-1004",
+     "name": "武汉一车队"
+    },
+    "truck": {
+     "id": "TRK1004",
+     "licensePlate": "鄂A·D1004",
+     "onlineStatus": 1
+    },
+    "transportLine": {
+     "id": "TRA-1004",
+     "name": "武汉 → 郑州"
+    },
+    "truckTransportLine": {
+     "name": "吉泰机电5"
+    },
+    "userId": "U1004"
+   },
+   {
+    "name": "吴宇航",
+    "workNumber": "XF-1005",
+    "mobile": "139****0666",
+    "age": 43,
+    "id": "XF20261105",
+    "fleet": {
+     "id": "FLE-1005",
+     "name": "武汉二车队"
+    },
+    "truck": {
+     "id": "TRK1005",
+     "licensePlate": "鄂A·D1005",
+     "onlineStatus": 2
+    },
+    "transportLine": {
+     "id": "TRA-1005",
+     "name": "武汉 → 南昌"
+    },
+    "truckTransportLine": {
+     "name": "恒信工贸6"
+    },
+    "userId": "U1005"
+   },
+   {
+    "name": "郑雅婷",
+    "workNumber": "XF-1006",
+    "mobile": "138****0777",
+    "age": 46,
+    "id": "XF20261106",
+    "fleet": {
+     "id": "FLE-1006",
+     "name": "长沙车队"
+    },
+    "truck": {
+     "id": "TRK1006",
+     "licensePlate": "鄂A·D1006",
+     "onlineStatus": 1
+    },
+    "transportLine": {
+     "id": "TRA-1006",
+     "name": "武汉 → 长沙"
+    },
+    "truckTransportLine": {
+     "name": "光谷电子7"
+    },
+    "userId": "U1006"
+   },
+   {
+    "name": "王俊杰",
+    "workNumber": "XF-1007",
+    "mobile": "139****0888",
+    "age": 49,
+    "id": "XF20261107",
+    "fleet": {
+     "id": "FLE-1007",
+     "name": "郑州车队"
+    },
+    "truck": {
+     "id": "TRK1007",
+     "licensePlate": "鄂A·D1007",
+     "onlineStatus": 2
+    },
+    "transportLine": {
+     "id": "TRA-1007",
+     "name": "武汉 → 郑州"
+    },
+    "truckTransportLine": {
+     "name": "欧派家居8"
+    },
+    "userId": "U1007"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/driver-job-manager/page": {
+  "rows": [
+   {
+    "id": "XF20261100",
+    "status": 1,
+    "planDepartureTime": "2026-11-28 08:00:00",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1",
+    "driver": {
+     "id": "DRI-1000",
+     "name": "王磊",
+     "mobile": "138****0111"
+    },
+    "startAgency": {
+     "id": "STA-1000",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1000",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "taskTransport": {
+     "id": "TAS-1000"
+    }
+   },
+   {
+    "id": "XF20261101",
+    "status": 2,
+    "planDepartureTime": "2026-11-29 09:07:00",
+    "value": "江城物流2",
+    "label": "江城物流2",
+    "driver": {
+     "id": "DRI-1001",
+     "name": "李静",
+     "mobile": "139****0222"
+    },
+    "startAgency": {
+     "id": "STA-1001",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1001",
+     "name": "郑州二七营业部"
+    },
+    "taskTransport": {
+     "id": "TAS-1001"
+    }
+   },
+   {
+    "id": "XF20261102",
+    "status": 1,
+    "planDepartureTime": "2026-11-30 10:14:00",
+    "value": "中科精密3",
+    "label": "中科精密3",
+    "driver": {
+     "id": "DRI-1002",
+     "name": "张伟",
+     "mobile": "138****0333"
+    },
+    "startAgency": {
+     "id": "STA-1002",
+     "name": "武汉洪山营业部"
+    },
+    "endAgency": {
+     "id": "END-1002",
+     "name": "南昌青山湖营业部"
+    },
+    "taskTransport": {
+     "id": "TAS-1002"
+    }
+   },
+   {
+    "id": "XF20261103",
+    "status": 2,
+    "planDepartureTime": "2026-11-28 11:21:00",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4",
+    "driver": {
+     "id": "DRI-1003",
+     "name": "陈晨",
+     "mobile": "139****0444"
+    },
+    "startAgency": {
+     "id": "STA-1003",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1003",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "taskTransport": {
+     "id": "TAS-1003"
+    }
+   },
+   {
+    "id": "XF20261104",
+    "status": 1,
+    "planDepartureTime": "2026-11-29 12:28:00",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5",
+    "driver": {
+     "id": "DRI-1004",
+     "name": "王磊",
+     "mobile": "138****0555"
+    },
+    "startAgency": {
+     "id": "STA-1004",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1004",
+     "name": "郑州二七营业部"
+    },
+    "taskTransport": {
+     "id": "TAS-1004"
+    }
+   },
+   {
+    "id": "XF20261105",
+    "status": 2,
+    "planDepartureTime": "2026-11-30 13:35:00",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6",
+    "driver": {
+     "id": "DRI-1005",
+     "name": "李静",
+     "mobile": "139****0666"
+    },
+    "startAgency": {
+     "id": "STA-1005",
+     "name": "武汉洪山营业部"
+    },
+    "endAgency": {
+     "id": "END-1005",
+     "name": "南昌青山湖营业部"
+    },
+    "taskTransport": {
+     "id": "TAS-1005"
+    }
+   },
+   {
+    "id": "XF20261106",
+    "status": 1,
+    "planDepartureTime": "2026-11-28 14:42:00",
+    "value": "光谷电子7",
+    "label": "光谷电子7",
+    "driver": {
+     "id": "DRI-1006",
+     "name": "张伟",
+     "mobile": "138****0777"
+    },
+    "startAgency": {
+     "id": "STA-1006",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1006",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "taskTransport": {
+     "id": "TAS-1006"
+    }
+   },
+   {
+    "id": "XF20261107",
+    "status": 2,
+    "planDepartureTime": "2026-11-29 15:49:00",
+    "value": "欧派家居8",
+    "label": "欧派家居8",
+    "driver": {
+     "id": "DRI-1007",
+     "name": "陈晨",
+     "mobile": "139****0888"
+    },
+    "startAgency": {
+     "id": "STA-1007",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1007",
+     "name": "郑州二七营业部"
+    },
+    "taskTransport": {
+     "id": "TAS-1007"
+    }
+   }
+  ],
+  "total": 8,
+  "method": "post",
+  "kind": "page"
+ },
+ "/api/v1/forms": {
+  "rows": [
+   {
+    "formName": "心飞供应链",
+    "formKey": "心飞供应链1",
+    "description": "货物外包装破损，现场拍照留证",
+    "version": "v1.0",
+    "createTime": "2026-11-28 08:00:00",
+    "category": "心飞供应链1",
+    "isPublic": true,
+    "status": 1,
+    "id": "XF20261100"
+   },
+   {
+    "formName": "江城物流",
+    "formKey": "江城物流2",
+    "description": "客户拒收，原因：送货延误",
+    "version": "v1.1",
+    "createTime": "2026-11-29 09:07:00",
+    "category": "江城物流2",
+    "isPublic": false,
+    "status": 2,
+    "id": "XF20261101"
+   },
+   {
+    "formName": "中科精密",
+    "formKey": "中科精密3",
+    "description": "面单信息与货物不符，已重新贴单",
+    "version": "v1.2",
+    "createTime": "2026-11-30 10:14:00",
+    "category": "中科精密3",
+    "isPublic": true,
+    "status": 1,
+    "id": "XF20261102"
+   },
+   {
+    "formName": "云途电商仓",
+    "formKey": "云途电商仓4",
+    "description": "货物外包装破损，现场拍照留证",
+    "version": "v1.3",
+    "createTime": "2026-11-28 11:21:00",
+    "category": "云途电商仓4",
+    "isPublic": false,
+    "status": 2,
+    "id": "XF20261103"
+   },
+   {
+    "formName": "吉泰机电",
+    "formKey": "吉泰机电5",
+    "description": "客户拒收，原因：送货延误",
+    "version": "v1.4",
+    "createTime": "2026-11-29 12:28:00",
+    "category": "吉泰机电5",
+    "isPublic": true,
+    "status": 1,
+    "id": "XF20261104"
+   },
+   {
+    "formName": "恒信工贸",
+    "formKey": "恒信工贸6",
+    "description": "面单信息与货物不符，已重新贴单",
+    "version": "v1.5",
+    "createTime": "2026-11-30 13:35:00",
+    "category": "恒信工贸6",
+    "isPublic": false,
+    "status": 2,
+    "id": "XF20261105"
+   },
+   {
+    "formName": "光谷电子",
+    "formKey": "光谷电子7",
+    "description": "货物外包装破损，现场拍照留证",
+    "version": "v1.6",
+    "createTime": "2026-11-28 14:42:00",
+    "category": "光谷电子7",
+    "isPublic": true,
+    "status": 1,
+    "id": "XF20261106"
+   },
+   {
+    "formName": "欧派家居",
+    "formKey": "欧派家居8",
+    "description": "客户拒收，原因：送货延误",
+    "version": "v1.7",
+    "createTime": "2026-11-29 15:49:00",
+    "category": "欧派家居8",
+    "isPublic": false,
+    "status": 2,
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/driver-settlement/page": {
+  "rows": [
+   {
+    "settleNo": "XF20261100",
+    "driverName": "赵子涵",
+    "tripCount": 3,
+    "createTime": "2026-11-28 08:00:00",
+    "taskTransportId": "TT20261131000",
+    "driverJobId": "DJ20261131000",
+    "baseWage": 12.0,
+    "tripFee": 12.0,
+    "allowance": "心飞供应链1",
+    "deduction": "心飞供应链1",
+    "totalAmount": 12.0,
+    "status": 1,
+    "amount": 12.0,
+    "id": "XF20261100"
+   },
+   {
+    "settleNo": "XF20261101",
+    "driverName": "钱雨桐",
+    "tripCount": 7,
+    "createTime": "2026-11-29 09:07:00",
+    "taskTransportId": "TT20261131001",
+    "driverJobId": "DJ20261131001",
+    "baseWage": 20.5,
+    "tripFee": 20.5,
+    "allowance": "江城物流2",
+    "deduction": "江城物流2",
+    "totalAmount": 20.5,
+    "status": 2,
+    "amount": 20.5,
+    "id": "XF20261101"
+   },
+   {
+    "settleNo": "XF20261102",
+    "driverName": "孙浩然",
+    "tripCount": 11,
+    "createTime": "2026-11-30 10:14:00",
+    "taskTransportId": "TT20261131002",
+    "driverJobId": "DJ20261131002",
+    "baseWage": 29.0,
+    "tripFee": 29.0,
+    "allowance": "中科精密3",
+    "deduction": "中科精密3",
+    "totalAmount": 29.0,
+    "status": 1,
+    "amount": 29.0,
+    "id": "XF20261102"
+   },
+   {
+    "settleNo": "XF20261103",
+    "driverName": "李思远",
+    "tripCount": 15,
+    "createTime": "2026-11-28 11:21:00",
+    "taskTransportId": "TT20261131003",
+    "driverJobId": "DJ20261131003",
+    "baseWage": 37.5,
+    "tripFee": 37.5,
+    "allowance": "云途电商仓4",
+    "deduction": "云途电商仓4",
+    "totalAmount": 37.5,
+    "status": 2,
+    "amount": 37.5,
+    "id": "XF20261103"
+   },
+   {
+    "settleNo": "XF20261104",
+    "driverName": "周嘉怡",
+    "tripCount": 19,
+    "createTime": "2026-11-29 12:28:00",
+    "taskTransportId": "TT20261131004",
+    "driverJobId": "DJ20261131004",
+    "baseWage": 46.0,
+    "tripFee": 46.0,
+    "allowance": "吉泰机电5",
+    "deduction": "吉泰机电5",
+    "totalAmount": 46.0,
+    "status": 1,
+    "amount": 46.0,
+    "id": "XF20261104"
+   },
+   {
+    "settleNo": "XF20261105",
+    "driverName": "吴宇航",
+    "tripCount": 23,
+    "createTime": "2026-11-30 13:35:00",
+    "taskTransportId": "TT20261131005",
+    "driverJobId": "DJ20261131005",
+    "baseWage": 54.5,
+    "tripFee": 54.5,
+    "allowance": "恒信工贸6",
+    "deduction": "恒信工贸6",
+    "totalAmount": 54.5,
+    "status": 2,
+    "amount": 54.5,
+    "id": "XF20261105"
+   },
+   {
+    "settleNo": "XF20261106",
+    "driverName": "郑雅婷",
+    "tripCount": 27,
+    "createTime": "2026-11-28 14:42:00",
+    "taskTransportId": "TT20261131006",
+    "driverJobId": "DJ20261131006",
+    "baseWage": 63.0,
+    "tripFee": 63.0,
+    "allowance": "光谷电子7",
+    "deduction": "光谷电子7",
+    "totalAmount": 63.0,
+    "status": 1,
+    "amount": 63.0,
+    "id": "XF20261106"
+   },
+   {
+    "settleNo": "XF20261107",
+    "driverName": "王俊杰",
+    "tripCount": 31,
+    "createTime": "2026-11-29 15:49:00",
+    "taskTransportId": "TT20261131007",
+    "driverJobId": "DJ20261131007",
+    "baseWage": 71.5,
+    "tripFee": 71.5,
+    "allowance": "欧派家居8",
+    "deduction": "欧派家居8",
+    "totalAmount": 71.5,
+    "status": 2,
+    "amount": 71.5,
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "post",
+  "kind": "page"
+ },
+ "/api/manager/fee-item/page": {
+  "rows": [
+   {
+    "feeCode": "BASE_FREIGHT",
+    "feeName": "基础运费",
+    "calcType": 1,
+    "status": 1,
+    "fixedAmount": 10.0,
+    "ratio": "心飞供应链1",
+    "id": "XF20261100"
+   },
+   {
+    "feeCode": "LOAD_FEE",
+    "feeName": "装卸费",
+    "calcType": 2,
+    "status": 2,
+    "fixedAmount": 17.5,
+    "ratio": "江城物流2",
+    "id": "XF20261101"
+   },
+   {
+    "feeCode": "COLD_FEE",
+    "feeName": "冷链附加费",
+    "calcType": 1,
+    "status": 1,
+    "fixedAmount": 25.0,
+    "ratio": "中科精密3",
+    "id": "XF20261102"
+   },
+   {
+    "feeCode": "UPSTAIRS",
+    "feeName": "上楼费",
+    "calcType": 2,
+    "status": 2,
+    "fixedAmount": 32.5,
+    "ratio": "云途电商仓4",
+    "id": "XF20261103"
+   },
+   {
+    "feeCode": "BASE_FREIGHT",
+    "feeName": "基础运费",
+    "calcType": 1,
+    "status": 1,
+    "fixedAmount": 40.0,
+    "ratio": "吉泰机电5",
+    "id": "XF20261104"
+   },
+   {
+    "feeCode": "LOAD_FEE",
+    "feeName": "装卸费",
+    "calcType": 2,
+    "status": 2,
+    "fixedAmount": 47.5,
+    "ratio": "恒信工贸6",
+    "id": "XF20261105"
+   },
+   {
+    "feeCode": "COLD_FEE",
+    "feeName": "冷链附加费",
+    "calcType": 1,
+    "status": 1,
+    "fixedAmount": 55.0,
+    "ratio": "光谷电子7",
+    "id": "XF20261106"
+   },
+   {
+    "feeCode": "UPSTAIRS",
+    "feeName": "上楼费",
+    "calcType": 2,
+    "status": 2,
+    "fixedAmount": 62.5,
+    "ratio": "欧派家居8",
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/freight-bill/page": {
+  "rows": [
+   {
+    "billNo": "XF20261100",
+    "customerId": "C1000",
+    "orderCount": 3,
+    "settlementNo": "XF20261100",
+    "orderId": "XFTMS20261131000",
+    "createTime": "2026-11-28 08:00:00",
+    "totalAmount": 12.0,
+    "status": 1,
+    "receivableAmount": 10.0,
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "id": "XF20261100"
+   },
+   {
+    "billNo": "XF20261101",
+    "customerId": "C1001",
+    "orderCount": 7,
+    "settlementNo": "XF20261101",
+    "orderId": "XFTMS20261131001",
+    "createTime": "2026-11-29 09:07:00",
+    "totalAmount": 20.5,
+    "status": 2,
+    "receivableAmount": 17.5,
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "id": "XF20261101"
+   },
+   {
+    "billNo": "XF20261102",
+    "customerId": "C1002",
+    "orderCount": 11,
+    "settlementNo": "XF20261102",
+    "orderId": "XFTMS20261131002",
+    "createTime": "2026-11-30 10:14:00",
+    "totalAmount": 29.0,
+    "status": 1,
+    "receivableAmount": 25.0,
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "id": "XF20261102"
+   },
+   {
+    "billNo": "XF20261103",
+    "customerId": "C1003",
+    "orderCount": 15,
+    "settlementNo": "XF20261103",
+    "orderId": "XFTMS20261131003",
+    "createTime": "2026-11-28 11:21:00",
+    "totalAmount": 37.5,
+    "status": 2,
+    "receivableAmount": 32.5,
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "id": "XF20261103"
+   },
+   {
+    "billNo": "XF20261104",
+    "customerId": "C1004",
+    "orderCount": 19,
+    "settlementNo": "XF20261104",
+    "orderId": "XFTMS20261131004",
+    "createTime": "2026-11-29 12:28:00",
+    "totalAmount": 46.0,
+    "status": 1,
+    "receivableAmount": 40.0,
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "id": "XF20261104"
+   },
+   {
+    "billNo": "XF20261105",
+    "customerId": "C1005",
+    "orderCount": 23,
+    "settlementNo": "XF20261105",
+    "orderId": "XFTMS20261131005",
+    "createTime": "2026-11-30 13:35:00",
+    "totalAmount": 54.5,
+    "status": 2,
+    "receivableAmount": 47.5,
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "id": "XF20261105"
+   },
+   {
+    "billNo": "XF20261106",
+    "customerId": "C1006",
+    "orderCount": 27,
+    "settlementNo": "XF20261106",
+    "orderId": "XFTMS20261131006",
+    "createTime": "2026-11-28 14:42:00",
+    "totalAmount": 63.0,
+    "status": 1,
+    "receivableAmount": 55.0,
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "id": "XF20261106"
+   },
+   {
+    "billNo": "XF20261107",
+    "customerId": "C1007",
+    "orderCount": 31,
+    "settlementNo": "XF20261107",
+    "orderId": "XFTMS20261131007",
+    "createTime": "2026-11-29 15:49:00",
+    "totalAmount": 71.5,
+    "status": 2,
+    "receivableAmount": 62.5,
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/invoice/page": {
+  "rows": [
+   {
+    "customerId": "C1000",
+    "invoiceTime": "2026-11-28 08:00:00",
+    "status": 1,
+    "amount": 12.0,
+    "type": 1,
+    "id": "XF20261100",
+    "invoiceNo": "心飞供应链1"
+   },
+   {
+    "customerId": "C1001",
+    "invoiceTime": "2026-11-29 09:07:00",
+    "status": 2,
+    "amount": 20.5,
+    "type": 2,
+    "id": "XF20261101",
+    "invoiceNo": "江城物流2"
+   },
+   {
+    "customerId": "C1002",
+    "invoiceTime": "2026-11-30 10:14:00",
+    "status": 1,
+    "amount": 29.0,
+    "type": 1,
+    "id": "XF20261102",
+    "invoiceNo": "中科精密3"
+   },
+   {
+    "customerId": "C1003",
+    "invoiceTime": "2026-11-28 11:21:00",
+    "status": 2,
+    "amount": 37.5,
+    "type": 2,
+    "id": "XF20261103",
+    "invoiceNo": "云途电商仓4"
+   },
+   {
+    "customerId": "C1004",
+    "invoiceTime": "2026-11-29 12:28:00",
+    "status": 1,
+    "amount": 46.0,
+    "type": 1,
+    "id": "XF20261104",
+    "invoiceNo": "吉泰机电5"
+   },
+   {
+    "customerId": "C1005",
+    "invoiceTime": "2026-11-30 13:35:00",
+    "status": 2,
+    "amount": 54.5,
+    "type": 2,
+    "id": "XF20261105",
+    "invoiceNo": "恒信工贸6"
+   },
+   {
+    "customerId": "C1006",
+    "invoiceTime": "2026-11-28 14:42:00",
+    "status": 1,
+    "amount": 63.0,
+    "type": 1,
+    "id": "XF20261106",
+    "invoiceNo": "光谷电子7"
+   },
+   {
+    "customerId": "C1007",
+    "invoiceTime": "2026-11-29 15:49:00",
+    "status": 2,
+    "amount": 71.5,
+    "type": 2,
+    "id": "XF20261107",
+    "invoiceNo": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/transfor-center/bussiness/fleet/page": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "fleetNumber": "心飞供应链1",
+    "truckCount": 3,
+    "driverCount": 3,
+    "status": 1,
+    "agency": {
+     "id": "AGE-1000",
+     "name": "武汉东西湖分拨中心"
+    },
+    "manager": {
+     "name": "心飞供应链1"
+    },
+    "userId": "U1000",
+    "id": "XF20261100"
+   },
+   {
+    "name": "江城物流",
+    "fleetNumber": "江城物流2",
+    "truckCount": 7,
+    "driverCount": 7,
+    "status": 2,
+    "agency": {
+     "id": "AGE-1001",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "manager": {
+     "name": "江城物流2"
+    },
+    "userId": "U1001",
+    "id": "XF20261101"
+   },
+   {
+    "name": "中科精密",
+    "fleetNumber": "中科精密3",
+    "truckCount": 11,
+    "driverCount": 11,
+    "status": 1,
+    "agency": {
+     "id": "AGE-1002",
+     "name": "郑州二七营业部"
+    },
+    "manager": {
+     "name": "中科精密3"
+    },
+    "userId": "U1002",
+    "id": "XF20261102"
+   },
+   {
+    "name": "云途电商仓",
+    "fleetNumber": "云途电商仓4",
+    "truckCount": 15,
+    "driverCount": 15,
+    "status": 2,
+    "agency": {
+     "id": "AGE-1003",
+     "name": "武汉东西湖分拨中心"
+    },
+    "manager": {
+     "name": "云途电商仓4"
+    },
+    "userId": "U1003",
+    "id": "XF20261103"
+   },
+   {
+    "name": "吉泰机电",
+    "fleetNumber": "吉泰机电5",
+    "truckCount": 19,
+    "driverCount": 19,
+    "status": 1,
+    "agency": {
+     "id": "AGE-1004",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "manager": {
+     "name": "吉泰机电5"
+    },
+    "userId": "U1004",
+    "id": "XF20261104"
+   },
+   {
+    "name": "恒信工贸",
+    "fleetNumber": "恒信工贸6",
+    "truckCount": 23,
+    "driverCount": 23,
+    "status": 2,
+    "agency": {
+     "id": "AGE-1005",
+     "name": "郑州二七营业部"
+    },
+    "manager": {
+     "name": "恒信工贸6"
+    },
+    "userId": "U1005",
+    "id": "XF20261105"
+   },
+   {
+    "name": "光谷电子",
+    "fleetNumber": "光谷电子7",
+    "truckCount": 27,
+    "driverCount": 27,
+    "status": 1,
+    "agency": {
+     "id": "AGE-1006",
+     "name": "武汉东西湖分拨中心"
+    },
+    "manager": {
+     "name": "光谷电子7"
+    },
+    "userId": "U1006",
+    "id": "XF20261106"
+   },
+   {
+    "name": "欧派家居",
+    "fleetNumber": "欧派家居8",
+    "truckCount": 31,
+    "driverCount": 31,
+    "status": 2,
+    "agency": {
+     "id": "AGE-1007",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "manager": {
+     "name": "欧派家居8"
+    },
+    "userId": "U1007",
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/transfor-center/bussiness/goodsType/page": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "remark": "演示样例数据",
+    "defaultWeight": 12.0,
+    "defaultVolume": 12.0,
+    "status": 1,
+    "id": "XF20261100"
+   },
+   {
+    "name": "江城物流",
+    "remark": "默认配置，勿改",
+    "defaultWeight": 20.5,
+    "defaultVolume": 20.5,
+    "status": 2,
+    "id": "XF20261101"
+   },
+   {
+    "name": "中科精密",
+    "remark": "由调度中心统一分配",
+    "defaultWeight": 29.0,
+    "defaultVolume": 29.0,
+    "status": 1,
+    "id": "XF20261102"
+   },
+   {
+    "name": "云途电商仓",
+    "remark": "演示样例数据",
+    "defaultWeight": 37.5,
+    "defaultVolume": 37.5,
+    "status": 2,
+    "id": "XF20261103"
+   },
+   {
+    "name": "吉泰机电",
+    "remark": "默认配置，勿改",
+    "defaultWeight": 46.0,
+    "defaultVolume": 46.0,
+    "status": 1,
+    "id": "XF20261104"
+   },
+   {
+    "name": "恒信工贸",
+    "remark": "由调度中心统一分配",
+    "defaultWeight": 54.5,
+    "defaultVolume": 54.5,
+    "status": 2,
+    "id": "XF20261105"
+   },
+   {
+    "name": "光谷电子",
+    "remark": "演示样例数据",
+    "defaultWeight": 63.0,
+    "defaultVolume": 63.0,
+    "status": 1,
+    "id": "XF20261106"
+   },
+   {
+    "name": "欧派家居",
+    "remark": "默认配置，勿改",
+    "defaultWeight": 71.5,
+    "defaultVolume": 71.5,
+    "status": 2,
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/user-center/member/page": {
+  "rows": [
+   {
+    "phone": "138****0111",
+    "name": "心飞供应链1",
+    "idCardNo": "4201**********0010",
+    "idCardNoVerify": true,
+    "status": 1,
+    "id": "XF20261100"
+   },
+   {
+    "phone": "139****0222",
+    "name": "江城物流2",
+    "idCardNo": "4201**********0011",
+    "idCardNoVerify": true,
+    "status": 2,
+    "id": "XF20261101"
+   },
+   {
+    "phone": "138****0333",
+    "name": "中科精密3",
+    "idCardNo": "4201**********0012",
+    "idCardNoVerify": true,
+    "status": 1,
+    "id": "XF20261102"
+   },
+   {
+    "phone": "139****0444",
+    "name": "云途电商仓4",
+    "idCardNo": "4201**********0013",
+    "idCardNoVerify": true,
+    "status": 2,
+    "id": "XF20261103"
+   },
+   {
+    "phone": "138****0555",
+    "name": "吉泰机电5",
+    "idCardNo": "4201**********0014",
+    "idCardNoVerify": true,
+    "status": 1,
+    "id": "XF20261104"
+   },
+   {
+    "phone": "139****0666",
+    "name": "恒信工贸6",
+    "idCardNo": "4201**********0015",
+    "idCardNoVerify": true,
+    "status": 2,
+    "id": "XF20261105"
+   },
+   {
+    "phone": "138****0777",
+    "name": "光谷电子7",
+    "idCardNo": "4201**********0016",
+    "idCardNoVerify": true,
+    "status": 1,
+    "id": "XF20261106"
+   },
+   {
+    "phone": "139****0888",
+    "name": "欧派家居8",
+    "idCardNo": "4201**********0017",
+    "idCardNoVerify": true,
+    "status": 2,
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/order-exception/page": {
+  "rows": [
+   {
+    "id": "XF20261100",
+    "orderId": "XFTMS20261131000",
+    "description": "货物外包装破损，现场拍照留证",
+    "handleResult": "心飞供应链1",
+    "handleTime": "2026-11-28 08:00:00",
+    "createTime": "2026-11-28 08:00:00",
+    "exceptionType": 1,
+    "handleStatus": 1,
+    "handlerUser": "心飞供应链1",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1"
+   },
+   {
+    "id": "XF20261101",
+    "orderId": "XFTMS20261131001",
+    "description": "客户拒收，原因：送货延误",
+    "handleResult": "江城物流2",
+    "handleTime": "2026-11-29 09:07:00",
+    "createTime": "2026-11-29 09:07:00",
+    "exceptionType": 2,
+    "handleStatus": 2,
+    "handlerUser": "江城物流2",
+    "value": "江城物流2",
+    "label": "江城物流2"
+   },
+   {
+    "id": "XF20261102",
+    "orderId": "XFTMS20261131002",
+    "description": "面单信息与货物不符，已重新贴单",
+    "handleResult": "中科精密3",
+    "handleTime": "2026-11-30 10:14:00",
+    "createTime": "2026-11-30 10:14:00",
+    "exceptionType": 1,
+    "handleStatus": 1,
+    "handlerUser": "中科精密3",
+    "value": "中科精密3",
+    "label": "中科精密3"
+   },
+   {
+    "id": "XF20261103",
+    "orderId": "XFTMS20261131003",
+    "description": "货物外包装破损，现场拍照留证",
+    "handleResult": "云途电商仓4",
+    "handleTime": "2026-11-28 11:21:00",
+    "createTime": "2026-11-28 11:21:00",
+    "exceptionType": 2,
+    "handleStatus": 2,
+    "handlerUser": "云途电商仓4",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4"
+   },
+   {
+    "id": "XF20261104",
+    "orderId": "XFTMS20261131004",
+    "description": "客户拒收，原因：送货延误",
+    "handleResult": "吉泰机电5",
+    "handleTime": "2026-11-29 12:28:00",
+    "createTime": "2026-11-29 12:28:00",
+    "exceptionType": 1,
+    "handleStatus": 1,
+    "handlerUser": "吉泰机电5",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5"
+   },
+   {
+    "id": "XF20261105",
+    "orderId": "XFTMS20261131005",
+    "description": "面单信息与货物不符，已重新贴单",
+    "handleResult": "恒信工贸6",
+    "handleTime": "2026-11-30 13:35:00",
+    "createTime": "2026-11-30 13:35:00",
+    "exceptionType": 2,
+    "handleStatus": 2,
+    "handlerUser": "恒信工贸6",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6"
+   },
+   {
+    "id": "XF20261106",
+    "orderId": "XFTMS20261131006",
+    "description": "货物外包装破损，现场拍照留证",
+    "handleResult": "光谷电子7",
+    "handleTime": "2026-11-28 14:42:00",
+    "createTime": "2026-11-28 14:42:00",
+    "exceptionType": 1,
+    "handleStatus": 1,
+    "handlerUser": "光谷电子7",
+    "value": "光谷电子7",
+    "label": "光谷电子7"
+   },
+   {
+    "id": "XF20261107",
+    "orderId": "XFTMS20261131007",
+    "description": "客户拒收，原因：送货延误",
+    "handleResult": "欧派家居8",
+    "handleTime": "2026-11-29 15:49:00",
+    "createTime": "2026-11-29 15:49:00",
+    "exceptionType": 2,
+    "handleStatus": 2,
+    "handlerUser": "欧派家居8",
+    "value": "欧派家居8",
+    "label": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/order-manager/order/page": {
+  "rows": [
+   {
+    "id": "XF20261100",
+    "orderType": 1,
+    "paymentMethod": "心飞供应链1",
+    "status": 1,
+    "receiverName": "王磊",
+    "receiverPhone": "138****0111",
+    "receiverAddress": "武汉市江岸区解放大道 1168 号",
+    "senderName": "心飞供应链",
+    "senderPhone": "138****0111",
+    "amount": 12.0,
+    "createTime": "2026-11-28 08:00:00",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1",
+    "title": "系统升级维护通知",
+    "task": "心飞供应链1",
+    "paymentStatus": 1
+   },
+   {
+    "id": "XF20261101",
+    "orderType": 2,
+    "paymentMethod": "江城物流2",
+    "status": 2,
+    "receiverName": "李静",
+    "receiverPhone": "139****0222",
+    "receiverAddress": "武汉市武昌区中南路 7 号",
+    "senderName": "江城物流",
+    "senderPhone": "139****0222",
+    "amount": 20.5,
+    "createTime": "2026-11-29 09:07:00",
+    "value": "江城物流2",
+    "label": "江城物流2",
+    "title": "双十一运力保障方案",
+    "task": "江城物流2",
+    "paymentStatus": 2
+   },
+   {
+    "id": "XF20261102",
+    "orderType": 1,
+    "paymentMethod": "中科精密3",
+    "status": 1,
+    "receiverName": "张伟",
+    "receiverPhone": "138****0333",
+    "receiverAddress": "武汉市洪山区关山大道 355 号",
+    "senderName": "中科精密",
+    "senderPhone": "138****0333",
+    "amount": 29.0,
+    "createTime": "2026-11-30 10:14:00",
+    "value": "中科精密3",
+    "label": "中科精密3",
+    "title": "新版本功能上线说明",
+    "task": "中科精密3",
+    "paymentStatus": 1
+   },
+   {
+    "id": "XF20261103",
+    "orderType": 2,
+    "paymentMethod": "云途电商仓4",
+    "status": 2,
+    "receiverName": "陈晨",
+    "receiverPhone": "139****0444",
+    "receiverAddress": "武汉市汉阳区龙阳大道 128 号",
+    "senderName": "云途电商仓",
+    "senderPhone": "139****0444",
+    "amount": 37.5,
+    "createTime": "2026-11-28 11:21:00",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4",
+    "title": "系统升级维护通知",
+    "task": "云途电商仓4",
+    "paymentStatus": 2
+   },
+   {
+    "id": "XF20261104",
+    "orderType": 1,
+    "paymentMethod": "吉泰机电5",
+    "status": 1,
+    "receiverName": "刘洋",
+    "receiverPhone": "138****0555",
+    "receiverAddress": "武汉市江汉区航空路 8 号",
+    "senderName": "吉泰机电",
+    "senderPhone": "138****0555",
+    "amount": 46.0,
+    "createTime": "2026-11-29 12:28:00",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5",
+    "title": "双十一运力保障方案",
+    "task": "吉泰机电5",
+    "paymentStatus": 1
+   },
+   {
+    "id": "XF20261105",
+    "orderType": 2,
+    "paymentMethod": "恒信工贸6",
+    "status": 2,
+    "receiverName": "赵敏",
+    "receiverPhone": "139****0666",
+    "receiverAddress": "武汉市东西湖区珞喻路 1230 号",
+    "senderName": "恒信工贸",
+    "senderPhone": "139****0666",
+    "amount": 54.5,
+    "createTime": "2026-11-30 13:35:00",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6",
+    "title": "新版本功能上线说明",
+    "task": "恒信工贸6",
+    "paymentStatus": 2
+   },
+   {
+    "id": "XF20261106",
+    "orderType": 1,
+    "paymentMethod": "光谷电子7",
+    "status": 1,
+    "receiverName": "周涛",
+    "receiverPhone": "138****0777",
+    "receiverAddress": "武汉市江岸区建设二路 66 号",
+    "senderName": "光谷电子",
+    "senderPhone": "138****0777",
+    "amount": 63.0,
+    "createTime": "2026-11-28 14:42:00",
+    "value": "光谷电子7",
+    "label": "光谷电子7",
+    "title": "系统升级维护通知",
+    "task": "光谷电子7",
+    "paymentStatus": 1
+   },
+   {
+    "id": "XF20261107",
+    "orderType": 2,
+    "paymentMethod": "欧派家居8",
+    "status": 2,
+    "receiverName": "吴倩",
+    "receiverPhone": "139****0888",
+    "receiverAddress": "武汉市武昌区径河街道 12 号仓库",
+    "senderName": "欧派家居",
+    "senderPhone": "139****0888",
+    "amount": 71.5,
+    "createTime": "2026-11-29 15:49:00",
+    "value": "欧派家居8",
+    "label": "欧派家居8",
+    "title": "双十一运力保障方案",
+    "task": "欧派家居8",
+    "paymentStatus": 2
+   }
+  ],
+  "total": 8,
+  "method": "post",
+  "kind": "page"
+ },
+ "/api/manager/pickup-dispatch-task-manager/page": {
+  "rows": [
+   {
+    "id": "XF20261100",
+    "taskType": 1,
+    "status": 1,
+    "value": "心飞供应链1",
+    "label": "心飞供应链1",
+    "order": {
+     "senderName": "心飞供应链",
+     "receiverName": "王磊"
+    },
+    "courier": {
+     "id": "COU-1000",
+     "name": "刘洋"
+    },
+    "agency": {
+     "id": "AGE-1000",
+     "name": "武汉东西湖分拨中心"
+    },
+    "estimatedStartTime": "2026-11-28 08:00:00",
+    "estimatedEndTime": "2026-11-28 08:00:00"
+   },
+   {
+    "id": "XF20261101",
+    "taskType": 2,
+    "status": 2,
+    "value": "江城物流2",
+    "label": "江城物流2",
+    "order": {
+     "senderName": "江城物流",
+     "receiverName": "李静"
+    },
+    "courier": {
+     "id": "COU-1001",
+     "name": "赵敏"
+    },
+    "agency": {
+     "id": "AGE-1001",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "estimatedStartTime": "2026-11-29 09:07:00",
+    "estimatedEndTime": "2026-11-29 09:07:00"
+   },
+   {
+    "id": "XF20261102",
+    "taskType": 1,
+    "status": 1,
+    "value": "中科精密3",
+    "label": "中科精密3",
+    "order": {
+     "senderName": "中科精密",
+     "receiverName": "张伟"
+    },
+    "courier": {
+     "id": "COU-1002",
+     "name": "周涛"
+    },
+    "agency": {
+     "id": "AGE-1002",
+     "name": "郑州二七营业部"
+    },
+    "estimatedStartTime": "2026-11-30 10:14:00",
+    "estimatedEndTime": "2026-11-30 10:14:00"
+   },
+   {
+    "id": "XF20261103",
+    "taskType": 2,
+    "status": 2,
+    "value": "云途电商仓4",
+    "label": "云途电商仓4",
+    "order": {
+     "senderName": "云途电商仓",
+     "receiverName": "陈晨"
+    },
+    "courier": {
+     "id": "COU-1003",
+     "name": "吴倩"
+    },
+    "agency": {
+     "id": "AGE-1003",
+     "name": "武汉东西湖分拨中心"
+    },
+    "estimatedStartTime": "2026-11-28 11:21:00",
+    "estimatedEndTime": "2026-11-28 11:21:00"
+   },
+   {
+    "id": "XF20261104",
+    "taskType": 1,
+    "status": 1,
+    "value": "吉泰机电5",
+    "label": "吉泰机电5",
+    "order": {
+     "senderName": "吉泰机电",
+     "receiverName": "刘洋"
+    },
+    "courier": {
+     "id": "COU-1004",
+     "name": "刘洋"
+    },
+    "agency": {
+     "id": "AGE-1004",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "estimatedStartTime": "2026-11-29 12:28:00",
+    "estimatedEndTime": "2026-11-29 12:28:00"
+   },
+   {
+    "id": "XF20261105",
+    "taskType": 2,
+    "status": 2,
+    "value": "恒信工贸6",
+    "label": "恒信工贸6",
+    "order": {
+     "senderName": "恒信工贸",
+     "receiverName": "赵敏"
+    },
+    "courier": {
+     "id": "COU-1005",
+     "name": "赵敏"
+    },
+    "agency": {
+     "id": "AGE-1005",
+     "name": "郑州二七营业部"
+    },
+    "estimatedStartTime": "2026-11-30 13:35:00",
+    "estimatedEndTime": "2026-11-30 13:35:00"
+   },
+   {
+    "id": "XF20261106",
+    "taskType": 1,
+    "status": 1,
+    "value": "光谷电子7",
+    "label": "光谷电子7",
+    "order": {
+     "senderName": "光谷电子",
+     "receiverName": "周涛"
+    },
+    "courier": {
+     "id": "COU-1006",
+     "name": "周涛"
+    },
+    "agency": {
+     "id": "AGE-1006",
+     "name": "武汉东西湖分拨中心"
+    },
+    "estimatedStartTime": "2026-11-28 14:42:00",
+    "estimatedEndTime": "2026-11-28 14:42:00"
+   },
+   {
+    "id": "XF20261107",
+    "taskType": 2,
+    "status": 2,
+    "value": "欧派家居8",
+    "label": "欧派家居8",
+    "order": {
+     "senderName": "欧派家居",
+     "receiverName": "吴倩"
+    },
+    "courier": {
+     "id": "COU-1007",
+     "name": "吴倩"
+    },
+    "agency": {
+     "id": "AGE-1007",
+     "name": "长沙芙蓉分拨中心"
+    },
+    "estimatedStartTime": "2026-11-29 15:49:00",
+    "estimatedEndTime": "2026-11-29 15:49:00"
+   }
+  ],
+  "total": 8,
+  "method": "post",
+  "kind": "page"
+ },
+ "/api/v1/notices/my": {
+  "rows": [
+   {
+    "title": "系统升级维护通知",
+    "publishTime": "2026-11-28 08:00:00",
+    "publisherName": "王磊",
+    "type": 1,
+    "level": 1,
+    "isRead": true,
+    "id": "XF20261100"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "publishTime": "2026-11-29 09:07:00",
+    "publisherName": "李静",
+    "type": 2,
+    "level": 2,
+    "isRead": false,
+    "id": "XF20261101"
+   },
+   {
+    "title": "新版本功能上线说明",
+    "publishTime": "2026-11-30 10:14:00",
+    "publisherName": "张伟",
+    "type": 1,
+    "level": 3,
+    "isRead": true,
+    "id": "XF20261102"
+   },
+   {
+    "title": "系统升级维护通知",
+    "publishTime": "2026-11-28 11:21:00",
+    "publisherName": "陈晨",
+    "type": 2,
+    "level": 4,
+    "isRead": false,
+    "id": "XF20261103"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "publishTime": "2026-11-29 12:28:00",
+    "publisherName": "刘洋",
+    "type": 1,
+    "level": 5,
+    "isRead": true,
+    "id": "XF20261104"
+   },
+   {
+    "title": "新版本功能上线说明",
+    "publishTime": "2026-11-30 13:35:00",
+    "publisherName": "赵敏",
+    "type": 2,
+    "level": 1,
+    "isRead": false,
+    "id": "XF20261105"
+   },
+   {
+    "title": "系统升级维护通知",
+    "publishTime": "2026-11-28 14:42:00",
+    "publisherName": "周涛",
+    "type": 1,
+    "level": 2,
+    "isRead": true,
+    "id": "XF20261106"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "publishTime": "2026-11-29 15:49:00",
+    "publisherName": "吴倩",
+    "type": 2,
+    "level": 3,
+    "isRead": false,
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/v1/apps": {
+  "rows": [
+   {
+    "appName": "心飞供应链",
+    "appCode": "心飞供应链1",
+    "appId": "APP1000",
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 08:00:00",
+    "platform": "心飞供应链1",
+    "status": 1,
+    "id": "XF20261100",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1"
+   },
+   {
+    "appName": "江城物流",
+    "appCode": "江城物流2",
+    "appId": "APP1001",
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 09:07:00",
+    "platform": "江城物流2",
+    "status": 0,
+    "id": "XF20261101",
+    "value": "江城物流2",
+    "label": "江城物流2"
+   },
+   {
+    "appName": "中科精密",
+    "appCode": "中科精密3",
+    "appId": "APP1002",
+    "remark": "由调度中心统一分配",
+    "createTime": "2026-11-30 10:14:00",
+    "platform": "中科精密3",
+    "status": 1,
+    "id": "XF20261102",
+    "value": "中科精密3",
+    "label": "中科精密3"
+   },
+   {
+    "appName": "云途电商仓",
+    "appCode": "云途电商仓4",
+    "appId": "APP1003",
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 11:21:00",
+    "platform": "云途电商仓4",
+    "status": 0,
+    "id": "XF20261103",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4"
+   },
+   {
+    "appName": "吉泰机电",
+    "appCode": "吉泰机电5",
+    "appId": "APP1004",
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 12:28:00",
+    "platform": "吉泰机电5",
+    "status": 1,
+    "id": "XF20261104",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5"
+   },
+   {
+    "appName": "恒信工贸",
+    "appCode": "恒信工贸6",
+    "appId": "APP1005",
+    "remark": "由调度中心统一分配",
+    "createTime": "2026-11-30 13:35:00",
+    "platform": "恒信工贸6",
+    "status": 0,
+    "id": "XF20261105",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6"
+   },
+   {
+    "appName": "光谷电子",
+    "appCode": "光谷电子7",
+    "appId": "APP1006",
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 14:42:00",
+    "platform": "光谷电子7",
+    "status": 1,
+    "id": "XF20261106",
+    "value": "光谷电子7",
+    "label": "光谷电子7"
+   },
+   {
+    "appName": "欧派家居",
+    "appCode": "欧派家居8",
+    "appId": "APP1007",
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 15:49:00",
+    "platform": "欧派家居8",
+    "status": 0,
+    "id": "XF20261107",
+    "value": "欧派家居8",
+    "label": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/auth/area/children": {
+  "rows": [
+   {
+    "areaCode": "心飞供应链1",
+    "cityCode": "心飞供应链1",
+    "zipCode": "心飞供应链1",
+    "pinyin": "心飞供应链1",
+    "name": "心飞供应链1",
+    "level": 1,
+    "id": "XF20261100",
+    "mergerName": "心飞供应链1"
+   },
+   {
+    "areaCode": "江城物流2",
+    "cityCode": "江城物流2",
+    "zipCode": "江城物流2",
+    "pinyin": "江城物流2",
+    "name": "江城物流2",
+    "level": 2,
+    "id": "XF20261101",
+    "mergerName": "江城物流2"
+   },
+   {
+    "areaCode": "中科精密3",
+    "cityCode": "中科精密3",
+    "zipCode": "中科精密3",
+    "pinyin": "中科精密3",
+    "name": "中科精密3",
+    "level": 3,
+    "id": "XF20261102",
+    "mergerName": "中科精密3"
+   },
+   {
+    "areaCode": "云途电商仓4",
+    "cityCode": "云途电商仓4",
+    "zipCode": "云途电商仓4",
+    "pinyin": "云途电商仓4",
+    "name": "云途电商仓4",
+    "level": 4,
+    "id": "XF20261103",
+    "mergerName": "云途电商仓4"
+   },
+   {
+    "areaCode": "吉泰机电5",
+    "cityCode": "吉泰机电5",
+    "zipCode": "吉泰机电5",
+    "pinyin": "吉泰机电5",
+    "name": "吉泰机电5",
+    "level": 5,
+    "id": "XF20261104",
+    "mergerName": "吉泰机电5"
+   },
+   {
+    "areaCode": "恒信工贸6",
+    "cityCode": "恒信工贸6",
+    "zipCode": "恒信工贸6",
+    "pinyin": "恒信工贸6",
+    "name": "恒信工贸6",
+    "level": 1,
+    "id": "XF20261105",
+    "mergerName": "恒信工贸6"
+   },
+   {
+    "areaCode": "光谷电子7",
+    "cityCode": "光谷电子7",
+    "zipCode": "光谷电子7",
+    "pinyin": "光谷电子7",
+    "name": "光谷电子7",
+    "level": 2,
+    "id": "XF20261106",
+    "mergerName": "光谷电子7"
+   },
+   {
+    "areaCode": "欧派家居8",
+    "cityCode": "欧派家居8",
+    "zipCode": "欧派家居8",
+    "pinyin": "欧派家居8",
+    "name": "欧派家居8",
+    "level": 3,
+    "id": "XF20261107",
+    "mergerName": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "list"
+ },
+ "/api/v1/sys-config/page": {
+  "rows": [
+   {
+    "configName": "订单超时提醒（分钟）",
+    "configKey": "system.order.timeout",
+    "remark": "演示样例数据",
+    "id": "XF20261100",
+    "isSensitive": "心飞供应链1",
+    "valueMasked": "心飞供应链1",
+    "configValue": "心飞供应链1",
+    "valueType": 1,
+    "status": 1
+   },
+   {
+    "configName": "默认运费费率",
+    "configKey": "system.freight.rate",
+    "remark": "默认配置，勿改",
+    "id": "XF20261101",
+    "isSensitive": "江城物流2",
+    "valueMasked": "江城物流2",
+    "configValue": "江城物流2",
+    "valueType": 2,
+    "status": 0
+   },
+   {
+    "configName": "冷链温度阈值",
+    "configKey": "coldchain.temp.threshold",
+    "remark": "由调度中心统一分配",
+    "id": "XF20261102",
+    "isSensitive": "中科精密3",
+    "valueMasked": "中科精密3",
+    "configValue": "中科精密3",
+    "valueType": 1,
+    "status": 1
+   },
+   {
+    "configName": "订单超时提醒（分钟）",
+    "configKey": "system.order.timeout",
+    "remark": "演示样例数据",
+    "id": "XF20261103",
+    "isSensitive": "云途电商仓4",
+    "valueMasked": "云途电商仓4",
+    "configValue": "云途电商仓4",
+    "valueType": 2,
+    "status": 0
+   },
+   {
+    "configName": "默认运费费率",
+    "configKey": "system.freight.rate",
+    "remark": "默认配置，勿改",
+    "id": "XF20261104",
+    "isSensitive": "吉泰机电5",
+    "valueMasked": "吉泰机电5",
+    "configValue": "吉泰机电5",
+    "valueType": 1,
+    "status": 1
+   },
+   {
+    "configName": "冷链温度阈值",
+    "configKey": "coldchain.temp.threshold",
+    "remark": "由调度中心统一分配",
+    "id": "XF20261105",
+    "isSensitive": "恒信工贸6",
+    "valueMasked": "恒信工贸6",
+    "configValue": "恒信工贸6",
+    "valueType": 2,
+    "status": 0
+   },
+   {
+    "configName": "订单超时提醒（分钟）",
+    "configKey": "system.order.timeout",
+    "remark": "演示样例数据",
+    "id": "XF20261106",
+    "isSensitive": "光谷电子7",
+    "valueMasked": "光谷电子7",
+    "configValue": "光谷电子7",
+    "valueType": 1,
+    "status": 1
+   },
+   {
+    "configName": "默认运费费率",
+    "configKey": "system.freight.rate",
+    "remark": "默认配置，勿改",
+    "id": "XF20261107",
+    "isSensitive": "欧派家居8",
+    "valueMasked": "欧派家居8",
+    "configValue": "欧派家居8",
+    "valueType": 2,
+    "status": 0
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/v1/depts": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "code": "XF-1000",
+    "status": 1,
+    "sort": 1,
+    "id": "XF20261100",
+    "parentId": "NO-1000",
+    "children": "心飞供应链1"
+   },
+   {
+    "name": "江城物流",
+    "code": "XF-1001",
+    "status": 0,
+    "sort": 2,
+    "id": "XF20261101",
+    "parentId": "NO-1001",
+    "children": "江城物流2"
+   },
+   {
+    "name": "中科精密",
+    "code": "XF-1002",
+    "status": 1,
+    "sort": 3,
+    "id": "XF20261102",
+    "parentId": "NO-1002",
+    "children": "中科精密3"
+   },
+   {
+    "name": "云途电商仓",
+    "code": "XF-1003",
+    "status": 0,
+    "sort": 4,
+    "id": "XF20261103",
+    "parentId": "NO-1003",
+    "children": "云途电商仓4"
+   },
+   {
+    "name": "吉泰机电",
+    "code": "XF-1004",
+    "status": 1,
+    "sort": 5,
+    "id": "XF20261104",
+    "parentId": "NO-1004",
+    "children": "吉泰机电5"
+   },
+   {
+    "name": "恒信工贸",
+    "code": "XF-1005",
+    "status": 0,
+    "sort": 1,
+    "id": "XF20261105",
+    "parentId": "NO-1005",
+    "children": "恒信工贸6"
+   },
+   {
+    "name": "光谷电子",
+    "code": "XF-1006",
+    "status": 1,
+    "sort": 2,
+    "id": "XF20261106",
+    "parentId": "NO-1006",
+    "children": "光谷电子7"
+   },
+   {
+    "name": "欧派家居",
+    "code": "XF-1007",
+    "status": 0,
+    "sort": 3,
+    "id": "XF20261107",
+    "parentId": "NO-1007",
+    "children": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "list"
+ },
+ "/api/v1/dicts": {
+  "rows": [
+   {
+    "id": "XF20261100",
+    "dictCode": "ORDER_STATUS",
+    "name": "订单状态"
+   },
+   {
+    "id": "XF20261101",
+    "dictCode": "PAY_METHOD",
+    "name": "支付方式"
+   },
+   {
+    "id": "XF20261102",
+    "dictCode": "TRANSPORT_TYPE",
+    "name": "运输方式"
+   },
+   {
+    "id": "XF20261103",
+    "dictCode": "ALARM_TYPE",
+    "name": "告警类型"
+   },
+   {
+    "id": "XF20261104",
+    "dictCode": "FEE_TYPE",
+    "name": "费用类型"
+   },
+   {
+    "id": "XF20261105",
+    "dictCode": "TRUCK_STATUS",
+    "name": "车辆状态"
+   },
+   {
+    "id": "XF20261106",
+    "dictCode": "BILL_TYPE",
+    "name": "单据类型"
+   },
+   {
+    "id": "XF20261107",
+    "dictCode": "SETTLE_STATUS",
+    "name": "结算状态"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/v1/health": {
+  "rows": [
+   {
+    "serviceName": "心飞供应链1",
+    "instances": 3,
+    "instanceList": "武汉市江岸区解放大道 1168 号",
+    "status": 1,
+    "latency": "心飞供应链1"
+   },
+   {
+    "serviceName": "江城物流2",
+    "instances": 7,
+    "instanceList": "武汉市武昌区中南路 7 号",
+    "status": 0,
+    "latency": "江城物流2"
+   },
+   {
+    "serviceName": "中科精密3",
+    "instances": 11,
+    "instanceList": "武汉市洪山区关山大道 355 号",
+    "status": 1,
+    "latency": "中科精密3"
+   },
+   {
+    "serviceName": "云途电商仓4",
+    "instances": 15,
+    "instanceList": "武汉市汉阳区龙阳大道 128 号",
+    "status": 0,
+    "latency": "云途电商仓4"
+   },
+   {
+    "serviceName": "吉泰机电5",
+    "instances": 19,
+    "instanceList": "武汉市江汉区航空路 8 号",
+    "status": 1,
+    "latency": "吉泰机电5"
+   },
+   {
+    "serviceName": "恒信工贸6",
+    "instances": 23,
+    "instanceList": "武汉市东西湖区珞喻路 1230 号",
+    "status": 0,
+    "latency": "恒信工贸6"
+   },
+   {
+    "serviceName": "光谷电子7",
+    "instances": 27,
+    "instanceList": "武汉市江岸区建设二路 66 号",
+    "status": 1,
+    "latency": "光谷电子7"
+   },
+   {
+    "serviceName": "欧派家居8",
+    "instances": 31,
+    "instanceList": "武汉市武昌区径河街道 12 号仓库",
+    "status": 0,
+    "latency": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "list"
+ },
+ "/api/v1/logs": {
+  "rows": [
+   {
+    "title": "系统升级维护通知",
+    "status": 1,
+    "ip": "192.168.20.88",
+    "requestUri": "/api/manager/order-manager/order/page",
+    "requestMethod": "GET",
+    "executionTime": 12,
+    "operatorName": "王磊",
+    "createTime": "2026-11-28 08:00:00"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "status": 0,
+    "ip": "192.168.20.89",
+    "requestUri": "/api/manager/order-manager/order/page",
+    "requestMethod": "POST",
+    "executionTime": 21,
+    "operatorName": "李静",
+    "createTime": "2026-11-29 09:07:00"
+   },
+   {
+    "title": "新版本功能上线说明",
+    "status": 1,
+    "ip": "192.168.20.90",
+    "requestUri": "/api/manager/order-manager/order/page",
+    "requestMethod": "GET",
+    "executionTime": 30,
+    "operatorName": "张伟",
+    "createTime": "2026-11-30 10:14:00"
+   },
+   {
+    "title": "系统升级维护通知",
+    "status": 0,
+    "ip": "192.168.20.91",
+    "requestUri": "/api/manager/order-manager/order/page",
+    "requestMethod": "POST",
+    "executionTime": 39,
+    "operatorName": "陈晨",
+    "createTime": "2026-11-28 11:21:00"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "status": 1,
+    "ip": "192.168.20.92",
+    "requestUri": "/api/manager/order-manager/order/page",
+    "requestMethod": "GET",
+    "executionTime": 48,
+    "operatorName": "刘洋",
+    "createTime": "2026-11-29 12:28:00"
+   },
+   {
+    "title": "新版本功能上线说明",
+    "status": 0,
+    "ip": "192.168.20.93",
+    "requestUri": "/api/manager/order-manager/order/page",
+    "requestMethod": "POST",
+    "executionTime": 57,
+    "operatorName": "赵敏",
+    "createTime": "2026-11-30 13:35:00"
+   },
+   {
+    "title": "系统升级维护通知",
+    "status": 1,
+    "ip": "192.168.20.88",
+    "requestUri": "/api/manager/order-manager/order/page",
+    "requestMethod": "GET",
+    "executionTime": 66,
+    "operatorName": "周涛",
+    "createTime": "2026-11-28 14:42:00"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "status": 0,
+    "ip": "192.168.20.89",
+    "requestUri": "/api/manager/order-manager/order/page",
+    "requestMethod": "POST",
+    "executionTime": 75,
+    "operatorName": "吴倩",
+    "createTime": "2026-11-29 15:49:00"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/v1/menus": {
+  "rows": [
+   {
+    "perm": "system:user:list",
+    "sort": 1,
+    "icon": "el-icon-Document",
+    "type": "C",
+    "name": "订单管理",
+    "externalUrl": "",
+    "scope": "GLOBAL",
+    "visible": 1,
+    "id": "XF20261100",
+    "label": "心飞供应链1",
+    "key": "心飞供应链1",
+    "value": "心飞供应链1",
+    "children": "心飞供应链1",
+    "component": "order/index"
+   },
+   {
+    "perm": "order:order:list",
+    "sort": 2,
+    "icon": "el-icon-Van",
+    "type": "M",
+    "name": "运单管理",
+    "externalUrl": "",
+    "scope": "TENANT",
+    "visible": 1,
+    "id": "XF20261101",
+    "label": "江城物流2",
+    "key": "江城物流2",
+    "value": "江城物流2",
+    "children": "江城物流2",
+    "component": "transport/index"
+   },
+   {
+    "perm": "finance:bill:list",
+    "sort": 3,
+    "icon": "el-icon-User",
+    "type": "C",
+    "name": "车辆管理",
+    "externalUrl": "",
+    "scope": "GLOBAL",
+    "visible": 1,
+    "id": "XF20261102",
+    "label": "中科精密3",
+    "key": "中科精密3",
+    "value": "中科精密3",
+    "children": "中科精密3",
+    "component": "truck/index"
+   },
+   {
+    "perm": "archive:truck:list",
+    "sort": 4,
+    "icon": "el-icon-Money",
+    "type": "M",
+    "name": "司机管理",
+    "externalUrl": "",
+    "scope": "TENANT",
+    "visible": 1,
+    "id": "XF20261103",
+    "label": "云途电商仓4",
+    "key": "云途电商仓4",
+    "value": "云途电商仓4",
+    "children": "云途电商仓4",
+    "component": "driver/index"
+   },
+   {
+    "perm": "system:user:list",
+    "sort": 5,
+    "icon": "el-icon-Document",
+    "type": "C",
+    "name": "线路管理",
+    "externalUrl": "",
+    "scope": "GLOBAL",
+    "visible": 1,
+    "id": "XF20261104",
+    "label": "吉泰机电5",
+    "key": "吉泰机电5",
+    "value": "吉泰机电5",
+    "children": "吉泰机电5",
+    "component": "transport-task/index"
+   },
+   {
+    "perm": "order:order:list",
+    "sort": 1,
+    "icon": "el-icon-Van",
+    "type": "M",
+    "name": "财务结算",
+    "externalUrl": "",
+    "scope": "TENANT",
+    "visible": 1,
+    "id": "XF20261105",
+    "label": "恒信工贸6",
+    "key": "恒信工贸6",
+    "value": "恒信工贸6",
+    "children": "恒信工贸6",
+    "component": "finance/freightBill/index"
+   },
+   {
+    "perm": "finance:bill:list",
+    "sort": 2,
+    "icon": "el-icon-User",
+    "type": "C",
+    "name": "用户管理",
+    "externalUrl": "",
+    "scope": "GLOBAL",
+    "visible": 1,
+    "id": "XF20261106",
+    "label": "光谷电子7",
+    "key": "光谷电子7",
+    "value": "光谷电子7",
+    "children": "光谷电子7",
+    "component": "system/user/index"
+   },
+   {
+    "perm": "archive:truck:list",
+    "sort": 3,
+    "icon": "el-icon-Money",
+    "type": "M",
+    "name": "菜单管理",
+    "externalUrl": "",
+    "scope": "TENANT",
+    "visible": 1,
+    "id": "XF20261107",
+    "label": "欧派家居8",
+    "key": "欧派家居8",
+    "value": "欧派家居8",
+    "children": "欧派家居8",
+    "component": "system/menu/index"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "list"
+ },
+ "/api/v1/notices": {
+  "rows": [
+   {
+    "title": "系统升级维护通知",
+    "publisherName": "王磊",
+    "targetType": 1,
+    "type": 1,
+    "level": 1,
+    "publishStatus": 1,
+    "createTime": "2026-11-28 08:00:00",
+    "publishTime": "2026-11-28 08:00:00",
+    "revokeTime": "2026-11-28 08:00:00",
+    "id": "XF20261100",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "publisherName": "李静",
+    "targetType": 2,
+    "type": 2,
+    "level": 2,
+    "publishStatus": 0,
+    "createTime": "2026-11-29 09:07:00",
+    "publishTime": "2026-11-29 09:07:00",
+    "revokeTime": "2026-11-29 09:07:00",
+    "id": "XF20261101",
+    "value": "江城物流2",
+    "label": "江城物流2"
+   },
+   {
+    "title": "新版本功能上线说明",
+    "publisherName": "张伟",
+    "targetType": 1,
+    "type": 1,
+    "level": 3,
+    "publishStatus": 1,
+    "createTime": "2026-11-30 10:14:00",
+    "publishTime": "2026-11-30 10:14:00",
+    "revokeTime": "2026-11-30 10:14:00",
+    "id": "XF20261102",
+    "value": "中科精密3",
+    "label": "中科精密3"
+   },
+   {
+    "title": "系统升级维护通知",
+    "publisherName": "陈晨",
+    "targetType": 2,
+    "type": 2,
+    "level": 4,
+    "publishStatus": 0,
+    "createTime": "2026-11-28 11:21:00",
+    "publishTime": "2026-11-28 11:21:00",
+    "revokeTime": "2026-11-28 11:21:00",
+    "id": "XF20261103",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "publisherName": "刘洋",
+    "targetType": 1,
+    "type": 1,
+    "level": 5,
+    "publishStatus": 1,
+    "createTime": "2026-11-29 12:28:00",
+    "publishTime": "2026-11-29 12:28:00",
+    "revokeTime": "2026-11-29 12:28:00",
+    "id": "XF20261104",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5"
+   },
+   {
+    "title": "新版本功能上线说明",
+    "publisherName": "赵敏",
+    "targetType": 2,
+    "type": 2,
+    "level": 1,
+    "publishStatus": 0,
+    "createTime": "2026-11-30 13:35:00",
+    "publishTime": "2026-11-30 13:35:00",
+    "revokeTime": "2026-11-30 13:35:00",
+    "id": "XF20261105",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6"
+   },
+   {
+    "title": "系统升级维护通知",
+    "publisherName": "周涛",
+    "targetType": 1,
+    "type": 1,
+    "level": 2,
+    "publishStatus": 1,
+    "createTime": "2026-11-28 14:42:00",
+    "publishTime": "2026-11-28 14:42:00",
+    "revokeTime": "2026-11-28 14:42:00",
+    "id": "XF20261106",
+    "value": "光谷电子7",
+    "label": "光谷电子7"
+   },
+   {
+    "title": "双十一运力保障方案",
+    "publisherName": "吴倩",
+    "targetType": 2,
+    "type": 2,
+    "level": 3,
+    "publishStatus": 0,
+    "createTime": "2026-11-29 15:49:00",
+    "publishTime": "2026-11-29 15:49:00",
+    "revokeTime": "2026-11-29 15:49:00",
+    "id": "XF20261107",
+    "value": "欧派家居8",
+    "label": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/v1/online": {
+  "rows": [
+   {
+    "account": "wanglei",
+    "name": "赵子涵",
+    "tenantCode": "心飞供应链1",
+    "userId": "U1000",
+    "tokenMask": "心飞供应链1",
+    "loginTime": "2026-11-28 08:00:00",
+    "token": "心飞供应链1"
+   },
+   {
+    "account": "lijing",
+    "name": "钱雨桐",
+    "tenantCode": "江城物流2",
+    "userId": "U1001",
+    "tokenMask": "江城物流2",
+    "loginTime": "2026-11-29 09:07:00",
+    "token": "江城物流2"
+   },
+   {
+    "account": "zhangwei",
+    "name": "孙浩然",
+    "tenantCode": "中科精密3",
+    "userId": "U1002",
+    "tokenMask": "中科精密3",
+    "loginTime": "2026-11-30 10:14:00",
+    "token": "中科精密3"
+   },
+   {
+    "account": "chenchen",
+    "name": "李思远",
+    "tenantCode": "云途电商仓4",
+    "userId": "U1003",
+    "tokenMask": "云途电商仓4",
+    "loginTime": "2026-11-28 11:21:00",
+    "token": "云途电商仓4"
+   },
+   {
+    "account": "liuyang",
+    "name": "周嘉怡",
+    "tenantCode": "吉泰机电5",
+    "userId": "U1004",
+    "tokenMask": "吉泰机电5",
+    "loginTime": "2026-11-29 12:28:00",
+    "token": "吉泰机电5"
+   },
+   {
+    "account": "zhaomin",
+    "name": "吴宇航",
+    "tenantCode": "恒信工贸6",
+    "userId": "U1005",
+    "tokenMask": "恒信工贸6",
+    "loginTime": "2026-11-30 13:35:00",
+    "token": "恒信工贸6"
+   },
+   {
+    "account": "zhoutao",
+    "name": "郑雅婷",
+    "tenantCode": "光谷电子7",
+    "userId": "U1006",
+    "tokenMask": "光谷电子7",
+    "loginTime": "2026-11-28 14:42:00",
+    "token": "光谷电子7"
+   },
+   {
+    "account": "wuqian",
+    "name": "王俊杰",
+    "tenantCode": "欧派家居8",
+    "userId": "U1007",
+    "tokenMask": "欧派家居8",
+    "loginTime": "2026-11-29 15:49:00",
+    "token": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/auth/org/tree": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "orgType": 1,
+    "contractNumber": "138****0111",
+    "sortValue": 1,
+    "status": 1,
+    "value": "心飞供应链1",
+    "label": "心飞供应链1",
+    "id": "XF20261100"
+   },
+   {
+    "name": "江城物流",
+    "orgType": 2,
+    "contractNumber": "139****0222",
+    "sortValue": 2,
+    "status": 0,
+    "value": "江城物流2",
+    "label": "江城物流2",
+    "id": "XF20261101"
+   },
+   {
+    "name": "中科精密",
+    "orgType": 1,
+    "contractNumber": "138****0333",
+    "sortValue": 3,
+    "status": 1,
+    "value": "中科精密3",
+    "label": "中科精密3",
+    "id": "XF20261102"
+   },
+   {
+    "name": "云途电商仓",
+    "orgType": 2,
+    "contractNumber": "139****0444",
+    "sortValue": 4,
+    "status": 0,
+    "value": "云途电商仓4",
+    "label": "云途电商仓4",
+    "id": "XF20261103"
+   },
+   {
+    "name": "吉泰机电",
+    "orgType": 1,
+    "contractNumber": "138****0555",
+    "sortValue": 5,
+    "status": 1,
+    "value": "吉泰机电5",
+    "label": "吉泰机电5",
+    "id": "XF20261104"
+   },
+   {
+    "name": "恒信工贸",
+    "orgType": 2,
+    "contractNumber": "139****0666",
+    "sortValue": 1,
+    "status": 0,
+    "value": "恒信工贸6",
+    "label": "恒信工贸6",
+    "id": "XF20261105"
+   },
+   {
+    "name": "光谷电子",
+    "orgType": 1,
+    "contractNumber": "138****0777",
+    "sortValue": 2,
+    "status": 1,
+    "value": "光谷电子7",
+    "label": "光谷电子7",
+    "id": "XF20261106"
+   },
+   {
+    "name": "欧派家居",
+    "orgType": 2,
+    "contractNumber": "139****0888",
+    "sortValue": 3,
+    "status": 0,
+    "value": "欧派家居8",
+    "label": "欧派家居8",
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "list"
+ },
+ "/api/v1/roles": {
+  "rows": [
+   {
+    "id": "XF20261100",
+    "name": "管理员",
+    "code": "ADMIN",
+    "group": "管理组",
+    "depth": 1,
+    "buttons": "心飞供应链1",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1"
+   },
+   {
+    "id": "XF20261101",
+    "name": "调度员",
+    "code": "DISPATCHER",
+    "group": "运营组",
+    "depth": 2,
+    "buttons": "江城物流2",
+    "value": "江城物流2",
+    "label": "江城物流2"
+   },
+   {
+    "id": "XF20261102",
+    "name": "财务专员",
+    "code": "FINANCE",
+    "group": "财务组",
+    "depth": 3,
+    "buttons": "中科精密3",
+    "value": "中科精密3",
+    "label": "中科精密3"
+   },
+   {
+    "id": "XF20261103",
+    "name": "客服专员",
+    "code": "CS",
+    "group": "客服组",
+    "depth": 1,
+    "buttons": "云途电商仓4",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4"
+   },
+   {
+    "id": "XF20261104",
+    "name": "管理员",
+    "code": "ADMIN",
+    "group": "管理组",
+    "depth": 2,
+    "buttons": "吉泰机电5",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5"
+   },
+   {
+    "id": "XF20261105",
+    "name": "调度员",
+    "code": "DISPATCHER",
+    "group": "运营组",
+    "depth": 3,
+    "buttons": "恒信工贸6",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6"
+   },
+   {
+    "id": "XF20261106",
+    "name": "财务专员",
+    "code": "FINANCE",
+    "group": "财务组",
+    "depth": 1,
+    "buttons": "光谷电子7",
+    "value": "光谷电子7",
+    "label": "光谷电子7"
+   },
+   {
+    "id": "XF20261107",
+    "name": "客服专员",
+    "code": "CS",
+    "group": "客服组",
+    "depth": 2,
+    "buttons": "欧派家居8",
+    "value": "欧派家居8",
+    "label": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/auth/station/page": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "orgId": "ORG-1000",
+    "status": 1,
+    "description": "货物外包装破损，现场拍照留证",
+    "createTime": "2026-11-28 08:00:00",
+    "id": "XF20261100"
+   },
+   {
+    "name": "江城物流",
+    "orgId": "ORG-1001",
+    "status": 0,
+    "description": "客户拒收，原因：送货延误",
+    "createTime": "2026-11-29 09:07:00",
+    "id": "XF20261101"
+   },
+   {
+    "name": "中科精密",
+    "orgId": "ORG-1002",
+    "status": 1,
+    "description": "面单信息与货物不符，已重新贴单",
+    "createTime": "2026-11-30 10:14:00",
+    "id": "XF20261102"
+   },
+   {
+    "name": "云途电商仓",
+    "orgId": "ORG-1003",
+    "status": 0,
+    "description": "货物外包装破损，现场拍照留证",
+    "createTime": "2026-11-28 11:21:00",
+    "id": "XF20261103"
+   },
+   {
+    "name": "吉泰机电",
+    "orgId": "ORG-1004",
+    "status": 1,
+    "description": "客户拒收，原因：送货延误",
+    "createTime": "2026-11-29 12:28:00",
+    "id": "XF20261104"
+   },
+   {
+    "name": "恒信工贸",
+    "orgId": "ORG-1005",
+    "status": 0,
+    "description": "面单信息与货物不符，已重新贴单",
+    "createTime": "2026-11-30 13:35:00",
+    "id": "XF20261105"
+   },
+   {
+    "name": "光谷电子",
+    "orgId": "ORG-1006",
+    "status": 1,
+    "description": "货物外包装破损，现场拍照留证",
+    "createTime": "2026-11-28 14:42:00",
+    "id": "XF20261106"
+   },
+   {
+    "name": "欧派家居",
+    "orgId": "ORG-1007",
+    "status": 0,
+    "description": "客户拒收，原因：送货延误",
+    "createTime": "2026-11-29 15:49:00",
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/v1/tenants": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "code": "XF-1000",
+    "domain": "心飞供应链1",
+    "contactName": "赵子涵",
+    "contactPhone": "138****0111",
+    "expireTime": "2026-11-28 08:00:00",
+    "createTime": "2026-11-28 08:00:00",
+    "planId": "TP-1000",
+    "status": 1,
+    "id": "XF20261100",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1"
+   },
+   {
+    "name": "江城物流",
+    "code": "XF-1001",
+    "domain": "江城物流2",
+    "contactName": "钱雨桐",
+    "contactPhone": "139****0222",
+    "expireTime": "2026-11-29 09:07:00",
+    "createTime": "2026-11-29 09:07:00",
+    "planId": "TP-1001",
+    "status": 0,
+    "id": "XF20261101",
+    "value": "江城物流2",
+    "label": "江城物流2"
+   },
+   {
+    "name": "中科精密",
+    "code": "XF-1002",
+    "domain": "中科精密3",
+    "contactName": "孙浩然",
+    "contactPhone": "138****0333",
+    "expireTime": "2026-11-30 10:14:00",
+    "createTime": "2026-11-30 10:14:00",
+    "planId": "TP-1002",
+    "status": 1,
+    "id": "XF20261102",
+    "value": "中科精密3",
+    "label": "中科精密3"
+   },
+   {
+    "name": "云途电商仓",
+    "code": "XF-1003",
+    "domain": "云途电商仓4",
+    "contactName": "李思远",
+    "contactPhone": "139****0444",
+    "expireTime": "2026-11-28 11:21:00",
+    "createTime": "2026-11-28 11:21:00",
+    "planId": "TP-1003",
+    "status": 0,
+    "id": "XF20261103",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4"
+   },
+   {
+    "name": "吉泰机电",
+    "code": "XF-1004",
+    "domain": "吉泰机电5",
+    "contactName": "周嘉怡",
+    "contactPhone": "138****0555",
+    "expireTime": "2026-11-29 12:28:00",
+    "createTime": "2026-11-29 12:28:00",
+    "planId": "TP-1004",
+    "status": 1,
+    "id": "XF20261104",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5"
+   },
+   {
+    "name": "恒信工贸",
+    "code": "XF-1005",
+    "domain": "恒信工贸6",
+    "contactName": "吴宇航",
+    "contactPhone": "139****0666",
+    "expireTime": "2026-11-30 13:35:00",
+    "createTime": "2026-11-30 13:35:00",
+    "planId": "TP-1005",
+    "status": 0,
+    "id": "XF20261105",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6"
+   },
+   {
+    "name": "光谷电子",
+    "code": "XF-1006",
+    "domain": "光谷电子7",
+    "contactName": "郑雅婷",
+    "contactPhone": "138****0777",
+    "expireTime": "2026-11-28 14:42:00",
+    "createTime": "2026-11-28 14:42:00",
+    "planId": "TP-1006",
+    "status": 1,
+    "id": "XF20261106",
+    "value": "光谷电子7",
+    "label": "光谷电子7"
+   },
+   {
+    "name": "欧派家居",
+    "code": "XF-1007",
+    "domain": "欧派家居8",
+    "contactName": "王俊杰",
+    "contactPhone": "139****0888",
+    "expireTime": "2026-11-29 15:49:00",
+    "createTime": "2026-11-29 15:49:00",
+    "planId": "TP-1007",
+    "status": 0,
+    "id": "XF20261107",
+    "value": "欧派家居8",
+    "label": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/v1/tenant-plans": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "code": "XF-1000",
+    "sort": 1,
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 08:00:00",
+    "status": 1,
+    "id": "XF20261100"
+   },
+   {
+    "name": "江城物流",
+    "code": "XF-1001",
+    "sort": 2,
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 09:07:00",
+    "status": 0,
+    "id": "XF20261101"
+   },
+   {
+    "name": "中科精密",
+    "code": "XF-1002",
+    "sort": 3,
+    "remark": "由调度中心统一分配",
+    "createTime": "2026-11-30 10:14:00",
+    "status": 1,
+    "id": "XF20261102"
+   },
+   {
+    "name": "云途电商仓",
+    "code": "XF-1003",
+    "sort": 4,
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 11:21:00",
+    "status": 0,
+    "id": "XF20261103"
+   },
+   {
+    "name": "吉泰机电",
+    "code": "XF-1004",
+    "sort": 5,
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 12:28:00",
+    "status": 1,
+    "id": "XF20261104"
+   },
+   {
+    "name": "恒信工贸",
+    "code": "XF-1005",
+    "sort": 1,
+    "remark": "由调度中心统一分配",
+    "createTime": "2026-11-30 13:35:00",
+    "status": 0,
+    "id": "XF20261105"
+   },
+   {
+    "name": "光谷电子",
+    "code": "XF-1006",
+    "sort": 2,
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 14:42:00",
+    "status": 1,
+    "id": "XF20261106"
+   },
+   {
+    "name": "欧派家居",
+    "code": "XF-1007",
+    "sort": 3,
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 15:49:00",
+    "status": 0,
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/v1/users": {
+  "rows": [
+   {
+    "username": "wanglei",
+    "deptName": "运营中心",
+    "roleNames": "管理员",
+    "mobile": "138****0111",
+    "email": "wanglei@xinfei.com",
+    "createTime": "2026-11-28 08:00:00",
+    "avatar": "",
+    "nickname": "王磊",
+    "status": 1,
+    "gender": 1,
+    "id": "XF20261100",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1"
+   },
+   {
+    "username": "lijing",
+    "deptName": "调度中心",
+    "roleNames": "调度员",
+    "mobile": "139****0222",
+    "email": "lijing@xinfei.com",
+    "createTime": "2026-11-29 09:07:00",
+    "avatar": "",
+    "nickname": "李静",
+    "status": 0,
+    "gender": 2,
+    "id": "XF20261101",
+    "value": "江城物流2",
+    "label": "江城物流2"
+   },
+   {
+    "username": "zhangwei",
+    "deptName": "财务部",
+    "roleNames": "财务专员",
+    "mobile": "138****0333",
+    "email": "zhangwei@xinfei.com",
+    "createTime": "2026-11-30 10:14:00",
+    "avatar": "",
+    "nickname": "张伟",
+    "status": 1,
+    "gender": 1,
+    "id": "XF20261102",
+    "value": "中科精密3",
+    "label": "中科精密3"
+   },
+   {
+    "username": "chenchen",
+    "deptName": "客服中心",
+    "roleNames": "客服专员",
+    "mobile": "139****0444",
+    "email": "chenchen@xinfei.com",
+    "createTime": "2026-11-28 11:21:00",
+    "avatar": "",
+    "nickname": "陈晨",
+    "status": 0,
+    "gender": 2,
+    "id": "XF20261103",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4"
+   },
+   {
+    "username": "liuyang",
+    "deptName": "运营中心",
+    "roleNames": "管理员",
+    "mobile": "138****0555",
+    "email": "liuyang@xinfei.com",
+    "createTime": "2026-11-29 12:28:00",
+    "avatar": "",
+    "nickname": "刘洋",
+    "status": 1,
+    "gender": 1,
+    "id": "XF20261104",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5"
+   },
+   {
+    "username": "zhaomin",
+    "deptName": "调度中心",
+    "roleNames": "调度员",
+    "mobile": "139****0666",
+    "email": "zhaomin@xinfei.com",
+    "createTime": "2026-11-30 13:35:00",
+    "avatar": "",
+    "nickname": "赵敏",
+    "status": 0,
+    "gender": 2,
+    "id": "XF20261105",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6"
+   },
+   {
+    "username": "zhoutao",
+    "deptName": "财务部",
+    "roleNames": "财务专员",
+    "mobile": "138****0777",
+    "email": "zhoutao@xinfei.com",
+    "createTime": "2026-11-28 14:42:00",
+    "avatar": "",
+    "nickname": "周涛",
+    "status": 1,
+    "gender": 1,
+    "id": "XF20261106",
+    "value": "光谷电子7",
+    "label": "光谷电子7"
+   },
+   {
+    "username": "wuqian",
+    "deptName": "客服中心",
+    "roleNames": "客服专员",
+    "mobile": "139****0888",
+    "email": "wuqian@xinfei.com",
+    "createTime": "2026-11-29 15:49:00",
+    "avatar": "",
+    "nickname": "吴倩",
+    "status": 0,
+    "gender": 2,
+    "id": "XF20261107",
+    "value": "欧派家居8",
+    "label": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/transport-task-manager/page": {
+  "rows": [
+   {
+    "id": "XF20261100",
+    "status": 1,
+    "assignedStatus": 1,
+    "planDepartureTime": "2026-11-28 08:00:00",
+    "name": "赵子涵",
+    "mobile": "138****0111",
+    "lng": 114.2,
+    "lat": 30.5,
+    "loadSeq": "第 1 车",
+    "cargoName": "电子产品 12 箱",
+    "plannedQuantity": 3,
+    "loadedQuantity": 3,
+    "stationName": "武汉东西湖站",
+    "transportOrderId": "NO-1000",
+    "orderId": "XFTMS20261131000",
+    "loadStatus": 1,
+    "value": "心飞供应链1",
+    "label": "心飞供应链1",
+    "transportTrips": {
+     "id": "TRIPS-1000",
+     "name": "武汉→长沙 第 1 班"
+    },
+    "truck": {
+     "id": "TRK1000",
+     "licensePlate": "鄂A·D1000"
+    },
+    "drivers": [
+     {
+      "name": "王磊",
+      "mobile": "138****0111"
+     }
+    ],
+    "startAgency": {
+     "id": "STA-1000",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1000",
+     "name": "长沙芙蓉分拨中心"
+    }
+   },
+   {
+    "id": "XF20261101",
+    "status": 2,
+    "assignedStatus": 2,
+    "planDepartureTime": "2026-11-29 09:07:00",
+    "name": "钱雨桐",
+    "mobile": "139****0222",
+    "lng": 114.21,
+    "lat": 30.51,
+    "loadSeq": "第 2 车",
+    "cargoName": "日用百货 86 件",
+    "plannedQuantity": 7,
+    "loadedQuantity": 7,
+    "stationName": "长沙芙蓉站",
+    "transportOrderId": "NO-1001",
+    "orderId": "XFTMS20261131001",
+    "loadStatus": 2,
+    "value": "江城物流2",
+    "label": "江城物流2",
+    "transportTrips": {
+     "id": "TRIPS-1001",
+     "name": "武汉→郑州 第 2 班"
+    },
+    "truck": {
+     "id": "TRK1001",
+     "licensePlate": "鄂A·D1001"
+    },
+    "drivers": [
+     {
+      "name": "李静",
+      "mobile": "138****0222"
+     }
+    ],
+    "startAgency": {
+     "id": "STA-1001",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1001",
+     "name": "郑州二七营业部"
+    }
+   },
+   {
+    "id": "XF20261102",
+    "status": 1,
+    "assignedStatus": 1,
+    "planDepartureTime": "2026-11-30 10:14:00",
+    "name": "孙浩然",
+    "mobile": "138****0333",
+    "lng": 114.22,
+    "lat": 30.52,
+    "loadSeq": "第 3 车",
+    "cargoName": "冷链生鲜 3 托",
+    "plannedQuantity": 11,
+    "loadedQuantity": 11,
+    "stationName": "郑州二七站",
+    "transportOrderId": "NO-1002",
+    "orderId": "XFTMS20261131002",
+    "loadStatus": 1,
+    "value": "中科精密3",
+    "label": "中科精密3",
+    "transportTrips": {
+     "id": "TRIPS-1002",
+     "name": "长沙→武汉 返程班"
+    },
+    "truck": {
+     "id": "TRK1002",
+     "licensePlate": "鄂A·D1002"
+    },
+    "drivers": [
+     {
+      "name": "张伟",
+      "mobile": "138****0333"
+     }
+    ],
+    "startAgency": {
+     "id": "STA-1002",
+     "name": "武汉洪山营业部"
+    },
+    "endAgency": {
+     "id": "END-1002",
+     "name": "南昌青山湖营业部"
+    }
+   },
+   {
+    "id": "XF20261103",
+    "status": 2,
+    "assignedStatus": 2,
+    "planDepartureTime": "2026-11-28 11:21:00",
+    "name": "李思远",
+    "mobile": "139****0444",
+    "lng": 114.23,
+    "lat": 30.53,
+    "loadSeq": "第 4 车",
+    "cargoName": "机械设备 2 件",
+    "plannedQuantity": 15,
+    "loadedQuantity": 15,
+    "stationName": "武汉东西湖站",
+    "transportOrderId": "NO-1003",
+    "orderId": "XFTMS20261131003",
+    "loadStatus": 2,
+    "value": "云途电商仓4",
+    "label": "云途电商仓4",
+    "transportTrips": {
+     "id": "TRIPS-1003",
+     "name": "武汉→长沙 第 1 班"
+    },
+    "truck": {
+     "id": "TRK1003",
+     "licensePlate": "鄂A·D1003"
+    },
+    "drivers": [
+     {
+      "name": "陈晨",
+      "mobile": "138****0444"
+     }
+    ],
+    "startAgency": {
+     "id": "STA-1003",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1003",
+     "name": "长沙芙蓉分拨中心"
+    }
+   },
+   {
+    "id": "XF20261104",
+    "status": 1,
+    "assignedStatus": 1,
+    "planDepartureTime": "2026-11-29 12:28:00",
+    "name": "周嘉怡",
+    "mobile": "138****0555",
+    "lng": 114.24,
+    "lat": 30.54,
+    "loadSeq": "第 5 车",
+    "cargoName": "电子产品 12 箱",
+    "plannedQuantity": 19,
+    "loadedQuantity": 19,
+    "stationName": "长沙芙蓉站",
+    "transportOrderId": "NO-1004",
+    "orderId": "XFTMS20261131004",
+    "loadStatus": 1,
+    "value": "吉泰机电5",
+    "label": "吉泰机电5",
+    "transportTrips": {
+     "id": "TRIPS-1004",
+     "name": "武汉→郑州 第 2 班"
+    },
+    "truck": {
+     "id": "TRK1004",
+     "licensePlate": "鄂A·D1004"
+    },
+    "drivers": [
+     {
+      "name": "王磊",
+      "mobile": "138****0555"
+     }
+    ],
+    "startAgency": {
+     "id": "STA-1004",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1004",
+     "name": "郑州二七营业部"
+    }
+   },
+   {
+    "id": "XF20261105",
+    "status": 2,
+    "assignedStatus": 2,
+    "planDepartureTime": "2026-11-30 13:35:00",
+    "name": "吴宇航",
+    "mobile": "139****0666",
+    "lng": 114.25,
+    "lat": 30.55,
+    "loadSeq": "第 6 车",
+    "cargoName": "日用百货 86 件",
+    "plannedQuantity": 23,
+    "loadedQuantity": 23,
+    "stationName": "郑州二七站",
+    "transportOrderId": "NO-1005",
+    "orderId": "XFTMS20261131005",
+    "loadStatus": 2,
+    "value": "恒信工贸6",
+    "label": "恒信工贸6",
+    "transportTrips": {
+     "id": "TRIPS-1005",
+     "name": "长沙→武汉 返程班"
+    },
+    "truck": {
+     "id": "TRK1005",
+     "licensePlate": "鄂A·D1005"
+    },
+    "drivers": [
+     {
+      "name": "李静",
+      "mobile": "138****0666"
+     }
+    ],
+    "startAgency": {
+     "id": "STA-1005",
+     "name": "武汉洪山营业部"
+    },
+    "endAgency": {
+     "id": "END-1005",
+     "name": "南昌青山湖营业部"
+    }
+   },
+   {
+    "id": "XF20261106",
+    "status": 1,
+    "assignedStatus": 1,
+    "planDepartureTime": "2026-11-28 14:42:00",
+    "name": "郑雅婷",
+    "mobile": "138****0777",
+    "lng": 114.26,
+    "lat": 30.56,
+    "loadSeq": "第 7 车",
+    "cargoName": "冷链生鲜 3 托",
+    "plannedQuantity": 27,
+    "loadedQuantity": 27,
+    "stationName": "武汉东西湖站",
+    "transportOrderId": "NO-1006",
+    "orderId": "XFTMS20261131006",
+    "loadStatus": 1,
+    "value": "光谷电子7",
+    "label": "光谷电子7",
+    "transportTrips": {
+     "id": "TRIPS-1006",
+     "name": "武汉→长沙 第 1 班"
+    },
+    "truck": {
+     "id": "TRK1006",
+     "licensePlate": "鄂A·D1006"
+    },
+    "drivers": [
+     {
+      "name": "张伟",
+      "mobile": "138****0777"
+     }
+    ],
+    "startAgency": {
+     "id": "STA-1006",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1006",
+     "name": "长沙芙蓉分拨中心"
+    }
+   },
+   {
+    "id": "XF20261107",
+    "status": 2,
+    "assignedStatus": 2,
+    "planDepartureTime": "2026-11-29 15:49:00",
+    "name": "王俊杰",
+    "mobile": "139****0888",
+    "lng": 114.27,
+    "lat": 30.57,
+    "loadSeq": "第 8 车",
+    "cargoName": "机械设备 2 件",
+    "plannedQuantity": 31,
+    "loadedQuantity": 31,
+    "stationName": "长沙芙蓉站",
+    "transportOrderId": "NO-1007",
+    "orderId": "XFTMS20261131007",
+    "loadStatus": 2,
+    "value": "欧派家居8",
+    "label": "欧派家居8",
+    "transportTrips": {
+     "id": "TRIPS-1007",
+     "name": "武汉→郑州 第 2 班"
+    },
+    "truck": {
+     "id": "TRK1007",
+     "licensePlate": "鄂A·D1007"
+    },
+    "drivers": [
+     {
+      "name": "陈晨",
+      "mobile": "138****0888"
+     }
+    ],
+    "startAgency": {
+     "id": "STA-1007",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1007",
+     "name": "郑州二七营业部"
+    }
+   }
+  ],
+  "total": 8,
+  "method": "post",
+  "kind": "page"
+ },
+ "/api/manager/transport-order-manager/page": {
+  "rows": [
+   {
+    "id": "XF20261100",
+    "status": 1,
+    "schedulingStatus": 1,
+    "createTime": "2026-11-28 08:00:00",
+    "planDepartureTime": "2026-11-28 08:00:00",
+    "mergeStatus": "merged",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1",
+    "order": {
+     "senderName": "心飞供应链",
+     "senderPhone": "138****0111",
+     "receiverName": "王磊",
+     "receiverPhone": "138****0111"
+    },
+    "title": "系统升级维护通知",
+    "task": "心飞供应链1",
+    "transportTrips": {
+     "id": "TRIPS-1000",
+     "name": "武汉→长沙 第 1 班"
+    },
+    "truck": {
+     "id": "TRK1000",
+     "licensePlate": "鄂A·D1000"
+    }
+   },
+   {
+    "id": "XF20261101",
+    "status": 2,
+    "schedulingStatus": 2,
+    "createTime": "2026-11-29 09:07:00",
+    "planDepartureTime": "2026-11-29 09:07:00",
+    "mergeStatus": "split_child",
+    "value": "江城物流2",
+    "label": "江城物流2",
+    "order": {
+     "senderName": "江城物流",
+     "senderPhone": "139****0222",
+     "receiverName": "李静",
+     "receiverPhone": "139****0222"
+    },
+    "title": "双十一运力保障方案",
+    "task": "江城物流2",
+    "transportTrips": {
+     "id": "TRIPS-1001",
+     "name": "武汉→郑州 第 2 班"
+    },
+    "truck": {
+     "id": "TRK1001",
+     "licensePlate": "鄂A·D1001"
+    }
+   },
+   {
+    "id": "XF20261102",
+    "status": 1,
+    "schedulingStatus": 1,
+    "createTime": "2026-11-30 10:14:00",
+    "planDepartureTime": "2026-11-30 10:14:00",
+    "mergeStatus": null,
+    "value": "中科精密3",
+    "label": "中科精密3",
+    "order": {
+     "senderName": "中科精密",
+     "senderPhone": "138****0333",
+     "receiverName": "张伟",
+     "receiverPhone": "138****0333"
+    },
+    "title": "新版本功能上线说明",
+    "task": "中科精密3",
+    "transportTrips": {
+     "id": "TRIPS-1002",
+     "name": "长沙→武汉 返程班"
+    },
+    "truck": {
+     "id": "TRK1002",
+     "licensePlate": "鄂A·D1002"
+    }
+   },
+   {
+    "id": "XF20261103",
+    "status": 2,
+    "schedulingStatus": 2,
+    "createTime": "2026-11-28 11:21:00",
+    "planDepartureTime": "2026-11-28 11:21:00",
+    "mergeStatus": "merged",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4",
+    "order": {
+     "senderName": "云途电商仓",
+     "senderPhone": "139****0444",
+     "receiverName": "陈晨",
+     "receiverPhone": "139****0444"
+    },
+    "title": "系统升级维护通知",
+    "task": "云途电商仓4",
+    "transportTrips": {
+     "id": "TRIPS-1003",
+     "name": "武汉→长沙 第 1 班"
+    },
+    "truck": {
+     "id": "TRK1003",
+     "licensePlate": "鄂A·D1003"
+    }
+   },
+   {
+    "id": "XF20261104",
+    "status": 1,
+    "schedulingStatus": 1,
+    "createTime": "2026-11-29 12:28:00",
+    "planDepartureTime": "2026-11-29 12:28:00",
+    "mergeStatus": "split_child",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5",
+    "order": {
+     "senderName": "吉泰机电",
+     "senderPhone": "138****0555",
+     "receiverName": "刘洋",
+     "receiverPhone": "138****0555"
+    },
+    "title": "双十一运力保障方案",
+    "task": "吉泰机电5",
+    "transportTrips": {
+     "id": "TRIPS-1004",
+     "name": "武汉→郑州 第 2 班"
+    },
+    "truck": {
+     "id": "TRK1004",
+     "licensePlate": "鄂A·D1004"
+    }
+   },
+   {
+    "id": "XF20261105",
+    "status": 2,
+    "schedulingStatus": 2,
+    "createTime": "2026-11-30 13:35:00",
+    "planDepartureTime": "2026-11-30 13:35:00",
+    "mergeStatus": null,
+    "value": "恒信工贸6",
+    "label": "恒信工贸6",
+    "order": {
+     "senderName": "恒信工贸",
+     "senderPhone": "139****0666",
+     "receiverName": "赵敏",
+     "receiverPhone": "139****0666"
+    },
+    "title": "新版本功能上线说明",
+    "task": "恒信工贸6",
+    "transportTrips": {
+     "id": "TRIPS-1005",
+     "name": "长沙→武汉 返程班"
+    },
+    "truck": {
+     "id": "TRK1005",
+     "licensePlate": "鄂A·D1005"
+    }
+   },
+   {
+    "id": "XF20261106",
+    "status": 1,
+    "schedulingStatus": 1,
+    "createTime": "2026-11-28 14:42:00",
+    "planDepartureTime": "2026-11-28 14:42:00",
+    "mergeStatus": "merged",
+    "value": "光谷电子7",
+    "label": "光谷电子7",
+    "order": {
+     "senderName": "光谷电子",
+     "senderPhone": "138****0777",
+     "receiverName": "周涛",
+     "receiverPhone": "138****0777"
+    },
+    "title": "系统升级维护通知",
+    "task": "光谷电子7",
+    "transportTrips": {
+     "id": "TRIPS-1006",
+     "name": "武汉→长沙 第 1 班"
+    },
+    "truck": {
+     "id": "TRK1006",
+     "licensePlate": "鄂A·D1006"
+    }
+   },
+   {
+    "id": "XF20261107",
+    "status": 2,
+    "schedulingStatus": 2,
+    "createTime": "2026-11-29 15:49:00",
+    "planDepartureTime": "2026-11-29 15:49:00",
+    "mergeStatus": "split_child",
+    "value": "欧派家居8",
+    "label": "欧派家居8",
+    "order": {
+     "senderName": "欧派家居",
+     "senderPhone": "139****0888",
+     "receiverName": "吴倩",
+     "receiverPhone": "139****0888"
+    },
+    "title": "双十一运力保障方案",
+    "task": "欧派家居8",
+    "transportTrips": {
+     "id": "TRIPS-1007",
+     "name": "武汉→郑州 第 2 班"
+    },
+    "truck": {
+     "id": "TRK1007",
+     "licensePlate": "鄂A·D1007"
+    }
+   }
+  ],
+  "total": 8,
+  "method": "post",
+  "kind": "page"
+ },
+ "/api/manager/dispatch/load-plan/page": {
+  "rows": [
+   {
+    "planNo": "心飞供应链1",
+    "taskId": "TT20261131000",
+    "transportLineName": "心飞供应链1",
+    "tripsName": "心飞供应链1",
+    "driverName": "赵子涵",
+    "status": 1,
+    "loadingStatus": 1,
+    "sealNo": "SEAL100000",
+    "planDepartureTime": "2026-11-28 08:00:00",
+    "loadSeq": "第 1 车",
+    "orderId": "XFTMS20261131000",
+    "cargoName": "电子产品 12 箱",
+    "value": "心飞供应链1",
+    "label": "心飞供应链1",
+    "transportLineId": "NO-1000",
+    "tripsId": "NO-1000",
+    "licensePlate": "鄂A·D1000",
+    "truckId": "TRK1000",
+    "truckTypeName": 1,
+    "driverId": "DRV1000",
+    "startOrgName": "心飞供应链1",
+    "startOrgId": "NO-1000",
+    "endOrgName": "心飞供应链1",
+    "endOrgId": "NO-1000",
+    "loadedQuantity": 3,
+    "plannedQuantity": 3,
+    "loadedWeight": 10.0,
+    "plannedWeight": 10.0,
+    "loadedVolume": 10.0,
+    "plannedVolume": 10.0,
+    "weightUtilization": 10.0,
+    "volumeUtilization": 10.0,
+    "failReason": "心飞供应链1",
+    "loadStatus": 1,
+    "id": "XF20261100"
+   },
+   {
+    "planNo": "江城物流2",
+    "taskId": "TT20261131001",
+    "transportLineName": "江城物流2",
+    "tripsName": "江城物流2",
+    "driverName": "钱雨桐",
+    "status": 2,
+    "loadingStatus": 2,
+    "sealNo": "SEAL100001",
+    "planDepartureTime": "2026-11-29 09:07:00",
+    "loadSeq": "第 2 车",
+    "orderId": "XFTMS20261131001",
+    "cargoName": "日用百货 86 件",
+    "value": "江城物流2",
+    "label": "江城物流2",
+    "transportLineId": "NO-1001",
+    "tripsId": "NO-1001",
+    "licensePlate": "鄂A·D1001",
+    "truckId": "TRK1001",
+    "truckTypeName": 2,
+    "driverId": "DRV1001",
+    "startOrgName": "江城物流2",
+    "startOrgId": "NO-1001",
+    "endOrgName": "江城物流2",
+    "endOrgId": "NO-1001",
+    "loadedQuantity": 7,
+    "plannedQuantity": 7,
+    "loadedWeight": 17.5,
+    "plannedWeight": 17.5,
+    "loadedVolume": 17.5,
+    "plannedVolume": 17.5,
+    "weightUtilization": 17.5,
+    "volumeUtilization": 17.5,
+    "failReason": "江城物流2",
+    "loadStatus": 2,
+    "id": "XF20261101"
+   },
+   {
+    "planNo": "中科精密3",
+    "taskId": "TT20261131002",
+    "transportLineName": "中科精密3",
+    "tripsName": "中科精密3",
+    "driverName": "孙浩然",
+    "status": 1,
+    "loadingStatus": 1,
+    "sealNo": "SEAL100002",
+    "planDepartureTime": "2026-11-30 10:14:00",
+    "loadSeq": "第 3 车",
+    "orderId": "XFTMS20261131002",
+    "cargoName": "冷链生鲜 3 托",
+    "value": "中科精密3",
+    "label": "中科精密3",
+    "transportLineId": "NO-1002",
+    "tripsId": "NO-1002",
+    "licensePlate": "鄂A·D1002",
+    "truckId": "TRK1002",
+    "truckTypeName": 1,
+    "driverId": "DRV1002",
+    "startOrgName": "中科精密3",
+    "startOrgId": "NO-1002",
+    "endOrgName": "中科精密3",
+    "endOrgId": "NO-1002",
+    "loadedQuantity": 11,
+    "plannedQuantity": 11,
+    "loadedWeight": 25.0,
+    "plannedWeight": 25.0,
+    "loadedVolume": 25.0,
+    "plannedVolume": 25.0,
+    "weightUtilization": 25.0,
+    "volumeUtilization": 25.0,
+    "failReason": "中科精密3",
+    "loadStatus": 1,
+    "id": "XF20261102"
+   },
+   {
+    "planNo": "云途电商仓4",
+    "taskId": "TT20261131003",
+    "transportLineName": "云途电商仓4",
+    "tripsName": "云途电商仓4",
+    "driverName": "李思远",
+    "status": 2,
+    "loadingStatus": 2,
+    "sealNo": "SEAL100003",
+    "planDepartureTime": "2026-11-28 11:21:00",
+    "loadSeq": "第 4 车",
+    "orderId": "XFTMS20261131003",
+    "cargoName": "机械设备 2 件",
+    "value": "云途电商仓4",
+    "label": "云途电商仓4",
+    "transportLineId": "NO-1003",
+    "tripsId": "NO-1003",
+    "licensePlate": "鄂A·D1003",
+    "truckId": "TRK1003",
+    "truckTypeName": 2,
+    "driverId": "DRV1003",
+    "startOrgName": "云途电商仓4",
+    "startOrgId": "NO-1003",
+    "endOrgName": "云途电商仓4",
+    "endOrgId": "NO-1003",
+    "loadedQuantity": 15,
+    "plannedQuantity": 15,
+    "loadedWeight": 32.5,
+    "plannedWeight": 32.5,
+    "loadedVolume": 32.5,
+    "plannedVolume": 32.5,
+    "weightUtilization": 32.5,
+    "volumeUtilization": 32.5,
+    "failReason": "云途电商仓4",
+    "loadStatus": 2,
+    "id": "XF20261103"
+   },
+   {
+    "planNo": "吉泰机电5",
+    "taskId": "TT20261131004",
+    "transportLineName": "吉泰机电5",
+    "tripsName": "吉泰机电5",
+    "driverName": "周嘉怡",
+    "status": 1,
+    "loadingStatus": 1,
+    "sealNo": "SEAL100004",
+    "planDepartureTime": "2026-11-29 12:28:00",
+    "loadSeq": "第 5 车",
+    "orderId": "XFTMS20261131004",
+    "cargoName": "电子产品 12 箱",
+    "value": "吉泰机电5",
+    "label": "吉泰机电5",
+    "transportLineId": "NO-1004",
+    "tripsId": "NO-1004",
+    "licensePlate": "鄂A·D1004",
+    "truckId": "TRK1004",
+    "truckTypeName": 1,
+    "driverId": "DRV1004",
+    "startOrgName": "吉泰机电5",
+    "startOrgId": "NO-1004",
+    "endOrgName": "吉泰机电5",
+    "endOrgId": "NO-1004",
+    "loadedQuantity": 19,
+    "plannedQuantity": 19,
+    "loadedWeight": 40.0,
+    "plannedWeight": 40.0,
+    "loadedVolume": 40.0,
+    "plannedVolume": 40.0,
+    "weightUtilization": 40.0,
+    "volumeUtilization": 40.0,
+    "failReason": "吉泰机电5",
+    "loadStatus": 1,
+    "id": "XF20261104"
+   },
+   {
+    "planNo": "恒信工贸6",
+    "taskId": "TT20261131005",
+    "transportLineName": "恒信工贸6",
+    "tripsName": "恒信工贸6",
+    "driverName": "吴宇航",
+    "status": 2,
+    "loadingStatus": 2,
+    "sealNo": "SEAL100005",
+    "planDepartureTime": "2026-11-30 13:35:00",
+    "loadSeq": "第 6 车",
+    "orderId": "XFTMS20261131005",
+    "cargoName": "日用百货 86 件",
+    "value": "恒信工贸6",
+    "label": "恒信工贸6",
+    "transportLineId": "NO-1005",
+    "tripsId": "NO-1005",
+    "licensePlate": "鄂A·D1005",
+    "truckId": "TRK1005",
+    "truckTypeName": 2,
+    "driverId": "DRV1005",
+    "startOrgName": "恒信工贸6",
+    "startOrgId": "NO-1005",
+    "endOrgName": "恒信工贸6",
+    "endOrgId": "NO-1005",
+    "loadedQuantity": 23,
+    "plannedQuantity": 23,
+    "loadedWeight": 47.5,
+    "plannedWeight": 47.5,
+    "loadedVolume": 47.5,
+    "plannedVolume": 47.5,
+    "weightUtilization": 47.5,
+    "volumeUtilization": 47.5,
+    "failReason": "恒信工贸6",
+    "loadStatus": 2,
+    "id": "XF20261105"
+   },
+   {
+    "planNo": "光谷电子7",
+    "taskId": "TT20261131006",
+    "transportLineName": "光谷电子7",
+    "tripsName": "光谷电子7",
+    "driverName": "郑雅婷",
+    "status": 1,
+    "loadingStatus": 1,
+    "sealNo": "SEAL100006",
+    "planDepartureTime": "2026-11-28 14:42:00",
+    "loadSeq": "第 7 车",
+    "orderId": "XFTMS20261131006",
+    "cargoName": "冷链生鲜 3 托",
+    "value": "光谷电子7",
+    "label": "光谷电子7",
+    "transportLineId": "NO-1006",
+    "tripsId": "NO-1006",
+    "licensePlate": "鄂A·D1006",
+    "truckId": "TRK1006",
+    "truckTypeName": 1,
+    "driverId": "DRV1006",
+    "startOrgName": "光谷电子7",
+    "startOrgId": "NO-1006",
+    "endOrgName": "光谷电子7",
+    "endOrgId": "NO-1006",
+    "loadedQuantity": 27,
+    "plannedQuantity": 27,
+    "loadedWeight": 55.0,
+    "plannedWeight": 55.0,
+    "loadedVolume": 55.0,
+    "plannedVolume": 55.0,
+    "weightUtilization": 55.0,
+    "volumeUtilization": 55.0,
+    "failReason": "光谷电子7",
+    "loadStatus": 1,
+    "id": "XF20261106"
+   },
+   {
+    "planNo": "欧派家居8",
+    "taskId": "TT20261131007",
+    "transportLineName": "欧派家居8",
+    "tripsName": "欧派家居8",
+    "driverName": "王俊杰",
+    "status": 2,
+    "loadingStatus": 2,
+    "sealNo": "SEAL100007",
+    "planDepartureTime": "2026-11-29 15:49:00",
+    "loadSeq": "第 8 车",
+    "orderId": "XFTMS20261131007",
+    "cargoName": "机械设备 2 件",
+    "value": "欧派家居8",
+    "label": "欧派家居8",
+    "transportLineId": "NO-1007",
+    "tripsId": "NO-1007",
+    "licensePlate": "鄂A·D1007",
+    "truckId": "TRK1007",
+    "truckTypeName": 2,
+    "driverId": "DRV1007",
+    "startOrgName": "欧派家居8",
+    "startOrgId": "NO-1007",
+    "endOrgName": "欧派家居8",
+    "endOrgId": "NO-1007",
+    "loadedQuantity": 31,
+    "plannedQuantity": 31,
+    "loadedWeight": 62.5,
+    "plannedWeight": 62.5,
+    "loadedVolume": 62.5,
+    "plannedVolume": 62.5,
+    "weightUtilization": 62.5,
+    "volumeUtilization": 62.5,
+    "failReason": "欧派家居8",
+    "loadStatus": 2,
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "post",
+  "kind": "page"
+ },
+ "/api/manager/transfor-center/bussiness/transportLine/page": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "lineNumber": "心飞供应链1",
+    "distance": 38.0,
+    "cost": "心飞供应链1",
+    "estimatedTime": 90,
+    "id": "XF20261100",
+    "transportLineType": {
+     "id": "TRA-1000",
+     "name": "干线"
+    },
+    "startAgency": {
+     "id": "STA-1000",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1000",
+     "name": "长沙芙蓉分拨中心"
+    }
+   },
+   {
+    "name": "江城物流",
+    "lineNumber": "江城物流2",
+    "distance": 50.6,
+    "cost": "江城物流2",
+    "estimatedTime": 105,
+    "id": "XF20261101",
+    "transportLineType": {
+     "id": "TRA-1001",
+     "name": "支线"
+    },
+    "startAgency": {
+     "id": "STA-1001",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1001",
+     "name": "郑州二七营业部"
+    }
+   },
+   {
+    "name": "中科精密",
+    "lineNumber": "中科精密3",
+    "distance": 63.2,
+    "cost": "中科精密3",
+    "estimatedTime": 120,
+    "id": "XF20261102",
+    "transportLineType": {
+     "id": "TRA-1002",
+     "name": "同城"
+    },
+    "startAgency": {
+     "id": "STA-1002",
+     "name": "武汉洪山营业部"
+    },
+    "endAgency": {
+     "id": "END-1002",
+     "name": "南昌青山湖营业部"
+    }
+   },
+   {
+    "name": "云途电商仓",
+    "lineNumber": "云途电商仓4",
+    "distance": 75.8,
+    "cost": "云途电商仓4",
+    "estimatedTime": 135,
+    "id": "XF20261103",
+    "transportLineType": {
+     "id": "TRA-1003",
+     "name": "干线"
+    },
+    "startAgency": {
+     "id": "STA-1003",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1003",
+     "name": "长沙芙蓉分拨中心"
+    }
+   },
+   {
+    "name": "吉泰机电",
+    "lineNumber": "吉泰机电5",
+    "distance": 88.4,
+    "cost": "吉泰机电5",
+    "estimatedTime": 150,
+    "id": "XF20261104",
+    "transportLineType": {
+     "id": "TRA-1004",
+     "name": "支线"
+    },
+    "startAgency": {
+     "id": "STA-1004",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1004",
+     "name": "郑州二七营业部"
+    }
+   },
+   {
+    "name": "恒信工贸",
+    "lineNumber": "恒信工贸6",
+    "distance": 101.0,
+    "cost": "恒信工贸6",
+    "estimatedTime": 165,
+    "id": "XF20261105",
+    "transportLineType": {
+     "id": "TRA-1005",
+     "name": "同城"
+    },
+    "startAgency": {
+     "id": "STA-1005",
+     "name": "武汉洪山营业部"
+    },
+    "endAgency": {
+     "id": "END-1005",
+     "name": "南昌青山湖营业部"
+    }
+   },
+   {
+    "name": "光谷电子",
+    "lineNumber": "光谷电子7",
+    "distance": 113.6,
+    "cost": "光谷电子7",
+    "estimatedTime": 180,
+    "id": "XF20261106",
+    "transportLineType": {
+     "id": "TRA-1006",
+     "name": "干线"
+    },
+    "startAgency": {
+     "id": "STA-1006",
+     "name": "武汉东西湖分拨中心"
+    },
+    "endAgency": {
+     "id": "END-1006",
+     "name": "长沙芙蓉分拨中心"
+    }
+   },
+   {
+    "name": "欧派家居",
+    "lineNumber": "欧派家居8",
+    "distance": 126.2,
+    "cost": "欧派家居8",
+    "estimatedTime": 195,
+    "id": "XF20261107",
+    "transportLineType": {
+     "id": "TRA-1007",
+     "name": "支线"
+    },
+    "startAgency": {
+     "id": "STA-1007",
+     "name": "武汉江岸营业部"
+    },
+    "endAgency": {
+     "id": "END-1007",
+     "name": "郑州二七营业部"
+    }
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/transfor-center/bussiness/transportLineType/page": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "typeNumber": 1,
+    "startAgencyTypeName": 1,
+    "startAgencyType": 1,
+    "endAgencyTypeName": 1,
+    "endAgencyType": 1,
+    "lastUpdateTime": "2026-11-28 08:00:00",
+    "status": 1,
+    "updater": {
+     "name": "心飞供应链1"
+    },
+    "value": "心飞供应链1",
+    "label": "心飞供应链1",
+    "id": "XF20261100"
+   },
+   {
+    "name": "江城物流",
+    "typeNumber": 2,
+    "startAgencyTypeName": 2,
+    "startAgencyType": 2,
+    "endAgencyTypeName": 2,
+    "endAgencyType": 2,
+    "lastUpdateTime": "2026-11-29 09:07:00",
+    "status": 2,
+    "updater": {
+     "name": "江城物流2"
+    },
+    "value": "江城物流2",
+    "label": "江城物流2",
+    "id": "XF20261101"
+   },
+   {
+    "name": "中科精密",
+    "typeNumber": 1,
+    "startAgencyTypeName": 1,
+    "startAgencyType": 1,
+    "endAgencyTypeName": 1,
+    "endAgencyType": 1,
+    "lastUpdateTime": "2026-11-30 10:14:00",
+    "status": 1,
+    "updater": {
+     "name": "中科精密3"
+    },
+    "value": "中科精密3",
+    "label": "中科精密3",
+    "id": "XF20261102"
+   },
+   {
+    "name": "云途电商仓",
+    "typeNumber": 2,
+    "startAgencyTypeName": 2,
+    "startAgencyType": 2,
+    "endAgencyTypeName": 2,
+    "endAgencyType": 2,
+    "lastUpdateTime": "2026-11-28 11:21:00",
+    "status": 2,
+    "updater": {
+     "name": "云途电商仓4"
+    },
+    "value": "云途电商仓4",
+    "label": "云途电商仓4",
+    "id": "XF20261103"
+   },
+   {
+    "name": "吉泰机电",
+    "typeNumber": 1,
+    "startAgencyTypeName": 1,
+    "startAgencyType": 1,
+    "endAgencyTypeName": 1,
+    "endAgencyType": 1,
+    "lastUpdateTime": "2026-11-29 12:28:00",
+    "status": 1,
+    "updater": {
+     "name": "吉泰机电5"
+    },
+    "value": "吉泰机电5",
+    "label": "吉泰机电5",
+    "id": "XF20261104"
+   },
+   {
+    "name": "恒信工贸",
+    "typeNumber": 2,
+    "startAgencyTypeName": 2,
+    "startAgencyType": 2,
+    "endAgencyTypeName": 2,
+    "endAgencyType": 2,
+    "lastUpdateTime": "2026-11-30 13:35:00",
+    "status": 2,
+    "updater": {
+     "name": "恒信工贸6"
+    },
+    "value": "恒信工贸6",
+    "label": "恒信工贸6",
+    "id": "XF20261105"
+   },
+   {
+    "name": "光谷电子",
+    "typeNumber": 1,
+    "startAgencyTypeName": 1,
+    "startAgencyType": 1,
+    "endAgencyTypeName": 1,
+    "endAgencyType": 1,
+    "lastUpdateTime": "2026-11-28 14:42:00",
+    "status": 1,
+    "updater": {
+     "name": "光谷电子7"
+    },
+    "value": "光谷电子7",
+    "label": "光谷电子7",
+    "id": "XF20261106"
+   },
+   {
+    "name": "欧派家居",
+    "typeNumber": 2,
+    "startAgencyTypeName": 2,
+    "startAgencyType": 2,
+    "endAgencyTypeName": 2,
+    "endAgencyType": 2,
+    "lastUpdateTime": "2026-11-29 15:49:00",
+    "status": 2,
+    "updater": {
+     "name": "欧派家居8"
+    },
+    "value": "欧派家居8",
+    "label": "欧派家居8",
+    "id": "XF20261107"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/transfor-center/bussiness/truck/page": {
+  "rows": [
+   {
+    "licensePlate": "鄂A·D1000",
+    "brand": "东风",
+    "allowableVolume": 12.0,
+    "deviceGpsId": "GPS-8812",
+    "allowableLoad": 9000,
+    "onlineStatus": 1,
+    "lastHeartbeatTime": "2026-11-28 08:00:00",
+    "id": "XF20261100",
+    "name": "心飞供应链1",
+    "truckType": {
+     "id": "TRU-1000",
+     "name": "9.6 米厢式"
+    },
+    "fleet": {
+     "id": "FLE-1000",
+     "name": "武汉一车队"
+    }
+   },
+   {
+    "licensePlate": "鄂A·D1001",
+    "brand": "解放",
+    "allowableVolume": 20.5,
+    "deviceGpsId": "GPS-8813",
+    "allowableLoad": 9400,
+    "onlineStatus": 2,
+    "lastHeartbeatTime": "2026-11-29 09:07:00",
+    "id": "XF20261101",
+    "name": "江城物流2",
+    "truckType": {
+     "id": "TRU-1001",
+     "name": "13 米高栏"
+    },
+    "fleet": {
+     "id": "FLE-1001",
+     "name": "武汉二车队"
+    }
+   },
+   {
+    "licensePlate": "鄂A·D1002",
+    "brand": "重汽",
+    "allowableVolume": 29.0,
+    "deviceGpsId": "GPS-8814",
+    "allowableLoad": 9800,
+    "onlineStatus": 1,
+    "lastHeartbeatTime": "2026-11-30 10:14:00",
+    "id": "XF20261102",
+    "name": "中科精密3",
+    "truckType": {
+     "id": "TRU-1002",
+     "name": "4.2 米冷藏"
+    },
+    "fleet": {
+     "id": "FLE-1002",
+     "name": "长沙车队"
+    }
+   },
+   {
+    "licensePlate": "鄂A·D1003",
+    "brand": "陕汽",
+    "allowableVolume": 37.5,
+    "deviceGpsId": "GPS-8815",
+    "allowableLoad": 10200,
+    "onlineStatus": 2,
+    "lastHeartbeatTime": "2026-11-28 11:21:00",
+    "id": "XF20261103",
+    "name": "云途电商仓4",
+    "truckType": {
+     "id": "TRU-1003",
+     "name": "17.5 米平板"
+    },
+    "fleet": {
+     "id": "FLE-1003",
+     "name": "郑州车队"
+    }
+   },
+   {
+    "licensePlate": "鄂A·D1004",
+    "brand": "江淮",
+    "allowableVolume": 46.0,
+    "deviceGpsId": "GPS-8816",
+    "allowableLoad": 10600,
+    "onlineStatus": 1,
+    "lastHeartbeatTime": "2026-11-29 12:28:00",
+    "id": "XF20261104",
+    "name": "吉泰机电5",
+    "truckType": {
+     "id": "TRU-1004",
+     "name": "9.6 米厢式"
+    },
+    "fleet": {
+     "id": "FLE-1004",
+     "name": "武汉一车队"
+    }
+   },
+   {
+    "licensePlate": "鄂A·D1005",
+    "brand": "东风",
+    "allowableVolume": 54.5,
+    "deviceGpsId": "GPS-8817",
+    "allowableLoad": 11000,
+    "onlineStatus": 2,
+    "lastHeartbeatTime": "2026-11-30 13:35:00",
+    "id": "XF20261105",
+    "name": "恒信工贸6",
+    "truckType": {
+     "id": "TRU-1005",
+     "name": "13 米高栏"
+    },
+    "fleet": {
+     "id": "FLE-1005",
+     "name": "武汉二车队"
+    }
+   },
+   {
+    "licensePlate": "鄂A·D1006",
+    "brand": "解放",
+    "allowableVolume": 63.0,
+    "deviceGpsId": "GPS-8818",
+    "allowableLoad": 11400,
+    "onlineStatus": 1,
+    "lastHeartbeatTime": "2026-11-28 14:42:00",
+    "id": "XF20261106",
+    "name": "光谷电子7",
+    "truckType": {
+     "id": "TRU-1006",
+     "name": "4.2 米冷藏"
+    },
+    "fleet": {
+     "id": "FLE-1006",
+     "name": "长沙车队"
+    }
+   },
+   {
+    "licensePlate": "鄂A·D1007",
+    "brand": "重汽",
+    "allowableVolume": 71.5,
+    "deviceGpsId": "GPS-8819",
+    "allowableLoad": 11800,
+    "onlineStatus": 2,
+    "lastHeartbeatTime": "2026-11-29 15:49:00",
+    "id": "XF20261107",
+    "name": "欧派家居8",
+    "truckType": {
+     "id": "TRU-1007",
+     "name": "17.5 米平板"
+    },
+    "fleet": {
+     "id": "FLE-1007",
+     "name": "郑州车队"
+    }
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ },
+ "/api/manager/transfor-center/bussiness/truckType/page": {
+  "rows": [
+   {
+    "name": "心飞供应链",
+    "allowableLoad": 9000,
+    "allowableVolume": 12.0,
+    "goodsTypes": 1,
+    "status": 1,
+    "id": "XF20261100",
+    "measureLong": "心飞供应链1",
+    "measureWidth": "心飞供应链1",
+    "measureHigh": "心飞供应链1"
+   },
+   {
+    "name": "江城物流",
+    "allowableLoad": 9400,
+    "allowableVolume": 20.5,
+    "goodsTypes": 2,
+    "status": 2,
+    "id": "XF20261101",
+    "measureLong": "江城物流2",
+    "measureWidth": "江城物流2",
+    "measureHigh": "江城物流2"
+   },
+   {
+    "name": "中科精密",
+    "allowableLoad": 9800,
+    "allowableVolume": 29.0,
+    "goodsTypes": 1,
+    "status": 1,
+    "id": "XF20261102",
+    "measureLong": "中科精密3",
+    "measureWidth": "中科精密3",
+    "measureHigh": "中科精密3"
+   },
+   {
+    "name": "云途电商仓",
+    "allowableLoad": 10200,
+    "allowableVolume": 37.5,
+    "goodsTypes": 2,
+    "status": 2,
+    "id": "XF20261103",
+    "measureLong": "云途电商仓4",
+    "measureWidth": "云途电商仓4",
+    "measureHigh": "云途电商仓4"
+   },
+   {
+    "name": "吉泰机电",
+    "allowableLoad": 10600,
+    "allowableVolume": 46.0,
+    "goodsTypes": 1,
+    "status": 1,
+    "id": "XF20261104",
+    "measureLong": "吉泰机电5",
+    "measureWidth": "吉泰机电5",
+    "measureHigh": "吉泰机电5"
+   },
+   {
+    "name": "恒信工贸",
+    "allowableLoad": 11000,
+    "allowableVolume": 54.5,
+    "goodsTypes": 2,
+    "status": 2,
+    "id": "XF20261105",
+    "measureLong": "恒信工贸6",
+    "measureWidth": "恒信工贸6",
+    "measureHigh": "恒信工贸6"
+   },
+   {
+    "name": "光谷电子",
+    "allowableLoad": 11400,
+    "allowableVolume": 63.0,
+    "goodsTypes": 1,
+    "status": 1,
+    "id": "XF20261106",
+    "measureLong": "光谷电子7",
+    "measureWidth": "光谷电子7",
+    "measureHigh": "光谷电子7"
+   },
+   {
+    "name": "欧派家居",
+    "allowableLoad": 11800,
+    "allowableVolume": 71.5,
+    "goodsTypes": 2,
+    "status": 2,
+    "id": "XF20261107",
+    "measureLong": "欧派家居8",
+    "measureWidth": "欧派家居8",
+    "measureHigh": "欧派家居8"
+   }
+  ],
+  "total": 8,
+  "method": "get",
+  "kind": "page"
+ }
+}
