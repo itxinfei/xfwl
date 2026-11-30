@@ -40,11 +40,9 @@
 
 ## 在线演示
 
-上面两个地址是同一份静态页面，数据全部是假数据，页面是真的后台。
-
 | 项目 | 说明 |
 | --- | --- |
-| 入口 | <https://itxinfei.github.io/xfwl/>（GitHub Pages）· <https://xfwl.pages.dev/>（Cloudflare） |
+| 入口 | [GitHub Pages](https://itxinfei.github.io/xfwl/) · [Cloudflare](https://xfwl.pages.dev/)（同一份静态页面） |
 | 账号 | `demo` / `123456`，验证码随便填 |
 | 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点 |
 | 不会干什么 | 不发任何后端请求，新增/编辑/删除只弹提示，不写库 |
