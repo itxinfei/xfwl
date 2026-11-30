@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://itxinfei.github.io/xfwl/demo/admin/"><b>🖥 后台演示（在线）</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl-demo/app/customer/"><b>📱 App 演示（心飞速运 H5）</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/customer/"><b>📱 App 演示（心飞速运 H5）</b></a> ·
   <a href="https://itxinfei.github.io/xfwl/"><b>🌐 项目官网</b></a>
 </p>
 
@@ -44,7 +44,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 后台入口 | [本站 /demo/admin/](https://itxinfei.github.io/xfwl/demo/admin/)（挂在官网同一站点下的模拟后台） |
-| App 入口 | 客户端 · 心飞速运 H5：[xfwl-demo/app/customer/](https://itxinfei.github.io/xfwl-demo/app/customer/)（并入本站中） |
+| App 入口 | 客户端 · 心飞速运 H5：[/demo/app/customer/](https://itxinfei.github.io/xfwl/demo/app/customer/)（本站内，H5 假数据） |
 | 账号 | `admin` / `123456`（后台与 App 通用），验证码随便填（App 页已固定显示 8462） |
 | 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点；App 端寄件、查单、轨迹、地址簿都能走通 |
 | 不会干什么 | 不发任何后端请求，新增/编辑/删除只弹提示，不写库 |

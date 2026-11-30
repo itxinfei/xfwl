@@ -32,7 +32,7 @@ const USER = {
   name: '演示用户',
   nickname: '演示用户',
   mobile: '13800138000',
-  account: 'demo',
+  account: 'admin',
   tenantCode: 'xinfei',
 };
 

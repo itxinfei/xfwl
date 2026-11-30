@@ -90,11 +90,11 @@
     "uniStatistics": {  
         "enable": false
     },
-    /* H5 部署路径：当前为每端独立端口、容器 nginx 根路径托管，故 base 用 /。
-       若未来改为外层 nginx 按路径分发（剥前缀到容器根），再改回 /customer/ */
+    /* H5 部署路径：演示页挂在主站子路径 docs/demo/app/customer/，与 .env.demo 的 VITE_BASE 保持一致。
+       真实容器部署若改为 nginx 根路径托管，再按需调整 */
     "h5" : {
         "router" : {
-            "base" : "/app/customer/"
+            "base" : "/demo/app/customer/"
         },
         "title" : "心飞速运",
         "template" : "index.html"
