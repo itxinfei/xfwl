@@ -1,3 +1,0 @@
-com.xinfei.common.config.CustomIdGeneratorAutoConfiguration
-com.xinfei.common.config.dynamic.DynamicConfigAutoConfiguration
-com.xinfei.common.satoken.SaTokenPermissionAutoConfiguration
