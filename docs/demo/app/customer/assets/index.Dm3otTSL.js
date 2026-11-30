@@ -1,1 +1,0 @@
-import{r as e}from"./index.DiNkTbqb.js";const r=r=>e({url:"/web-customer/agency/page",data:r}),a=()=>e({url:"/web-customer/goodsType/all"}),o=r=>e({url:"/web-customer/common/area/simple",data:{parentId:r}}),s=()=>e({url:"/web-customer/user/profile"}),t=r=>e({url:"/web-customer/orderTrace/trace",data:{orderId:r}});export{o as a,r as b,a as g,s as p,t};

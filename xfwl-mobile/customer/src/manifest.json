@@ -94,7 +94,7 @@
        真实容器部署若改为 nginx 根路径托管，再按需调整 */
     "h5" : {
         "router" : {
-            "base" : "/demo/app/customer/"
+            "base" : "/xfwl/demo/app/customer/"
         },
         "title" : "心飞速运",
         "template" : "index.html"
