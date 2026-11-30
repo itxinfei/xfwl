@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心飞物流 TMS · XinFei Logistics — 开源运输管理系统</title>
+<meta name="description" content="心飞物流 TMS xfwl：管理端加客户端、快递员端、司机端四个端共用同一套后端，业务从寄件一路走到结算。JDK 25 + Spring Boot 4.0.10 + Vue 3.5，BUSL-1.1。">
+<link rel="icon" href="banner.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <div class="nav-logo">心飞物流 <span class="nav-logo-sub">XINFEI LOGISTICS TMS</span></div>
+    <nav class="nav-links">
+      <a href="#ends">四端</a>
+      <a href="#flow">业务链路</a>
+      <a href="#stack">技术栈</a>
+      <a href="#status">现状</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfwl">Gitee 仓库</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="badges">
+        <span class="tag">JDK 25</span>
+        <span class="tag">Spring Boot 4.0.10</span>
+        <span class="tag">Spring Cloud 2025.1.1</span>
+        <span class="tag">Drools 8.38</span>
+        <span class="tag">OR-Tools 9.12</span>
+        <span class="tag">BUSL-1.1</span>
+      </div>
+      <h1>管理端加三个移动端，业务从寄件一路走到结算</h1>
+      <p class="lead">面向运输企业与承运商的开源运输管理系统（TMS），四个端共用同一套后端。调度规则写在 Drools 里，轨迹接入是自己搭的 Netty 服务，认证用 Sa-Token，支持多租户。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://gitee.com/itxinfei/xfwl">查看源码</a>
+        <a class="btn btn-outline" href="#flow">业务链路</a>
+      </div>
+      <div class="stats">
+        <div><div class="num">15</div><div class="lab">个微服务</div></div>
+        <div><div class="num">4</div><div class="lab">个端</div></div>
+        <div><div class="num">71</div><div class="lab">张数据表</div></div>
+        <div><div class="num">106</div><div class="lab">条功能需求</div></div>
+      </div>
+    </div>
+    <figure class="hero-shot">
+      <img src="banner.png" alt="心飞物流 banner：订单接入 · 智能调度 · 在途跟踪 · 签收回单">
+      <figcaption>订单接入 · 智能调度 · 在途跟踪 · 签收回单。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="ends">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">FOUR ENDS</span>
+      <h2>四端共用一套后端</h2>
+      <p>管理端做内部管理，另外三个 App 分别给客户、快递员和司机用，业务数据落在同一个库（<code>xinfei_tms</code>）。</p>
+    </div>
+    <div class="card-grid four">
+      <div class="card">
+        <h3>管理端</h3>
+        <p>心飞物流 TMS 管理端，面向公司内部管理员：基础数据维护、订单管理、运单管理。</p>
+      </div>
+      <div class="card">
+        <h3>客户端 App · 心飞速运</h3>
+        <p>面向外部客户：寄件下单、查询物流信息。</p>
+      </div>
+      <div class="card">
+        <h3>快递员端 App · 心飞快递员</h3>
+        <p>面向公司内部快递员：接收取派件任务。</p>
+      </div>
+      <div class="card">
+        <h3>司机端 App · 心飞司机宝</h3>
+        <p>面向公司内部司机：接收运输任务、上报位置信息。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="flow">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">ORDER FLOW</span>
+      <h2>从寄件到结算的一条链</h2>
+      <p>寄件下单 → 订单创建 → 智能调度（Drools）→ 司机接单 → 作业执行 → 轨迹追踪（Netty）→ 回单签收 → 对账结算。</p>
+    </div>
+    <ol class="flow">
+      <li>寄件下单</li>
+      <li>订单创建</li>
+      <li>智能调度（Drools）</li>
+      <li>司机接单</li>
+      <li>作业执行</li>
+      <li>轨迹追踪（Netty）</li>
+      <li>回单签收</li>
+      <li>对账结算</li>
+    </ol>
+    <div class="notice">
+      订单状态机：待取件 → 已取件 → 待装车 → 运输中 → 网点出库 → 待派送 → 派送中 → 已签收；中途可转拒收或已取消。计费规则放在 Drools 里，改规则不用改代码，算过的费用可查。
+    </div>
+    <div class="table-wrap">
+      <table class="pain-table">
+        <thead>
+          <tr><th>行业痛点</th><th>心飞物流 TMS 的解法</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>车辆 / 驾驶员 / 线路分散，难以统一考核</td><td>车辆、司机、线路进统一基础数据，考核按统计报表出</td></tr>
+          <tr><td>调度靠人工、配载凭经验</td><td>定时调度和路径规划生成运输任务，再分车次、车辆和司机</td></tr>
+          <tr><td>运输过程黑盒，在途不可见</td><td>车装 GPS，位置实时回传，轨迹能回放，偏航、超速、离线出告警</td></tr>
+          <tr><td>运费计算不透明、易出错</td><td>计费规则放在 Drools 里，改规则不用改代码，算过的费用可查</td></tr>
+          <tr><td>客户查件无渠道、签收无留证</td><td>客户端 App 能查单，签收留电子回单和 POD 照片</td></tr>
+          <tr><td>数据孤岛、统计靠手工</td><td>数据聚到一处，运输量、时效、成本的报表自动出</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="stack">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">STACK</span>
+      <h2>15 个微服务，按业务域拆</h2>
+      <p>服务间用 OpenFeign 互调，注册和配置走 Nacos；另有单体版 <code>xfwl-monolith</code> 与微服务版并存，业务代码零复制。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">xfwl-gateway 统一网关</span>
+      <span class="chip">xfwl-auth 认证中心</span>
+      <span class="chip">xfwl-base 基础数据</span>
+      <span class="chip">xfwl-oms 订单管理</span>
+      <span class="chip">xfwl-dispatch 智能调度</span>
+      <span class="chip">xfwl-work 作业管理</span>
+      <span class="chip">xfwl-user 用户与会员</span>
+      <span class="chip">xfwl-file-server 附件服务</span>
+      <span class="chip">xfwl-netty 轨迹接入</span>
+      <span class="chip">xfwl-aggregation 数据聚合</span>
+      <span class="chip">xfwl-optimizer 智能配载</span>
+      <span class="chip">xfwl-web BFF（管理 / 快递员 / 客户 / 司机四端）</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>分类</th><th>技术</th><th>版本</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>基础</td><td>JDK（虚拟线程）</td><td>25 (LTS)</td></tr>
+          <tr><td>基础</td><td>Spring Boot / Spring Cloud / Alibaba</td><td>4.0.10 / 2025.1.1 / 2025.1.0.0</td></tr>
+          <tr><td>网关</td><td>Spring Cloud Gateway（WebFlux 响应式）</td><td>5.0.2</td></tr>
+          <tr><td>持久层</td><td>MyBatis-Plus / Druid / MySQL</td><td>3.5.17 / 1.2.28 / 8.4.13</td></tr>
+          <tr><td>认证</td><td>Sa-Token（多租户）</td><td>1.46.0</td></tr>
+          <tr><td>规则与调度</td><td>Drools / XXL-Job</td><td>8.38.0.Final / 2.4.1</td></tr>
+          <tr><td>求解与地图</td><td>OR-Tools（智能配载，不可用时降级规则引擎）/ 百度地图</td><td>9.12</td></tr>
+          <tr><td>管理端</td><td>Vue 3.5 + Vite + Element Plus + Pinia + ECharts</td><td>—</td></tr>
+          <tr><td>移动三端</td><td>uni-app Vue3 + uview-plus（H5）</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="mw-table">
+        <thead>
+          <tr><th>中间件</th><th>端口</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MySQL</td><td>3306</td><td>业务数据库（<code>xinfei_tms</code> 单库分域）</td></tr>
+          <tr><td>Redis</td><td>6379</td><td>缓存 + 会话</td></tr>
+          <tr><td>Nacos</td><td>8848 / 9848</td><td>注册中心 + 配置中心</td></tr>
+          <tr><td>RabbitMQ</td><td>5672 / 15672</td><td>消息总线</td></tr>
+          <tr><td>XXL-Job</td><td>8090</td><td>分布式任务调度</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice">
+      版本口径提醒：上面中间件版本取自「6.3 技术方案」；「10.1 配套虚拟机」记录镜像内为 MySQL 8.4.13、Redis 8.10.3，两处不完全一致，以实际部署环境为准。
+    </div>
+    <div class="notice">
+      单体版 <code>xfwl-monolith</code> 默认 Tomcat <code>8080</code>（HTTP）+ Netty <code>8192</code>（TCP），业务代码零复制、前端零改动，只把代理目标从网关切到 <code>8080</code>；需要水平扩展时再升级微服务部署。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="status">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">STATUS</span>
+      <h2>当前现状，不是规划稿</h2>
+      <p>十二项模块已落地，八项还在规划；里程碑与授权机制都写得很明白。</p>
+    </div>
+    <div class="status-cols">
+      <div class="card">
+        <h3>已落地</h3>
+        <ul class="mark-list">
+          <li>订单管理</li>
+          <li>智能调度</li>
+          <li>作业管理</li>
+          <li>轨迹追踪</li>
+          <li>多租户认证</li>
+          <li>基础数据</li>
+          <li>运单管理</li>
+          <li>数据报表</li>
+          <li>四端 App</li>
+          <li>权限 / 菜单</li>
+          <li>车辆 / 线路</li>
+          <li>人员管理</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>规划中</h3>
+        <ul class="mark-list">
+          <li>财务结算</li>
+          <li>智能排线（OR-Tools）</li>
+          <li>回单 OCR</li>
+          <li>动态 ETA</li>
+          <li>AI 客服（Spring AI）</li>
+          <li>ES 检索</li>
+          <li>对象存储（MinIO）</li>
+          <li>消息管线（Kafka）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <h3>里程碑</h3>
+        <p>2026-09 立项：四端骨架 + 13 微服务 + 全链路业务闭环；2026-10 技术栈现代化，同月在 Gitee CI/CD 按序部署并逐服务健康检查；2026-Q4 起规划轨迹链路升级（Kafka + TDengine / ES 运单检索）与智能排线、回单 OCR。</p>
+      </div>
+      <div class="card">
+        <h3>许可：BUSL 1.1</h3>
+        <p>源码可见，<strong>不属于</strong> OSI 认证的开源许可证。个人学习、研究、教学、毕设免费；企业商用（生产环境、私有化部署、对外提供服务）须先取得书面商业授权。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div>
+      仓库：<a href="https://gitee.com/itxinfei/xfwl">gitee.com/itxinfei/xfwl</a>
+      　文档与部署资产见仓库 docs/ 与 deploy/
+    </div>
+    <div>作者：心飞为你飞（itxinfei） · BUSL-1.1</div>
+  </div>
+</footer>
+
+</body>
+</html>
