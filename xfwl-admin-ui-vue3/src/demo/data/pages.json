@@ -12,36 +12,36 @@
     "id": "XF20261100",
     "key": "心飞供应链1",
     "label": "心飞供应链1",
-    "longitude": 114.2,
-    "latitude": 30.5
+    "longitude": "114.20",
+    "latitude": "30.50"
    },
    {
     "transportTaskId": "TT20261131001",
     "truckId": "TRK1001",
     "driverId": "DRV1001",
     "alarmContent": "偏离规划线路 12km",
-    "alarmType": 2,
+    "alarmType": 3,
     "alarmTime": "2026-11-29 09:07:00",
     "status": 2,
     "id": "XF20261101",
     "key": "江城物流2",
     "label": "江城物流2",
-    "longitude": 114.21,
-    "latitude": 30.51
+    "longitude": "114.21",
+    "latitude": "30.51"
    },
    {
     "transportTaskId": "TT20261131002",
     "truckId": "TRK1002",
     "driverId": "DRV1002",
-    "alarmContent": "冷链温度 -2℃ 高于阈值",
-    "alarmType": 1,
+    "alarmContent": "GPS 信号中断 18 分钟，判定车辆离线",
+    "alarmType": 4,
     "alarmTime": "2026-11-30 10:14:00",
     "status": 1,
     "id": "XF20261102",
     "key": "中科精密3",
     "label": "中科精密3",
-    "longitude": 114.22,
-    "latitude": 30.52
+    "longitude": "114.22",
+    "latitude": "30.52"
    },
    {
     "transportTaskId": "TT20261131003",
@@ -54,64 +54,64 @@
     "id": "XF20261103",
     "key": "云途电商仓4",
     "label": "云途电商仓4",
-    "longitude": 114.23,
-    "latitude": 30.53
+    "longitude": "114.23",
+    "latitude": "30.53"
    },
    {
     "transportTaskId": "TT20261131004",
     "truckId": "TRK1004",
     "driverId": "DRV1004",
-    "alarmContent": "GPS 信号中断 18 分钟",
-    "alarmType": 1,
+    "alarmContent": "货物外包装破损，现场拍照留证",
+    "alarmType": 10,
     "alarmTime": "2026-11-29 12:28:00",
     "status": 1,
     "id": "XF20261104",
     "key": "吉泰机电5",
     "label": "吉泰机电5",
-    "longitude": 114.24,
-    "latitude": 30.54
+    "longitude": "114.24",
+    "latitude": "30.54"
    },
    {
     "transportTaskId": "TT20261131005",
     "truckId": "TRK1005",
     "driverId": "DRV1005",
-    "alarmContent": "车辆超速：时速 92km/h，限速 80km/h",
-    "alarmType": 2,
+    "alarmContent": "客户拒收，原因：送货延误",
+    "alarmType": 11,
     "alarmTime": "2026-11-30 13:35:00",
     "status": 2,
     "id": "XF20261105",
     "key": "恒信工贸6",
     "label": "恒信工贸6",
-    "longitude": 114.25,
-    "latitude": 30.55
+    "longitude": "114.25",
+    "latitude": "30.55"
    },
    {
     "transportTaskId": "TT20261131006",
     "truckId": "TRK1006",
     "driverId": "DRV1006",
-    "alarmContent": "偏离规划线路 12km",
-    "alarmType": 1,
+    "alarmContent": "预计到达延误 2 小时",
+    "alarmType": 15,
     "alarmTime": "2026-11-28 14:42:00",
     "status": 1,
     "id": "XF20261106",
     "key": "光谷电子7",
     "label": "光谷电子7",
-    "longitude": 114.26,
-    "latitude": 30.56
+    "longitude": "114.26",
+    "latitude": "30.56"
    },
    {
     "transportTaskId": "TT20261131007",
     "truckId": "TRK1007",
     "driverId": "DRV1007",
-    "alarmContent": "冷链温度 -2℃ 高于阈值",
-    "alarmType": 2,
+    "alarmContent": "车辆超速：时速 92km/h，限速 80km/h",
+    "alarmType": 1,
     "alarmTime": "2026-11-29 15:49:00",
     "status": 2,
     "id": "XF20261107",
     "key": "欧派家居8",
     "label": "欧派家居8",
-    "longitude": 114.27,
-    "latitude": 30.57
+    "longitude": "114.27",
+    "latitude": "30.57"
    }
   ],
   "total": 8,
@@ -132,7 +132,7 @@
     "allowableVolume": 12.0,
     "phone": "138****0111",
     "carrierName": "心飞供应链1",
-    "licenseExpiry": "心飞供应链1",
+    "licenseExpiry": "2027-06-10",
     "settleType": 1,
     "status": 1,
     "truckTypeId": "TT-1000",
@@ -150,7 +150,7 @@
     "allowableVolume": 20.5,
     "phone": "139****0222",
     "carrierName": "江城物流2",
-    "licenseExpiry": "江城物流2",
+    "licenseExpiry": "2027-07-11",
     "settleType": 2,
     "status": 2,
     "truckTypeId": "TT-1001",
@@ -168,7 +168,7 @@
     "allowableVolume": 29.0,
     "phone": "138****0333",
     "carrierName": "中科精密3",
-    "licenseExpiry": "中科精密3",
+    "licenseExpiry": "2027-08-12",
     "settleType": 1,
     "status": 1,
     "truckTypeId": "TT-1002",
@@ -186,7 +186,7 @@
     "allowableVolume": 37.5,
     "phone": "139****0444",
     "carrierName": "云途电商仓4",
-    "licenseExpiry": "云途电商仓4",
+    "licenseExpiry": "2027-09-13",
     "settleType": 2,
     "status": 2,
     "truckTypeId": "TT-1003",
@@ -204,7 +204,7 @@
     "allowableVolume": 46.0,
     "phone": "138****0555",
     "carrierName": "吉泰机电5",
-    "licenseExpiry": "吉泰机电5",
+    "licenseExpiry": "2027-06-14",
     "settleType": 1,
     "status": 1,
     "truckTypeId": "TT-1004",
@@ -222,7 +222,7 @@
     "allowableVolume": 54.5,
     "phone": "139****0666",
     "carrierName": "恒信工贸6",
-    "licenseExpiry": "恒信工贸6",
+    "licenseExpiry": "2027-07-15",
     "settleType": 2,
     "status": 2,
     "truckTypeId": "TT-1005",
@@ -240,7 +240,7 @@
     "allowableVolume": 63.0,
     "phone": "138****0777",
     "carrierName": "光谷电子7",
-    "licenseExpiry": "光谷电子7",
+    "licenseExpiry": "2027-08-16",
     "settleType": 1,
     "status": 1,
     "truckTypeId": "TT-1006",
@@ -258,7 +258,7 @@
     "allowableVolume": 71.5,
     "phone": "139****0888",
     "carrierName": "欧派家居8",
-    "licenseExpiry": "欧派家居8",
+    "licenseExpiry": "2027-09-17",
     "settleType": 2,
     "status": 2,
     "truckTypeId": "TT-1007",
@@ -279,7 +279,10 @@
     "status": 1,
     "weightMin": 10.0,
     "weightMax": 10.0,
-    "id": "XF20261100"
+    "id": "XF20261100",
+    "remark": "演示样例数据",
+    "effectiveFrom": "心飞供应链1",
+    "effectiveTo": "心飞供应链1"
    },
    {
     "memberId": "M1001",
@@ -289,7 +292,10 @@
     "status": 2,
     "weightMin": 17.5,
     "weightMax": 17.5,
-    "id": "XF20261101"
+    "id": "XF20261101",
+    "remark": "默认配置，勿改",
+    "effectiveFrom": "江城物流2",
+    "effectiveTo": "江城物流2"
    },
    {
     "memberId": "M1002",
@@ -299,7 +305,10 @@
     "status": 1,
     "weightMin": 25.0,
     "weightMax": 25.0,
-    "id": "XF20261102"
+    "id": "XF20261102",
+    "remark": "由调度中心统一分配",
+    "effectiveFrom": "中科精密3",
+    "effectiveTo": "中科精密3"
    },
    {
     "memberId": "M1003",
@@ -309,7 +318,10 @@
     "status": 2,
     "weightMin": 32.5,
     "weightMax": 32.5,
-    "id": "XF20261103"
+    "id": "XF20261103",
+    "remark": "演示样例数据",
+    "effectiveFrom": "云途电商仓4",
+    "effectiveTo": "云途电商仓4"
    },
    {
     "memberId": "M1004",
@@ -319,7 +331,10 @@
     "status": 1,
     "weightMin": 40.0,
     "weightMax": 40.0,
-    "id": "XF20261104"
+    "id": "XF20261104",
+    "remark": "默认配置，勿改",
+    "effectiveFrom": "吉泰机电5",
+    "effectiveTo": "吉泰机电5"
    },
    {
     "memberId": "M1005",
@@ -329,7 +344,10 @@
     "status": 2,
     "weightMin": 47.5,
     "weightMax": 47.5,
-    "id": "XF20261105"
+    "id": "XF20261105",
+    "remark": "由调度中心统一分配",
+    "effectiveFrom": "恒信工贸6",
+    "effectiveTo": "恒信工贸6"
    },
    {
     "memberId": "M1006",
@@ -339,7 +357,10 @@
     "status": 1,
     "weightMin": 55.0,
     "weightMax": 55.0,
-    "id": "XF20261106"
+    "id": "XF20261106",
+    "remark": "演示样例数据",
+    "effectiveFrom": "光谷电子7",
+    "effectiveTo": "光谷电子7"
    },
    {
     "memberId": "M1007",
@@ -349,7 +370,10 @@
     "status": 2,
     "weightMin": 62.5,
     "weightMax": 62.5,
-    "id": "XF20261107"
+    "id": "XF20261107",
+    "remark": "默认配置，勿改",
+    "effectiveFrom": "欧派家居8",
+    "effectiveTo": "欧派家居8"
    }
   ],
   "total": 8,
@@ -923,12 +947,14 @@
     "driverJobId": "DJ20261131000",
     "baseWage": 12.0,
     "tripFee": 12.0,
-    "allowance": "心飞供应链1",
-    "deduction": "心飞供应链1",
+    "allowance": 10.0,
+    "deduction": 10.0,
     "totalAmount": 12.0,
     "status": 1,
     "amount": 12.0,
-    "id": "XF20261100"
+    "id": "XF20261100",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30"
    },
    {
     "settleNo": "XF20261101",
@@ -939,12 +965,14 @@
     "driverJobId": "DJ20261131001",
     "baseWage": 20.5,
     "tripFee": 20.5,
-    "allowance": "江城物流2",
-    "deduction": "江城物流2",
+    "allowance": 17.5,
+    "deduction": 17.5,
     "totalAmount": 20.5,
     "status": 2,
     "amount": 20.5,
-    "id": "XF20261101"
+    "id": "XF20261101",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30"
    },
    {
     "settleNo": "XF20261102",
@@ -955,12 +983,14 @@
     "driverJobId": "DJ20261131002",
     "baseWage": 29.0,
     "tripFee": 29.0,
-    "allowance": "中科精密3",
-    "deduction": "中科精密3",
+    "allowance": 25.0,
+    "deduction": 25.0,
     "totalAmount": 29.0,
     "status": 1,
     "amount": 29.0,
-    "id": "XF20261102"
+    "id": "XF20261102",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30"
    },
    {
     "settleNo": "XF20261103",
@@ -971,12 +1001,14 @@
     "driverJobId": "DJ20261131003",
     "baseWage": 37.5,
     "tripFee": 37.5,
-    "allowance": "云途电商仓4",
-    "deduction": "云途电商仓4",
+    "allowance": 32.5,
+    "deduction": 32.5,
     "totalAmount": 37.5,
     "status": 2,
     "amount": 37.5,
-    "id": "XF20261103"
+    "id": "XF20261103",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30"
    },
    {
     "settleNo": "XF20261104",
@@ -987,12 +1019,14 @@
     "driverJobId": "DJ20261131004",
     "baseWage": 46.0,
     "tripFee": 46.0,
-    "allowance": "吉泰机电5",
-    "deduction": "吉泰机电5",
+    "allowance": 40.0,
+    "deduction": 40.0,
     "totalAmount": 46.0,
     "status": 1,
     "amount": 46.0,
-    "id": "XF20261104"
+    "id": "XF20261104",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30"
    },
    {
     "settleNo": "XF20261105",
@@ -1003,12 +1037,14 @@
     "driverJobId": "DJ20261131005",
     "baseWage": 54.5,
     "tripFee": 54.5,
-    "allowance": "恒信工贸6",
-    "deduction": "恒信工贸6",
+    "allowance": 47.5,
+    "deduction": 47.5,
     "totalAmount": 54.5,
     "status": 2,
     "amount": 54.5,
-    "id": "XF20261105"
+    "id": "XF20261105",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30"
    },
    {
     "settleNo": "XF20261106",
@@ -1019,12 +1055,14 @@
     "driverJobId": "DJ20261131006",
     "baseWage": 63.0,
     "tripFee": 63.0,
-    "allowance": "光谷电子7",
-    "deduction": "光谷电子7",
+    "allowance": 55.0,
+    "deduction": 55.0,
     "totalAmount": 63.0,
     "status": 1,
     "amount": 63.0,
-    "id": "XF20261106"
+    "id": "XF20261106",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30"
    },
    {
     "settleNo": "XF20261107",
@@ -1035,12 +1073,14 @@
     "driverJobId": "DJ20261131007",
     "baseWage": 71.5,
     "tripFee": 71.5,
-    "allowance": "欧派家居8",
-    "deduction": "欧派家居8",
+    "allowance": 62.5,
+    "deduction": 62.5,
     "totalAmount": 71.5,
     "status": 2,
     "amount": 71.5,
-    "id": "XF20261107"
+    "id": "XF20261107",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30"
    }
   ],
   "total": 8,
@@ -1055,8 +1095,10 @@
     "calcType": 1,
     "status": 1,
     "fixedAmount": 10.0,
-    "ratio": "心飞供应链1",
-    "id": "XF20261100"
+    "ratio": 10.0,
+    "id": "XF20261100",
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 08:00:00"
    },
    {
     "feeCode": "LOAD_FEE",
@@ -1064,8 +1106,10 @@
     "calcType": 2,
     "status": 2,
     "fixedAmount": 17.5,
-    "ratio": "江城物流2",
-    "id": "XF20261101"
+    "ratio": 17.5,
+    "id": "XF20261101",
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 09:07:00"
    },
    {
     "feeCode": "COLD_FEE",
@@ -1073,8 +1117,10 @@
     "calcType": 1,
     "status": 1,
     "fixedAmount": 25.0,
-    "ratio": "中科精密3",
-    "id": "XF20261102"
+    "ratio": 25.0,
+    "id": "XF20261102",
+    "remark": "由调度中心统一分配",
+    "createTime": "2026-11-30 10:14:00"
    },
    {
     "feeCode": "UPSTAIRS",
@@ -1082,8 +1128,10 @@
     "calcType": 2,
     "status": 2,
     "fixedAmount": 32.5,
-    "ratio": "云途电商仓4",
-    "id": "XF20261103"
+    "ratio": 32.5,
+    "id": "XF20261103",
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 11:21:00"
    },
    {
     "feeCode": "BASE_FREIGHT",
@@ -1091,8 +1139,10 @@
     "calcType": 1,
     "status": 1,
     "fixedAmount": 40.0,
-    "ratio": "吉泰机电5",
-    "id": "XF20261104"
+    "ratio": 40.0,
+    "id": "XF20261104",
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 12:28:00"
    },
    {
     "feeCode": "LOAD_FEE",
@@ -1100,8 +1150,10 @@
     "calcType": 2,
     "status": 2,
     "fixedAmount": 47.5,
-    "ratio": "恒信工贸6",
-    "id": "XF20261105"
+    "ratio": 47.5,
+    "id": "XF20261105",
+    "remark": "由调度中心统一分配",
+    "createTime": "2026-11-30 13:35:00"
    },
    {
     "feeCode": "COLD_FEE",
@@ -1109,8 +1161,10 @@
     "calcType": 1,
     "status": 1,
     "fixedAmount": 55.0,
-    "ratio": "光谷电子7",
-    "id": "XF20261106"
+    "ratio": 55.0,
+    "id": "XF20261106",
+    "remark": "演示样例数据",
+    "createTime": "2026-11-28 14:42:00"
    },
    {
     "feeCode": "UPSTAIRS",
@@ -1118,8 +1172,10 @@
     "calcType": 2,
     "status": 2,
     "fixedAmount": 62.5,
-    "ratio": "欧派家居8",
-    "id": "XF20261107"
+    "ratio": 62.5,
+    "id": "XF20261107",
+    "remark": "默认配置，勿改",
+    "createTime": "2026-11-29 15:49:00"
    }
   ],
   "total": 8,
@@ -1140,7 +1196,8 @@
     "receivableAmount": 10.0,
     "periodStart": "2026-11-01",
     "periodEnd": "2026-11-30",
-    "id": "XF20261100"
+    "id": "XF20261100",
+    "remark": "演示样例数据"
    },
    {
     "billNo": "XF20261101",
@@ -1154,7 +1211,8 @@
     "receivableAmount": 17.5,
     "periodStart": "2026-11-01",
     "periodEnd": "2026-11-30",
-    "id": "XF20261101"
+    "id": "XF20261101",
+    "remark": "默认配置，勿改"
    },
    {
     "billNo": "XF20261102",
@@ -1168,7 +1226,8 @@
     "receivableAmount": 25.0,
     "periodStart": "2026-11-01",
     "periodEnd": "2026-11-30",
-    "id": "XF20261102"
+    "id": "XF20261102",
+    "remark": "由调度中心统一分配"
    },
    {
     "billNo": "XF20261103",
@@ -1182,7 +1241,8 @@
     "receivableAmount": 32.5,
     "periodStart": "2026-11-01",
     "periodEnd": "2026-11-30",
-    "id": "XF20261103"
+    "id": "XF20261103",
+    "remark": "演示样例数据"
    },
    {
     "billNo": "XF20261104",
@@ -1196,7 +1256,8 @@
     "receivableAmount": 40.0,
     "periodStart": "2026-11-01",
     "periodEnd": "2026-11-30",
-    "id": "XF20261104"
+    "id": "XF20261104",
+    "remark": "默认配置，勿改"
    },
    {
     "billNo": "XF20261105",
@@ -1210,7 +1271,8 @@
     "receivableAmount": 47.5,
     "periodStart": "2026-11-01",
     "periodEnd": "2026-11-30",
-    "id": "XF20261105"
+    "id": "XF20261105",
+    "remark": "由调度中心统一分配"
    },
    {
     "billNo": "XF20261106",
@@ -1224,7 +1286,8 @@
     "receivableAmount": 55.0,
     "periodStart": "2026-11-01",
     "periodEnd": "2026-11-30",
-    "id": "XF20261106"
+    "id": "XF20261106",
+    "remark": "演示样例数据"
    },
    {
     "billNo": "XF20261107",
@@ -1238,7 +1301,8 @@
     "receivableAmount": 62.5,
     "periodStart": "2026-11-01",
     "periodEnd": "2026-11-30",
-    "id": "XF20261107"
+    "id": "XF20261107",
+    "remark": "默认配置，勿改"
    }
   ],
   "total": 8,
@@ -1254,7 +1318,11 @@
     "amount": 12.0,
     "type": 1,
     "id": "XF20261100",
-    "invoiceNo": "心飞供应链1"
+    "invoiceNo": "IN20261100",
+    "taxNo": "心飞供应链1",
+    "mailAddress": "武汉市江岸区解放大道 1168 号",
+    "voidReason": "心飞供应链1",
+    "remark": "演示样例数据"
    },
    {
     "customerId": "C1001",
@@ -1263,7 +1331,11 @@
     "amount": 20.5,
     "type": 2,
     "id": "XF20261101",
-    "invoiceNo": "江城物流2"
+    "invoiceNo": "IN20261101",
+    "taxNo": "江城物流2",
+    "mailAddress": "武汉市武昌区中南路 7 号",
+    "voidReason": "江城物流2",
+    "remark": "默认配置，勿改"
    },
    {
     "customerId": "C1002",
@@ -1272,7 +1344,11 @@
     "amount": 29.0,
     "type": 1,
     "id": "XF20261102",
-    "invoiceNo": "中科精密3"
+    "invoiceNo": "IN20261102",
+    "taxNo": "中科精密3",
+    "mailAddress": "武汉市洪山区关山大道 355 号",
+    "voidReason": "中科精密3",
+    "remark": "由调度中心统一分配"
    },
    {
     "customerId": "C1003",
@@ -1281,7 +1357,11 @@
     "amount": 37.5,
     "type": 2,
     "id": "XF20261103",
-    "invoiceNo": "云途电商仓4"
+    "invoiceNo": "IN20261103",
+    "taxNo": "云途电商仓4",
+    "mailAddress": "武汉市汉阳区龙阳大道 128 号",
+    "voidReason": "云途电商仓4",
+    "remark": "演示样例数据"
    },
    {
     "customerId": "C1004",
@@ -1290,7 +1370,11 @@
     "amount": 46.0,
     "type": 1,
     "id": "XF20261104",
-    "invoiceNo": "吉泰机电5"
+    "invoiceNo": "IN20261104",
+    "taxNo": "吉泰机电5",
+    "mailAddress": "武汉市江汉区航空路 8 号",
+    "voidReason": "吉泰机电5",
+    "remark": "默认配置，勿改"
    },
    {
     "customerId": "C1005",
@@ -1299,7 +1383,11 @@
     "amount": 54.5,
     "type": 2,
     "id": "XF20261105",
-    "invoiceNo": "恒信工贸6"
+    "invoiceNo": "IN20261105",
+    "taxNo": "恒信工贸6",
+    "mailAddress": "武汉市东西湖区珞喻路 1230 号",
+    "voidReason": "恒信工贸6",
+    "remark": "由调度中心统一分配"
    },
    {
     "customerId": "C1006",
@@ -1308,7 +1396,11 @@
     "amount": 63.0,
     "type": 1,
     "id": "XF20261106",
-    "invoiceNo": "光谷电子7"
+    "invoiceNo": "IN20261106",
+    "taxNo": "光谷电子7",
+    "mailAddress": "武汉市江岸区建设二路 66 号",
+    "voidReason": "光谷电子7",
+    "remark": "演示样例数据"
    },
    {
     "customerId": "C1007",
@@ -1317,7 +1409,11 @@
     "amount": 71.5,
     "type": 2,
     "id": "XF20261107",
-    "invoiceNo": "欧派家居8"
+    "invoiceNo": "IN20261107",
+    "taxNo": "欧派家居8",
+    "mailAddress": "武汉市武昌区径河街道 12 号仓库",
+    "voidReason": "欧派家居8",
+    "remark": "默认配置，勿改"
    }
   ],
   "total": 8,
@@ -1462,7 +1558,7 @@
  "/api/manager/transfor-center/bussiness/goodsType/page": {
   "rows": [
    {
-    "name": "心飞供应链",
+    "name": "普货",
     "remark": "演示样例数据",
     "defaultWeight": 12.0,
     "defaultVolume": 12.0,
@@ -1470,7 +1566,7 @@
     "id": "XF20261100"
    },
    {
-    "name": "江城物流",
+    "name": "冷链",
     "remark": "默认配置，勿改",
     "defaultWeight": 20.5,
     "defaultVolume": 20.5,
@@ -1478,7 +1574,7 @@
     "id": "XF20261101"
    },
    {
-    "name": "中科精密",
+    "name": "大件",
     "remark": "由调度中心统一分配",
     "defaultWeight": 29.0,
     "defaultVolume": 29.0,
@@ -1486,7 +1582,7 @@
     "id": "XF20261102"
    },
    {
-    "name": "云途电商仓",
+    "name": "易碎",
     "remark": "演示样例数据",
     "defaultWeight": 37.5,
     "defaultVolume": 37.5,
@@ -1494,7 +1590,7 @@
     "id": "XF20261103"
    },
    {
-    "name": "吉泰机电",
+    "name": "生鲜",
     "remark": "默认配置，勿改",
     "defaultWeight": 46.0,
     "defaultVolume": 46.0,
@@ -1502,7 +1598,7 @@
     "id": "XF20261104"
    },
    {
-    "name": "恒信工贸",
+    "name": "医药",
     "remark": "由调度中心统一分配",
     "defaultWeight": 54.5,
     "defaultVolume": 54.5,
@@ -1510,7 +1606,7 @@
     "id": "XF20261105"
    },
    {
-    "name": "光谷电子",
+    "name": "服装",
     "remark": "演示样例数据",
     "defaultWeight": 63.0,
     "defaultVolume": 63.0,
@@ -1518,7 +1614,7 @@
     "id": "XF20261106"
    },
    {
-    "name": "欧派家居",
+    "name": "电子",
     "remark": "默认配置，勿改",
     "defaultWeight": 71.5,
     "defaultVolume": 71.5,
@@ -1534,7 +1630,7 @@
   "rows": [
    {
     "phone": "138****0111",
-    "name": "心飞供应链1",
+    "name": "赵子涵",
     "idCardNo": "4201**********0010",
     "idCardNoVerify": true,
     "status": 1,
@@ -1542,7 +1638,7 @@
    },
    {
     "phone": "139****0222",
-    "name": "江城物流2",
+    "name": "钱雨桐",
     "idCardNo": "4201**********0011",
     "idCardNoVerify": true,
     "status": 2,
@@ -1550,7 +1646,7 @@
    },
    {
     "phone": "138****0333",
-    "name": "中科精密3",
+    "name": "孙浩然",
     "idCardNo": "4201**********0012",
     "idCardNoVerify": true,
     "status": 1,
@@ -1558,7 +1654,7 @@
    },
    {
     "phone": "139****0444",
-    "name": "云途电商仓4",
+    "name": "李思远",
     "idCardNo": "4201**********0013",
     "idCardNoVerify": true,
     "status": 2,
@@ -1566,7 +1662,7 @@
    },
    {
     "phone": "138****0555",
-    "name": "吉泰机电5",
+    "name": "周嘉怡",
     "idCardNo": "4201**********0014",
     "idCardNoVerify": true,
     "status": 1,
@@ -1574,7 +1670,7 @@
    },
    {
     "phone": "139****0666",
-    "name": "恒信工贸6",
+    "name": "吴宇航",
     "idCardNo": "4201**********0015",
     "idCardNoVerify": true,
     "status": 2,
@@ -1582,7 +1678,7 @@
    },
    {
     "phone": "138****0777",
-    "name": "光谷电子7",
+    "name": "郑雅婷",
     "idCardNo": "4201**********0016",
     "idCardNoVerify": true,
     "status": 1,
@@ -1590,7 +1686,7 @@
    },
    {
     "phone": "139****0888",
-    "name": "欧派家居8",
+    "name": "王俊杰",
     "idCardNo": "4201**********0017",
     "idCardNoVerify": true,
     "status": 2,
@@ -2535,56 +2631,56 @@
     "instances": 3,
     "instanceList": "武汉市江岸区解放大道 1168 号",
     "status": 1,
-    "latency": "心飞供应链1"
+    "latency": 10.0
    },
    {
     "serviceName": "江城物流2",
     "instances": 7,
     "instanceList": "武汉市武昌区中南路 7 号",
     "status": 0,
-    "latency": "江城物流2"
+    "latency": 17.5
    },
    {
     "serviceName": "中科精密3",
     "instances": 11,
     "instanceList": "武汉市洪山区关山大道 355 号",
     "status": 1,
-    "latency": "中科精密3"
+    "latency": 25.0
    },
    {
     "serviceName": "云途电商仓4",
     "instances": 15,
     "instanceList": "武汉市汉阳区龙阳大道 128 号",
     "status": 0,
-    "latency": "云途电商仓4"
+    "latency": 32.5
    },
    {
     "serviceName": "吉泰机电5",
     "instances": 19,
     "instanceList": "武汉市江汉区航空路 8 号",
     "status": 1,
-    "latency": "吉泰机电5"
+    "latency": 40.0
    },
    {
     "serviceName": "恒信工贸6",
     "instances": 23,
     "instanceList": "武汉市东西湖区珞喻路 1230 号",
     "status": 0,
-    "latency": "恒信工贸6"
+    "latency": 47.5
    },
    {
     "serviceName": "光谷电子7",
     "instances": 27,
     "instanceList": "武汉市江岸区建设二路 66 号",
     "status": 1,
-    "latency": "光谷电子7"
+    "latency": 55.0
    },
    {
     "serviceName": "欧派家居8",
     "instances": 31,
     "instanceList": "武汉市武昌区径河街道 12 号仓库",
     "status": 0,
-    "latency": "欧派家居8"
+    "latency": 62.5
    }
   ],
   "total": 8,
@@ -3142,8 +3238,8 @@
    },
    {
     "id": "XF20261104",
-    "name": "管理员",
-    "code": "ADMIN",
+    "name": "车队长",
+    "code": "TEAM_LEADER",
     "group": "管理组",
     "depth": 2,
     "buttons": "吉泰机电5",
@@ -3152,8 +3248,8 @@
    },
    {
     "id": "XF20261105",
-    "name": "调度员",
-    "code": "DISPATCHER",
+    "name": "仓管主管",
+    "code": "WM",
     "group": "运营组",
     "depth": 3,
     "buttons": "恒信工贸6",
@@ -3162,8 +3258,8 @@
    },
    {
     "id": "XF20261106",
-    "name": "财务专员",
-    "code": "FINANCE",
+    "name": "运营总监",
+    "code": "OPS",
     "group": "财务组",
     "depth": 1,
     "buttons": "光谷电子7",
@@ -3172,8 +3268,8 @@
    },
    {
     "id": "XF20261107",
-    "name": "客服专员",
-    "code": "CS",
+    "name": "数据专员",
+    "code": "DATA",
     "group": "客服组",
     "depth": 2,
     "buttons": "欧派家居8",
@@ -4174,7 +4270,7 @@
     "plannedVolume": 10.0,
     "weightUtilization": 10.0,
     "volumeUtilization": 10.0,
-    "failReason": "心飞供应链1",
+    "failReason": "承运商已满仓，改派下一班次",
     "loadStatus": 1,
     "id": "XF20261100"
    },
@@ -4211,7 +4307,7 @@
     "plannedVolume": 17.5,
     "weightUtilization": 17.5,
     "volumeUtilization": 17.5,
-    "failReason": "江城物流2",
+    "failReason": "车辆临时检修，计划顺延 2 小时",
     "loadStatus": 2,
     "id": "XF20261101"
    },
@@ -4248,7 +4344,7 @@
     "plannedVolume": 25.0,
     "weightUtilization": 25.0,
     "volumeUtilization": 25.0,
-    "failReason": "中科精密3",
+    "failReason": "客户临时取消提货",
     "loadStatus": 1,
     "id": "XF20261102"
    },
@@ -4285,7 +4381,7 @@
     "plannedVolume": 32.5,
     "weightUtilization": 32.5,
     "volumeUtilization": 32.5,
-    "failReason": "云途电商仓4",
+    "failReason": "承运商已满仓，改派下一班次",
     "loadStatus": 2,
     "id": "XF20261103"
    },
@@ -4322,7 +4418,7 @@
     "plannedVolume": 40.0,
     "weightUtilization": 40.0,
     "volumeUtilization": 40.0,
-    "failReason": "吉泰机电5",
+    "failReason": "车辆临时检修，计划顺延 2 小时",
     "loadStatus": 1,
     "id": "XF20261104"
    },
@@ -4359,7 +4455,7 @@
     "plannedVolume": 47.5,
     "weightUtilization": 47.5,
     "volumeUtilization": 47.5,
-    "failReason": "恒信工贸6",
+    "failReason": "客户临时取消提货",
     "loadStatus": 2,
     "id": "XF20261105"
    },
@@ -4396,7 +4492,7 @@
     "plannedVolume": 55.0,
     "weightUtilization": 55.0,
     "volumeUtilization": 55.0,
-    "failReason": "光谷电子7",
+    "failReason": "承运商已满仓，改派下一班次",
     "loadStatus": 1,
     "id": "XF20261106"
    },
@@ -4433,7 +4529,7 @@
     "plannedVolume": 62.5,
     "weightUtilization": 62.5,
     "volumeUtilization": 62.5,
-    "failReason": "欧派家居8",
+    "failReason": "车辆临时检修，计划顺延 2 小时",
     "loadStatus": 2,
     "id": "XF20261107"
    }
@@ -4445,10 +4541,10 @@
  "/api/manager/transfor-center/bussiness/transportLine/page": {
   "rows": [
    {
-    "name": "心飞供应链",
-    "lineNumber": "心飞供应链1",
+    "name": "武汉→长沙干线",
+    "lineNumber": "LN1001",
     "distance": 38.0,
-    "cost": "心飞供应链1",
+    "cost": 1200.0,
     "estimatedTime": 90,
     "id": "XF20261100",
     "transportLineType": {
@@ -4465,10 +4561,10 @@
     }
    },
    {
-    "name": "江城物流",
-    "lineNumber": "江城物流2",
+    "name": "武汉→郑州干线",
+    "lineNumber": "LN1002",
     "distance": 50.6,
-    "cost": "江城物流2",
+    "cost": 1520.5,
     "estimatedTime": 105,
     "id": "XF20261101",
     "transportLineType": {
@@ -4485,10 +4581,10 @@
     }
    },
    {
-    "name": "中科精密",
-    "lineNumber": "中科精密3",
+    "name": "武汉→南昌支线",
+    "lineNumber": "LN1003",
     "distance": 63.2,
-    "cost": "中科精密3",
+    "cost": 1841.0,
     "estimatedTime": 120,
     "id": "XF20261102",
     "transportLineType": {
@@ -4505,10 +4601,10 @@
     }
    },
    {
-    "name": "云途电商仓",
-    "lineNumber": "云途电商仓4",
+    "name": "长沙→广州干线",
+    "lineNumber": "LN1004",
     "distance": 75.8,
-    "cost": "云途电商仓4",
+    "cost": 2161.5,
     "estimatedTime": 135,
     "id": "XF20261103",
     "transportLineType": {
@@ -4525,10 +4621,10 @@
     }
    },
    {
-    "name": "吉泰机电",
-    "lineNumber": "吉泰机电5",
+    "name": "郑州→西安干线",
+    "lineNumber": "LN1005",
     "distance": 88.4,
-    "cost": "吉泰机电5",
+    "cost": 2482.0,
     "estimatedTime": 150,
     "id": "XF20261104",
     "transportLineType": {
@@ -4545,10 +4641,10 @@
     }
    },
    {
-    "name": "恒信工贸",
-    "lineNumber": "恒信工贸6",
+    "name": "南昌→福州支线",
+    "lineNumber": "LN1006",
     "distance": 101.0,
-    "cost": "恒信工贸6",
+    "cost": 2802.5,
     "estimatedTime": 165,
     "id": "XF20261105",
     "transportLineType": {
@@ -4565,10 +4661,10 @@
     }
    },
    {
-    "name": "光谷电子",
-    "lineNumber": "光谷电子7",
+    "name": "武汉→合肥干线",
+    "lineNumber": "LN1007",
     "distance": 113.6,
-    "cost": "光谷电子7",
+    "cost": 3123.0,
     "estimatedTime": 180,
     "id": "XF20261106",
     "transportLineType": {
@@ -4585,10 +4681,10 @@
     }
    },
    {
-    "name": "欧派家居",
-    "lineNumber": "欧派家居8",
+    "name": "长沙→贵阳支线",
+    "lineNumber": "LN1008",
     "distance": 126.2,
-    "cost": "欧派家居8",
+    "cost": 3443.5,
     "estimatedTime": 195,
     "id": "XF20261107",
     "transportLineType": {
@@ -4909,7 +5005,16 @@
     "name": "心飞供应链",
     "allowableLoad": 9000,
     "allowableVolume": 12.0,
-    "goodsTypes": 1,
+    "goodsTypes": [
+     {
+      "id": "G1",
+      "name": "普货"
+     },
+     {
+      "id": "G2",
+      "name": "普货"
+     }
+    ],
     "status": 1,
     "id": "XF20261100",
     "measureLong": "心飞供应链1",
@@ -4920,7 +5025,16 @@
     "name": "江城物流",
     "allowableLoad": 9400,
     "allowableVolume": 20.5,
-    "goodsTypes": 2,
+    "goodsTypes": [
+     {
+      "id": "G2",
+      "name": "冷链"
+     },
+     {
+      "id": "G3",
+      "name": "冷链"
+     }
+    ],
     "status": 2,
     "id": "XF20261101",
     "measureLong": "江城物流2",
@@ -4931,7 +5045,16 @@
     "name": "中科精密",
     "allowableLoad": 9800,
     "allowableVolume": 29.0,
-    "goodsTypes": 1,
+    "goodsTypes": [
+     {
+      "id": "G3",
+      "name": "大件"
+     },
+     {
+      "id": "G4",
+      "name": "普货"
+     }
+    ],
     "status": 1,
     "id": "XF20261102",
     "measureLong": "中科精密3",
@@ -4942,7 +5065,16 @@
     "name": "云途电商仓",
     "allowableLoad": 10200,
     "allowableVolume": 37.5,
-    "goodsTypes": 2,
+    "goodsTypes": [
+     {
+      "id": "G4",
+      "name": "易碎"
+     },
+     {
+      "id": "G5",
+      "name": "冷链"
+     }
+    ],
     "status": 2,
     "id": "XF20261103",
     "measureLong": "云途电商仓4",
@@ -4953,7 +5085,16 @@
     "name": "吉泰机电",
     "allowableLoad": 10600,
     "allowableVolume": 46.0,
-    "goodsTypes": 1,
+    "goodsTypes": [
+     {
+      "id": "G5",
+      "name": "普货"
+     },
+     {
+      "id": "G6",
+      "name": "普货"
+     }
+    ],
     "status": 1,
     "id": "XF20261104",
     "measureLong": "吉泰机电5",
@@ -4964,7 +5105,16 @@
     "name": "恒信工贸",
     "allowableLoad": 11000,
     "allowableVolume": 54.5,
-    "goodsTypes": 2,
+    "goodsTypes": [
+     {
+      "id": "G6",
+      "name": "冷链"
+     },
+     {
+      "id": "G7",
+      "name": "冷链"
+     }
+    ],
     "status": 2,
     "id": "XF20261105",
     "measureLong": "恒信工贸6",
@@ -4975,7 +5125,16 @@
     "name": "光谷电子",
     "allowableLoad": 11400,
     "allowableVolume": 63.0,
-    "goodsTypes": 1,
+    "goodsTypes": [
+     {
+      "id": "G7",
+      "name": "大件"
+     },
+     {
+      "id": "G8",
+      "name": "普货"
+     }
+    ],
     "status": 1,
     "id": "XF20261106",
     "measureLong": "光谷电子7",
@@ -4986,7 +5145,16 @@
     "name": "欧派家居",
     "allowableLoad": 11800,
     "allowableVolume": 71.5,
-    "goodsTypes": 2,
+    "goodsTypes": [
+     {
+      "id": "G8",
+      "name": "易碎"
+     },
+     {
+      "id": "G9",
+      "name": "冷链"
+     }
+    ],
     "status": 2,
     "id": "XF20261107",
     "measureLong": "欧派家居8",

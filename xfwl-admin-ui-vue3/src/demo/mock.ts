@@ -23,6 +23,30 @@ function fmt(d: Date, withTime = true): string {
   return withTime ? `${date} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}` : date;
 }
 
+/** 车型样例：尺寸/准载/容积按真实箱式车与冷藏车规格给出 */
+const TRUCK_TYPE_SPEC: [string, number, number, number, number, number, string[]][] = [
+  ["4.2 米厢式", 4.2, 2.1, 2.1, 2.5, 18.5, ["普货", "小件"]],
+  ["6.8 米厢式", 6.8, 2.4, 2.4, 8, 39, ["普货", "家电"]],
+  ["9.6 米厢式", 9.6, 2.45, 2.6, 15, 61, ["普货", "家电", "服装"]],
+  ["13 米高栏", 13, 2.5, 2.8, 32, 90, ["普货", "钢材"]],
+  ["17.5 米平板", 17.5, 3, 1.2, 35, 63, ["大件", "设备"]],
+  ["9.6 米冷藏", 9.6, 2.4, 2.5, 14, 58, ["冷链", "生鲜"]],
+  ["7.6 米冷藏", 7.6, 2.3, 2.4, 10, 42, ["冷链"]],
+  ["4.2 米冷藏", 4.2, 2, 2, 2, 16, ["冷链", "医药"]],
+];
+
+const TRUCK_TYPES = TRUCK_TYPE_SPEC.map(([name, long, width, high, load, volume, goods], i) => ({
+  id: `TT${1001 + i}`,
+  name,
+  allowableLoad: load,
+  allowableVolume: volume,
+  measureLong: long,
+  measureWidth: width,
+  measureHigh: high,
+  status: 1,
+  goodsTypes: goods.map((g, gi) => ({ id: `G${gi + 1}`, name: g })),
+}));
+
 /** 订单样例：状态覆盖 1~12，金额按同城/城际区分 */
 const ORDERS = [
   {
@@ -450,6 +474,64 @@ const ME = {
   canSwitchTenant: false,
 };
 
+/** 演示菜单树：由 routes.json 生成 sys_menu 结构（目录 C / 菜单 M / 按钮 B），菜单页与角色授权页共用 */
+function buildMenuTree(): any[] {
+  let seq = 0;
+  const nextId = () => `M${++seq}`;
+  const build = (nodes: any[], parentId: string): any[] =>
+    nodes.map((n: any, idx: number) => {
+      const children = (n?.children ?? []) as any[];
+      const mod = String(n?.path ?? "").replace(/^\//, "").split("/")[0] || "system";
+      const node: any = {
+        id: nextId(),
+        parentId,
+        name: n?.meta?.title ?? n?.name ?? "菜单",
+        type: children.length > 0 ? "C" : "M",
+        routePath: n?.path ?? "",
+        path: n?.path ?? "",
+        component: n?.component ?? "",
+        perm: children.length > 0 ? "" : `${mod}:list`,
+        icon: n?.meta?.icon ?? "",
+        sort: idx + 1,
+        visible: 1,
+        children: [] as any[],
+      };
+      node.children = children.length
+        ? build(children, node.id)
+        : [
+            { id: nextId(), parentId: node.id, name: "查询", type: "B", perm: `${mod}:view`, sort: 1, visible: 1, children: [] },
+            { id: nextId(), parentId: node.id, name: "编辑", type: "B", perm: `${mod}:edit`, sort: 2, visible: 1, children: [] },
+          ];
+      return node;
+    });
+  return build(routes as any, "0");
+}
+
+/** 字典项池：按字典编码给出符合业务语义的选项 */
+const DICT_ITEMS: Record<string, string[]> = {
+  ORDER_STATUS: ["待取件", "已取件", "待装车", "运输中", "待派送", "已签收", "拒收", "已取消"],
+  PAY_METHOD: ["预结", "到付", "月结"],
+  TRANSPORT_TYPE: ["同城", "城际"],
+  ALARM_TYPE: ["超速", "长时间停留", "偏离线路", "温度异常"],
+  FEE_TYPE: ["基础运费", "装卸费", "冷链附加费", "上楼费"],
+  TRUCK_STATUS: ["空闲", "运输中", "维修中", "停用"],
+  BILL_TYPE: ["运费账单", "结算单", "发票"],
+  SETTLE_STATUS: ["待结算", "已结算", "已核销"],
+};
+
+function dictItems(code: string) {
+  const labels = DICT_ITEMS[code] ?? ["常规", "加急", "次日达", "当日达"];
+  const tags = ["primary", "success", "warning", "danger", "info"];
+  return labels.map((label, i) => ({
+    id: `${code}-${i + 1}`,
+    label,
+    value: String(i + 1),
+    tagType: tags[i % tags.length],
+    sort: i + 1,
+    status: 1,
+  }));
+}
+
 /** 通用分页空壳：同时给出 items/records/list 三套字段，适配各页面取法 */
 function emptyPage(config: any) {
   const page = Number(config?.params?.page ?? 1) || 1;
@@ -517,6 +599,17 @@ export function resolveDemo(config: any): DemoHit {
   if (url.endsWith("/api/v1/users/me")) return { data: ME };
   if (url.includes("/api/v1/menus/routes")) return { data: routes };
 
+  // 功能菜单：菜单管理页与角色授权页共用同一棵 sys_menu 树
+  if (url.endsWith("/api/v1/menus")) return { data: buildMenuTree() };
+
+  // 字典项：/api/v1/dicts/{dictCode}/items 分页与下拉选项
+  const dictItemMatch = url.match(/\/api\/v1\/dicts\/([^/?]+)\/items$/);
+  if (dictItemMatch) return { data: pageShell(dictItems(dictItemMatch[1]), config) };
+  const dictOptionMatch = url.match(/\/api\/v1\/dicts\/([^/?]+)\/items\/options$/);
+  if (dictOptionMatch) {
+    return { data: dictItems(dictOptionMatch[1]).map((item) => ({ label: item.label, value: item.value })) };
+  }
+
   // 授权状态：演示站按已激活返回，避免"体验版 / 购买商业授权"提示打断观感
   if (url.endsWith("/api/v1/license/status")) {
     return {
@@ -542,6 +635,10 @@ export function resolveDemo(config: any): DemoHit {
   if (url.includes("/api/manager/dashboard/bigscreen/summary")) return { data: BIGSCREEN };
 
   // 订单
+  // 车型：手写规格表，避免通用生成器把尺寸/准载/货物类型填成公司名
+  if (url.endsWith("/api/manager/transfor-center/bussiness/truckType/page")) {
+    return { data: pageShell(TRUCK_TYPES, config) };
+  }
   if (url.endsWith("/api/manager/order-manager/order/page")) {
     return {
       data: {
@@ -567,16 +664,7 @@ export function resolveDemo(config: any): DemoHit {
   // 逐页演示数据：scripts/gen-demo-pages.py 按各页表格列定义生成，保证单元格不空
   const pageEntry = (demoPages as Record<string, DemoPageEntry>)[url];
   if (pageEntry) {
-    if (url === "/api/v1/menus") {
-      // 菜单页按树渲染，平铺数据要补 children，否则树表格初始化会抛错落到"加载失败"
-      const rows = (pageEntry.rows as any[]).map((row) => ({ ...row, children: [] as any[] }));
-      rows.forEach((row, index) => {
-        if (index < 2) {
-          row.children = [{ ...rows[index + 1], id: `${row.id}-1`, children: [] }];
-        }
-      });
-      return { data: rows };
-    }
+    if (url === "/api/v1/menus") return { data: buildMenuTree() };
     return { data: pageEntry.kind === "page" ? pageShell(pageEntry.rows, config) : pageEntry.rows };
   }
 

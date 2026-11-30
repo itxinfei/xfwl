@@ -142,6 +142,9 @@ def columns(vue_text: str) -> list:
     # 自定义单元格函数里的 row.xxx（如 driverNames(row) 取 row.drivers）
     for m in re.finditer(r"\b(?:row|item|record)\.([A-Za-z_$][\w$]*)", vue_text):
         add(m.group(1), "")
+    # (scope.row as XxxRecord).field 这种断言写法，普通 row. 正则抓不到
+    for m in re.finditer(r"\b(?:row|item|record)\s+as\s+[^)\n]+\)\.([A-Za-z_$][\w$]*)", vue_text):
+        add(m.group(1), "")
     return fields
 
 
@@ -179,9 +182,11 @@ ID_PREFIX = {
     "trucktypeid": "TT-",
     "fleetid": "FL-",
     "lineid": "LN-",
+    "planno": "LP2026113",
+    "fleetnumber": "F",
 }
 TEXT_POOL = {
-    "alarmcontent": ["车辆超速：时速 92km/h，限速 80km/h", "偏离规划线路 12km", "冷链温度 -2℃ 高于阈值", "长时间停留 45 分钟", "GPS 信号中断 18 分钟"],
+    "alarmcontent": ["车辆超速：时速 92km/h，限速 80km/h", "偏离规划线路 12km", "GPS 信号中断 18 分钟，判定车辆离线", "长时间停留 45 分钟", "货物外包装破损，现场拍照留证", "客户拒收，原因：送货延误", "预计到达延误 2 小时"],
     "reasondetail": ["客户临时变更收货时间", "车辆故障改派备用车", "线路拥堵改走备选路线", "价格协商后调整运费"],
     "handleResult": ["已电话联系客户并改约明日送达", "已补发缺件并回传签收单", "已完成异常闭环，客户确认"],
     "description": ["货物外包装破损，现场拍照留证", "客户拒收，原因：送货延误", "面单信息与货物不符，已重新贴单"],
@@ -230,8 +235,25 @@ def build_value(path: str, label: str, i: int, rel: str = ""):
     lb = label or ""
     n = i + 1
     # 页面级特例
+    if rel and "goods-type/" in rel and key == "name":
+        return ["普货", "冷链", "大件", "易碎", "生鲜", "医药", "服装", "电子"][i % 8]
+    if rel and "member/" in rel and key in ("name", "nickname", "membername"):
+        return SURNAME[i % len(SURNAME)] + GIVEN[i % len(GIVEN)]
+    if rel and "truck-type/" in rel and key == "goodstypes":
+        return [{"id": f"G{i + 1}", "name": ["普货", "冷链", "大件", "易碎"][i % 4]}, {"id": f"G{i + 2}", "name": ["普货", "冷链"][i % 2]}]
+    if rel and "transport-line/" in rel and not parent:
+        if key == "name":
+            return ["武汉→长沙干线", "武汉→郑州干线", "武汉→南昌支线", "长沙→广州干线", "郑州→西安干线", "南昌→福州支线", "武汉→合肥干线", "长沙→贵阳支线"][i % 8]
+        if key == "linenumber":
+            return f"LN{1001 + i}"
+        if key == "cost":
+            return round(1200 + i * 320.5, 2)
+    if key == "invoiceno":
+        return f"IN2026{1100 + i}"
+    if key in ("licenseexpiry", "licenseexpire", "validuntil"):
+        return f"2027-{(6 + i % 4):02d}-{(10 + i):02d}"
     if rel and "/role/" in rel and not parent and key == "name":
-        return ["管理员", "调度员", "财务专员", "客服专员"][i % 4]
+        return ["管理员", "调度员", "财务专员", "客服专员", "车队长", "仓管主管", "运营总监", "数据专员"][i % 8]
     if rel and "/menu/" in rel and not parent:
         if key == "name":
             return ["订单管理", "运单管理", "车辆管理", "司机管理", "线路管理", "财务结算", "用户管理", "菜单管理"][i % 8]
@@ -255,15 +277,17 @@ def build_value(path: str, label: str, i: int, rel: str = ""):
         return ["ORDER_STATUS", "PAY_METHOD", "TRANSPORT_TYPE", "ALARM_TYPE", "FEE_TYPE", "TRUCK_STATUS", "BILL_TYPE", "SETTLE_STATUS"][i % 8]
     if rel and "/role/" in rel and not parent:
         if key == "code":
-            return ["ADMIN", "DISPATCHER", "FINANCE", "CS"][i % 4]
+            return ["ADMIN", "DISPATCHER", "FINANCE", "CS", "TEAM_LEADER", "WM", "OPS", "DATA"][i % 8]
         if key == "group":
             return ["管理组", "运营组", "财务组", "客服组"][i % 4]
         if key == "depth":
             return 1 + i % 3
+    if rel and "alarm/" in rel and key == "alarmtype":
+        return [1, 3, 4, 2, 10, 11, 15][i % 7]
     if key in ("longitude", "lon"):
-        return round(114.2 + i * 0.01, 4)
+        return f"{114.20 + i * 0.01:.2f}"
     if key == "latitude":
-        return round(30.5 + i * 0.01, 4)
+        return f"{30.50 + i * 0.01:.2f}"
     if key.startswith("period") and key.endswith(("start", "end")):
         return "2026-11-01" if key.endswith("start") else "2026-11-30"
     # 本身就是对象字段（页面上直接 row.truckType.name / row.fleet.name 取值）
@@ -390,6 +414,10 @@ def build_value(path: str, label: str, i: int, rel: str = ""):
         return f"2026-11-{28 + (i % 3):02d} {8 + (i % 10):02d}:{(i * 7) % 60:02d}:00"
     if "金额" in lb or "重量" in lb or "体积" in lb or "载重" in lb or "费率" in lb:
         return round(10 + i * 7.5, 2)
+    if key.endswith(("amount", "deduction", "ratio", "allowance", "latency")):
+        return round(10 + i * 7.5, 2)
+    if key in ("failreason", "errormsg", "errorreason"):
+        return ["承运商已满仓，改派下一班次", "车辆临时检修，计划顺延 2 小时", "客户临时取消提货"][i % 3]
     if "amount" in key or "price" in key or "fee" in key or "weight" in key or "volume" in key:
         return round(10 + i * 7.5, 2)
     if "电话" in lb or "手机" in lb or "phone" in key or "mobile" in key:
