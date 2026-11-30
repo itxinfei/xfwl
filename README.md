@@ -8,17 +8,26 @@
 </p>
 
 <p align="center">
-  <a href="https://itxinfei.github.io/xfwl/demo/admin/"><b>🖥 后台演示（在线）</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/demo/app/customer/"><b>📱 客户端 H5 演示</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/demo/app/courier/"><b>📦 快递员端演示</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/demo/app/driver/"><b>🚚 司机端演示</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/"><b>🌐 项目官网</b></a>
+  <b>GitHub Pages</b>　
+  <a href="https://itxinfei.github.io/xfwl/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/admin/"><b>🖥 后台演示</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/customer/"><b>📱 客户端 H5</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/courier/"><b>📦 快递员端</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/driver/"><b>🚚 司机端</b></a>
+</p>
+
+<p align="center">
+  <b>Cloudflare</b>　
+  <a href="https://xfwl.pages.dev/xfwl/"><b>🌐 官网</b></a> ·
+  <a href="https://xfwl.pages.dev/xfwl/demo/admin/"><b>🖥 后台演示</b></a> ·
+  <a href="https://xfwl.pages.dev/xfwl/demo/app/customer/"><b>📱 客户端 H5</b></a> ·
+  <a href="https://xfwl.pages.dev/xfwl/demo/app/courier/"><b>📦 快递员端</b></a> ·
+  <a href="https://xfwl.pages.dev/xfwl/demo/app/driver/"><b>🚚 司机端</b></a>
 </p>
 
 <p align="center">
   <a href="https://gitee.com/itxinfei/xfwl" target="_blank">Gitee</a> ·
-  <a href="https://github.com/itxinfei/xfwl" target="_blank">GitHub</a> ·
-  <a href="https://itxinfei.github.io/xfwl/">项目主页</a>
+  <a href="https://github.com/itxinfei/xfwl" target="_blank">GitHub</a>
 </p>
 
 <p align="center">
