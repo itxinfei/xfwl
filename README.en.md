@@ -16,7 +16,7 @@
   <img src="docs/badges/nacos.svg" alt="Nacos"/>
   <img src="docs/badges/mysql.svg" alt="MySQL"/>
   <img src="docs/badges/redis.svg" alt="Redis"/>
-  <img src="docs/badges/minio.svg" alt="MinIO"/>
+  <img src="docs/badges/rustfs.svg" alt="RustFS"/>
   <img src="docs/badges/elasticsearch.svg" alt="Elasticsearch"/>
   <img src="docs/badges/xxl-job.svg" alt="XXL-Job"/>
   <img src="docs/badges/kafka.svg" alt="Kafka"/>
@@ -144,7 +144,7 @@ Xinfei TMS puts resource preparation, ordering, dispatch, transport, delivery, s
 | ✅ Multi-Tenant Auth | ✅ Master Data | ✅ Waybill | ✅ Reports |
 | ✅ 4-End Apps | ✅ Permission / Menu | ✅ Vehicle / Route | ✅ Personnel |
 | 🔲 Settlement | 🔲 OR-Tools Route Planning | 🔲 POD OCR | 🔲 Dynamic ETA |
-| 🔲 AI Assistant (Spring AI) | 🔲 ES Search | 🔲 MinIO Object Storage | 🔲 Kafka Pipeline |
+| 🔲 AI Assistant (Spring AI) | 🔲 ES Search | 🔲 RustFS Object Storage | 🔲 Kafka Pipeline |
 
 ---
 
@@ -376,7 +376,7 @@ Reviewed and approved, not yet landed, grouped by priority:
 
 | Technology | Purpose | Priority |
 | --- | --- | --- |
-| **MinIO object storage** | POD &amp; signature photos (S3 protocol) | P1 near-term |
+| **RustFS object storage** | POD &amp; signature photos (S3 protocol) | P1 near-term |
 | **Zipkin tracing** | Micrometer Tracing + Zipkin call-chain monitoring | P1 near-term |
 | **Resilience4j** | Circuit breaker, fallback &amp; rate limiting | P1 near-term |
 | **MapStruct** | Compile-time type-safe mapping instead of reflection copy | P1 near-term |
@@ -414,7 +414,7 @@ Business tables all live in **one MySQL database** (`xinfei_tms`), prefixed by b
 
 - **Backend**: JDK 25 + Spring Boot 4.0.10 + Spring Cloud 2025.1.1 (Spring Cloud Alibaba 2025.1.0.0), Nacos registry/config, OpenFeign, Spring Cloud Gateway auth, Sa-Token multi-tenant auth, XXL-Job, Drools.
 - **Frontend**: Admin `xfwl-admin-ui-vue3` (Vue 3 + Vite + Element Plus + Pinia + ECharts); Mobile uni-app (Vue 3 / Vite + uview-plus) for 3 apps.
-- **Storage &amp; middleware**: MySQL (single-db-by-domain), Redis cache, RabbitMQ, Druid; MinIO &amp; ES are planned (see §6.4).
+- **Storage &amp; middleware**: MySQL (single-db-by-domain), Redis cache, RabbitMQ, Druid; RustFS &amp; ES are planned (see §6.4).
 - **Support**: unified auth center (Sa-Token multi-tenant + captcha), gateway anti-direct-access, Netty tracking ingestion.
 
 ### 7.2 Run in Five Minutes
@@ -704,7 +704,7 @@ A Star is enough.
 | 2026-09 | ✅ Project kickoff: 4-end skeleton + 13 microservices + full business closed loop |
 | 2026-10 | ✅ Stack modernization: JDK 25 + SB 4.0.10 + Vue3 + Sa-Token multi-tenant + XXL-Job |
 | 2026-Q4 | 🔲 Tracking pipeline: Kafka + TDengine / Yingyan + ES waybill search |
-| 2027-H1 | 🔲 OR-Tools route planning + MinIO POD + Doris reports |
+| 2027-H1 | 🔲 OR-Tools route planning + RustFS POD + Doris reports |
 | 2027-H2 | 🔲 Spring AI assistant + POD OCR + dynamic ETA |
 
 ---

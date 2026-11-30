@@ -34,7 +34,7 @@
   <img src="docs/badges/nacos.svg" alt="Nacos"/>
   <img src="docs/badges/mysql.svg" alt="MySQL"/>
   <img src="docs/badges/redis.svg" alt="Redis"/>
-  <img src="docs/badges/minio.svg" alt="MinIO"/>
+  <img src="docs/badges/rustfs.svg" alt="RustFS"/>
   <img src="docs/badges/elasticsearch.svg" alt="Elasticsearch"/>
   <img src="docs/badges/xxl-job.svg" alt="XXL-Job"/>
   <img src="docs/badges/kafka.svg" alt="Kafka"/>
