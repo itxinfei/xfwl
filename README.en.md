@@ -39,7 +39,7 @@
 
 | Item | Description |
 | --- | --- |
-| Entry | [GitHub Pages](https://itxinfei.github.io/xfwl-demo/) · [Cloudflare](https://xfwl.pages.dev/) (same static build) |
+| Entry | [GitHub Pages](https://itxinfei.github.io/xfwl-demo/) · [Cloudflare](https://xfwl-demo.pages.dev/) (same static build) |
 | Account | `admin` / `123456`, any captcha (any credentials are accepted) |
 | What works | Menus, tables, filters, pagination, dialogs, permission tree, dictionaries, alerts and dashboard charts are real components — click anything |
 | What doesn't | No backend calls at all; create / edit / delete only raise a toast, nothing is written |

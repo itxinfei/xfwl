@@ -20,8 +20,8 @@ param(
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $PublishRepo = Join-Path (Split-Path -Parent $Root) ".demo-publish"
-$RepoUrl = "https://github.com/itxinfei/xfwl.git"
-$CfProject = "xfwl"
+$RepoUrl = "https://github.com/itxinfei/xfwl-demo.git"
+$CfProject = "xfwl-demo"
 $Dist = Join-Path $Root "dist-demo"
 
 if (-not $SkipBuild) {
