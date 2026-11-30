@@ -538,11 +538,11 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 <tr>
 <td align="center" width="50%">
   <img src="docs/screenshots/ops-mysql.png" alt="MySQL 数据库"/>
-     <sub><b>MySQL 8.0 数据库</b> · 终端直连查询 · xinfei_tms 全部 71 张表（InnoDB）</sub>
+     <sub><b>MySQL 8.4.13 数据库</b> · 终端直连查询 · xinfei_tms 全部 71 张表（InnoDB）</sub>
 </td>
 <td align="center" width="50%">
   <img src="docs/screenshots/ops-redis.png" alt="Redis 键管理"/>
-     <sub><b>Redis 7 键管理</b> · Sa-Token 会话缓存与 TTL</sub>
+     <sub><b>Redis 8.10.3 键管理</b> · Sa-Token 会话缓存与 TTL</sub>
 </td>
 </tr>
 </table>
@@ -578,8 +578,8 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 
 | 类别 | 组件 | 镜像内状态 |
 | --- | --- | --- |
-| 数据库 | MySQL 8.0 | 业务库 `xinfei_tms`（全部表与演示数据）、调度库 `xxl_job`，数据已落盘持久化 |
-| 缓存 | Redis 7 | Sa-Token 会话 / J2Cache 二级缓存，`dump.rdb` 已持久化 |
+| 数据库 | MySQL 8.4.13 | 业务库 `xinfei_tms`（全部表与演示数据）、调度库 `xxl_job`，数据已落盘持久化 |
+| 缓存 | Redis 8.10.3 | Sa-Token 会话 / J2Cache 二级缓存，`dump.rdb` 已持久化 |
 | 消息队列 | RabbitMQ | 业务交换机 / 队列 / 账号定义已持久化 |
 | 注册 / 配置中心 | Nacos | 命名空间 `xinfei-tms`，所有微服务的配置（含各服务 dataId）都已发布在镜像内 |
 | 任务调度 | XXL-Job | 调度中心与执行器配置已就绪 |

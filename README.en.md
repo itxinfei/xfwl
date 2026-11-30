@@ -579,11 +579,11 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 <tr>
 <td align="center" width="50%">
   <img src="docs/screenshots/ops-mysql.png" alt="MySQL database"/>
-  <br/><sub><b>MySQL 8.0</b> · direct query · xinfei_tms all 71 tables (InnoDB)</sub>
+  <br/><sub><b>MySQL 8.4.13</b> · direct query · xinfei_tms all 71 tables (InnoDB)</sub>
 </td>
 <td align="center" width="50%">
   <img src="docs/screenshots/ops-redis.png" alt="Redis keys"/>
-  <br/><sub><b>Redis 7</b> · Sa-Token session cache &amp; TTL</sub>
+  <br/><sub><b>Redis 8.10.3</b> · Sa-Token session cache &amp; TTL</sub>
 </td>
 </tr>
 </table>
@@ -619,8 +619,8 @@ In-repo resources you can browse directly; internal design documents (requiremen
 
 | Category | Component | State inside the image |
 | --- | --- | --- |
-| Database | MySQL 8.0 | Business DB `xinfei_tms` (all tables + demo data) and scheduler DB `xxl_job`, persisted on disk |
-| Cache | Redis 7 | Sa-Token sessions / J2Cache L2 cache, `dump.rdb` persisted |
+| Database | MySQL 8.4.13 | Business DB `xinfei_tms` (all tables + demo data) and scheduler DB `xxl_job`, persisted on disk |
+| Cache | Redis 8.10.3 | Sa-Token sessions / J2Cache L2 cache, `dump.rdb` persisted |
 | Message queue | RabbitMQ | Exchanges / queues / accounts persisted |
 | Registry / Config | Nacos | Namespace `xinfei-tms`; all microservice configs (per-service dataIds) are already published in the image |
 | Job scheduling | XXL-Job | Scheduler center + executor config ready |
