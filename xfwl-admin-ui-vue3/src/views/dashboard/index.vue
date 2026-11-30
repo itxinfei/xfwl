@@ -205,7 +205,8 @@ const lineRankOptions = computed<EChartsOption>(() => {
   const textSecondary = getCssVar("--el-text-color-secondary", "#909399");
   const textRegular = getCssVar("--el-text-color-regular", "#4e5969");
   const primary = getCssVar("--el-color-primary", "#165DFF");
-  const primaryLight = getCssVar("--el-color-primary-light-7", "#ffb3c1");
+  const primaryLight = getCssVar("--el-color-primary-light-5", "#ff8fa3");
+  const fillLight = getCssVar("--el-fill-color-light", "#f2f3f5");
   // 只给第 1 名实心主色，其余用同色系浅档：五条全实心会让整张卡变成一片红，
   // 名次本来靠序号和条长就能读出来
   const rows = lineVolumes.value.map((item, idx) => ({
