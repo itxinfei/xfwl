@@ -41,20 +41,19 @@
 
 ---
 
-## 在线演示
+## 线上地址
 
-| 项目 | 说明 |
-| --- | --- |
-| 后台入口 | [本站 /demo/admin/](https://itxinfei.github.io/xfwl/demo/admin/)（挂在官网同一站点下的模拟后台） |
-| 客户端入口 | 心飞速运 H5：[/demo/app/customer/](https://itxinfei.github.io/xfwl/demo/app/customer/)（本站内，H5 假数据） |
-| 快递员端入口 | 心飞快递员 H5：[/demo/app/courier/](https://itxinfei.github.io/xfwl/demo/app/courier/)（本站内，取派件任务 + 扫码 + 轨迹） |
-| 司机端入口 | 心飞司机宝 H5：[/demo/app/driver/](https://itxinfei.github.io/xfwl/demo/app/driver/)（本站内，运输任务 + 配载装车 + 轨迹） |
-| 账号 | `admin` / `123456`（后台与三端通用），验证码随便填（移动端页已固定显示 8462） |
-| 能干什么 | 菜单、表格、筛选、分页、弹窗、权限树、字典、告警、仪表盘图表都是真实组件，随便点；客户端寄件、查单、轨迹、地址簿，快递员端取件/派件/签收/异常上报/轨迹回放，司机端提货/送达/配载扫码/装车封签/位置上报都能走通 |
-| 不会干什么 | 不发任何后端请求，新增/编辑/删除只弹提示，不写库 |
-| 怎么做的 | 后台只替换 axios adapter 返回本地 JSON；三个移动端在 `VITE_DEMO=true` 时于 `uni.request` 前置一层假数据（`src/demo/mock.js`），页面代码零改动；各自 `VITE_BASE=/xfwl/demo/app/<端>/` 挂在本站子路径下 |
+同一份静态站点、同样的路径，部署在两个地方，任选其一：
 
-> 演示站的价值是“先看再跑”。想验证后端能力，请按下面的启动步骤在自己机器上跑。
+| 页面 | GitHub Pages | Cloudflare Pages |
+| --- | --- | --- |
+| 官网 | https://itxinfei.github.io/xfwl/ | https://xfwl.pages.dev/xfwl/ |
+| 后台演示 | https://itxinfei.github.io/xfwl/demo/admin/ | https://xfwl.pages.dev/xfwl/demo/admin/ |
+| 客户端 H5 | https://itxinfei.github.io/xfwl/demo/app/customer/ | https://xfwl.pages.dev/xfwl/demo/app/customer/ |
+| 快递员端 | https://itxinfei.github.io/xfwl/demo/app/courier/ | https://xfwl.pages.dev/xfwl/demo/app/courier/ |
+| 司机端 | https://itxinfei.github.io/xfwl/demo/app/driver/ | https://xfwl.pages.dev/xfwl/demo/app/driver/ |
+
+演示账号 `admin` / `123456`，验证码随便填；全部假数据，不接后端。
 
 ---
 
@@ -189,7 +188,7 @@
 </tr>
 </table>
 
-> 截图取自 2026-10 真实运行环境；完整可点的界面见上面的[在线演示](#在线演示)。
+> 截图取自 2026-10 真实运行环境；完整可点的界面见上面的[线上地址](#线上地址)。
 
 ---
 
