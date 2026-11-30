@@ -27,7 +27,7 @@
               <span class="overview-bars__value">{{ item.valueText }}</span>
             </div>
             <span class="overview-bars__track">
-              <span class="overview-bars__bar" :style="{ background: item.gradient }" />
+              <span class="overview-bars__bar" :style="{ background: item.color }" />
             </span>
           </div>
         </div>
@@ -42,7 +42,6 @@ export interface OverviewBar {
   valueText: string;
   percent: number;
   color: string;
-  gradient: string;
 }
 
 defineProps<{

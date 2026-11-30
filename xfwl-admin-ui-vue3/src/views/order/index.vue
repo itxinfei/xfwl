@@ -58,11 +58,11 @@
         <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
           <el-table-column type="index" label="#" width="50" align="center" />
           <el-table-column prop="id" label="订单号" min-width="180" show-overflow-tooltip />
-          <el-table-column prop="orderType" label="订单类型" width="100" align="center">
+          <el-table-column prop="orderType" label="订单类型" width="90" align="center">
             <template #default="scope">
-              <el-tag :type="scope.row.orderType === OrderType.INCITY ? 'primary' : 'warning'">
+              <span :class="{ 'is-incity': scope.row.orderType === OrderType.INCITY }">
                 {{ orderTypeLabel(scope.row.orderType) }}
-              </el-tag>
+              </span>
             </template>
           </el-table-column>
           <el-table-column label="收件人" min-width="160">
@@ -97,11 +97,11 @@
           <el-table-column label="操作" fixed="right" width="240" align="center">
             <template #default="scope">
               <el-button type="primary" link size="small" @click="openDetail(scope.row as OrderRecord)">详情</el-button>
-              <el-button type="primary" link size="small" @click="goCargo(scope.row as OrderRecord)">货物</el-button>
+              <el-button type="info" link size="small" @click="goCargo(scope.row as OrderRecord)">货物</el-button>
               <el-button
                 v-if="canPay(scope.row as OrderRecord)"
                 v-hasPerm="['order:pay']"
-                type="success"
+                type="info"
                 link
                 size="small"
                 :loading="payingId === scope.row.id"
@@ -112,7 +112,7 @@
               <el-button
                 v-if="canReprice(scope.row.status)"
                 v-hasPerm="['order:reprice']"
-                type="warning"
+                type="info"
                 link
                 size="small"
                 @click="openReprice(scope.row as OrderRecord)"
@@ -1129,6 +1129,11 @@ onMounted(loadList);
 </script>
 
 <style lang="scss" scoped>
+/* 订单类型：同城是主业务量，用主色文字点出；城际保持常规文字色，避免整列彩色标签堆叠 */
+.is-incity {
+  color: var(--el-color-primary);
+}
+
 /* 订单详情抽屉：容器作为 loading 遮罩的定位上下文；各描述区块之间留白；自定义区块标题与 el-descriptions 默认标题视觉对齐 */
 .order-detail {
   position: relative;

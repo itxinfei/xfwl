@@ -127,9 +127,9 @@
 
 .el-table {
   --el-table-border-color: var(--el-border-color-extra-light);
-  --el-table-header-bg-color: #f8fafc;
-  --el-table-row-hover-bg-color: #f8fbff;
-  --el-table-current-row-bg-color: #eef5ff;
+  --el-table-header-bg-color: var(--el-fill-color-light);
+  --el-table-row-hover-bg-color: var(--el-fill-color-lighter);
+  --el-table-current-row-bg-color: var(--el-fill-color);
   --el-table-tr-bg-color: var(--el-bg-color);
 
   overflow: hidden;
@@ -203,7 +203,7 @@
 }
 
 .el-table--striped .el-table__body tr.el-table__row--striped td {
-  background-color: #fbfcff;
+  background-color: var(--el-fill-color-lighter);
 }
 
 .el-pagination {
@@ -221,7 +221,7 @@
 
   .el-pager li.is-active {
     border-color: var(--el-color-primary);
-    box-shadow: 0 6px 14px rgb(22 93 255 / 18%);
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--el-color-primary) 18%, transparent);
   }
 }
 
@@ -327,8 +327,8 @@
 html.dark {
   .el-table {
     --el-table-header-bg-color: #171b22;
-    --el-table-row-hover-bg-color: rgb(22 93 255 / 10%);
-    --el-table-current-row-bg-color: rgb(22 93 255 / 14%);
+    --el-table-row-hover-bg-color: color-mix(in srgb, var(--el-color-primary) 10%, transparent);
+    --el-table-current-row-bg-color: color-mix(in srgb, var(--el-color-primary) 14%, transparent);
 
     .el-table__body td {
       border-bottom-color: rgb(255 255 255 / 8%);

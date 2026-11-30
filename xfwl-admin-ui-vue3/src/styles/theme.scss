@@ -7,8 +7,8 @@
   --menu-background: #fff;
   --menu-text: #606266;
   --menu-active-text: var(--el-menu-active-color);
-  --menu-active-bg: #e8f3ff;
-  --menu-hover: #e6f4ff;
+  --menu-active-bg: color-mix(in srgb, var(--el-color-primary) 8%, #fff);
+  --menu-hover: color-mix(in srgb, var(--el-color-primary) 4%, #fff);
   --menu-border: var(--card-border);
   --sidebar-logo-background: #fafafa;
   --sidebar-logo-text-color: #383853;

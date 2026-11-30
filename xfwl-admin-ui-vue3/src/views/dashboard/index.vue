@@ -180,21 +180,18 @@ const statusBars = computed<OverviewBar[]>(() => {
       valueText: `${formatNumber(p)} 单 · ${pct(p)}%`,
       percent: pct(p),
       color: getCssVar("--el-color-warning", "#ff7d00"),
-      gradient: `linear-gradient(90deg, ${getCssVar("--el-color-warning", "#ff7d00")}, ${getCssVar("--el-color-warning-light-5", "#ffc96b")})`,
     },
     {
       label: "运输中",
       valueText: `${formatNumber(t)} 单 · ${pct(t)}%`,
       percent: pct(t),
       color: getCssVar("--el-color-primary", "#FF0033"),
-      gradient: `linear-gradient(90deg, ${getCssVar("--el-color-primary", "#FF0033")}, ${getCssVar("--el-color-primary-light-5", "#6ea1ff")})`,
     },
     {
       label: "已签收",
       valueText: `${formatNumber(c)} 单 · ${pct(c)}%`,
       percent: pct(c),
       color: getCssVar("--el-color-success", "#00b42a"),
-      gradient: `linear-gradient(90deg, ${getCssVar("--el-color-success", "#00b42a")}, ${getCssVar("--el-color-success-light-5", "#7be188")})`,
     },
   ];
 });
@@ -208,20 +205,13 @@ const lineRankOptions = computed<EChartsOption>(() => {
   const textSecondary = getCssVar("--el-text-color-secondary", "#909399");
   const textRegular = getCssVar("--el-text-color-regular", "#4e5969");
   const primary = getCssVar("--el-color-primary", "#165DFF");
-  const primaryLight = getCssVar("--el-color-primary-light-5", "#a8c4ff");
-  const fillLight = getCssVar("--el-fill-color-light", "#f2f3f5");
-  const rows = lineVolumes.value.map((item) => Number(item.taskCount) || 0);
-  const grad = (from: string, to: string) => ({
-    type: "linear" as const,
-    x: 0,
-    y: 0,
-    x2: 1,
-    y2: 0,
-    colorStops: [
-      { offset: 0, color: from },
-      { offset: 1, color: to },
-    ],
-  });
+  const primaryLight = getCssVar("--el-color-primary-light-7", "#ffb3c1");
+  // 只给第 1 名实心主色，其余用同色系浅档：五条全实心会让整张卡变成一片红，
+  // 名次本来靠序号和条长就能读出来
+  const rows = lineVolumes.value.map((item, idx) => ({
+    value: Number(item.taskCount) || 0,
+    itemStyle: { color: idx === 0 ? primary : primaryLight },
+  }));
   return {
     tooltip: {
       trigger: "axis",
@@ -280,19 +270,10 @@ const lineRankOptions = computed<EChartsOption>(() => {
     series: [
       {
         type: "bar",
-        barWidth: 12,
+        barWidth: 10,
         data: rows,
-        // insideRight：条形末尾数值标签置于条内右端，配合 grid.right:0 不会被画布右缘裁切；
-        // 白字 + 深色描边光晕，保证浅色条上仍可读（与趋势图/参考卡同样的贴边对称效果）
-        label: { show: true, position: "insideRight", distance: 6, fontSize: 12, color: "#fff", textBorderColor: "rgba(0,0,0,0.35)", textBorderWidth: 2, formatter: "{c}" },
-        itemStyle: {
-          borderRadius: [0, 6, 6, 0],
-          // 第 1 名主题色渐变强调，其余同色系浅渐变（跟随主题）
-          color: (p: { dataIndex: number }) =>
-            p.dataIndex === 0
-              ? grad(primary, primaryLight)
-              : grad(getCssVar("--el-color-primary-light-7", "#c9d7f5"), getCssVar("--el-color-primary-light-9", "#e8f0ff")),
-        },
+        label: { show: true, position: "insideRight", distance: 6, fontSize: 12, color: "#fff", formatter: "{c}" },
+        itemStyle: { borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -304,17 +285,17 @@ const taskPieEmpty = computed(() => {
   return counts.length === 0 || counts.every((item) => !item.value);
 });
 
-// 运输任务五态环形图（中文名后端给出，前端只配颜色；中心显示任务总数 + 今日新增）
-// 配色跟随主题：前 3 色取 primary/success/warning，后 2 色为固定中性色（无对应主题变量）
+// 运输任务五态环形图（中文名后端给出，前端按状态语义配色：待执行橙 / 执行中红 / 已完成绿 / 已取消中性 / 异常深红）
+// 颜色跟状态含义走，不再按数组顺序硬塞，避免"已完成是橙色、异常是灰色"这种反直觉配色
 const taskPieOptions = computed<EChartsOption>(() => {
   const textSecondary = getCssVar("--el-text-color-secondary", "#909399");
   const textPrimary = getCssVar("--el-text-color-primary", "#1d2129");
   const taskStatusColors = [
-    getCssVar("--el-color-primary", "#165DFF"),
-    getCssVar("--el-color-success", "#00b42a"),
     getCssVar("--el-color-warning", "#ff7d00"),
-    "#0fb5c9",
-    "#86909c",
+    getCssVar("--el-color-primary", "#FF0033"),
+    getCssVar("--el-color-success", "#00b42a"),
+    "#A8B0BD",
+    getCssVar("--el-color-danger", "#f53f3f"),
   ];
   const items = (overview.taskStatusCounts ?? []).map((item: NameValue) => ({
     name: item.name,
@@ -467,26 +448,6 @@ function renderTrend(points: OrderTrendPoint[]) {
           : { show: true, position: "top", distance: 6, fontSize: 12, fontWeight: 600, color: primary, formatter: "{c}" },
         lineStyle: { color: primary, width: 2.4 },
         itemStyle: { color: primary, borderColor: "#fff", borderWidth: 1.5 },
-        areaStyle: {
-          color: {
-            type: "linear",
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: hexToRgba(primary, 0.22) },
-              { offset: 1, color: hexToRgba(primary, 0) },
-            ],
-          },
-        },
-        markPoint: {
-          symbol: "pin",
-          symbolSize: 30,
-          label: { fontSize: 12, color: "#fff", fontWeight: 600 },
-          itemStyle: { color: primary },
-          data: [{ type: "max", name: "峰值" }],
-        },
       },
       {
         name: "签收量",
@@ -496,24 +457,9 @@ function renderTrend(points: OrderTrendPoint[]) {
         symbol: "circle",
         symbolSize: 6,
         showSymbol: true,
-        label: dense
-          ? { show: false }
-          : { show: true, position: "bottom", distance: 6, fontSize: 12, fontWeight: 600, color: success, formatter: "{c}" },
-        lineStyle: { color: success, width: 2 },
+        label: dense ? { show: false } : { show: true, position: "bottom", distance: 6, fontSize: 12, color: textSecondary, formatter: "{c}" },
+        lineStyle: { color: success, width: 1.5, opacity: 0.85 },
         itemStyle: { color: success, borderColor: "#fff", borderWidth: 1.5 },
-        areaStyle: {
-          color: {
-            type: "linear",
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: hexToRgba(success, 0.14) },
-              { offset: 1, color: hexToRgba(success, 0) },
-            ],
-          },
-        },
       },
     ],
   };
@@ -522,15 +468,6 @@ function renderTrend(points: OrderTrendPoint[]) {
 function getCssVar(name: string, fallback: string) {
   if (typeof window === "undefined") return fallback;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-}
-
-/** #RRGGBB → rgba(r, g, b, a)，用于 ECharts 面积渐变（canvas 不认 CSS var） */
-function hexToRgba(hex: string, alpha: number): string {
-  const h = hex.replace("#", "");
-  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
-  const n = Number.parseInt(full, 16);
-  if (Number.isNaN(n) || full.length !== 6) return hex;
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
 async function loadOverview() {
