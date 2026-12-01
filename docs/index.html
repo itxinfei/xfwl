@@ -112,6 +112,7 @@ a{color:inherit;text-decoration:none}
 .code-panel pre code{font-family:inherit}
 .todo-list{margin-top:var(--sp-6);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-2);font-size:14px;color:var(--body)}
 .todo-list li{list-style:none;display:flex;gap:var(--sp-2);align-items:flex-start;min-width:0}
+.todo-list li > span{min-width:0;flex:1 1 0}
 .todo-list li::before{content:"—";color:var(--brand);font-family:var(--mono);flex:0 0 auto}
 .todo-list li code{min-width:0;overflow-wrap:anywhere}
 
@@ -389,9 +390,9 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 # 本地覆盖连接：MYSQL_HOST / REDIS_HOST / REDIS_PASSWORD / SERVER_PORT</code></pre>
     </div>
     <ul class="todo-list">
-      <li>微服务版：<code class="mono">docker-compose up -d</code> 起 MySQL / Redis / RabbitMQ / Nacos，再依次启动 xfwl-auth → xfwl-gateway → 业务微服务。</li>
-      <li>只看界面：<code class="mono">node node_modules/vite/bin/vite.js build --mode demo</code> 产出 dist-demo，不接后端。</li>
-      <li>开发账号 <code class="mono">admin / 123456</code>（演示站任意账号密码均可登录），生产必须更换。</li>
+      <li><span>微服务版：<code class="mono">docker-compose up -d</code> 起 MySQL / Redis / RabbitMQ / Nacos，再依次启动 xfwl-auth → xfwl-gateway → 业务微服务。</span></li>
+      <li><span>只看界面：<code class="mono">node node_modules/vite/bin/vite.js build --mode demo</code> 产出 dist-demo，不接后端。</span></li>
+      <li><span>开发账号 <code class="mono">admin / 123456</code>（演示站任意账号密码均可登录），生产必须更换。</span></li>
     </ul>
   </div>
 </section>
