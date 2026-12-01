@@ -597,8 +597,9 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary), #0b1020 84%);
   &__slogan {
     position: absolute;
     top: 12%;
-    left: 7%;
+    left: 50%;
     z-index: 1;
+    padding-left: 8px; // 抵消末字后多出的字距，让整行在视觉上真正居中
     font-family: "STXingkai", "STKaiti", "KaiTi", "楷体", serif;
     font-size: 68px;
     font-weight: 700;
@@ -606,6 +607,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary), #0b1020 84%);
     color: #fff;
     letter-spacing: 8px;
     white-space: nowrap;
+    transform: translateX(-50%);
     text-shadow:
       0 2px 4px rgb(0 0 0 / 30%),
       0 6px 22px rgb(0 0 0 / 45%);
