@@ -44,9 +44,6 @@ a{color:inherit;text-decoration:none}
 .nav{display:flex;align-items:center;gap:var(--sp-4);margin-left:auto;flex-wrap:wrap}
 .nav a{font-size:14px;color:var(--body);padding:var(--sp-1) 0;border-bottom:2px solid transparent}
 .nav a:hover{color:var(--brand-deep);border-bottom-color:var(--brand)}
-.station-links{display:flex;align-items:center;gap:var(--sp-2);font-size:13px;color:var(--muted)}
-.station-links a{font-family:var(--mono);color:var(--body);border:1px solid var(--line-strong);border-radius:4px;padding:var(--sp-1) var(--sp-2)}
-.station-links a:hover{border-color:var(--brand);color:var(--brand-deep)}
 
 /* ---------- Hero ---------- */
 .hero{padding:var(--sp-16) 0 var(--sp-12);border-bottom:1px solid var(--line);background:var(--surface)}
@@ -83,20 +80,16 @@ a{color:inherit;text-decoration:none}
 .card-icon{width:32px;height:32px;color:var(--brand);flex:0 0 auto}
 .card h3{font-size:17px;color:var(--ink);font-weight:700}
 
-/* ---------- 在线站点（平台 × 官网/演示/App） ---------- */
-.stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
-.station{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:var(--sp-6);display:flex;flex-direction:column;gap:var(--sp-4)}
-.station-head{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
-.station-badge{font-family:var(--mono);font-size:11px;color:var(--brand-deep);border:1px solid var(--line-strong);border-radius:4px;padding:2px var(--sp-2);letter-spacing:.08em;background:var(--brand-soft)}
-.station-title{font-size:16px;color:var(--ink);font-weight:700}
-.station-domain{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto}
-.station-row{display:flex;flex-direction:column;gap:var(--sp-2)}
-.station-link{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border:1px solid var(--line);border-radius:4px;background:var(--bg);text-decoration:none}
-.station-link:hover{border-color:var(--brand);background:var(--brand-soft)}
-.station-link .kind{color:var(--ink);font-size:14px;font-weight:700}
-.station-link .kind i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:var(--sp-2);letter-spacing:.06em}
-.station-link .path{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.station-note{font-size:13px;color:var(--muted);line-height:1.7}
+/* ---------- 在线站点（同一站点 · 两条域名 · 路径对应） ---------- */
+.station-table{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--surface)}
+.station-head-row{display:grid;grid-template-columns:minmax(200px,1.1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:var(--sp-4);padding:var(--sp-3) var(--sp-4);background:var(--bg);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.06em}
+.station-item{display:grid;grid-template-columns:minmax(200px,1.1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:var(--sp-4);align-items:baseline;padding:var(--sp-4);border-bottom:1px solid var(--line)}
+.station-item:hover{background:var(--bg)}
+.station-item .name{color:var(--ink);font-weight:700;font-size:15px}
+.station-item .name i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:var(--sp-2);letter-spacing:.04em}
+.station-item a{font-family:var(--mono);font-size:12px;color:var(--brand-deep);word-break:break-all}
+.station-item a:hover{text-decoration:underline}
+.station-foot{padding:var(--sp-3) var(--sp-4);font-size:13px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line)}
 .card p{font-size:14px;color:var(--body)}
 
 /* ---------- 业务链路 ---------- */
@@ -156,14 +149,13 @@ a{color:inherit;text-decoration:none}
   .section{padding:var(--sp-12) 0}
   .section-head h2{font-size:24px}
   .cards{grid-template-columns:1fr}
-  .stations{grid-template-columns:1fr}
-  .station-domain{margin-left:0;width:100%}
+  .station-head-row{display:none}
+  .station-item{grid-template-columns:1fr;gap:var(--sp-2)}
   .flow{flex-direction:column}
   .flow-arrow{transform:rotate(90deg);align-self:center}
   .flow-step{flex:1 1 auto;width:100%}
   .topbar-inner{height:auto;padding:var(--sp-3) var(--sp-4);gap:var(--sp-3)}
   .nav{margin-left:0;width:100%}
-  .station-links{width:100%}
   .footer-grid{flex-direction:column}
 }
 </style>
@@ -254,69 +246,36 @@ a{color:inherit;text-decoration:none}
     <div class="section-head">
       <div class="kicker">01 / LIVE SITES</div>
       <h2>在线站点</h2>
-      <p>同一份构建产物分别发布到两个平台，内容完全一致，按自己的网络挑一个打得开的。演示站是真实前端工程的构建结果，接口全部由本地假数据接管，不发任何网络请求。</p>
+      <p>一个站点，两处域名。GitHub Pages 与 Cloudflare Pages 发布的是同一份构建产物，路径一一对应；后台、客户端、快递员端、司机端都是同一个站点下的子路径，不是另建的站。</p>
     </div>
-    <div class="stations">
-      <article class="station">
-        <div class="station-head">
-          <span class="station-badge">GH</span>
-          <span class="station-title">GitHub Pages</span>
-          <span class="station-domain">itxinfei.github.io</span>
-        </div>
-        <div class="station-row">
-          <a class="station-link" href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">
-            <span class="kind">官网<i>介绍页</i></span>
-            <span class="path">/xfwl/</span>
-          </a>
-          <a class="station-link" href="https://itxinfei.github.io/xfwl/demo/admin/" target="_blank" rel="noopener">
-            <span class="kind">后台演示<i>假数据</i></span>
-            <span class="path">/xfwl/demo/admin/</span>
-          </a>
-          <a class="station-link" href="https://itxinfei.github.io/xfwl/demo/app/customer/" target="_blank" rel="noopener">
-            <span class="kind">客户端 App<i>H5</i></span>
-            <span class="path">/xfwl/demo/app/customer/</span>
-          </a>
-          <a class="station-link" href="https://itxinfei.github.io/xfwl/demo/app/courier/" target="_blank" rel="noopener">
-            <span class="kind">快递员端 App<i>H5</i></span>
-            <span class="path">/xfwl/demo/app/courier/</span>
-          </a>
-          <a class="station-link" href="https://itxinfei.github.io/xfwl/demo/app/driver/" target="_blank" rel="noopener">
-            <span class="kind">司机端 App<i>H5</i></span>
-            <span class="path">/xfwl/demo/app/driver/</span>
-          </a>
-        </div>
-        <p class="station-note">master 分支 docs 目录，推送后由 GitHub 构建发布。</p>
-      </article>
-      <article class="station">
-        <div class="station-head">
-          <span class="station-badge">CF</span>
-          <span class="station-title">Cloudflare Pages</span>
-          <span class="station-domain">xfwl.pages.dev</span>
-        </div>
-        <div class="station-row">
-          <a class="station-link" href="https://xfwl.pages.dev/" target="_blank" rel="noopener">
-            <span class="kind">官网<i>介绍页</i></span>
-            <span class="path">/</span>
-          </a>
-          <a class="station-link" href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">
-            <span class="kind">后台演示<i>假数据</i></span>
-            <span class="path">/demo/admin/</span>
-          </a>
-          <a class="station-link" href="https://xfwl.pages.dev/demo/app/customer/" target="_blank" rel="noopener">
-            <span class="kind">客户端 App<i>H5</i></span>
-            <span class="path">/demo/app/customer/</span>
-          </a>
-          <a class="station-link" href="https://xfwl.pages.dev/demo/app/courier/" target="_blank" rel="noopener">
-            <span class="kind">快递员端 App<i>H5</i></span>
-            <span class="path">/demo/app/courier/</span>
-          </a>
-          <a class="station-link" href="https://xfwl.pages.dev/demo/app/driver/" target="_blank" rel="noopener">
-            <span class="kind">司机端 App<i>H5</i></span>
-            <span class="path">/demo/app/driver/</span>
-          </a>
-        </div>
-        <p class="station-note">同一仓库 docs 目录，Cloudflare Pages 直连 GitHub，推送即部署。</p>
-      </article>
+    <div class="station-table">
+      <div class="station-head-row"><span>路径</span><span>GitHub Pages</span><span>Cloudflare</span></div>
+      <div class="station-item">
+        <span class="name">官网<i>/</i></span>
+        <a href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">itxinfei.github.io/xfwl</a>
+        <a href="https://xfwl.pages.dev/" target="_blank" rel="noopener">xfwl.pages.dev</a>
+      </div>
+      <div class="station-item">
+        <span class="name">后台演示<i>/demo/admin/</i></span>
+        <a href="https://itxinfei.github.io/xfwl/demo/admin/" target="_blank" rel="noopener">itxinfei.github.io/xfwl/demo/admin</a>
+        <a href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">xfwl.pages.dev/demo/admin</a>
+      </div>
+      <div class="station-item">
+        <span class="name">客户端 App<i>/demo/app/customer/</i></span>
+        <a href="https://itxinfei.github.io/xfwl/demo/app/customer/" target="_blank" rel="noopener">itxinfei.github.io/xfwl/demo/app/customer</a>
+        <a href="https://xfwl.pages.dev/demo/app/customer/" target="_blank" rel="noopener">xfwl.pages.dev/demo/app/customer</a>
+      </div>
+      <div class="station-item">
+        <span class="name">快递员端 App<i>/demo/app/courier/</i></span>
+        <a href="https://itxinfei.github.io/xfwl/demo/app/courier/" target="_blank" rel="noopener">itxinfei.github.io/xfwl/demo/app/courier</a>
+        <a href="https://xfwl.pages.dev/demo/app/courier/" target="_blank" rel="noopener">xfwl.pages.dev/demo/app/courier</a>
+      </div>
+      <div class="station-item">
+        <span class="name">司机端 App<i>/demo/app/driver/</i></span>
+        <a href="https://itxinfei.github.io/xfwl/demo/app/driver/" target="_blank" rel="noopener">itxinfei.github.io/xfwl/demo/app/driver</a>
+        <a href="https://xfwl.pages.dev/demo/app/driver/" target="_blank" rel="noopener">xfwl.pages.dev/demo/app/driver</a>
+      </div>
+      <div class="station-foot">master 分支 docs 目录，推送后 GitHub 与 Cloudflare 各自构建，两处内容与路径完全一致。演示站是各端真实工程的构建结果，接口由本地假数据接管，不发任何网络请求。</div>
     </div>
   </div>
 </section>
