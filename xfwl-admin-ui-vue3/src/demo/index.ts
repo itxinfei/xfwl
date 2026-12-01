@@ -127,7 +127,7 @@ function injectDemoStyles(): void {
 }
 
 /**
- * 注入静态演示水印：铺满视口、斜向重复，明示数据为虚构样例。
+ * 注入演示水印：铺满视口、斜向重复，明示数据为虚构样例。
  * pointer-events 置空，不挡任何点击；重复注入做幂等处理。
  */
 function injectDemoWatermark(): void {
@@ -142,7 +142,7 @@ function injectDemoWatermark(): void {
   inner.style.cssText =
     "position:absolute;left:-25%;top:-15%;width:150%;height:130%;display:flex;flex-wrap:wrap;transform:rotate(-24deg);";
 
-  const text = "静态演示 · 数据非真实";
+  const text = "演示环境 · 数据虚构";
   for (let i = 0; i < 90; i++) {
     const cell = document.createElement("div");
     cell.style.cssText =

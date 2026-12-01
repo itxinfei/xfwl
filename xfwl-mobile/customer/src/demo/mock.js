@@ -322,11 +322,11 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
 }
 
 /* ============================================
- * 静态演示水印：明示页面数据为虚构样例
+ * 演示水印：明示页面数据为虚构样例
  * 只在 H5 环境注入，小程序 / App 端无 document 时自动跳过
  * ============================================ */
 if (DEMO_FLAG && typeof document !== 'undefined') {
-  const WATERMARK_TEXT = '静态演示 · 数据非真实';
+  const WATERMARK_TEXT = '演示环境 · 数据虚构';
 
   const buildWatermark = () => {
     if (document.getElementById('xf-demo-watermark')) return;
