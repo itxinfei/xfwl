@@ -127,6 +127,35 @@ function injectDemoStyles(): void {
 }
 
 /**
+ * 注入静态演示水印：铺满视口、斜向重复，明示数据为虚构样例。
+ * pointer-events 置空，不挡任何点击；重复注入做幂等处理。
+ */
+function injectDemoWatermark(): void {
+  if (document.getElementById("xf-demo-watermark")) return;
+  const layer = document.createElement("div");
+  layer.id = "xf-demo-watermark";
+  layer.setAttribute("aria-hidden", "true");
+  layer.style.cssText =
+    "position:fixed;inset:0;z-index:3000;pointer-events:none;overflow:hidden;";
+
+  const inner = document.createElement("div");
+  inner.style.cssText =
+    "position:absolute;left:-25%;top:-15%;width:150%;height:130%;display:flex;flex-wrap:wrap;transform:rotate(-24deg);";
+
+  const text = "静态演示 · 数据非真实";
+  for (let i = 0; i < 90; i++) {
+    const cell = document.createElement("div");
+    cell.style.cssText =
+      "width:220px;height:104px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;letter-spacing:1px;color:rgba(15,23,42,0.10);white-space:nowrap;user-select:none;";
+    cell.textContent = text;
+    inner.appendChild(cell);
+  }
+
+  layer.appendChild(inner);
+  document.body.appendChild(layer);
+}
+
+/**
  * 装配演示模式：只在 VITE_DEMO=true 时生效，真实环境调用后立即返回
  */
 export function setupDemo(): void {
@@ -134,6 +163,7 @@ export function setupDemo(): void {
 
   http.defaults.adapter = demoAdapter;
   injectDemoStyles();
+  injectDemoWatermark();
 
   // 清掉真实环境遗留的令牌，避免带着过期 token 去请求演示数据
   const token = AuthStorage.getAccessToken();

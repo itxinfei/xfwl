@@ -213,6 +213,7 @@ code{font-family:var(--mono)}
 
 /* ===== 卡片通用 ===== */
 .grid3{display:grid;grid-template-columns:1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:1fr;gap:16px}
 .card{
   background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
   padding:22px 24px;transition:border-color .18s;
@@ -451,6 +452,7 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
 /* ===== 响应式 ===== */
 @media (min-width:640px){
   .grid3{grid-template-columns:repeat(2,1fr)}
+  .grid4{grid-template-columns:repeat(2,1fr)}
   .ends-grid{grid-template-columns:repeat(2,1fr)}
   .flow-grid{grid-template-columns:repeat(2,1fr)}
   .pain-row{grid-template-columns:1fr 1fr}
@@ -462,6 +464,7 @@ table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13.5px}
 }
 @media (min-width:900px){
   .grid3{grid-template-columns:repeat(3,1fr)}
+  .grid4{grid-template-columns:repeat(4,1fr)}
   .ends-grid{grid-template-columns:repeat(4,1fr)}
   .flow-grid{grid-template-columns:repeat(4,1fr)}
   .stack-grid{grid-template-columns:repeat(4,1fr)}
@@ -1178,9 +1181,9 @@ cd xfwl-admin-ui-vue3 && pnpm i && pnpm dev
     <div class="section-head">
       <span class="eyebrow">参与贡献</span>
       <h2 class="section-title">一起让心飞更好</h2>
-      <p class="section-sub">欢迎提交 Pull Request！提交前请遵守以下约定。</p>
+      <p class="section-sub">欢迎提交 Pull Request；更欢迎直接提建议——用起来哪里别扭，比代码规范更值得先聊。</p>
     </div>
-    <div class="grid3">
+    <div class="grid4">
       <div class="card">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span>
         <h3>代码规范</h3>
@@ -1195,6 +1198,11 @@ cd xfwl-admin-ui-vue3 && pnpm i && pnpm dev
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 7v10M15 7v10"/></svg></span>
         <h3>工程约束</h3>
         <p>不过度设计、禁止硬编码（cron / 阈值 / 地图 Key / 状态数字一律外部化配置）；所有请求走网关，禁止直连微服务。</p>
+      </div>
+      <div class="card">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <h3>提建议</h3>
+        <p>页面交互别扭、操作路径绕、功能逻辑说不通，直接开 <a href="https://gitee.com/itxinfei/xfwl/issues" target="_blank" rel="noopener">Issue</a> 说清你怎么用、卡在哪一步，不用写得正式。</p>
       </div>
     </div>
   </div>
@@ -1232,6 +1240,8 @@ cd xfwl-admin-ui-vue3 && pnpm i && pnpm dev
         <h4>联系与支持</h4>
         <ul>
           <li><a href="https://gitee.com/itxinfei" target="_blank" rel="noopener">作者主页</a></li>
+          <li><a href="https://gitee.com/itxinfei/xfwl/issues" target="_blank" rel="noopener">提建议 / 反馈 Issue</a></li>
+          <li>邮箱：<a href="mailto:itxinfei@gmail.com">itxinfei@gmail.com</a></li>
           <li>商务合作 / 项目讲解 / 私有化部署</li>
           <li><span class="qq">QQ：747011882</span></li>
           <li>BUSL-1.1 · 学习研究免费，商用需授权</li>

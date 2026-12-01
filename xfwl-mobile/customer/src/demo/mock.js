@@ -320,3 +320,41 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
 
   return DEMO_MISS;
 }
+
+/* ============================================
+ * 静态演示水印：明示页面数据为虚构样例
+ * 只在 H5 环境注入，小程序 / App 端无 document 时自动跳过
+ * ============================================ */
+if (DEMO_FLAG && typeof document !== 'undefined') {
+  const WATERMARK_TEXT = '静态演示 · 数据非真实';
+
+  const buildWatermark = () => {
+    if (document.getElementById('xf-demo-watermark')) return;
+    const layer = document.createElement('div');
+    layer.id = 'xf-demo-watermark';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.cssText =
+      'position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;';
+
+    const inner = document.createElement('div');
+    inner.style.cssText =
+      'position:absolute;left:-25%;top:-15%;width:150%;height:130%;display:flex;flex-wrap:wrap;transform:rotate(-24deg);';
+
+    for (let i = 0; i < 80; i++) {
+      const cell = document.createElement('div');
+      cell.style.cssText =
+        'width:200px;height:96px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;letter-spacing:1px;color:rgba(15,23,42,0.10);white-space:nowrap;user-select:none;';
+      cell.textContent = WATERMARK_TEXT;
+      inner.appendChild(cell);
+    }
+
+    layer.appendChild(inner);
+    document.body.appendChild(layer);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildWatermark, { once: true });
+  } else {
+    buildWatermark();
+  }
+}
