@@ -2,18 +2,16 @@
   <div class="layout-logo">
     <transition enter-active-class="animate__animated animate__fadeInLeft">
       <router-link :key="+collapse" class="wh-full flex-center" to="/">
-        <img :src="logoMark" :class="collapse ? 'w32px h32px' : 'w40px h40px'" />
-        <span v-if="!collapse" class="layout-logo__title">
-          {{ appConfig.title }}
-        </span>
+        <img v-if="!collapse" :src="logoFull" class="layout-logo__full" alt="心飞物流" />
+        <img v-else :src="logoMark" class="layout-logo__mark" alt="心飞物流" />
       </router-link>
     </transition>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { appConfig } from "@/settings";
 import logoMark from "@/assets/images/logo-mark.png";
+import logoFull from "@/assets/images/logo-full.png";
 
 defineProps({
   collapse: {
@@ -29,13 +27,16 @@ defineProps({
   height: $navbar-height;
   background-color: $sidebar-logo-background;
 
-  &__title {
-    flex-shrink: 0;
-    margin-left: 12px;
-    font-size: 18px;
-    font-weight: 600;
-    color: $sidebar-logo-text-color;
-    letter-spacing: 0.5px;
+  &__full {
+    display: block;
+    height: 28px;
+    width: auto;
+  }
+
+  &__mark {
+    display: block;
+    width: 28px;
+    height: 28px;
   }
 }
 </style>
@@ -45,10 +46,6 @@ defineProps({
 .layout-root.layout--mix {
   .layout-logo {
     background-color: transparent !important;
-
-    &__title {
-      color: var(--menu-text);
-    }
   }
 }
 
@@ -63,10 +60,6 @@ defineProps({
   &.layout--top .layout-header__left .layout-logo,
   &.layout--mix .layout-header__logo .layout-logo {
     width: $sidebar-width-collapsed;
-  }
-
-  .layout-logo__title {
-    display: none;
   }
 }
 </style>
