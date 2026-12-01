@@ -49,6 +49,8 @@ The same static site with identical paths is deployed in two places — pick eit
 
 Account `admin` / `123456`, any captcha; all data is fake, no backend involved.
 
+If a page feels awkward, a flow takes too many steps, or the logic doesn't add up, open an issue. No need for a formal write-up — how you used it and where it tripped you are enough.
+
 ---
 
 ## Table of Contents
