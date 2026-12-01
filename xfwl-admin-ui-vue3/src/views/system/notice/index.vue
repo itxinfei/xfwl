@@ -67,7 +67,6 @@
           :data="list"
           class="page-table"
           border
-          height="100%"
           highlight-current-row
           @selection-change="handleSelectionChange"
         >

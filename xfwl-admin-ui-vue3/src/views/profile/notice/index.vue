@@ -44,7 +44,6 @@
           v-loading="loading"
           :data="list"
           class="page-table"
-          height="100%"
           highlight-current-row
         >
           <el-table-column type="index" label="序号" width="60" />

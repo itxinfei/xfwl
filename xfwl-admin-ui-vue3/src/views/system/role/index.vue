@@ -158,7 +158,6 @@
             class="page-table"
             :data="displayRows"
             row-key="id"
-            height="100%"
             border
             :row-class-name="resolveRowClass"
           >

@@ -34,7 +34,6 @@
           :data="list"
           class="page-table"
           border
-          height="100%"
           @selection-change="handleSelectionChange"
         >
           <el-table-column type="selection" width="42" :selectable="rowSelectable" />

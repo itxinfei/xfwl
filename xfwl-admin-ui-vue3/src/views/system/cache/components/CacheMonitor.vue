@@ -34,7 +34,7 @@
       <template #header>
         <span class="cache-monitor__title">键类型分布</span>
       </template>
-      <el-empty v-if="!info || info.typeDistribution.length === 0" description="暂无数据" />
+      <el-empty v-if="!info || !info.typeDistribution?.length" description="暂无数据" />
       <div v-else class="cache-monitor__bars">
         <div
           v-for="item in info.typeDistribution"

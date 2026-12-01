@@ -24,7 +24,7 @@
       </el-form>
 
       <div class="page-table-wrapper">
-        <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
+        <el-table v-loading="loading" :data="list" class="page-table" border>
           <el-table-column prop="planNo" label="方案号" min-width="160" show-overflow-tooltip />
           <el-table-column prop="taskId" label="任务号" width="110" align="right" />
           <el-table-column prop="transportLineName" label="线路" min-width="150" show-overflow-tooltip>

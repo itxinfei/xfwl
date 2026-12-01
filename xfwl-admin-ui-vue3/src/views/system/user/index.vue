@@ -105,7 +105,6 @@
             v-loading="loading"
             class="page-table user-table"
             :data="list"
-            height="100%"
             border
             highlight-current-row
             row-key="id"

@@ -12,9 +12,12 @@ $pad: 8px;
 }
 
 .dash {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  // 四段按可用高度分配：KPI 定高，三块内容吃满剩余，1366×768 也能一屏放下
+  grid-template-rows: auto minmax(160px, 1.15fr) minmax(130px, 0.95fr) minmax(205px, 1.1fr);
   gap: $gap;
+  height: 100%;
+  min-height: 0;
   padding: $pad;
   background: var(--page-bg);
 }
@@ -147,7 +150,9 @@ $pad: 8px;
 // Generic card
 .card {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
+  min-height: 0;
   @extend %card;
 
   &__head {
@@ -184,9 +189,15 @@ $pad: 8px;
   }
 
   &__body {
+    flex: 1 1 auto;
+    min-height: 0;
     padding: 10px 16px 10px;
+    overflow-y: auto;
 
     &--chart {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       padding: 8px 16px 8px;
     }
 
@@ -201,6 +212,7 @@ $pad: 8px;
 // Chart & bottom grids
 .dash-chart {
   display: grid;
+  min-height: 0;
   // 首行趋势图与任务状态环各占一半（原 3fr:1.15fr，环图过窄趋势图过宽）
   grid-template-columns: 1fr 1fr;
   gap: $gap;
@@ -222,8 +234,9 @@ $pad: 8px;
 .overview-card {
   display: flex;
   flex-direction: column;
-  // 与三张图表统一 170px 视觉基线（原 190px）
-  height: 170px;
+  // 高度交给 .dash 的行分配，不再写死 170px
+  height: 100%;
+  min-height: 0;
 }
 
 .overview-bars {
@@ -287,6 +300,7 @@ $pad: 8px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: $gap;
+  min-height: 0;
 }
 
 // Todo rows
@@ -294,8 +308,8 @@ $pad: 8px;
   display: flex;
   gap: 10px;
   align-items: center;
-  // 行距紧凑化（原 8px），底部两卡 5 行全量展示不破一屏预算
-  padding: 6px 0;
+  // 行距紧凑化（原 8px），底部两卡 5 行完整展示不破一屏预算
+  padding: 4px 0;
   cursor: pointer;
   border-radius: 4px;
   transition: background 0.2s ease;
@@ -344,14 +358,14 @@ $pad: 8px;
 .feed {
   display: flex;
   flex-direction: column;
-  padding: 6px 16px 10px;
+  padding: 4px 16px 4px;
 
   &__item {
     display: flex;
     gap: 8px;
     align-items: center;
     // 行距紧凑化（原 8px），与待办列表行高一致
-    padding: 6px 0;
+    padding: 3px 0;
     cursor: pointer;
     border-radius: 4px;
     transition: background 0.2s ease;

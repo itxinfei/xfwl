@@ -92,7 +92,13 @@ const demoAdapter: AxiosAdapter = async (config) => {
 
   let payload: unknown;
   if (isBinary) {
-    payload = await makeCaptcha();
+    // 验证码要 PNG；导出类接口要真 Blob（前端直接 createObjectURL，给 ArrayBuffer 会报重载失败）
+    const isCaptcha = /captcha/i.test(String(config.url));
+    payload = isCaptcha
+      ? await makeCaptcha()
+      : new Blob([`心飞物流演示环境导出样例\n生成时间：${new Date().toLocaleString("zh-CN")}\n说明：演示站不生成真实报表文件\n`], {
+          type: "application/octet-stream",
+        });
   } else {
     const body = hit && "data" in hit ? hit.data : {};
     const isWrite =
@@ -243,7 +249,7 @@ export function setupDemo(): void {
         ? `订单等模块可以直接新建、修改、取消，数据保存在本机浏览器，刷新不会丢；点左下角「重置演示数据」可回到样例。登录用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password}，验证码任意填写。`
         : `当前浏览器禁用了本地存储，改动只在本次会话内有效。登录用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password}，验证码任意填写。`,
       type: "info",
-      duration: 8000,
+      duration: 5000,
       position: "bottom-right",
     });
   }, 800);

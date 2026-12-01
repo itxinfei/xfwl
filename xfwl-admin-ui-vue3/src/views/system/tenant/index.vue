@@ -69,7 +69,6 @@
           highlight-current-row
           class="page-table"
           border
-          height="100%"
           @selection-change="handleSelectionChange"
         >
           <template #empty>

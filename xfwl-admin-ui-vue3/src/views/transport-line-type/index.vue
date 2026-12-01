@@ -29,7 +29,7 @@
       </div>
 
       <div class="page-table-wrapper">
-        <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
+        <el-table v-loading="loading" :data="list" class="page-table" border>
           <el-table-column type="index" label="#" width="50" align="center" />
           <el-table-column prop="name" label="名称" min-width="160" show-overflow-tooltip />
           <el-table-column label="编码" min-width="140" show-overflow-tooltip>

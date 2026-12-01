@@ -66,7 +66,7 @@
               </template>
             </el-result>
             <el-empty v-else-if="alertList.length === 0" :image-size="56" description="暂无未处理告警" />
-            <div v-for="item in alertList" :key="item.id" class="feed__item" @click="emit('go-alarms')">
+            <div v-for="item in visibleAlerts" :key="item.id" class="feed__item" @click="emit('go-alarms')">
               <el-tag
                 size="small"
                 :type="alarmTagType(item.alarmType)"
@@ -116,7 +116,7 @@ export interface DashboardAlertItem extends AlarmRecord {
   alarmContent?: string;
 }
 
-defineProps<{
+const props = defineProps<{
   todoList: DashboardTodoItem[];
   todoLoading: boolean;
   todoError: boolean;
@@ -133,6 +133,9 @@ const emit = defineEmits<{
   "retry-todo": [];
   "retry-alarm": [];
 }>();
+
+/** 首屏只展示最近 5 条告警，保证 1366×768 一屏收口；完整列表走“查看更多” */
+const visibleAlerts = computed(() => props.alertList.slice(0, 5));
 
 /** 相对时长文案：从 start 到现在的间隔（X 分钟 / X 小时 Y 分 / X 天 Y 小时） */
 function formatDuration(start?: string): string {

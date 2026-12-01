@@ -42,7 +42,6 @@
           :data="list"
           class="page-table"
           border
-          height="100%"
         >
           <el-table-column
             label="流程名称"

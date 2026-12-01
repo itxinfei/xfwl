@@ -42,7 +42,6 @@
           :data="list"
           class="page-table"
           border
-          height="100%"
         >
           <!-- 流程名称为主列：各流程首节点名相近（部门主管审批），流程名称才是区分项 -->
           <el-table-column

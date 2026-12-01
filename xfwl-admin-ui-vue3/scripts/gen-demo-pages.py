@@ -412,9 +412,12 @@ def build_value(path: str, label: str, i: int, rel: str = ""):
         return f"鄂A·D{1000 + i}"
     if "时间" in lb or "time" in key or "date" in key or "At" in path:
         return f"2026-11-{28 + (i % 3):02d} {8 + (i % 10):02d}:{(i * 7) % 60:02d}:00"
-    if "金额" in lb or "重量" in lb or "体积" in lb or "载重" in lb or "费率" in lb:
+    if key.endswith("ratio") or "比例" in lb or "费率" in lb:
+        # 比例字段是 0.x 的小数（0.0500 = 5%），不能当金额给 10/17.5 这种数
+        return round(0.02 + i * 0.015, 4)
+    if "金额" in lb or "重量" in lb or "体积" in lb or "载重" in lb:
         return round(10 + i * 7.5, 2)
-    if key.endswith(("amount", "deduction", "ratio", "allowance", "latency")):
+    if key.endswith(("amount", "deduction", "allowance", "latency")):
         return round(10 + i * 7.5, 2)
     if key in ("failreason", "errormsg", "errorreason"):
         return ["承运商已满仓，改派下一班次", "车辆临时检修，计划顺延 2 小时", "客户临时取消提货"][i % 3]

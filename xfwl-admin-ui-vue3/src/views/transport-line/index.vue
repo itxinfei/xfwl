@@ -33,7 +33,7 @@
       </div>
 
       <div class="page-table-wrapper">
-        <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
+        <el-table v-loading="loading" :data="list" class="page-table" border>
           <el-table-column prop="name" label="线路名称" min-width="150" show-overflow-tooltip />
           <el-table-column prop="lineNumber" label="线路编号" min-width="120" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.lineNumber || "-" }}</template>

@@ -29,7 +29,7 @@
       </el-form>
 
       <div class="page-table-wrapper">
-        <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
+        <el-table v-loading="loading" :data="list" class="page-table" border>
           <el-table-column label="决策类型" width="110" align="center">
             <template #default="scope">
               <el-tag :type="typeTagType(scope.row.businessType)" effect="plain">

@@ -33,7 +33,6 @@
           v-loading="loading"
           class="page-table"
           :data="list"
-          height="100%"
           highlight-current-row
         >
           <template #empty>
@@ -104,4 +103,9 @@ const handleKickout = async (row: OnlineItem) => {
   ElMessage.success(`已强制下线：${row.account || row.userId}`);
   fetchData();
 };
+
+// 进页即拉一次会话列表，否则表格永远停在空态
+onMounted(() => {
+  handleQuery();
+});
 </script>

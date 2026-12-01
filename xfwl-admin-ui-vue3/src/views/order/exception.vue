@@ -29,7 +29,7 @@
       </el-form>
 
       <div class="page-table-wrapper">
-        <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
+        <el-table v-loading="loading" :data="list" class="page-table" border>
           <el-table-column prop="id" label="异常ID" min-width="170" show-overflow-tooltip />
           <el-table-column prop="orderId" label="订单号" min-width="170" show-overflow-tooltip />
           <el-table-column label="异常类型" width="100" align="center">

@@ -32,7 +32,6 @@
           row-key="id"
           :default-expand-all="expandAll"
           border
-          height="100%"
           :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
         >
           <template #empty>

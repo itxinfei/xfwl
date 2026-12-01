@@ -55,7 +55,7 @@
       </el-form>
 
       <div class="page-table-wrapper">
-        <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
+        <el-table v-loading="loading" :data="list" class="page-table" border>
           <el-table-column type="index" label="#" width="50" align="center" />
           <el-table-column prop="id" label="订单号" min-width="180" show-overflow-tooltip />
           <el-table-column prop="orderType" label="订单类型" width="90" align="center">

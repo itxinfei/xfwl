@@ -26,7 +26,7 @@
       </div>
 
       <div class="page-table-wrapper">
-        <el-table v-loading="loading" :data="list" class="page-table" border height="100%">
+        <el-table v-loading="loading" :data="list" class="page-table" border>
           <el-table-column prop="code" label="编码" width="120" show-overflow-tooltip />
           <el-table-column prop="name" label="承运商名称" min-width="160" show-overflow-tooltip />
           <el-table-column prop="contactName" label="联系人" width="100">

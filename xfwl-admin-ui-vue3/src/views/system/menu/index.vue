@@ -54,7 +54,6 @@
           border
           row-key="id"
           :data="list"
-          height="100%"
           :indent="28"
           :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
         >

@@ -69,7 +69,6 @@
           v-loading="loading"
           class="page-table"
           :data="list"
-          height="100%"
           highlight-current-row
           @selection-change="handleSelectionChange"
         >

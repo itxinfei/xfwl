@@ -376,6 +376,16 @@ const AREA_DATA: Array<{ id: number; parentId: number; name: string; level: numb
   { id: 320000, parentId: 0, name: "江苏省", level: 0 },
   { id: 510000, parentId: 0, name: "四川省", level: 0 },
 
+  { id: 420300, parentId: 420000, name: "十堰市", level: 1 },
+  { id: 420700, parentId: 420000, name: "鄂州市", level: 1 },
+  { id: 420800, parentId: 420000, name: "荆门市", level: 1 },
+  { id: 420900, parentId: 420000, name: "孝感市", level: 1 },
+  { id: 421000, parentId: 420000, name: "荆州市", level: 1 },
+  { id: 421100, parentId: 420000, name: "黄冈市", level: 1 },
+  { id: 421200, parentId: 420000, name: "咸宁市", level: 1 },
+  { id: 421300, parentId: 420000, name: "随州市", level: 1 },
+  { id: 422800, parentId: 420000, name: "恩施州", level: 1 },
+  { id: 429004, parentId: 420000, name: "仙桃市", level: 1 },
   { id: 420100, parentId: 420000, name: "武汉市", level: 1 },
   { id: 420200, parentId: 420000, name: "黄石市", level: 1 },
   { id: 420500, parentId: 420000, name: "宜昌市", level: 1 },
@@ -431,6 +441,189 @@ const AREA_DATA: Array<{ id: number; parentId: number; name: string; level: numb
   { id: 510105, parentId: 510100, name: "青羊区", level: 2 },
   { id: 510107, parentId: 510100, name: "武侯区", level: 2 },
   { id: 510703, parentId: 510700, name: "涪城区", level: 2 },
+
+  { id: 420100001, parentId: 420112, name: "金银湖街道", level: 3 },
+  { id: 420100002, parentId: 420112, name: "吴家山街道", level: 3 },
+  { id: 420100003, parentId: 420111, name: "关山街道", level: 3 },
+  { id: 420500001, parentId: 420502, name: "学院街道", level: 3 },
+];
+
+/** 省会/地级市的邮编、坐标、拼音：详情面板要显示这些，缺了就全是 "-" */
+const AREA_META: Record<
+  number,
+  { zipCode: string; lng: number; lat: number; pinyin: string; shortName: string }
+> = {
+  420000: { zipCode: "430000", lng: 114.298, lat: 30.584, pinyin: "hubei", shortName: "湖北" },
+  430000: { zipCode: "410000", lng: 112.983, lat: 28.194, pinyin: "hunan", shortName: "湖南" },
+  410000: { zipCode: "450000", lng: 113.665, lat: 34.757, pinyin: "henan", shortName: "河南" },
+  440000: { zipCode: "510000", lng: 113.266, lat: 23.132, pinyin: "guangdong", shortName: "广东" },
+  320000: { zipCode: "210000", lng: 118.763, lat: 32.061, pinyin: "jiangsu", shortName: "江苏" },
+  510000: { zipCode: "610000", lng: 104.076, lat: 30.651, pinyin: "sichuan", shortName: "四川" },
+  420300: { zipCode: "442000", lng: 110.799, lat: 32.629, pinyin: "shiyan", shortName: "十堰" },
+  420700: { zipCode: "436000", lng: 114.89, lat: 30.396, pinyin: "ezhou", shortName: "鄂州" },
+  420800: { zipCode: "448000", lng: 112.199, lat: 31.035, pinyin: "jingmen", shortName: "荆门" },
+  420900: { zipCode: "432000", lng: 113.916, lat: 30.924, pinyin: "xiaogan", shortName: "孝感" },
+  421000: { zipCode: "434000", lng: 112.239, lat: 30.335, pinyin: "jingzhou", shortName: "荆州" },
+  421100: { zipCode: "438000", lng: 114.872, lat: 30.453, pinyin: "huanggang", shortName: "黄冈" },
+  421200: { zipCode: "437000", lng: 114.322, lat: 29.841, pinyin: "xianning", shortName: "咸宁" },
+  421300: { zipCode: "441300", lng: 113.373, lat: 31.69, pinyin: "suizhou", shortName: "随州" },
+  422800: { zipCode: "445000", lng: 109.487, lat: 30.272, pinyin: "enshi", shortName: "恩施" },
+  429004: { zipCode: "433000", lng: 113.454, lat: 30.365, pinyin: "xiantao", shortName: "仙桃" },
+  420100: { zipCode: "430000", lng: 114.305, lat: 30.593, pinyin: "wuhan", shortName: "武汉" },
+  420200: { zipCode: "435000", lng: 115.038, lat: 30.199, pinyin: "huangshi", shortName: "黄石" },
+  420500: { zipCode: "443000", lng: 111.286, lat: 30.692, pinyin: "yichang", shortName: "宜昌" },
+  420600: { zipCode: "441000", lng: 112.144, lat: 32.042, pinyin: "xiangyang", shortName: "襄阳" },
+  430100: { zipCode: "410000", lng: 112.938, lat: 28.228, pinyin: "changsha", shortName: "长沙" },
+  430200: { zipCode: "412000", lng: 113.134, lat: 27.827, pinyin: "zhuzhou", shortName: "株洲" },
+  410100: { zipCode: "450000", lng: 113.625, lat: 34.746, pinyin: "zhengzhou", shortName: "郑州" },
+  410300: { zipCode: "471000", lng: 112.454, lat: 34.619, pinyin: "luoyang", shortName: "洛阳" },
+  440100: { zipCode: "510000", lng: 113.264, lat: 23.129, pinyin: "guangzhou", shortName: "广州" },
+  440300: { zipCode: "518000", lng: 114.058, lat: 22.543, pinyin: "shenzhen", shortName: "深圳" },
+  320100: { zipCode: "210000", lng: 118.797, lat: 32.06, pinyin: "nanjing", shortName: "南京" },
+  320500: { zipCode: "215000", lng: 120.585, lat: 31.299, pinyin: "suzhou", shortName: "苏州" },
+  510100: { zipCode: "610000", lng: 104.066, lat: 30.572, pinyin: "chengdu", shortName: "成都" },
+  510700: { zipCode: "621000", lng: 104.679, lat: 31.467, pinyin: "mianyang", shortName: "绵阳" },
+};
+
+/** 区划 id → 完整详情（名称、全称、编码、坐标、拼音），详情面板不再整屏 "-" */
+function areaFull(id: number) {
+  const node = AREA_DATA.find((item) => item.id === id);
+  if (!node) return null;
+  const parent = AREA_DATA.find((item) => item.id === node.parentId);
+  const parentName = parent?.name ?? "";
+  const meta = AREA_META[node.id];
+  const suffix = node.level === 0 ? "省" : node.level === 1 ? "市" : node.level === 2 ? "区" : "街道";
+  return {
+    id: node.id,
+    parentId: node.parentId,
+    name: node.name,
+    level: node.level,
+    mergerName: `${parentName}${node.name}`,
+    shortName: meta?.shortName ?? node.name.replace(/省|市|区|县|街道|镇/g, ""),
+    areaCode: String(node.id),
+    cityCode: node.level >= 2 ? `${String(node.id).slice(0, 4)}00` : String(node.id),
+    zipCode: meta?.zipCode ?? (parent ? AREA_META[parent.id]?.zipCode : undefined) ?? "430000",
+    pinyin: meta?.pinyin ?? "",
+    first: (meta?.pinyin ?? "x").slice(0, 1).toUpperCase(),
+    lng: meta?.lng ?? 114.298,
+    lat: meta?.lat ?? 30.584,
+    suffix,
+  };
+}
+
+/** 组织架构：集团 → 分公司 → 网点，岗位的 orgId 直接对应这里的网点 id */
+const ORG_TREE = [
+  {
+    id: 1000,
+    name: "心飞物流集团",
+    orgType: 1,
+    status: 1,
+    contractNumber: "027-8765 4321",
+    sortValue: 1,
+    children: [
+      {
+        id: 1100,
+        name: "华中分公司",
+        orgType: 1,
+        status: 1,
+        contractNumber: "027-8765 4388",
+        sortValue: 2,
+        children: [
+          { id: 1110, name: "武汉运营中心", orgType: 2, status: 1, contractNumber: "027-8765 4401", sortValue: 3 },
+          { id: 1120, name: "黄冈营业部", orgType: 4, status: 1, contractNumber: "0713-8612 300", sortValue: 4 },
+          { id: 1130, name: "宜昌营业部", orgType: 4, status: 1, contractNumber: "0717-6238 117", sortValue: 5 },
+        ],
+      },
+      {
+        id: 1200,
+        name: "华南分公司",
+        orgType: 1,
+        status: 1,
+        contractNumber: "020-3891 2200",
+        sortValue: 6,
+        children: [
+          { id: 1210, name: "广州转运中心", orgType: 2, status: 1, contractNumber: "020-3891 2255", sortValue: 7 },
+          { id: 1220, name: "深圳营业部", orgType: 4, status: 1, contractNumber: "0755-8623 7018", sortValue: 8 },
+        ],
+      },
+      {
+        id: 1300,
+        name: "华东分公司",
+        orgType: 1,
+        status: 1,
+        contractNumber: "025-8471 6600",
+        sortValue: 9,
+        children: [
+          { id: 1310, name: "南京分拨中心", orgType: 2, status: 1, contractNumber: "025-8471 6622", sortValue: 10 },
+          { id: 1320, name: "苏州营业部", orgType: 4, status: 1, contractNumber: "0512-6789 3011", sortValue: 11 },
+        ],
+      },
+    ],
+  },
+];
+
+/** 岗位：名称是岗位，不是公司名；description 写岗位职责，别塞异常文案 */
+const STATIONS: Record<string, unknown>[] = [
+  { id: 1, name: "调度主管", orgId: 1110, status: 1, description: "负责区域内运力排班、线路调度与时效监控", createTime: "2026-03-12 09:20:00" },
+  { id: 2, name: "调度员", orgId: 1110, status: 1, description: "执行每日派车计划，跟踪在途异常并上报", createTime: "2026-03-12 09:26:00" },
+  { id: 3, name: "客服专员", orgId: 1120, status: 1, description: "受理客户查询、改址与理赔申请，回访签收结果", createTime: "2026-03-18 14:02:00" },
+  { id: 4, name: "网点经理", orgId: 1120, status: 1, description: "统筹营业部收派、人员与月度经营指标", createTime: "2026-03-18 14:15:00" },
+  { id: 5, name: "仓管员", orgId: 1130, status: 1, description: "负责入库验收、库位管理与库存盘点", createTime: "2026-04-02 10:40:00" },
+  { id: 6, name: "结算会计", orgId: 1200, status: 1, description: "核对运费账单、承运商结算与发票开具", createTime: "2026-04-09 11:05:00" },
+  { id: 7, name: "司机主管", orgId: 1210, status: 0, description: "管理自有车辆与司机档案，处理违章与保养", createTime: "2026-05-21 16:30:00" },
+  { id: 8, name: "分拨操作员", orgId: 1310, status: 1, description: "执行到港卸车、分拣扫描与装车复核", createTime: "2026-06-08 08:45:00" },
+];
+
+/** 在线会话：token 是脱敏串，别再拿公司名顶替 */
+function onlineUsers(): Record<string, unknown>[] {
+  return [
+    { id: 1, account: "admin", name: "系统管理员", tenantCode: "XFWL", userId: 1, token: "tk_9f2c7a41", tokenMask: "tk_9f2c****7a41", loginTime: "2026-12-01 08:32:11", ip: "219.139.32.18", browser: "Chrome 131", os: "Windows 11" },
+    { id: 2, account: "dispatcher01", name: "李伟", tenantCode: "XFWL", userId: 12, token: "tk_3b81de62", tokenMask: "tk_3b81****1e62", loginTime: "2026-12-01 08:47:05", ip: "219.139.32.44", browser: "Chrome 131", os: "Windows 10" },
+    { id: 3, account: "kefu02", name: "周敏", tenantCode: "XFWL", userId: 18, token: "tk_7c04ab39", tokenMask: "tk_7c04****ab39", loginTime: "2026-12-01 09:02:40", ip: "111.47.18.90", browser: "Edge 131", os: "Windows 11" },
+    { id: 4, account: "finance03", name: "陈立", tenantCode: "XFWL", userId: 23, token: "tk_5e93fc17", tokenMask: "tk_5e93****fc17", loginTime: "2026-12-01 09:15:22", ip: "58.48.112.7", browser: "Chrome 130", os: "macOS 14" },
+    { id: 5, account: "warehouse01", name: "赵强", tenantCode: "XFWL", userId: 27, token: "tk_a2d6b804", tokenMask: "tk_a2d6****b804", loginTime: "2026-12-01 09:41:08", ip: "219.139.32.61", browser: "Chrome 131", os: "Windows 10" },
+    { id: 6, account: "node_gz", name: "广州转运中心", tenantCode: "XFWL", userId: 31, token: "tk_c81f47d5", tokenMask: "tk_c81f****47d5", loginTime: "2026-12-01 10:06:53", ip: "113.108.77.25", browser: "Chrome 129", os: "Windows 11" },
+  ];
+}
+
+/** Redis 缓存：概览 + 键列表 + 命名空间，缓存管理页靠这三个接口渲染 */
+const CACHE_INFO = {
+  redisVersion: "7.4.2",
+  uptimeSeconds: 312_480,
+  connectedClients: 6,
+  usedMemoryBytes: 13_107_200,
+  usedMemoryHuman: "12.50M",
+  maxMemoryHuman: "2.00G",
+  dbSize: 186,
+  typeDistribution: [
+    { type: "string", count: 104 },
+    { type: "hash", count: 46 },
+    { type: "list", count: 18 },
+    { type: "set", count: 11 },
+    { type: "zset", count: 7 },
+  ],
+};
+
+const CACHE_KEYS: Record<string, unknown>[] = [
+  { key: "Authorization:login:admin", type: "string", ttl: 2_640 },
+  { key: "Authorization:login:dispatcher01", type: "string", ttl: 2_180 },
+  { key: "xfwl:dict:ORDER_STATUS", type: "hash", ttl: -1 },
+  { key: "xfwl:dict:PAY_METHOD", type: "hash", ttl: -1 },
+  { key: "xfwl:area:children:420000", type: "string", ttl: 86_100 },
+  { key: "xfwl:order:list:page:1", type: "string", ttl: 118 },
+  { key: "xfwl:dashboard:overview", type: "string", ttl: 42 },
+  { key: "xfwl:task:queue:dispatch", type: "list", ttl: -1 },
+  { key: "xfwl:fee:rule:cache", type: "hash", ttl: 3_600 },
+  { key: "xfwl:lock:order:XF202612010001", type: "string", ttl: 28 },
+  { key: "xfwl:stat:order:20261201", type: "set", ttl: 172_800 },
+  { key: "xfwl:rank:driver:month", type: "zset", ttl: 259_200 },
+];
+
+const CACHE_NAMESPACES = [
+  { prefix: "Authorization:login", count: 24, pattern: "Authorization:login:*" },
+  { prefix: "xfwl:dict", count: 38, pattern: "xfwl:dict:*" },
+  { prefix: "xfwl:order", count: 52, pattern: "xfwl:order:*" },
+  { prefix: "xfwl:stat", count: 16, pattern: "xfwl:stat:*" },
 ];
 
 /** 区划 id → 名称：新建订单时前端只传 id，这里转回可读地名，避免详情页显示一串编码 */
@@ -638,6 +831,38 @@ const TODO = [
     statusText: "已取件",
     createTime: fmt(new Date(TODAY.getTime() - 520 * 60 * 1000)),
   },
+  {
+    id: "XFTMS20261130012",
+    orderNo: "XFTMS20261130012",
+    senderName: "青山重工机械",
+    status: 6,
+    statusText: "运输中",
+    createTime: fmt(new Date(TODAY.getTime() - 610 * 60 * 1000)),
+  },
+  {
+    id: "XFTMS20261130015",
+    orderNo: "XFTMS20261130015",
+    senderName: "汉口北食品城",
+    status: 8,
+    statusText: "待派送",
+    createTime: fmt(new Date(TODAY.getTime() - 720 * 60 * 1000)),
+  },
+  {
+    id: "XFTMS20261130018",
+    orderNo: "XFTMS20261130018",
+    senderName: "光谷软件园",
+    status: 9,
+    statusText: "派送中",
+    createTime: fmt(new Date(TODAY.getTime() - 830 * 60 * 1000)),
+  },
+  {
+    id: "XFTMS20261130021",
+    orderNo: "XFTMS20261130021",
+    senderName: "襄阳汽车零部件",
+    status: 5,
+    statusText: "待装车",
+    createTime: fmt(new Date(TODAY.getTime() - 940 * 60 * 1000)),
+  },
 ];
 
 /** 运营大屏汇总 */
@@ -822,15 +1047,74 @@ export function resolveDemo(config: any): DemoHit {
     return { data: dictItems(dictOptionMatch[1]).map((item) => ({ label: item.label, value: item.value })) };
   }
 
+  // 行政区划详情 / 搜索：只回 id+name 会让详情面板整屏 "-"
+  if (url.endsWith("/api/auth/area/detail")) {
+    const id = Number(config?.params?.id ?? 0);
+    return { data: areaFull(id) ?? areaFull(420000) };
+  }
+  if (url.endsWith("/api/auth/area/search")) {
+    const name = String(config?.params?.name ?? "").trim();
+    const hits = (name ? AREA_DATA.filter((item) => item.name.includes(name)) : AREA_DATA).slice(0, 20);
+    return { data: hits.map((item) => areaFull(item.id)) };
+  }
+
+  // 缓存管理：概览 / 命名空间 / 键值 / 键分页，缺了 typeDistribution 页面直接崩
+  if (url.endsWith("/api/v1/cache/info")) return { data: CACHE_INFO };
+  if (url.endsWith("/api/v1/cache/namespaces")) return { data: CACHE_NAMESPACES };
+  if (url.endsWith("/api/v1/cache/value")) {
+    const key = String(config?.params?.key ?? "");
+    const hit = CACHE_KEYS.find((item) => item.key === key);
+    const type = String(hit?.type ?? "string");
+    return {
+      data: {
+        key,
+        type,
+        ttl: Number(hit?.ttl ?? -1),
+        supported: true,
+        truncated: false,
+        totalSize: type === "string" ? 96 : 6,
+        stringValue: type === "string" ? `{"demo":true,"key":"${key}"}` : undefined,
+        entries:
+          type === "string"
+            ? []
+            : [
+                { field: "dictCode", value: "ORDER_STATUS" },
+                { field: "label", value: "待取件" },
+                { value: "xfwl-demo-1" },
+                { member: "demo-member", score: 1 },
+              ],
+      },
+    };
+  }
+  if (url.endsWith("/api/v1/cache")) {
+    if (method === "delete") {
+      return { data: { deleted: 12, capped: false, limit: 500 }, persisted: true };
+    }
+    const pattern = String(config?.params?.pattern ?? "");
+    const keys = pattern ? CACHE_KEYS.filter((item) => String(item.key).startsWith(pattern.replace(/\*$/, ""))) : CACHE_KEYS;
+    return { data: pageShell(keys, config) };
+  }
+
+  // 组织架构 / 岗位：岗位的 orgId 必须能对上组织树的节点 id，否则"所属组织"列只显示编码
+  if (url.endsWith("/api/auth/org/tree")) return { data: ORG_TREE };
+  if (url.endsWith("/api/auth/station/page")) return { data: pageShell(STATIONS, config) };
+
+  // 在线会话：token 用脱敏串，别把公司名顶进去
+  if (url.endsWith("/api/v1/online")) return { data: pageShell(onlineUsers(), config) };
+  if (/\/api\/v1\/online\/[^/]+$/.test(url) && method === "delete") return { data: null, persisted: true };
+
   // 行政区划级联：按 parentId 返回直属下级，parentId 为空时给省级
   if (url.includes("/api/auth/area/children")) {
     const parentId = Number(config?.params?.parentId ?? 0) || 0;
     return {
       data: AREA_DATA.filter((item) => item.parentId === parentId).map((item) => ({
+        ...(areaFull(item.id) ?? {}),
         id: item.id,
         parentId: item.parentId,
         name: item.name,
         level: item.level,
+        // 有下级才允许展开，避免树节点点开是空的
+        leaf: !AREA_DATA.some((child) => child.parentId === item.id),
       })),
     };
   }
@@ -887,6 +1171,116 @@ export function resolveDemo(config: any): DemoHit {
   if (url.endsWith("/api/manager/transfor-center/bussiness/truckType/page")) {
     return { data: pageShell(TRUCK_TYPES, config) };
   }
+  // 承运商详情是 {carrier, trucks, drivers} 三段结构，直接回列表行会导致 detail.carrier 为 undefined
+  const carrierDetailMatch = url.match(/\/api\/manager\/carrier\/([^/]+)$/);
+  if (carrierDetailMatch && method === "get" && !/^(page|capacity|truck|driver)$/.test(carrierDetailMatch[1])) {
+    const id = carrierDetailMatch[1];
+    const rows = demoPages["/api/manager/carrier/page"]?.rows ?? [];
+    const row = rows.find((item) => String(item.id) === id) ?? rows[0] ?? {};
+    return {
+      data: {
+        carrier: { ...row, id: row.id ?? id, status: 1, contactName: "王强", contactPhone: "138****0111", licenseNo: "鄂交运管许可 4201****" },
+        trucks: [
+          { id: 1, carrierId: row.id, licensePlate: "鄂A·D1234", truckTypeId: "TT-1000", allowableLoad: 18000, allowableVolume: 42, status: 1 },
+          { id: 2, carrierId: row.id, licensePlate: "鄂A·D5678", truckTypeId: "TT-1001", allowableLoad: 32000, allowableVolume: 68, status: 1 },
+        ],
+        drivers: [
+          { id: 1, carrierId: row.id, name: "张伟", phone: "138****0111", licenseNo: "4201**********1234", status: 1 },
+          { id: 2, carrierId: row.id, name: "刘洋", phone: "139****0222", licenseNo: "4201**********5678", status: 1 },
+        ],
+      },
+    };
+  }
+
+  // 司机结算详情是 {settlement, details} 两段结构
+  const settleDetailMatch = url.match(/\/api\/manager\/driver-settlement\/([^/]+)$/);
+  if (settleDetailMatch && method === "get" && !/^(page|export)$/.test(settleDetailMatch[1])) {
+    const id = settleDetailMatch[1];
+    const rows = demoPages["/api/manager/driver-settlement/page"]?.rows ?? [];
+    const row = rows.find((item) => String(item.id) === id) ?? rows[0] ?? {};
+    return {
+      data: {
+        settlement: {
+          ...row,
+          id: row.id ?? id,
+          settleNo: row.settleNo ?? `JS${id}`,
+          driverName: row.driverName ?? "张伟",
+          plateNo: "鄂A·D1234",
+          periodStart: row.periodStart ?? "2026-11-01",
+          periodEnd: row.periodEnd ?? "2026-11-30",
+          tripCount: 12,
+          baseWage: 3600,
+          tripFee: 1860,
+          allowance: 260,
+          deduction: 120,
+          totalAmount: 5600,
+          status: 1,
+        },
+        details: [
+          { id: 1, tripNo: "TR20261128001", route: "武汉 → 长沙", distance: 358.2, amount: 460, settleDate: "2026-11-28" },
+          { id: 2, tripNo: "TR20261129002", route: "武汉 → 南昌", distance: 392.6, amount: 520, settleDate: "2026-11-29" },
+          { id: 3, tripNo: "TR20261130003", route: "武汉 → 郑州", distance: 516.4, amount: 680, settleDate: "2026-11-30" },
+        ],
+      },
+    };
+  }
+
+  // 决策日志导出：前端按 JSON 行数组拼 CSV
+  if (url.endsWith("/api/manager/decision-log/export")) {
+    return { data: demoPages["/api/manager/decision-log/page"]?.rows ?? [] };
+  }
+
+  // 订单详情里的货物 / 费用子表：页面按数组渲染，回分页壳会直接崩
+  if (url.endsWith("/api/manager/order-manager/cargo")) {
+    return {
+      data: [
+        { id: 1, name: "服装百货", goodsTypeId: "GT02", quantity: 12, unit: "箱", weight: 240, volume: 3.6, cargoValue: 18600, cargoBarcode: "CB20261201001", remark: "防潮" },
+        { id: 2, name: "家电数码", goodsTypeId: "GT03", quantity: 6, unit: "件", weight: 180, volume: 2.4, cargoValue: 32400, cargoBarcode: "CB20261201002", remark: "轻放" },
+        { id: 3, name: "五金配件", goodsTypeId: "GT04", quantity: 4, unit: "托", weight: 320, volume: 1.8, cargoValue: 9600, cargoBarcode: "CB20261201003", remark: "" },
+      ],
+    };
+  }
+  if (url.endsWith("/api/manager/order-fee/list")) {
+    return {
+      data: [
+        { id: 1, feeName: "基础运费", amount: 1860, source: 1, calcBasis: "计费重量 740kg × 2.5 元/kg", operatorName: "系统", createTime: "2026-11-30 09:12:00" },
+        { id: 2, feeName: "燃油附加费", amount: 55.8, source: 1, calcBasis: "基础运费 × 3%", operatorName: "系统", createTime: "2026-11-30 09:12:00" },
+        { id: 3, feeName: "上楼费", amount: 80, source: 2, calcBasis: "人工录入：6 楼无电梯", operatorName: "李伟", createTime: "2026-11-30 14:26:00" },
+      ],
+    };
+  }
+
+  // 运输任务详情：点位与装载计划同样是数组
+  if (/\/api\/manager\/transport-task-manager\/point\//.test(url)) {
+    return {
+      data: [
+        { id: 1, name: "武汉运营中心", type: 1, arriveTime: "2026-11-30 08:20:00", leaveTime: "2026-11-30 09:05:00", status: 2 },
+        { id: 2, name: "黄冈营业部", type: 2, arriveTime: "2026-11-30 12:40:00", leaveTime: "2026-11-30 13:15:00", status: 2 },
+        { id: 3, name: "广州转运中心", type: 3, arriveTime: "2026-12-01 06:10:00", leaveTime: "", status: 1 },
+      ],
+    };
+  }
+  if (/\/api\/manager\/dispatch\/load-plan\/task\//.test(url)) {
+    return {
+      data: [
+        { id: 1, orderNo: "XFTMS20261130001", plateNo: "鄂A·D1234", driverName: "张伟", planQuantity: 12, loadedQuantity: 12, status: 2 },
+        { id: 2, orderNo: "XFTMS20261130002", plateNo: "鄂A·D1234", driverName: "张伟", planQuantity: 6, loadedQuantity: 6, status: 2 },
+      ],
+    };
+  }
+
+  // 司机/用户简表：车队编辑弹窗要拿数组做已选校验
+  if (url.endsWith("/api/manager/common/user/simple")) {
+    return {
+      data: [
+        { id: 12, name: "李伟", account: "dispatcher01", phone: "138****0111" },
+        { id: 18, name: "周敏", account: "kefu02", phone: "139****0222" },
+        { id: 23, name: "陈立", account: "finance03", phone: "137****0333" },
+        { id: 31, name: "赵强", account: "warehouse01", phone: "136****0444" },
+      ],
+    };
+  }
+
   if (url.endsWith("/api/manager/order-manager/order/page")) {
     return { data: queryOrders(config) };
   }
@@ -945,6 +1339,21 @@ export function resolveDemo(config: any): DemoHit {
   if (pageEntry) {
     if (url === "/api/v1/menus") return { data: buildMenuTree() };
     return { data: pageEntry.kind === "page" ? pageShell(pageEntry.rows, config) : pageEntry.rows };
+  }
+
+  // 详情兜底：GET /{id} 没有专用数据时，从同名列表里捞同一行，避免详情页读到 undefined 崩掉
+  if (method === "get") {
+    const segments = url.split("/").filter(Boolean);
+    const last = segments[segments.length - 1] ?? "";
+    if (!/^(page|list|tree|options|my|simple|simple-list|check)$/.test(last)) {
+      const base = "/" + segments.slice(0, -1).join("/");
+      const candidates = [demoPages[base + "/page"], demoPages[base]];
+      const rows = candidates.find((entry) => entry && entry.rows?.length)?.rows;
+      if (rows) {
+        const wanted = String(config?.params?.id ?? last);
+        return { data: rows.find((row) => String(row.id) === wanted) ?? rows[0] };
+      }
+    }
   }
 
   if (isWrite(method, url)) return { data: WRITE_OK, persisted: false };
