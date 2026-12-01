@@ -308,3 +308,5 @@ tmp-verify/
 !/docs/index.html
 !/docs/README.md
 !/docs/README.en.md
+# 调试过程截图与临时产物，不进仓库
+_shots/
