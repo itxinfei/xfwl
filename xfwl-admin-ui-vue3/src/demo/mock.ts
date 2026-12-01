@@ -7,6 +7,8 @@
 
 import routes from "./data/routes.json";
 import demoPages from "./data/pages.json";
+import type { OrderRecord } from "@/api/order";
+import { bootstrap, commit, getState } from "./store";
 
 /** 演示站统一时间基准：以访问当天为“今天”，避免截图里的日期越放越旧 */
 const TODAY = new Date();
@@ -48,7 +50,7 @@ const TRUCK_TYPES = TRUCK_TYPE_SPEC.map(([name, long, width, high, load, volume,
 }));
 
 /** 订单样例：状态覆盖 1~12，金额按同城/城际区分 */
-const ORDERS = [
+const SEED_ORDERS = [
   {
     id: "XFTMS20261130001",
     orderType: 1,
@@ -327,15 +329,29 @@ const ORDERS = [
   },
 ];
 
+/**
+ * 首次访问把样例写进浏览器，之后所有读写都走这一份
+ * 于是「新建订单 → 刷新页面 → 还在」在纯前端也能成立
+ */
+bootstrap(() => ({
+  orders: SEED_ORDERS as unknown as OrderRecord[],
+  seq: 0,
+  savedAt: new Date().toISOString(),
+}));
+
 /** 订单详情：列表字段 + 详情页额外字段 */
 function orderDetail(id: string) {
-  const base = ORDERS.find((o) => o.id === id) ?? ORDERS[0];
+  const list = getState().orders;
+  const base = list.find((o) => o.id === id) ?? list[0];
+  if (!base) {
+    return { id, status: 1, orderType: 1, distance: 18.6, cargoList: [] };
+  }
   return {
     ...base,
     id,
-    distance: base.orderType === 1 ? 18.6 : 358.2,
+    distance: base.distance ?? (base.orderType === 1 ? 18.6 : 358.2),
     estimatedArrivalTime: fmt(dayOffset(1), false),
-    cancelReason: base.status === 12 ? "客户临时取消发货" : undefined,
+    cancelReason: base.status === 12 ? (base as any).cancelReason ?? "客户临时取消发货" : undefined,
     cargoList: [
       {
         name: "文件袋",
@@ -345,6 +361,202 @@ function orderDetail(id: string) {
         goodsTypeName: "文件 / 票据",
       },
     ],
+  };
+}
+
+/**
+ * 演示用行政区划：只保留常用省市，够级联三级。
+ * 之前这里直接吃生成器产出的假数据，级联里冒出"吉泰机电5"这种公司名，录单时一眼就露馅。
+ */
+const AREA_DATA: Array<{ id: number; parentId: number; name: string; level: number }> = [
+  { id: 420000, parentId: 0, name: "湖北省", level: 0 },
+  { id: 430000, parentId: 0, name: "湖南省", level: 0 },
+  { id: 410000, parentId: 0, name: "河南省", level: 0 },
+  { id: 440000, parentId: 0, name: "广东省", level: 0 },
+  { id: 320000, parentId: 0, name: "江苏省", level: 0 },
+  { id: 510000, parentId: 0, name: "四川省", level: 0 },
+
+  { id: 420100, parentId: 420000, name: "武汉市", level: 1 },
+  { id: 420200, parentId: 420000, name: "黄石市", level: 1 },
+  { id: 420500, parentId: 420000, name: "宜昌市", level: 1 },
+  { id: 420600, parentId: 420000, name: "襄阳市", level: 1 },
+  { id: 430100, parentId: 430000, name: "长沙市", level: 1 },
+  { id: 430200, parentId: 430000, name: "株洲市", level: 1 },
+  { id: 410100, parentId: 410000, name: "郑州市", level: 1 },
+  { id: 410300, parentId: 410000, name: "洛阳市", level: 1 },
+  { id: 440100, parentId: 440000, name: "广州市", level: 1 },
+  { id: 440300, parentId: 440000, name: "深圳市", level: 1 },
+  { id: 320100, parentId: 320000, name: "南京市", level: 1 },
+  { id: 320500, parentId: 320000, name: "苏州市", level: 1 },
+  { id: 510100, parentId: 510000, name: "成都市", level: 1 },
+  { id: 510700, parentId: 510000, name: "绵阳市", level: 1 },
+
+  { id: 420102, parentId: 420100, name: "江岸区", level: 2 },
+  { id: 420103, parentId: 420100, name: "江汉区", level: 2 },
+  { id: 420104, parentId: 420100, name: "硚口区", level: 2 },
+  { id: 420105, parentId: 420100, name: "汉阳区", level: 2 },
+  { id: 420106, parentId: 420100, name: "武昌区", level: 2 },
+  { id: 420111, parentId: 420100, name: "洪山区", level: 2 },
+  { id: 420112, parentId: 420100, name: "东西湖区", level: 2 },
+  { id: 420115, parentId: 420100, name: "江夏区", level: 2 },
+  { id: 420202, parentId: 420200, name: "黄石港区", level: 2 },
+  { id: 420203, parentId: 420200, name: "西塞山区", level: 2 },
+  { id: 420502, parentId: 420500, name: "西陵区", level: 2 },
+  { id: 420503, parentId: 420500, name: "伍家岗区", level: 2 },
+  { id: 420602, parentId: 420600, name: "襄城区", level: 2 },
+  { id: 420606, parentId: 420600, name: "樊城区", level: 2 },
+  { id: 430102, parentId: 430100, name: "芙蓉区", level: 2 },
+  { id: 430103, parentId: 430100, name: "天心区", level: 2 },
+  { id: 430104, parentId: 430100, name: "岳麓区", level: 2 },
+  { id: 430105, parentId: 430100, name: "开福区", level: 2 },
+  { id: 430111, parentId: 430100, name: "雨花区", level: 2 },
+  { id: 430202, parentId: 430200, name: "荷塘区", level: 2 },
+  { id: 410102, parentId: 410100, name: "中原区", level: 2 },
+  { id: 410103, parentId: 410100, name: "二七区", level: 2 },
+  { id: 410105, parentId: 410100, name: "金水区", level: 2 },
+  { id: 410302, parentId: 410300, name: "老城区", level: 2 },
+  { id: 410303, parentId: 410300, name: "西工区", level: 2 },
+  { id: 440103, parentId: 440100, name: "荔湾区", level: 2 },
+  { id: 440104, parentId: 440100, name: "越秀区", level: 2 },
+  { id: 440106, parentId: 440100, name: "天河区", level: 2 },
+  { id: 440111, parentId: 440100, name: "白云区", level: 2 },
+  { id: 440305, parentId: 440300, name: "南山区", level: 2 },
+  { id: 440304, parentId: 440300, name: "福田区", level: 2 },
+  { id: 320102, parentId: 320100, name: "玄武区", level: 2 },
+  { id: 320104, parentId: 320100, name: "秦淮区", level: 2 },
+  { id: 320106, parentId: 320100, name: "鼓楼区", level: 2 },
+  { id: 320505, parentId: 320500, name: "虎丘区", level: 2 },
+  { id: 320507, parentId: 320500, name: "相城区", level: 2 },
+  { id: 510104, parentId: 510100, name: "锦江区", level: 2 },
+  { id: 510105, parentId: 510100, name: "青羊区", level: 2 },
+  { id: 510107, parentId: 510100, name: "武侯区", level: 2 },
+  { id: 510703, parentId: 510700, name: "涪城区", level: 2 },
+];
+
+/** 区划 id → 名称：新建订单时前端只传 id，这里转回可读地名，避免详情页显示一串编码 */
+function areaNameMap(): Record<string, string> {
+  const map: Record<string, string> = {};
+  AREA_DATA.forEach((item) => {
+    map[String(item.id)] = item.name;
+  });
+  return map;
+}
+
+const pad = (n: number, len = 2) => String(n).padStart(len, "0");
+
+/** axios 请求体可能是对象，也可能已被拦截器序列化成 JSON 字符串，这里统一解包 */
+function bodyOf(config: any): any {
+  const data = config?.data;
+  if (typeof data === "string") {
+    try {
+      return JSON.parse(data);
+    } catch {
+      return {};
+    }
+  }
+  return data ?? {};
+}
+
+/** 演示计费：按同城/城际给基础价 + 重量单价，金额只用于展示观感 */
+function estimateAmount(payload: any, distance: number): number {
+  const weight = Number(payload?.orderCargoDto?.totalWeight ?? 1) || 1;
+  const base = distance > 100 ? 120 : 28;
+  const unit = distance > 100 ? 12 : 6;
+  return Math.round((base + weight * unit) * 100) / 100;
+}
+
+/** 新建订单：生成单号、补全地址名称、按地址判断同城/城际，然后落库 */
+function createOrder(payload: any): any {
+  const state = getState();
+  state.seq = (state.seq ?? 0) + 1;
+  const now = new Date();
+  const names = areaNameMap();
+  const area = (id: unknown) => ({
+    id: String(id ?? ""),
+    name: names[String(id ?? "")] ?? "演示地区",
+  });
+  const sameProvince =
+    String(payload?.senderProvinceId ?? "").slice(0, 2) === String(payload?.receiverProvinceId ?? "").slice(0, 2);
+  const distance = sameProvince ? 18.6 : 358.2;
+  const paymentMethod = Number(payload?.paymentMethod) || 1;
+
+  const order: any = {
+    id: `XFTMS${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(state.seq, 3)}`,
+    orderType: sameProvince ? 1 : 2,
+    pickupType: Number(payload?.pickupType) || 2,
+    createTime: fmt(now),
+    memberId: String(1000 + state.seq),
+    senderProvince: area(payload?.senderProvinceId),
+    senderCity: area(payload?.senderCityId),
+    senderCounty: area(payload?.senderCountyId),
+    senderAddress: String(payload?.senderAddress ?? ""),
+    senderName: String(payload?.senderName ?? ""),
+    senderPhone: String(payload?.senderPhone ?? ""),
+    receiverProvince: area(payload?.receiverProvinceId),
+    receiverCity: area(payload?.receiverCityId),
+    receiverCounty: area(payload?.receiverCountyId),
+    receiverAddress: String(payload?.receiverAddress ?? ""),
+    receiverName: String(payload?.receiverName ?? ""),
+    receiverPhone: String(payload?.receiverPhone ?? ""),
+    paymentMethod,
+    paymentStatus: paymentMethod === 1 ? 2 : 1,
+    amount: estimateAmount(payload, distance),
+    distance,
+    status: 1,
+  };
+
+  state.orders.unshift(order);
+  commit();
+  return orderDetail(order.id);
+}
+
+/** 更新订单：只覆盖真正传上来的字段，空值不参与，避免把已有数据抹掉 */
+function updateOrder(id: string, patch: any): any {
+  const state = getState();
+  const index = state.orders.findIndex((o) => o.id === id);
+  if (index >= 0) {
+    const clean = Object.fromEntries(
+      Object.entries(patch ?? {}).filter(([, value]) => value !== undefined && value !== null && value !== ""),
+    );
+    state.orders[index] = { ...state.orders[index], ...clean, id } as OrderRecord;
+    commit();
+    return orderDetail(id);
+  }
+  return orderDetail(id);
+}
+
+/** 订单列表：先按提交上来的条件过滤，再切片分页，翻页与总数才对得上 */
+function queryOrders(config: any) {
+  const q = bodyOf(config);
+  let rows = getState().orders.slice();
+  const eq = (field: keyof OrderRecord, value: unknown) => {
+    if (value === undefined || value === null || value === "") return;
+    rows = rows.filter((row) => Number(row[field]) === Number(value));
+  };
+  const like = (field: keyof OrderRecord, value: unknown) => {
+    if (!value) return;
+    const needle = String(value);
+    rows = rows.filter((row) => String(row[field] ?? "").includes(needle));
+  };
+  eq("status", q.status);
+  eq("orderType", q.orderType);
+  eq("pickupType", q.pickupType);
+  like("id", q.id);
+  like("senderName", q.senderName);
+  like("receiverName", q.receiverName);
+  like("memberId", q.memberId);
+  if (q.startTime) rows = rows.filter((row) => String(row.createTime ?? "") >= String(q.startTime));
+  if (q.endTime) rows = rows.filter((row) => String(row.createTime ?? "") <= String(q.endTime));
+
+  const page = Number(q.page ?? 1) || 1;
+  const pageSize = Number(q.pageSize ?? 10) || 10;
+  const start = (page - 1) * pageSize;
+  return {
+    items: rows.slice(start, start + pageSize),
+    counts: rows.length,
+    page,
+    pagesize: pageSize,
+    pages: Math.max(1, Math.ceil(rows.length / pageSize)),
   };
 }
 
@@ -581,7 +793,7 @@ function isWrite(method: string, url: string): boolean {
   return true;
 }
 
-export type DemoHit = { data: unknown } | { binary: true } | null;
+export type DemoHit = { data: unknown; persisted?: boolean } | { binary: true } | null;
 
 /**
  * 演示接口路由表：命中返回假数据，未命中由调用方走通用兜底
@@ -608,6 +820,42 @@ export function resolveDemo(config: any): DemoHit {
   const dictOptionMatch = url.match(/\/api\/v1\/dicts\/([^/?]+)\/items\/options$/);
   if (dictOptionMatch) {
     return { data: dictItems(dictOptionMatch[1]).map((item) => ({ label: item.label, value: item.value })) };
+  }
+
+  // 行政区划级联：按 parentId 返回直属下级，parentId 为空时给省级
+  if (url.includes("/api/auth/area/children")) {
+    const parentId = Number(config?.params?.parentId ?? 0) || 0;
+    return {
+      data: AREA_DATA.filter((item) => item.parentId === parentId).map((item) => ({
+        id: item.id,
+        parentId: item.parentId,
+        name: item.name,
+        level: item.level,
+      })),
+    };
+  }
+
+  // 下拉选项：录单表单要选货物类型、车型，缺了这两个接口表单直接卡住选不了
+  if (url.endsWith("/api/manager/common/goodsType/simple")) {
+    return {
+      data: [
+        { id: "GT01", name: "文件 / 票据", unit: "件" },
+        { id: "GT02", name: "服装百货", unit: "箱" },
+        { id: "GT03", name: "家电数码", unit: "件" },
+        { id: "GT04", name: "五金配件", unit: "托" },
+        { id: "GT05", name: "冷链生鲜", unit: "箱" },
+      ],
+    };
+  }
+  if (url.endsWith("/api/manager/common/truckType/simple")) {
+    return {
+      data: TRUCK_TYPES.map((item) => ({
+        id: item.id,
+        name: item.name,
+        allowableLoad: item.allowableLoad,
+        allowableVolume: item.allowableVolume,
+      })),
+    };
   }
 
   // 授权状态：演示站按已激活返回，避免"体验版 / 购买商业授权"提示打断观感
@@ -640,25 +888,56 @@ export function resolveDemo(config: any): DemoHit {
     return { data: pageShell(TRUCK_TYPES, config) };
   }
   if (url.endsWith("/api/manager/order-manager/order/page")) {
-    return {
-      data: {
-        items: ORDERS,
-        counts: ORDERS.length,
-        page: Number(config?.data?.page ?? 1) || 1,
-        pagesize: Number(config?.data?.pageSize ?? 10) || 10,
-        pages: 2,
-      },
-    };
+    return { data: queryOrders(config) };
   }
   if (url.endsWith("/api/manager/order-manager/order/orderMsg")) {
-    return { data: { amount: 68.5, distance: 18.6 } };
+    const payload = bodyOf(config);
+    const sameProvince =
+      String(payload?.senderProvinceId ?? "").slice(0, 2) === String(payload?.receiverProvinceId ?? "").slice(0, 2);
+    const distance = sameProvince ? 18.6 : 358.2;
+    const amount = estimateAmount(payload, distance);
+    return { data: { amount: amount.toFixed(2), distance } };
+  }
+  // 新建订单：必须放在详情匹配之前，否则 /order/create 会被当成 id=create 的详情
+  if (url.endsWith("/api/manager/order-manager/order/create")) {
+    return { data: createOrder(bodyOf(config)), persisted: true };
+  }
+  const orderActionMatch = url.match(/\/api\/manager\/order-manager\/order\/([^/]+)\/(cancel|pay|reprice)$/);
+  if (orderActionMatch) {
+    const [, id, action] = orderActionMatch;
+    const state = getState();
+    const index = state.orders.findIndex((o) => o.id === id);
+    if (index >= 0) {
+      if (action === "cancel") {
+        state.orders[index] = {
+          ...state.orders[index],
+          status: 12,
+          cancelReason: String(bodyOf(config)?.reason ?? "演示环境取消"),
+          cancelTime: fmt(new Date()),
+        } as OrderRecord;
+      }
+      if (action === "pay") {
+        state.orders[index] = { ...state.orders[index], paymentStatus: 2 } as OrderRecord;
+      }
+      if (action === "reprice") {
+        const current = Number(state.orders[index].amount ?? 0);
+        state.orders[index] = {
+          ...state.orders[index],
+          amount: Math.round(current * 1.06 * 100) / 100,
+        } as OrderRecord;
+      }
+      commit();
+    }
+    if (action === "cancel") return { data: { warnings: [] }, persisted: true };
+    if (action === "reprice") return { data: { amount: state.orders[index]?.amount ?? 0 }, persisted: true };
+    return { data: null, persisted: true };
   }
   const orderDetailMatch = url.match(/\/api\/manager\/order-manager\/order\/([^/]+)$/);
   if (orderDetailMatch && method === "get") {
     return { data: orderDetail(orderDetailMatch[1]) };
   }
-  if (/\/api\/manager\/order-manager\/order\/([^/]+)\/reprice$/.test(url)) {
-    return { data: { amount: 72.5 } };
+  if (orderDetailMatch && method === "post") {
+    return { data: updateOrder(orderDetailMatch[1], bodyOf(config)), persisted: true };
   }
 
   // 逐页演示数据：scripts/gen-demo-pages.py 按各页表格列定义生成，保证单元格不空
@@ -668,7 +947,7 @@ export function resolveDemo(config: any): DemoHit {
     return { data: pageEntry.kind === "page" ? pageShell(pageEntry.rows, config) : pageEntry.rows };
   }
 
-  if (isWrite(method, url)) return { data: WRITE_OK };
+  if (isWrite(method, url)) return { data: WRITE_OK, persisted: false };
 
   // 下拉选项类接口一律返回空数组，避免页面渲染异常
   if (/\/options$|\/tree$|\/simple-list$/.test(url)) return { data: [] };

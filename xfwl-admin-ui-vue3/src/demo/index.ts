@@ -6,11 +6,12 @@
  */
 
 import type { AxiosAdapter, AxiosResponse } from "axios";
-import { ElMessage, ElNotification } from "element-plus";
+import { ElMessage, ElMessageBox, ElNotification } from "element-plus";
 
 import http from "@/utils/request";
 import { AuthStorage } from "@/utils/auth";
 import { resolveDemo } from "./mock";
+import { isPersistent, resetDemoData } from "./store";
 
 /** 是否演示模式（构建时由 VITE_DEMO 决定，真实环境恒为 false） */
 export const isDemo = import.meta.env.VITE_DEMO === "true";
@@ -58,14 +59,23 @@ async function makeCaptcha(): Promise<ArrayBuffer> {
   return blob ? await blob.arrayBuffer() : new ArrayBuffer(0);
 }
 
-let lastToastAt = 0;
+let lastReadonlyToastAt = 0;
+let lastSavedToastAt = 0;
 
-/** 写操作提示做节流，避免连点刷屏 */
-function notifyReadonly() {
+/** 没做持久化的模块，写操作照样弹一次提示，免得访客以为自己改成功了 */
+function notifyNotPersisted() {
   const now = Date.now();
-  if (now - lastToastAt < 800) return;
-  lastToastAt = now;
-  ElMessage.info("演示环境：本次操作不会真正保存");
+  if (now - lastReadonlyToastAt < 1200) return;
+  lastReadonlyToastAt = now;
+  ElMessage.info("该模块仅作演示展示，改动不会保留");
+}
+
+/** 真写进浏览器的模块，给一句正向反馈 */
+function notifySaved() {
+  const now = Date.now();
+  if (now - lastSavedToastAt < 1500) return;
+  lastSavedToastAt = now;
+  ElMessage.success("已保存到本机浏览器，刷新后仍在");
 }
 
 /**
@@ -85,8 +95,14 @@ const demoAdapter: AxiosAdapter = async (config) => {
     payload = await makeCaptcha();
   } else {
     const body = hit && "data" in hit ? hit.data : {};
-    const isWrite = method !== "get" && !/\/page$|\/list$|\/options$|\/orderMsg$|\/export/.test(String(config.url).split("?")[0]);
-    if (isWrite) notifyReadonly();
+    const isWrite =
+      method !== "get" &&
+      !/\/page$|\/list$|\/options$|\/orderMsg$|\/export|\/tree$/.test(String(config.url).split("?")[0]);
+    // 真落库的模块（订单）由页面自己提示成功，这里只对"看起来成功、其实没存"的模块补一句说明
+    if (isWrite) {
+      const persisted = hit && "persisted" in hit ? hit.persisted : undefined;
+      if (persisted !== true) notifyNotPersisted();
+    }
     payload = { code: 0, data: body, msg: "ok" };
   }
 
@@ -156,6 +172,47 @@ function injectDemoWatermark(): void {
 }
 
 /**
+ * 左下角固定一枚「重置演示数据」按钮：
+ * 演示者把数据点乱了，一键回到出厂样例，不用教他去清浏览器缓存
+ */
+function injectDemoResetButton(): void {
+  if (document.getElementById("xf-demo-reset")) return;
+  const btn = document.createElement("button");
+  btn.id = "xf-demo-reset";
+  btn.type = "button";
+  btn.textContent = "重置演示数据";
+  btn.title = "清空本机保存的演示数据，回到出厂样例";
+  btn.style.cssText = [
+    "position:fixed",
+    "left:16px",
+    "bottom:16px",
+    "z-index:3001",
+    "padding:6px 12px",
+    "border-radius:999px",
+    "border:1px solid rgba(15,23,42,0.16)",
+    "background:rgba(255,255,255,0.94)",
+    "color:#475569",
+    "font-size:12px",
+    "line-height:18px",
+    "cursor:pointer",
+    "box-shadow:0 2px 10px rgba(15,23,42,0.12)",
+  ].join(";");
+  btn.addEventListener("click", () => {
+    ElMessageBox.confirm("将清空本机保存的所有演示改动，恢复到样例数据。", "重置演示数据", {
+      confirmButtonText: "重置",
+      cancelButtonText: "取消",
+      type: "warning",
+    })
+      .then(() => {
+        resetDemoData();
+        location.reload();
+      })
+      .catch(() => undefined);
+  });
+  document.body.appendChild(btn);
+}
+
+/**
  * 装配演示模式：只在 VITE_DEMO=true 时生效，真实环境调用后立即返回
  */
 export function setupDemo(): void {
@@ -164,6 +221,7 @@ export function setupDemo(): void {
   http.defaults.adapter = demoAdapter;
   injectDemoStyles();
   injectDemoWatermark();
+  injectDemoResetButton();
 
   // 清掉真实环境遗留的令牌，避免带着过期 token 去请求演示数据
   const token = AuthStorage.getAccessToken();
@@ -184,7 +242,9 @@ export function setupDemo(): void {
   setTimeout(() => {
     ElNotification({
       title: "在线演示环境",
-      message: `数据为虚构样例，任何操作都不会真正写入。可直接用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password} 登录，验证码任意填写。`,
+      message: isPersistent()
+        ? `订单等模块可以直接新建、修改、取消，数据保存在本机浏览器，刷新不会丢；点左下角「重置演示数据」可回到样例。登录用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password}，验证码任意填写。`
+        : `当前浏览器禁用了本地存储，改动只在本次会话内有效。登录用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password}，验证码任意填写。`,
       type: "info",
       duration: 8000,
       position: "bottom-right",
