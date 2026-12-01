@@ -1,0 +1,9 @@
+# Cloudflare Pages 重写规则（Git 集成部署专用）
+# GitHub Pages 侧以仓库名作为子路径 /xfwl/，Cloudflare 根目录没有这一层，
+# 因此把 /xfwl/** 内部映射回根，保证两站 URL 与构建 base 完全一致。
+#
+# 顺序敏感：越具体在前。_redirects 按行匹配，首条命中即生效。
+
+/            /xfwl/          302
+/xfwl/       /index.html     200
+/xfwl/*      /:splat         200
