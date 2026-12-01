@@ -63,7 +63,6 @@ a{color:inherit;text-decoration:none}
 .stat-num{font-family:var(--mono);font-size:32px;line-height:1.2;color:var(--brand-deep);font-weight:700}
 .stat-label{font-size:15px;color:var(--ink);font-weight:600;margin-top:var(--sp-1)}
 .stat-note{font-size:13px;color:var(--muted);margin-top:var(--sp-1)}
-.route{margin-top:var(--sp-12);width:100%;height:auto;display:block}
 
 /* ---------- 通用段落 ---------- */
 .section{padding:var(--sp-16) 0}
@@ -131,26 +130,36 @@ a{color:inherit;text-decoration:none}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:768px){
-  .hero{padding:var(--sp-12) 0 var(--sp-8)}
-  .hero h1{font-size:30px}
-  .lead{font-size:16px}
+  .hero{padding:var(--sp-8) 0 var(--sp-6)}
+  .hero h1{font-size:28px;margin-top:0}
+  .lead{font-size:15px}
   .stats{grid-template-columns:1fr;gap:var(--sp-4);margin-top:var(--sp-8);padding-top:var(--sp-6)}
-  .stat-num{font-size:28px}
-  .section{padding:var(--sp-12) 0}
-  .section-head h2{font-size:24px}
-  .cards{grid-template-columns:1fr}
+  .stat-num{font-size:26px}
+  .stat-note{font-size:12px}
+  .section{padding:var(--sp-8) 0}
+  .section-head{margin-bottom:var(--sp-6)}
+  .section-head h2{font-size:22px}
+  .cards{grid-template-columns:1fr;gap:var(--sp-3)}
+  .card{padding:var(--sp-4)}
   .flow{flex-direction:column}
   .flow-arrow{transform:rotate(90deg);align-self:center}
   .flow-step{flex:1 1 auto;width:100%}
-  .topbar-inner{height:auto;padding:var(--sp-3) var(--sp-4);gap:var(--sp-3)}
-  .nav{margin-left:0;width:100%}
-  .footer-grid{flex-direction:column}
+  /* 顶栏压成单行：只留 logo + 4 个锚点，平台入口统一收进页脚 */
+  .topbar-inner{flex-wrap:nowrap;height:52px;padding:0 var(--sp-4);gap:var(--sp-3)}
+  .brand{flex:0 0 auto;font-size:14px}
+  .brand-mark{width:18px;height:18px}
+  .nav{margin-left:auto;width:auto;flex-wrap:nowrap;gap:var(--sp-3)}
+  .nav a{font-size:12px;padding:0;white-space:nowrap}
+  .footer{padding:var(--sp-8) 0 var(--sp-6)}
+  .footer-grid{flex-direction:column;gap:var(--sp-4)}
+  .footer-links{gap:var(--sp-2)}
 }
 /* ---------- 顶部站点按钮 ---------- */
 .station-links{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
 .station-links a{font-family:var(--mono);font-size:12px;color:var(--body);border:1px solid var(--line-strong);border-radius:4px;padding:4px var(--sp-3);line-height:1.5}
 .station-links a:hover{border-color:var(--brand);color:var(--brand-deep)}
 .station-links a.is-demo{color:var(--brand-deep);border-color:var(--line-strong);background:var(--brand-soft)}
+@media (max-width:768px){.station-links{display:none}}
 </style>
 </head>
 <body id="top">
@@ -172,8 +181,6 @@ a{color:inherit;text-decoration:none}
       <a href="#stack">技术栈</a>
       <a href="#start">快速开始</a>
       <span class="station-links">
-        <a href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">GitHub Pages</a>
-        <a href="https://xfwl.pages.dev/" target="_blank" rel="noopener">Cloudflare</a>
         <a class="is-demo" href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">后台演示</a>
         <a class="is-demo" href="https://xfwl.pages.dev/demo/app/customer/" target="_blank" rel="noopener">App 演示</a>
       </span>
@@ -185,7 +192,6 @@ a{color:inherit;text-decoration:none}
 <!-- ============ Hero ============ -->
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow">XINFEI LOGISTICS · TMS</span>
     <h1>从寄件下单到签收结算，<br>一套跑通全链路的运输管理系统</h1>
     <p class="lead">管理端 + 客户端 + 快递员端 + 司机端共用同一套后端。调度与计费走 Drools，车辆轨迹走 Netty 长连接，订单、作业、运单每条线都有状态机和流水。</p>
     <div class="cta-row">
@@ -193,7 +199,6 @@ a{color:inherit;text-decoration:none}
         后台演示（假数据）
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
       </a>
-      <a class="btn btn-ghost" href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">GitHub Pages</a>
       <a class="btn btn-ghost" href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
         GitHub 仓库
@@ -217,24 +222,6 @@ a{color:inherit;text-decoration:none}
         <div class="stat-note">管理端 / 客户端 / 快递员端 / 司机端</div>
       </div>
     </div>
-
-    <svg class="route" viewBox="0 0 1120 150" role="img" aria-label="运输链路示意：寄件下单、智能调度、装车发运、在途追踪、到站派送、签收结算">
-      <polyline points="40,110 230,54 420,88 610,36 800,74 1080,50" fill="none" stroke="#D7413B" stroke-width="2" stroke-dasharray="7 6"/>
-      <g font-family="ui-monospace,'JetBrains Mono',Consolas,monospace" font-size="13" fill="#75706A" text-anchor="middle">
-        <circle cx="40" cy="110" r="6" fill="#FFFFFF" stroke="#D7413B" stroke-width="2"/>
-        <text x="40" y="138">寄件下单</text>
-        <circle cx="230" cy="54" r="6" fill="#D7413B" stroke="#D7413B" stroke-width="2"/>
-        <text x="230" y="84">智能调度</text>
-        <circle cx="420" cy="88" r="6" fill="#FFFFFF" stroke="#D7413B" stroke-width="2"/>
-        <text x="420" y="118">装车发运</text>
-        <circle cx="610" cy="36" r="6" fill="#D7413B" stroke="#D7413B" stroke-width="2"/>
-        <text x="610" y="66">在途追踪</text>
-        <circle cx="800" cy="74" r="6" fill="#FFFFFF" stroke="#D7413B" stroke-width="2"/>
-        <text x="800" y="104">到站派送</text>
-        <circle cx="1080" cy="50" r="6" fill="#D7413B" stroke="#D7413B" stroke-width="2"/>
-        <text x="1080" y="80">签收结算</text>
-      </g>
-    </svg>
   </div>
 </section>
 
@@ -244,7 +231,6 @@ a{color:inherit;text-decoration:none}
 <section class="section" id="capabilities">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">02 / CAPABILITIES</div>
       <h2>核心能力</h2>
       <p>每条能力都对应仓库里真实的模块和状态机，不是把第三方页面套一层皮。</p>
     </div>
@@ -287,7 +273,6 @@ a{color:inherit;text-decoration:none}
 <section class="section section--alt" id="flow">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">03 / BUSINESS FLOW</div>
       <h2>业务链路</h2>
       <p>订单状态：待取件 → 已取件 → 待装车 → 运输中 → 网点出库 → 待派送 → 派送中 → 已签收，中途可转拒收或已取消。</p>
     </div>
@@ -318,7 +303,6 @@ a{color:inherit;text-decoration:none}
 <section class="section" id="stack">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">04 / TECH STACK</div>
       <h2>技术栈</h2>
       <p>版本取自 pom.xml 与 package.json 实测（2026-11-30），不是文档抄写。</p>
     </div>
@@ -388,7 +372,6 @@ a{color:inherit;text-decoration:none}
 <section class="section section--alt" id="start">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">05 / QUICK START</div>
       <h2>快速开始</h2>
       <p>方式一是单体版：不需要 Nacos，一台机器起 Tomcat 8080（HTTP）+ Netty 8192（TCP）。前置是 MySQL 8 建库 xinfei_tms 并导入建表脚本，Redis 可连。</p>
     </div>
@@ -423,10 +406,8 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
       <div class="footer-links">
         <a href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">Gitee 仓库</a>
         <a href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener">GitHub 仓库</a>
-        <a href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">GitHub Pages · 官网</a>
-        <a href="https://itxinfei.github.io/xfwl/demo/admin/" target="_blank" rel="noopener">GitHub Pages · 后台演示</a>
-        <a href="https://xfwl.pages.dev/" target="_blank" rel="noopener">Cloudflare · 官网</a>
-        <a href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">Cloudflare · 后台演示</a>
+        <a href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">后台演示</a>
+        <a href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">备用入口 · GitHub Pages</a>
       </div>
     </div>
     <div class="license">License: BUSL-1.1 · 个人学习、研究、教学、毕设免费；企业商用需书面商业授权 · 以仓库 LICENSE 为准</div>
