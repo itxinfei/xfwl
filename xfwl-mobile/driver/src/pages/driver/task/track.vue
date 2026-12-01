@@ -1,7 +1,12 @@
 <template>
   <view class="page track-page">
-    <view class="map-wrap">
+    <view class="map-wrap" :class="{ 'map-wrap--demo': isDemo }">
+      <view v-if="isDemo" class="map map-demo">
+        <text class="map-demo-t">演示环境不接地图底图</text>
+        <text class="map-demo-s">坐标与轨迹点见下方信息</text>
+      </view>
       <map
+        v-else
         class="map"
         :latitude="center.latitude"
         :longitude="center.longitude"
@@ -44,6 +49,8 @@ import { wgs84ToGcj02 } from '@/common/utils/coord'
 import { onLoad } from '@dcloudio/uni-app'
 
 const truckId = ref('')
+// 演示构建不挂载 map 组件：没有地图 key 时 uni 会打 "Map key not configured." 红字
+const isDemo = (import.meta.env && import.meta.env.VITE_DEMO) === 'true'
 const latest = ref<any>(null)
 const polling = ref(false)
 let timer: any = null
@@ -136,7 +143,8 @@ function togglePolling() {
 }
 
 onLoad((opt: any) => {
-  truckId.value = opt.truckId || ''
+  // 演示站常从首页直接进本页，没有 truckId 参数时给一个兜底车牌，避免整页"等待定位…"
+  truckId.value = opt.truckId || (isDemo ? '鄂A·XF001' : '')
   refreshLatest()
   // 进入即开启实时刷新
   polling.value = true
@@ -155,9 +163,30 @@ onUnmounted(() => {
   width: 100%;
   height: 60vh;
 }
+.map-wrap--demo {
+  height: auto;
+}
 .map {
   width: 100%;
   height: 100%;
+}
+.map-demo {
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  background: var(--c-bg-2);
+  border-bottom: 1px solid var(--c-border);
+}
+.map-demo-t {
+  font-size: var(--f-sub);
+  color: var(--c-text-2);
+}
+.map-demo-s {
+  font-size: var(--f-tip);
+  color: var(--c-text-3);
 }
 .control-card {
   display: flex;

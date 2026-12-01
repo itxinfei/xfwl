@@ -2,7 +2,12 @@
   <view class="page">
     <view v-if="message" class="card t-aux" role="status">{{ message }}</view>
     <view class="card map-card">
+      <view v-if="isDemo" class="map map-demo">
+        <text class="map-demo-t">演示环境不接地图底图</text>
+        <text class="map-demo-s">路由节点见下方列表</text>
+      </view>
       <map
+        v-else
         class="map"
         :latitude="center.lat"
         :longitude="center.lng"
@@ -38,6 +43,8 @@ import { useUserStore } from '@/common/store/user'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 
 const id = ref('')
+// 演示构建不挂载 map 组件：没有地图 key 时 uni 会打 "Map key not configured." 红字
+const isDemo = (import.meta.env && import.meta.env.VITE_DEMO) === 'true'
 const userStore = useUserStore()
 const routeList = ref<any[]>([])
 const center = ref({ lat: 39.9087, lng: 116.3975 }) // 默认北京，有数据后覆盖
@@ -127,7 +134,7 @@ async function pollTrace() {
 
 async function loadRoute() {
   loading.value = true
-  routeError.value = ''
+  errorMsg.value = ''
   try {
     const r = await taskRoute(id.value)
     routeList.value = normalizeRoute(r)
@@ -172,6 +179,23 @@ onUnload(() => {
   width: 100%;
   height: var(--sz-480);
   border-radius: var(--r-md);
+}
+.map-demo {
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  background: var(--c-bg-2);
+}
+.map-demo-t {
+  font-size: var(--f-sub);
+  color: var(--c-text-2);
+}
+.map-demo-s {
+  font-size: var(--f-tip);
+  color: var(--c-text-3);
 }
 .title {
   display: block;
