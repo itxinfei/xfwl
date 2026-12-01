@@ -82,6 +82,21 @@ a{color:inherit;text-decoration:none}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:var(--sp-6);display:flex;flex-direction:column;gap:var(--sp-3)}
 .card-icon{width:32px;height:32px;color:var(--brand);flex:0 0 auto}
 .card h3{font-size:17px;color:var(--ink);font-weight:700}
+
+/* ---------- 在线站点（平台 × 官网/演示/App） ---------- */
+.stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
+.station{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:var(--sp-6);display:flex;flex-direction:column;gap:var(--sp-4)}
+.station-head{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.station-badge{font-family:var(--mono);font-size:11px;color:var(--brand-deep);border:1px solid var(--line-strong);border-radius:4px;padding:2px var(--sp-2);letter-spacing:.08em;background:var(--brand-soft)}
+.station-title{font-size:16px;color:var(--ink);font-weight:700}
+.station-domain{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto}
+.station-row{display:flex;flex-direction:column;gap:var(--sp-2)}
+.station-link{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border:1px solid var(--line);border-radius:4px;background:var(--bg);text-decoration:none}
+.station-link:hover{border-color:var(--brand);background:var(--brand-soft)}
+.station-link .kind{color:var(--ink);font-size:14px;font-weight:700}
+.station-link .kind i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:var(--sp-2);letter-spacing:.06em}
+.station-link .path{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.station-note{font-size:13px;color:var(--muted);line-height:1.7}
 .card p{font-size:14px;color:var(--body)}
 
 /* ---------- 业务链路 ---------- */
@@ -141,10 +156,12 @@ a{color:inherit;text-decoration:none}
   .section{padding:var(--sp-12) 0}
   .section-head h2{font-size:24px}
   .cards{grid-template-columns:1fr}
+  .stations{grid-template-columns:1fr}
+  .station-domain{margin-left:0;width:100%}
   .flow{flex-direction:column}
   .flow-arrow{transform:rotate(90deg);align-self:center}
   .flow-step{flex:1 1 auto;width:100%}
-  .topbar-inner{height:auto;padding:var(--sp-3) 0;gap:var(--sp-3)}
+  .topbar-inner{height:auto;padding:var(--sp-3) var(--sp-4);gap:var(--sp-3)}
   .nav{margin-left:0;width:100%}
   .station-links{width:100%}
   .footer-grid{flex-direction:column}
@@ -168,11 +185,8 @@ a{color:inherit;text-decoration:none}
       <a href="#capabilities">核心能力</a>
       <a href="#flow">业务链路</a>
       <a href="#stack">技术栈</a>
+      <a href="#stations">在线站点</a>
       <a href="#start">快速开始</a>
-      <span class="station-links">
-        <a href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">GitHub Pages</a>
-        <a href="https://xfwl.pages.dev/" target="_blank" rel="noopener">Cloudflare Pages</a>
-      </span>
     </nav>
   </div>
 </header>
@@ -185,10 +199,11 @@ a{color:inherit;text-decoration:none}
     <h1>从寄件下单到签收结算，<br>一套跑通全链路的运输管理系统</h1>
     <p class="lead">管理端 + 客户端 + 快递员端 + 司机端共用同一套后端。调度与计费走 Drools，车辆轨迹走 Netty 长连接，订单、作业、运单每条线都有状态机和流水。</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://xfwl.pages.dev/" target="_blank" rel="noopener">
-        打开 Cloudflare Pages 站点
+      <a class="btn btn-primary" href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">
+        后台演示（假数据）
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
       </a>
+      <a class="btn btn-ghost" href="#stations">两个平台地址</a>
       <a class="btn btn-ghost" href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
         GitHub 仓库
@@ -233,11 +248,84 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 
+<!-- ============ 在线站点 ============ -->
+<section class="section" id="stations">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">01 / LIVE SITES</div>
+      <h2>在线站点</h2>
+      <p>同一份构建产物分别发布到两个平台，内容完全一致，按自己的网络挑一个打得开的。演示站是真实前端工程的构建结果，接口全部由本地假数据接管，不发任何网络请求。</p>
+    </div>
+    <div class="stations">
+      <article class="station">
+        <div class="station-head">
+          <span class="station-badge">GH</span>
+          <span class="station-title">GitHub Pages</span>
+          <span class="station-domain">itxinfei.github.io</span>
+        </div>
+        <div class="station-row">
+          <a class="station-link" href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">
+            <span class="kind">官网<i>介绍页</i></span>
+            <span class="path">/xfwl/</span>
+          </a>
+          <a class="station-link" href="https://itxinfei.github.io/xfwl/demo/admin/" target="_blank" rel="noopener">
+            <span class="kind">后台演示<i>假数据</i></span>
+            <span class="path">/xfwl/demo/admin/</span>
+          </a>
+          <a class="station-link" href="https://itxinfei.github.io/xfwl/demo/app/customer/" target="_blank" rel="noopener">
+            <span class="kind">客户端 App<i>H5</i></span>
+            <span class="path">/xfwl/demo/app/customer/</span>
+          </a>
+          <a class="station-link" href="https://itxinfei.github.io/xfwl/demo/app/courier/" target="_blank" rel="noopener">
+            <span class="kind">快递员端 App<i>H5</i></span>
+            <span class="path">/xfwl/demo/app/courier/</span>
+          </a>
+          <a class="station-link" href="https://itxinfei.github.io/xfwl/demo/app/driver/" target="_blank" rel="noopener">
+            <span class="kind">司机端 App<i>H5</i></span>
+            <span class="path">/xfwl/demo/app/driver/</span>
+          </a>
+        </div>
+        <p class="station-note">master 分支 docs 目录，推送后由 GitHub 构建发布。</p>
+      </article>
+      <article class="station">
+        <div class="station-head">
+          <span class="station-badge">CF</span>
+          <span class="station-title">Cloudflare Pages</span>
+          <span class="station-domain">xfwl.pages.dev</span>
+        </div>
+        <div class="station-row">
+          <a class="station-link" href="https://xfwl.pages.dev/" target="_blank" rel="noopener">
+            <span class="kind">官网<i>介绍页</i></span>
+            <span class="path">/</span>
+          </a>
+          <a class="station-link" href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">
+            <span class="kind">后台演示<i>假数据</i></span>
+            <span class="path">/demo/admin/</span>
+          </a>
+          <a class="station-link" href="https://xfwl.pages.dev/demo/app/customer/" target="_blank" rel="noopener">
+            <span class="kind">客户端 App<i>H5</i></span>
+            <span class="path">/demo/app/customer/</span>
+          </a>
+          <a class="station-link" href="https://xfwl.pages.dev/demo/app/courier/" target="_blank" rel="noopener">
+            <span class="kind">快递员端 App<i>H5</i></span>
+            <span class="path">/demo/app/courier/</span>
+          </a>
+          <a class="station-link" href="https://xfwl.pages.dev/demo/app/driver/" target="_blank" rel="noopener">
+            <span class="kind">司机端 App<i>H5</i></span>
+            <span class="path">/demo/app/driver/</span>
+          </a>
+        </div>
+        <p class="station-note">同一仓库 docs 目录，Cloudflare Pages 直连 GitHub，推送即部署。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ============ 核心能力 ============ -->
 <section class="section" id="capabilities">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">01 / CAPABILITIES</div>
+      <div class="kicker">02 / CAPABILITIES</div>
       <h2>核心能力</h2>
       <p>每条能力都对应仓库里真实的模块和状态机，不是把第三方页面套一层皮。</p>
     </div>
@@ -280,7 +368,7 @@ a{color:inherit;text-decoration:none}
 <section class="section section--alt" id="flow">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">02 / BUSINESS FLOW</div>
+      <div class="kicker">03 / BUSINESS FLOW</div>
       <h2>业务链路</h2>
       <p>订单状态：待取件 → 已取件 → 待装车 → 运输中 → 网点出库 → 待派送 → 派送中 → 已签收，中途可转拒收或已取消。</p>
     </div>
@@ -311,7 +399,7 @@ a{color:inherit;text-decoration:none}
 <section class="section" id="stack">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">03 / TECH STACK</div>
+      <div class="kicker">04 / TECH STACK</div>
       <h2>技术栈</h2>
       <p>版本取自 pom.xml 与 package.json 实测（2026-11-30），不是文档抄写。</p>
     </div>
@@ -381,7 +469,7 @@ a{color:inherit;text-decoration:none}
 <section class="section section--alt" id="start">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">04 / QUICK START</div>
+      <div class="kicker">05 / QUICK START</div>
       <h2>快速开始</h2>
       <p>方式一是单体版：不需要 Nacos，一台机器起 Tomcat 8080（HTTP）+ Netty 8192（TCP）。前置是 MySQL 8 建库 xinfei_tms 并导入建表脚本，Redis 可连。</p>
     </div>
@@ -414,10 +502,12 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
         同一份静态站点部署在 GitHub Pages 与 Cloudflare Pages，任选其一打开。
       </div>
       <div class="footer-links">
-        <a href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">Gitee</a>
-        <a href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">GitHub Pages</a>
-        <a href="https://xfwl.pages.dev/" target="_blank" rel="noopener">Cloudflare Pages</a>
+        <a href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">Gitee 仓库</a>
+        <a href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">GitHub Pages · 官网</a>
+        <a href="https://itxinfei.github.io/xfwl/demo/admin/" target="_blank" rel="noopener">GitHub Pages · 后台演示</a>
+        <a href="https://xfwl.pages.dev/" target="_blank" rel="noopener">Cloudflare · 官网</a>
+        <a href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">Cloudflare · 后台演示</a>
       </div>
     </div>
     <div class="license">License: BUSL-1.1 · 个人学习、研究、教学、毕设免费；企业商用需书面商业授权 · 以仓库 LICENSE 为准</div>
