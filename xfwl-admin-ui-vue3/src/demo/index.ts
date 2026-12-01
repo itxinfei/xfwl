@@ -229,12 +229,9 @@ export function setupDemo(): void {
     AuthStorage.clearAuth();
   }
 
-  // 带具体页面 hash 直达时（分享出来的深链接），自动登录，省掉重复登录步骤；
-  // 直接访问站点根路径仍走登录页，保留完整的登录体验
-  const hash = window.location.hash;
-  if (!token && hash && !hash.startsWith("#/login")) {
-    AuthStorage.setTokens("demo-session-token", "demo-session-token", false);
-  }
+  // 演示站不做自动登录：hash 会在路由初始化时被规范成 #/，据此判断"有深链"会误判，
+  // 导致访客一进来就落在后台首页、看不到登录流程。统一走登录页，账号密码见下方通知。
+
 
   const baseTitle = document.title.replace(/ · 演示$/, "");
   document.title = `${baseTitle} · 演示`;
