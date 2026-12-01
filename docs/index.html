@@ -182,8 +182,8 @@ a{color:inherit;text-decoration:none}
       <a href="#stack">技术栈</a>
       <a href="#start">快速开始</a>
       <span class="station-links">
-        <a class="is-demo" href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">后台演示</a>
-        <a class="is-demo" href="https://xfwl.pages.dev/demo/app/customer/" target="_blank" rel="noopener">App 演示</a>
+        <a class="is-demo" href="demo/admin/" target="_blank" rel="noopener">后台演示</a>
+        <a class="is-demo" href="demo/app/customer/" target="_blank" rel="noopener">App 演示</a>
       </span>
     </nav>
   </div>
@@ -196,7 +196,7 @@ a{color:inherit;text-decoration:none}
     <h1>从寄件下单到签收结算，<br>一套跑通全链路的运输管理系统</h1>
     <p class="lead">管理端 + 客户端 + 快递员端 + 司机端共用同一套后端。调度与计费走 Drools，车辆轨迹走 Netty 长连接，订单、作业、运单每条线都有状态机和流水。</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">
+      <a class="btn btn-primary" href="demo/admin/" target="_blank" rel="noopener">
         后台演示（假数据）
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
       </a>
@@ -402,13 +402,15 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
     <div class="footer-grid">
       <div class="footer-brand">
         <b>心飞物流 TMS</b>
-        同一份静态站点部署在 GitHub Pages 与 Cloudflare Pages，任选其一打开。
+        同一份静态站点部署在 GitHub Pages 与 Cloudflare Pages。站内入口全部走相对路径，你从哪个域名打开，演示页就跟着跳到同一个域名。
       </div>
       <div class="footer-links">
         <a href="https://gitee.com/itxinfei/xfwl" target="_blank" rel="noopener">Gitee 仓库</a>
         <a href="https://github.com/itxinfei/xfwl" target="_blank" rel="noopener">GitHub 仓库</a>
-        <a href="https://xfwl.pages.dev/demo/admin/" target="_blank" rel="noopener">后台演示</a>
-        <a href="https://itxinfei.github.io/xfwl/" target="_blank" rel="noopener">备用入口 · GitHub Pages</a>
+        <a href="demo/admin/" target="_blank" rel="noopener">后台演示</a>
+        <a href="demo/app/customer/" target="_blank" rel="noopener">客户端 H5</a>
+        <a href="demo/app/courier/" target="_blank" rel="noopener">快递员端</a>
+        <a href="demo/app/driver/" target="_blank" rel="noopener">司机端</a>
       </div>
     </div>
     <div class="license">License: BUSL-1.1 · 个人学习、研究、教学、毕设免费；企业商用需书面商业授权 · 以仓库 LICENSE 为准</div>
