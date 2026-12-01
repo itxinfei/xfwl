@@ -682,7 +682,7 @@ Author: [gitee.com/itxinfei](https://gitee.com/itxinfei)
 
 ### 11.3 If this project helps you
 
-A Star is enough.
+A Star is enough. If it saved you real work, sponsoring a little is also welcome — servers, domain, map keys and SMS credits cost money every month. See <a href="https://itxinfei.github.io/xfwl/#support">Support</a> on the project site.
 
 </div>
 
