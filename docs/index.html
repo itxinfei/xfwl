@@ -112,9 +112,10 @@ a{color:inherit;text-decoration:none}
 .copy-btn.copied{color:#7ED3A0;border-color:#3F6B52}
 .code-panel pre{padding:var(--sp-6);overflow-x:auto;font-family:var(--mono);font-size:14px;line-height:1.8;color:var(--code-ink)}
 .code-panel pre code{font-family:inherit}
-.todo-list{margin-top:var(--sp-6);display:grid;gap:var(--sp-2);font-size:14px;color:var(--body)}
-.todo-list li{list-style:none;display:flex;gap:var(--sp-2);align-items:flex-start}
+.todo-list{margin-top:var(--sp-6);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-2);font-size:14px;color:var(--body)}
+.todo-list li{list-style:none;display:flex;gap:var(--sp-2);align-items:flex-start;min-width:0}
 .todo-list li::before{content:"—";color:var(--brand);font-family:var(--mono);flex:0 0 auto}
+.todo-list li code{min-width:0;overflow-wrap:anywhere}
 
 /* ---------- 页脚 ---------- */
 .footer{border-top:1px solid var(--line);background:var(--surface);padding:var(--sp-12) 0 var(--sp-8)}
