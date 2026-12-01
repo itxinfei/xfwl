@@ -5,6 +5,8 @@
  * 描述：司机端演示假数据层——按接口路径返回本地数据，不发任何后端请求
  */
 
+import { bootstrap, commit, resetDemoData } from './store.js';
+
 /* ============================================
  * 演示模式（VITE_DEMO=true 时生效）
  * 只在构建演示页时启用；正常开发/生产构建照旧走网关。
@@ -45,7 +47,7 @@ export const DEMO_USER = {
 const AGENCY = (name, address, lng, lat) => ({ name, address, lng, lat });
 
 /* ---------- 任务 ---------- */
-const TASKS = [
+const SEED_TASKS = [
   {
     id: 'DJ20261130001',
     taskNo: 'XFTMS20261130001',
@@ -78,7 +80,7 @@ const TASKS = [
   },
 ];
 
-const ON_THE_WAY = {
+const SEED_ON_THE_WAY = {
   id: 'DJ20261129008',
   taskNo: 'XFTMS20261129008',
   status: 2,
@@ -90,7 +92,7 @@ const ON_THE_WAY = {
   actualDepartureTime: hoursAgo(5),
 };
 
-const HISTORY = [
+const SEED_HISTORY = [
   {
     id: 'DJ20261128005',
     taskNo: 'XFTMS20261128005',
@@ -143,7 +145,7 @@ const PLAN_ORDERS = [
   { id: 'LP3', transportOrderId: 'YWD2026113000120', orderId: 'O20261130003', cargoName: '易碎品（外包装破损）', plannedQuantity: 2, loadedQuantity: 0, loadStatus: 2 },
 ];
 
-const PLAN = {
+const SEED_PLAN = {
   id: 'LP202611300001',
   planNo: 'PLAN-20261130-WH-01',
   taskId: 'DJ20261130001',
@@ -164,6 +166,14 @@ const PLAN = {
   planDepartureTime: hoursAgo(-2),
   orders: PLAN_ORDERS,
 };
+
+/* ---------- 演示状态：首次访问落种子，之后以提货/送达/扫码装车为准 ---------- */
+const state = bootstrap({
+  tasks: SEED_TASKS,
+  history: SEED_HISTORY,
+  onTheWay: SEED_ON_THE_WAY,
+  plan: SEED_PLAN,
+});
 
 /* ---------- 车辆 ---------- */
 const CAR = {
@@ -216,10 +226,9 @@ function pageOf(list, data) {
 }
 
 function detailOf(id) {
-  const t =
-    TASKS.find((x) => x.id === id || x.taskNo === id) ||
-    [ON_THE_WAY, ...HISTORY].find((x) => x.id === id || x.taskNo === id) ||
-    TASKS[0];
+  const all = [state.onTheWay, ...state.history, ...state.tasks].filter(Boolean);
+  const t = all.find((x) => x.id === id || x.taskNo === id) || all[0];
+  if (!t) return {};
   return {
     id: t.id,
     taskNo: t.taskNo,
@@ -237,7 +246,8 @@ function detailOf(id) {
 function planOfTask(taskId) {
   // 只有第一条任务有配载方案，其余按"尚未配载"返回 null（页面对 null 有专门空态）
   const t = String(taskId || '');
-  if (t.includes('DJ20261130001') || t.includes('XFTMS20261130001')) return { ...PLAN };
+  if (!state.plan) return null;
+  if (t.includes('DJ20261130001') || t.includes('XFTMS20261130001')) return { ...state.plan };
   return null;
 }
 
@@ -256,14 +266,14 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
 
   // 待提货 / 历史 分页
   if (path.includes('/business/cargo/wait')) {
-    return pageOf(TASKS, data);
+    return pageOf(state.tasks.filter((t) => t.status === 1), data);
   }
   if (path.includes('/business/cargo/history')) {
-    return pageOf(HISTORY, data);
+    return pageOf(state.history, data);
   }
   // 在途：页面按数组处理，返回单元素数组
   if (path.includes('/business/cargo/onTheWay')) {
-    return [ON_THE_WAY];
+    return state.onTheWay ? [state.onTheWay] : [];
   }
 
   // 详情 / 关联订单
@@ -275,7 +285,28 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
   }
 
   // 提货 / 送达 / 异常上报
-  if (path.includes('/business/cargo/pickUp') || path.includes('/business/cargo/finish')) {
+  // 提货：任务从待提货列表消失、转成在途卡片；送达：在途转历史。状态全部落盘。
+  if (path.includes('/business/cargo/pickUp')) {
+    const key = data && data.id;
+    const t = state.tasks.find((x) => x.id === key || x.taskNo === key);
+    if (t) {
+      t.status = 2;
+      t.actualDepartureTime = hoursAgo(0);
+      state.tasks = state.tasks.filter((x) => x.id !== t.id);
+      state.onTheWay = t;
+      commit();
+    }
+    return { success: true };
+  }
+  if (path.includes('/business/cargo/finish')) {
+    const t = state.onTheWay;
+    if (t) {
+      t.status = 4;
+      t.actualArrivalTime = hoursAgo(0);
+      state.history.unshift(t);
+      state.onTheWay = null;
+      commit();
+    }
     return { success: true };
   }
   if (path.includes('/business/cargo/exception/report')) {
@@ -297,8 +328,21 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
   }
   if (path.includes('/business/load-plan/') && path.includes('/scan')) {
     // 重复扫码演示：包含 DUPLICATE 的条码返回 false（未重复计数）
-    const code = String((data && data.scanCode) || '')
-    return !code.includes('DUPLICATE')
+    const code = String((data && data.scanCode) || '');
+    if (code.includes('DUPLICATE')) return false;
+    if (state.plan && state.plan.loadedQuantity < state.plan.plannedQuantity) {
+      state.plan.loadedQuantity = Number(state.plan.loadedQuantity || 0) + 1;
+      const target = (state.plan.orders || []).find(
+        (o) => Number(o.loadedQuantity || 0) < Number(o.plannedQuantity || 0)
+      );
+      if (target) {
+        target.loadedQuantity = Number(target.loadedQuantity || 0) + 1;
+        if (target.loadedQuantity >= Number(target.plannedQuantity || 0)) target.loadStatus = 1;
+      }
+      state.plan.weightUtilization = Math.min(1, Number((state.plan.loadedQuantity / state.plan.plannedQuantity).toFixed(2)));
+      commit();
+    }
+    return true;
   }
   if (path.includes('/business/load-plan/') && path.includes('/seal')) {
     return { sealNo: 'SEAL-20261130-0086' }
@@ -365,9 +409,30 @@ if (DEMO_FLAG && typeof document !== 'undefined') {
     document.body.appendChild(layer);
   };
 
+  // 左下角重置入口：演示数据存在本机浏览器，访客需要有办法回到干净样例
+  const buildReset = () => {
+    if (document.getElementById('xf-demo-reset')) return;
+    const btn = document.createElement('button');
+    btn.id = 'xf-demo-reset';
+    btn.type = 'button';
+    btn.textContent = '重置演示数据';
+    btn.style.cssText =
+      'position:fixed;left:12px;bottom:72px;z-index:10000;padding:6px 12px;border-radius:999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.94);color:#475569;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(15,23,42,.08);cursor:pointer;';
+    btn.addEventListener('click', () => {
+      if (!window.confirm('清空本机演示数据并回到初始样例？只影响当前浏览器。')) return;
+      resetDemoData();
+      window.location.reload();
+    });
+    document.body.appendChild(btn);
+  };
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', buildWatermark, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      buildWatermark();
+      buildReset();
+    }, { once: true });
   } else {
     buildWatermark();
+    buildReset();
   }
 }

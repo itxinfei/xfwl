@@ -1,0 +1,1 @@
+import{f as a,g as s,w as t,$ as o,v as r}from"./index-D3wg6UcQ.js";const e={__name:"ActionBar",setup:e=>(e,l)=>{const n=r;return a(),s(n,{class:"action-bar",role:"group","aria-label":"底部操作栏"},{default:t(()=>[o(e.$slots,"default")]),_:3})}};export{e as _};

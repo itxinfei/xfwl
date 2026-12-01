@@ -5,6 +5,8 @@
  * 描述：快递员端演示假数据层——按接口路径返回本地数据，不发任何后端请求
  */
 
+import { bootstrap, commit, resetDemoData } from './store.js';
+
 /* ============================================
  * 演示模式（VITE_DEMO=true 时生效）
  * 只在构建演示页时启用；正常开发/生产构建里该分支不会产生网络请求以外的行为。
@@ -44,7 +46,7 @@ export const DEMO_USER = {
 /* ---------- 取派任务 ---------- */
 const SENDER = (name, phone, company, address) => ({ name, phoneNumber: phone, company, address });
 
-const TASKS = [
+const SEED_TASKS = [
   {
     id: 'PD20261130001',
     orderNumber: 'XFTMS20261130001',
@@ -175,6 +177,11 @@ const TASKS = [
   },
 ];
 
+const TASK_LIST = () => state.tasks;
+
+/* ---------- 演示状态：首次访问落种子，之后以签收/入库/异常上报为准 ---------- */
+const state = bootstrap({ tasks: SEED_TASKS, reports: [], seq: 0 });
+
 /* ---------- 路由节点 ---------- */
 const ROUTE_NODES = [
   { agencyName: '武汉洪山直营网点 · 已揽收', arrivalTime: hoursAgo(3), lng: 114.402, lat: 30.517 },
@@ -203,7 +210,7 @@ export const DEMO_ATTACHMENT = {
 
 /* ---------- 计数 ---------- */
 function countBy(taskType, status) {
-  return TASKS.filter((t) => {
+  return TASK_LIST().filter((t) => {
     if (taskType != null && t.taskType !== taskType) return false;
     if (status != null && t.status !== status) return false;
     return true;
@@ -212,7 +219,9 @@ function countBy(taskType, status) {
 
 /* ---------- 任务详情 ---------- */
 function detailOf(id) {
-  const t = TASKS.find((x) => x.id === id || x.orderNumber === id) || TASKS[0];
+  const list = TASK_LIST();
+  const t = list.find((x) => x.id === id || x.orderNumber === id) || list[0];
+  if (!t) return {};
   return {
     id: t.id,
     orderNumber: t.orderNumber,
@@ -227,6 +236,12 @@ function detailOf(id) {
     sender: SENDER(t.senderName, '13907110001', '武汉光谷科技园有限公司', t.senderAddress),
     receiver: SENDER(t.receiverName, '13907110002', '中商广场管理有限公司', t.receiverAddress),
   };
+}
+
+/** 按任务号 / 订单号查任务；签收、入库接口传的是订单号 */
+function findTask(key) {
+  const k = String(key || '');
+  return state.tasks.find((t) => t.id === k || t.orderNumber === k) || null;
 }
 
 /** 按路径匹配返回 data（未匹配返回 DEMO_MISS） */
@@ -260,7 +275,7 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
     const status = data && data.status != null ? Number(data.status) : null;
     const page = Number(data && data.page) || 1;
     const pagesize = Number(data && data.pagesize) || 10;
-    const filtered = TASKS.filter((t) => {
+    const filtered = TASK_LIST().filter((t) => {
       if (taskType != null && t.taskType !== taskType) return false;
       if (status != null && t.status !== status) return false;
       return true;
@@ -291,8 +306,32 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
     return { totalPrice: 36.0, freight: 31.0, insured: 5.0 };
   }
 
-  // 状态流转（签收 / 入库 / 交接）
-  if (path.includes('/courier/delivered/') || path.includes('/courier/warehousing/') || path.includes('/courier/handover/')) {
+  // 状态流转（签收 / 入库 / 交接）：真改任务状态并落盘，刷新后列表与计数跟着变
+  if (path.includes('/courier/delivered/')) {
+    // 路径：/courier/delivered/{tranOrderId}/{1 签收 | 0 拒收}
+    const parts = path.split('/').filter(Boolean);
+    const tranOrderId = parts[parts.length - 2];
+    const signFlag = String(parts[parts.length - 1]);
+    const task = findTask(tranOrderId);
+    if (task) {
+      task.status = 4;
+      task.signStatus = signFlag === '1' ? 1 : 2;
+      task.signRemark = (data && data.signRemark) || (signFlag === '1' ? '本人签收' : '客户拒收');
+      task.signPictures = (data && data.signPictures) || [];
+      commit();
+    }
+    return { success: true };
+  }
+  if (path.includes('/courier/warehousing/')) {
+    const parts = path.split('/').filter(Boolean);
+    const task = findTask(parts[parts.length - 1]);
+    if (task && (task.status || 0) < 3) {
+      task.status = 3;
+      commit();
+    }
+    return { success: true };
+  }
+  if (path.includes('/courier/handover/')) {
     return { success: true };
   }
 
@@ -303,7 +342,10 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
 
   // 异常上报
   if (path.includes('/courier/exception/report')) {
-    return { success: true, reportNo: 'EX' + Date.now() };
+    const reportNo = 'EX' + Date.now();
+    state.reports.push({ id: reportNo, ...(data || {}), createdAt: hoursAgo(0) });
+    commit();
+    return { success: true, reportNo };
   }
 
   // 轨迹（最新 / 回放）
@@ -369,9 +411,30 @@ if (DEMO_FLAG && typeof document !== 'undefined') {
     document.body.appendChild(layer);
   };
 
+  // 左下角重置入口：演示数据存在本机浏览器，访客需要有办法回到干净样例
+  const buildReset = () => {
+    if (document.getElementById('xf-demo-reset')) return;
+    const btn = document.createElement('button');
+    btn.id = 'xf-demo-reset';
+    btn.type = 'button';
+    btn.textContent = '重置演示数据';
+    btn.style.cssText =
+      'position:fixed;left:12px;bottom:72px;z-index:10000;padding:6px 12px;border-radius:999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.94);color:#475569;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(15,23,42,.08);cursor:pointer;';
+    btn.addEventListener('click', () => {
+      if (!window.confirm('清空本机演示数据并回到初始样例？只影响当前浏览器。')) return;
+      resetDemoData();
+      window.location.reload();
+    });
+    document.body.appendChild(btn);
+  };
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', buildWatermark, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      buildWatermark();
+      buildReset();
+    }, { once: true });
   } else {
     buildWatermark();
+    buildReset();
   }
 }

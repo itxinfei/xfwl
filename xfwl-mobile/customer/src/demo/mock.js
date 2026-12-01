@@ -5,6 +5,8 @@
  * 描述：客户端（xinfly 客户小程序）演示假数据层——按接口路径返回本地数据，不发起任何后端请求
  */
 
+import { bootstrap, commit, resetDemoData } from './store.js';
+
 /* ============================================
  * 演示模式（VITE_DEMO=true 时生效）
  * 只在构建演示站时启用；正常开发/生产构建 tree-shake 后不进入产物逻辑。
@@ -37,7 +39,7 @@ const USER = {
 };
 
 /* ---------- 运单（我的运单 / 收件） ---------- */
-const ORDERS = [
+const SEED_ORDERS = [
   {
     id: 'XFWL202611300001', tranOrderId: 'YD202611300001', status: 6, amount: 68.5, paymentMethod: 1,
     senderFullAddress: '湖北省武汉市洪山区珞喻路 1037 号 华中科技大学东区 3 栋 502',
@@ -127,7 +129,7 @@ const ORDERS = [
 ];
 
 /* ---------- 地址簿 ---------- */
-const ADDRESSES = [
+const SEED_ADDRESSES = [
   { id: 1, name: '演示用户', mobile: '13800138000', province: '湖北省', city: '武汉市', district: '洪山区', areaName: '湖北省武汉市洪山区', detailAddress: '珞喻路 1037 号 华中科技大学东区 3 栋 502', isDefault: 1, tag: '家' },
   { id: 2, name: '演示用户', mobile: '13800138000', province: '湖北省', city: '武汉市', district: '江汉区', areaName: '湖北省武汉市江汉区', detailAddress: '解放大道 1168 号 中环大厦 18 层', isDefault: 0, tag: '公司' },
   { id: 3, name: '周敏', mobile: '13800006621', province: '湖北省', city: '武汉市', district: '武昌区', areaName: '湖北省武汉市武昌区', detailAddress: '中南路 7 号 保利广场 A 座 21 层', isDefault: 0, tag: '客户' },
@@ -135,6 +137,9 @@ const ADDRESSES = [
   { id: 5, name: '孙浩', mobile: '13500007712', province: '湖北省', city: '武汉市', district: '汉阳区', areaName: '湖北省武汉市汉阳区', detailAddress: '王家湾 汉商 21 世纪购物中心 B1', isDefault: 0, tag: '仓库' },
   { id: 6, name: '谢文静', mobile: '18700004790', province: '湖北省', city: '武汉市', district: '江夏区', areaName: '湖北省武汉市江夏区', detailAddress: '藏龙岛 光谷金融港 B 区 12 栋', isDefault: 0, tag: '客户' },
 ];
+
+/* ---------- 演示状态：首次访问落种子，之后以下单/改单/地址簿改动为准 ---------- */
+const state = bootstrap({ orders: SEED_ORDERS, addresses: SEED_ADDRESSES, seq: 0 });
 
 /* ---------- 网点 ---------- */
 const AGENCIES = [
@@ -215,8 +220,22 @@ const pageOf = (list, data = {}) => {
 
 const pickOrder = (data = {}) => {
   const id = data.id;
-  if (!id) return ORDERS[0];
-  return ORDERS.find((o) => String(o.id) === String(id)) || ORDERS[0];
+  const list = state.orders;
+  if (!id) return list[0];
+  return list.find((o) => String(o.id) === String(id)) || list[0];
+};
+
+/** 下单时前端只传地址文本，这里回地址簿反查姓名与电话，反查不到就用演示用户兜底 */
+const addrOf = (text) => {
+  const t = String(text || '').replace(/\s+/g, '');
+  if (!t) return null;
+  return (
+    state.addresses.find((a) => {
+      const full = `${a.areaName || ''}${a.detailAddress || ''}`.replace(/\s+/g, '');
+      const detail = String(a.detailAddress || '').replace(/\s+/g, '');
+      return (full && t.includes(full)) || (detail && t.includes(detail));
+    }) || null
+  );
 };
 
 /** 按路径匹配返回 data（未匹配返回 DEMO_MISS） */
@@ -239,7 +258,14 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
 
   // 运单
   if (path.includes('/mailing/count')) {
-    return { count: 3, pending: 1, delivering: 2, done: 26 };
+    const list = state.orders;
+    const byStatus = (sl) => list.filter((o) => sl.indexOf(o.status) >= 0).length;
+    return {
+      count: list.length,
+      pending: byStatus([1, 2]),
+      delivering: byStatus([8, 9]),
+      done: byStatus([10]),
+    };
   }
   if (path.includes('/mailing/status-filters')) {
     return [
@@ -259,6 +285,13 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
   }
   if (path.includes('/mailing/route')) {
     // 契约：直接返回轨迹数组（详情页 loadRoute 按数组处理）
+    const order = pickOrder({ id: data.id });
+    if (order && order.status === 12) {
+      return [
+        { msg: '订单已取消', time: order.cancelTime || order.createTime, location: '线上取消', status: 12 },
+        { msg: '订单已提交，等待网点接单', time: order.createTime, location: '客户端下单', status: 1 },
+      ];
+    }
     return TRACKS.map((t) => ({ msg: t.msg, time: t.time, location: t.location, status: t.status })).reverse();
   }
   if (path.includes('/mailing/detail')) {
@@ -266,18 +299,74 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
     return { ...order, routeDTO: order.routeDTO, signStatus: order.signStatus || 0 };
   }
   if (path.includes('/mailing/page')) {
-    return pageOf(ORDERS, data);
+    return pageOf(state.orders, data);
   }
   if (path.endsWith('/mailing') && m === 'POST') {
-    return { id: 'XFWL' + new Date().getFullYear() + `${Date.now()}`.slice(-8), status: 1, amount: 68.5 };
+    const seq = (state.seq || 0) + 1;
+    state.seq = seq;
+    const now = new Date();
+    const day = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    const serial = String(seq).padStart(4, '0');
+    const weight = Number(data.goodsWeight || 1);
+    const volume = Number(data.goodsVolume || 0);
+    const amount = Math.round((12 + weight * 4.6 + volume * 120) * 100) / 100;
+    const send = addrOf(data.sendAddress);
+    const recv = addrOf(data.receiptAddress);
+    const order = {
+      id: `XFWL${day}${serial}`,
+      tranOrderId: `YD${day}${serial}`,
+      status: 1,
+      amount,
+      paymentMethod: Number(data.payMethod || 1),
+      senderFullAddress: String(data.sendAddress || ''),
+      receiverFullAddress: String(data.receiptAddress || ''),
+      receiverName: recv ? recv.name : '演示用户',
+      receiverPhone: recv ? recv.mobile : '138****8000',
+      senderName: send ? send.name : '演示用户',
+      senderPhone: send ? send.mobile : '138****8000',
+      createTime: fmt(now),
+      planPickUpTime: data.pickUpTime || null,
+      actualDispathedTime: null,
+      cancelTime: null,
+      orderType: 1,
+      pickupType: Number(data.pickupType || 2),
+      weight,
+      volume,
+      goodsName: String(data.goodsName || data.goodsType || '物品'),
+      routeDTO: { msg: '订单已提交，等待网点接单' },
+      name: recv ? recv.name : null,
+      mobile: recv ? recv.mobile : null,
+    };
+    state.orders.unshift(order);
+    commit();
+    return { id: order.id, status: order.status, amount: order.amount };
   }
   if (path.includes('/mailing/') && m === 'PUT') {
-    return { success: true };
+    const id = String(path.split('/').pop() || '');
+    const order = state.orders.find((o) => String(o.id) === id);
+    if (order) {
+      if (path.includes('/cancel/')) {
+        order.status = 12;
+        order.cancelTime = fmt(new Date());
+        order.routeDTO = { msg: '订单已取消' };
+      } else if (path.includes('/pay/')) {
+        if (order.status === 1) order.status = 2;
+      } else {
+        if (data.sendAddress) order.senderFullAddress = String(data.sendAddress);
+        if (data.receiptAddress) order.receiverFullAddress = String(data.receiptAddress);
+        if (data.pickupType != null) order.pickupType = Number(data.pickupType);
+        if (data.pickUpTime) order.planPickUpTime = data.pickUpTime;
+        if (data.goodsName) order.goodsName = data.goodsName;
+        if (data.goodsWeight != null) order.weight = Number(data.goodsWeight);
+      }
+      commit();
+    }
+    return { success: true, id: order ? order.id : id };
   }
 
   // 地址簿
   if (path.includes('/address/page')) {
-    const res = pageOf(ADDRESSES, data);
+    const res = pageOf(state.addresses, data);
     // 页面契约：phoneNumber / fullAddress（mock 数据以 mobile/detailAddress 存，此处对齐）
     res.items = res.items.map((a) => ({
       ...a,
@@ -288,7 +377,34 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
   }
   if (path.includes('/address/detail')) {
     const id = String(path.split('/').pop());
-    return ADDRESSES.find((a) => String(a.id) === id) || ADDRESSES[0];
+    return state.addresses.find((a) => String(a.id) === id) || state.addresses[0];
+  }
+  if (path.includes('/address') && m === 'POST') {
+    const id = state.addresses.reduce((max, a) => Math.max(max, Number(a.id) || 0), 0) + 1;
+    state.addresses.push({
+      ...data,
+      id,
+      areaName: `${data.province || ''}${data.city || ''}${data.district || ''}`,
+    });
+    commit();
+    return { success: true, id };
+  }
+  if (path.includes('/address') && m === 'PUT') {
+    const id = String(path.split('/').pop() || '');
+    const item = state.addresses.find((a) => String(a.id) === id);
+    if (item) {
+      Object.assign(item, data, {
+        areaName: `${data.province || item.province || ''}${data.city || item.city || ''}${data.district || item.district || ''}`,
+      });
+      commit();
+    }
+    return { success: true, id };
+  }
+  if (path.includes('/address') && m === 'DELETE') {
+    const id = String(path.split('/').pop() || '');
+    state.addresses = state.addresses.filter((a) => String(a.id) !== id);
+    commit();
+    return { success: true, id };
   }
   if (path.includes('/address')) {
     return { success: true };
@@ -352,9 +468,30 @@ if (DEMO_FLAG && typeof document !== 'undefined') {
     document.body.appendChild(layer);
   };
 
+  // 左下角重置入口：演示数据存在本机浏览器，访客需要有办法回到干净样例
+  const buildReset = () => {
+    if (document.getElementById('xf-demo-reset')) return;
+    const btn = document.createElement('button');
+    btn.id = 'xf-demo-reset';
+    btn.type = 'button';
+    btn.textContent = '重置演示数据';
+    btn.style.cssText =
+      'position:fixed;left:12px;bottom:72px;z-index:10000;padding:6px 12px;border-radius:999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.94);color:#475569;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(15,23,42,.08);cursor:pointer;';
+    btn.addEventListener('click', () => {
+      if (!window.confirm('清空本机演示数据并回到初始样例？只影响当前浏览器。')) return;
+      resetDemoData();
+      window.location.reload();
+    });
+    document.body.appendChild(btn);
+  };
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', buildWatermark, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      buildWatermark();
+      buildReset();
+    }, { once: true });
   } else {
     buildWatermark();
+    buildReset();
   }
 }
