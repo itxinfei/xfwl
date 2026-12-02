@@ -345,7 +345,7 @@ node node_modules/vite/bin/vite.js preview --mode demo --port 4173
 
 ## FAQ
 
-**能商用吗？** 个人学习研究免费；商用需授权，见上一节。
+**能商用吗？** 可以。AGPL-3.0 下免费，包括商用，条件是履行开源义务；不想开源就走商业许可，见上一节。
 
 **Gitee 显示什么许可证？** AGPL-3.0，Gitee 与 GitHub 都能正常识别，以仓库 `LICENSE` 为准。
 
