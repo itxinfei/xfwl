@@ -77,7 +77,7 @@
               <div class="login-card__brand">
                 <img :src="logoFull" class="login-card__logo-full" alt="心飞物流" />
               </div>
-              <h2 class="login-card__title">{{ t("login.title") }}</h2>
+              <h1 class="login-card__title">{{ t("login.title") }}</h1>
               <p class="login-card__desc">{{ t("login.desc") }}</p>
 
               <el-form

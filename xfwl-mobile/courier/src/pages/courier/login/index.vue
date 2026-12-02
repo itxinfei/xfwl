@@ -9,7 +9,7 @@
 
     <!-- 表单卡 -->
     <view class="login-card">
-      <view class="login-title">欢迎回来</view>
+      <view class="login-title" role="heading" aria-level="1">欢迎回来</view>
       <view class="login-sub">请登录账号，开启高效配送服务</view>
 
       <u-form ref="formRef" :model="form" :rules="loginRules" errorType="none">
@@ -141,6 +141,12 @@ async function onLogin() {
     loading.value = false
   }
 }
+// 演示站浏览器标题（仅 H5 生效，生产构建不受影响）
+// #ifdef H5
+if (import.meta.env.VITE_DEMO === 'true') {
+  setTimeout(function () { document.title = '心飞物流 · 快递员端演示' }, 300)
+}
+// #endif
 </script>
 
 <style lang="scss" scoped>
