@@ -23,6 +23,12 @@
 			}
 		},
 		{
+			"path": "pages/courier/scan/index",
+			"style": {
+				"navigationBarTitleText": "扫码接单"
+			}
+		},
+		{
 			"path": "pages/courier/task/list",
 			"style": {
 				"navigationBarTitleText": "取派任务",

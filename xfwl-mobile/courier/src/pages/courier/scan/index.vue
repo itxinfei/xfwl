@@ -1,0 +1,304 @@
+<template>
+  <view class="scan-page">
+    <view id="scanVideoHost" class="scan-video-host"></view>
+    <view class="scan-top">
+      <text class="scan-title">扫码接单</text>
+      <view class="scan-close" @click="close"><text>关闭</text></view>
+    </view>
+
+    <view class="scan-frame">
+      <view class="corner c-tl"></view>
+      <view class="corner c-tr"></view>
+      <view class="corner c-bl"></view>
+      <view class="corner c-br"></view>
+    </view>
+
+    <view class="scan-bottom">
+      <text class="scan-hint">{{ tip }}</text>
+      <u-button type="primary" text="用示例任务打开" @click="openSample" />
+      <view class="scan-retry" @click="retry"><text>重新打开摄像头</text></view>
+      <text class="scan-note">演示环境：识别到的码只用于打开任务详情，不会建单</text>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+// 扫码接单（H5）：调摄像头实时取景，支持时用原生 BarcodeDetector 识别条码，不支持则给手动入口
+import { ref, onUnmounted } from 'vue'
+
+const tip = ref('正在打开摄像头…')
+
+let videoEl: HTMLVideoElement | null = null
+let stream: MediaStream | null = null
+let timer: number | null = null
+let detector: any = null
+let busy = false
+let finished = false
+
+function stopAll() {
+  if (timer !== null) {
+    clearInterval(timer)
+    timer = null
+  }
+  if (stream) {
+    stream.getTracks().forEach((t) => t.stop())
+    stream = null
+  }
+  if (videoEl && videoEl.parentNode) {
+    videoEl.parentNode.removeChild(videoEl)
+  }
+  videoEl = null
+  detector = null
+}
+
+function hit(raw: string) {
+  if (finished) return
+  finished = true
+  stopAll()
+  const id = (raw || '').trim()
+  uni.showToast({ title: '已识别，正在打开任务', icon: 'none' })
+  setTimeout(() => {
+    uni.redirectTo({ url: '/pages/courier/task/detail?id=' + encodeURIComponent(id) })
+  }, 700)
+}
+
+function startDetect() {
+  const BD = (window as any).BarcodeDetector
+  if (!BD) {
+    tip.value = '当前浏览器不支持条码识别，可用下方按钮打开示例任务'
+    return
+  }
+  try {
+    detector = new BD({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code'] })
+  } catch (e) {
+    detector = new BD()
+  }
+  timer = window.setInterval(async () => {
+    if (busy || finished || !videoEl || !detector) return
+    if (videoEl.readyState < 2) return
+    busy = true
+    try {
+      const codes = await detector.detect(videoEl)
+      if (codes && codes.length) {
+        hit(String(codes[0].rawValue || ''))
+      }
+    } catch (e) {
+      // 单帧识别失败不终止循环，下一帧重试
+    } finally {
+      busy = false
+    }
+  }, 350)
+}
+
+async function boot() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    tip.value = '当前浏览器不支持摄像头调用，可用下方按钮打开示例任务'
+    return
+  }
+  try {
+    // 权限弹窗无人响应时 getUserMedia 会一直挂着，加超时给明确提示
+    const camRequest = navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
+      audio: false,
+    })
+    const camTimeout = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('TIMEOUT')), 6000)
+    })
+    stream = await Promise.race([camRequest, camTimeout])
+  } catch (e: any) {
+    const name = e && e.name ? String(e.name) : ''
+    if (name === 'TIMEOUT') {
+      tip.value = '等候摄像头授权超时：点地址栏的摄像头图标允许，或点下方重新打开'
+    } else if (name === 'NotAllowedError' || name === 'SecurityError') {
+      tip.value = '没拿到摄像头权限，请在浏览器地址栏允许后重试'
+    } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+      tip.value = '这台设备没有可用摄像头，可用下方按钮打开示例任务'
+    } else {
+      tip.value = '摄像头打不开，可用下方按钮打开示例任务'
+    }
+    return
+  }
+
+  videoEl = document.createElement('video')
+  videoEl.autoplay = true
+  videoEl.muted = true
+  videoEl.setAttribute('playsinline', 'true')
+  videoEl.style.cssText =
+    'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000'
+  videoEl.srcObject = stream
+  const host = document.querySelector('#scanVideoHost')
+  ;(host || document.body).appendChild(videoEl)
+  try {
+    await videoEl.play()
+  } catch (e) {
+    // 自动播放被拦时由用户手势触发播放
+  }
+  tip.value = '把运单条码放进框内，识别后自动打开任务'
+  startDetect()
+}
+
+function retry() {
+  stopAll()
+  finished = false
+  tip.value = '正在打开摄像头…'
+  boot()
+}
+
+function openSample() {
+  if (finished) return
+  finished = true
+  stopAll()
+  uni.redirectTo({ url: '/pages/courier/task/detail?id=PD20261130001' })
+}
+
+function close() {
+  finished = true
+  stopAll()
+  uni.navigateBack()
+}
+
+boot()
+
+onUnmounted(() => {
+  stopAll()
+})
+</script>
+
+<style scoped>
+.scan-page {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  z-index: 9991;
+}
+
+.scan-video-host {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.scan-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-4) var(--s-4);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.scan-title {
+  color: #fff;
+  font-size: var(--f-sub);
+  font-weight: 600;
+}
+
+.scan-close {
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-round);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.scan-close text {
+  color: #fff;
+  font-size: var(--f-tip);
+}
+
+.scan-frame {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scan-frame::after {
+  content: '';
+  width: 76%;
+  max-width: 620rpx;
+  height: 240rpx;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.corner {
+  position: absolute;
+  width: 56rpx;
+  height: 56rpx;
+  border: 6rpx solid var(--c-primary);
+  z-index: 2;
+}
+
+.scan-frame .c-tl {
+  left: 12%;
+  top: calc(50% - 150rpx);
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 12rpx;
+}
+
+.scan-frame .c-tr {
+  right: 12%;
+  top: calc(50% - 150rpx);
+  border-left: none;
+  border-bottom: none;
+  border-top-right-radius: 12rpx;
+}
+
+.scan-frame .c-bl {
+  left: 12%;
+  bottom: calc(50% - 150rpx);
+  border-right: none;
+  border-top: none;
+  border-bottom-left-radius: 12rpx;
+}
+
+.scan-frame .c-br {
+  right: 12%;
+  bottom: calc(50% - 150rpx);
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 12rpx;
+}
+
+.scan-bottom {
+  position: relative;
+  z-index: 2;
+  padding: var(--s-5) var(--s-5) var(--s-7);
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.scan-hint {
+  color: #fff;
+  font-size: var(--f-tip);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.scan-retry {
+  align-self: center;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--r-round);
+}
+
+.scan-retry text {
+  color: #fff;
+  font-size: var(--f-tip);
+}
+
+.scan-note {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--f-tip);
+  line-height: 1.6;
+  text-align: center;
+}
+</style>
