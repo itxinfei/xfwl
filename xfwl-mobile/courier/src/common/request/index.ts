@@ -22,10 +22,15 @@ export function request<T = any>(
 ): Promise<T> {
   // 演示模式：不落网络，按路径直接返回本地假数据（演示产物零后端依赖）
   if (isDemo()) {
-    return new Promise<T>((resolve) => {
-      const mock = resolveDemo(url, method, data)
-      setTimeout(() => resolve((mock === DEMO_MISS ? {} : mock) as unknown as T), 80)
-    })
+    // 不挂 setTimeout：定时器一旦被宿主节流，Promise 会永久 pending，页面停在"正在获取"
+    let mock: any = DEMO_MISS
+    try {
+      mock = resolveDemo(url, method, data)
+    } catch (e) {
+      // 假数据层自身异常也不外泄，按"未命中"降级
+      mock = DEMO_MISS
+    }
+    return Promise.resolve((mock === DEMO_MISS ? {} : mock) as unknown as T)
   }
   const needToken = options.needToken !== false
   const header: Record<string, string> = {
