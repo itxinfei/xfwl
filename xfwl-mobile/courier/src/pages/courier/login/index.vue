@@ -9,7 +9,12 @@
 
     <!-- 表单卡 -->
     <view class="login-card">
+      <!-- #ifdef H5 -->
+      <h1 class="login-title">欢迎回来</h1>
+      <!-- #endif -->
+      <!-- #ifndef H5 -->
       <view class="login-title" role="heading" aria-level="1">欢迎回来</view>
+      <!-- #endif -->
       <view class="login-sub">请登录账号，开启高效配送服务</view>
 
       <u-form ref="formRef" :model="form" :rules="loginRules" errorType="none">
@@ -193,6 +198,7 @@ if (import.meta.env.VITE_DEMO === 'true') {
   box-shadow: 0 var(--s-6) var(--s-11) rgba(0, 0, 0, 0.3);
 }
 .login-title {
+  margin: 0;
   font-size: var(--f-title);
   font-weight: 700;
   color: var(--c-text-1);

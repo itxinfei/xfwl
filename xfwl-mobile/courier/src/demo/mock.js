@@ -419,7 +419,7 @@ if (DEMO_FLAG && typeof document !== 'undefined') {
     btn.type = 'button';
     btn.textContent = '重置演示数据';
     btn.style.cssText =
-      'position:fixed;left:12px;bottom:72px;z-index:10000;padding:6px 12px;border-radius:999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.94);color:#475569;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(15,23,42,.08);cursor:pointer;';
+      'position:fixed;right:12px;bottom:20px;z-index:10000;padding:6px 12px;border-radius:999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.94);color:#475569;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(15,23,42,.08);cursor:pointer;';
     btn.addEventListener('click', () => {
       if (!window.confirm('清空本机演示数据并回到初始样例？只影响当前浏览器。')) return;
       resetDemoData();
