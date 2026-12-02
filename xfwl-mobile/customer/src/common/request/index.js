@@ -17,16 +17,19 @@ const BASE_URL = (import.meta.env && import.meta.env.VITE_API_BASE) || '/prod-ap
  */
 export function request(options) {
   // 演示模式：不落网络，按路径直接返回本地假数据（构建产物零后端依赖）
+  // 不挂 setTimeout：定时器一旦被宿主节流，Promise 会永久 pending，页面停在"正在获取"
   if (isDemo()) {
-    return new Promise((resolve) => {
-      const mockLoading = !!(options && options.loading);
-      if (mockLoading) uni.showLoading({ title: '加载中...' });
-      const mock = resolveDemo(options.url, options.method || 'GET', options.data || {});
-      setTimeout(() => {
-        if (mockLoading) uni.hideLoading();
-        resolve(mock === DEMO_MISS ? {} : mock);
-      }, 80);
-    });
+    const mockLoading = !!(options && options.loading);
+    if (mockLoading) uni.showLoading({ title: '加载中...' });
+    let mock = DEMO_MISS;
+    try {
+      mock = resolveDemo(options.url, options.method || 'GET', options.data || {});
+    } catch (e) {
+      // 假数据层自身异常也不外泄，按"未命中"降级，页面拿到空对象继续渲染
+      mock = DEMO_MISS;
+    }
+    if (mockLoading) uni.hideLoading();
+    return Promise.resolve(mock === DEMO_MISS ? {} : mock);
   }
   return new Promise((resolve, reject) => {
     const token = uni.getStorageSync('xfwl_token') || '';
