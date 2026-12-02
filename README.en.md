@@ -33,23 +33,23 @@
 <b><a href="#sec-tech"><code>15</code></a></b> microservices · <b><code>4</code></b> apps · <b><code>106</code></b> functional requirements · <b><code>71</code></b> database tables · <b><code>27</code></b> technologies
 </p>
 
----
+<p align="center">
+  <b>GitHub Pages</b>　
+  <a href="https://itxinfei.github.io/xfwl/"><b>🌐 Home</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/admin/"><b>🖥 Admin demo</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/customer/"><b>📱 Customer H5</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/courier/"><b>📦 Courier H5</b></a> ·
+  <a href="https://itxinfei.github.io/xfwl/demo/app/driver/"><b>🚚 Driver H5</b></a>
+</p>
 
-## Live Sites
-
-The same static site with identical paths is deployed in two places — pick either:
-
-| Page | GitHub Pages | Cloudflare Pages |
-| --- | --- | --- |
-| Home | https://itxinfei.github.io/xfwl/ | https://xfwl.pages.dev/xfwl/ |
-| Admin demo | https://itxinfei.github.io/xfwl/demo/admin/ | https://xfwl.pages.dev/xfwl/demo/admin/ |
-| Customer H5 | https://itxinfei.github.io/xfwl/demo/app/customer/ | https://xfwl.pages.dev/xfwl/demo/app/customer/ |
-| Courier H5 | https://itxinfei.github.io/xfwl/demo/app/courier/ | https://xfwl.pages.dev/xfwl/demo/app/courier/ |
-| Driver H5 | https://itxinfei.github.io/xfwl/demo/app/driver/ | https://xfwl.pages.dev/xfwl/demo/app/driver/ |
-
-Account `admin` / `123456`, any captcha; all data is fake, no backend involved.
-
-If a page feels awkward, a flow takes too many steps, or the logic doesn't add up, open an issue. No need for a formal write-up — how you used it and where it tripped you are enough.
+<p align="center">
+  <b>Cloudflare</b>　
+  <a href="https://xfwl.pages.dev/xfwl/"><b>🌐 Home</b></a> ·
+  <a href="https://xfwl.pages.dev/xfwl/demo/admin/"><b>🖥 Admin demo</b></a> ·
+  <a href="https://xfwl.pages.dev/xfwl/demo/app/customer/"><b>📱 Customer H5</b></a> ·
+  <a href="https://xfwl.pages.dev/xfwl/demo/app/courier/"><b>📦 Courier H5</b></a> ·
+  <a href="https://xfwl.pages.dev/xfwl/demo/app/driver/"><b>🚚 Driver H5</b></a>
+</p>
 
 ---
 

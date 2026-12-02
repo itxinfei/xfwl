@@ -50,23 +50,6 @@
 
 ---
 
-## 线上地址
-
-同一份静态站点、同样的路径，部署在两个地方，任选其一：
-
-| 页面 | GitHub Pages | Cloudflare Pages |
-| --- | --- | --- |
-| 官网 | https://itxinfei.github.io/xfwl/ | https://xfwl.pages.dev/xfwl/ |
-| 后台演示 | https://itxinfei.github.io/xfwl/demo/admin/ | https://xfwl.pages.dev/xfwl/demo/admin/ |
-| 客户端 H5 | https://itxinfei.github.io/xfwl/demo/app/customer/ | https://xfwl.pages.dev/xfwl/demo/app/customer/ |
-| 快递员端 | https://itxinfei.github.io/xfwl/demo/app/courier/ | https://xfwl.pages.dev/xfwl/demo/app/courier/ |
-| 司机端 | https://itxinfei.github.io/xfwl/demo/app/driver/ | https://xfwl.pages.dev/xfwl/demo/app/driver/ |
-
-演示账号 `admin` / `123456`，验证码随便填；全部假数据，不接后端。
-
-页面交互别扭、操作路径绕、功能逻辑说不通，都欢迎直接开 Issue 提。不用写得正式，说清你怎么用、卡在哪一步就够了——这种反馈对开源项目最有用。
-
----
 
 ## 60 秒看懂
 
