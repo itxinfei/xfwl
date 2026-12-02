@@ -164,7 +164,7 @@ function injectDemoWatermark(): void {
   inner.style.cssText =
     "position:absolute;left:-25%;top:-15%;width:150%;height:130%;display:flex;flex-wrap:wrap;transform:rotate(-24deg);";
 
-  const text = "演示环境 · 数据虚构";
+  const text = "演示环境 · 心飞软件";
   for (let i = 0; i < 90; i++) {
     const cell = document.createElement("div");
     cell.style.cssText =
