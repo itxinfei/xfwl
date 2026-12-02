@@ -15,7 +15,7 @@
 
     <view class="scan-bottom">
       <text class="scan-hint">{{ tip }}</text>
-      <u-button type="primary" text="用示例任务打开" @click="openSample" />
+      <u-button type="primary" text="用示例任务打开" :customStyle="sampleStyle" @click="openSample" />
       <view class="scan-retry" @click="retry"><text>重新打开摄像头</text></view>
       <text class="scan-note">演示环境：识别到的码只用于打开任务详情，不会建单</text>
     </view>
@@ -27,6 +27,7 @@
 import { ref, onUnmounted } from 'vue'
 
 const tip = ref('正在打开摄像头…')
+const sampleStyle = { width: '100%', height: 'var(--s-13)', fontSize: 'var(--f-sub)' }
 
 let videoEl: HTMLVideoElement | null = null
 let stream: MediaStream | null = null
