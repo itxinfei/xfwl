@@ -88,6 +88,16 @@
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 		</dependency>
+		<!-- Gson：ScopeController 直接使用 com.google.gson.Gson，显式声明避免仅靠 xfwl-common 传递；版本由 Boot BOM 托管 -->
+		<dependency>
+			<groupId>com.google.code.gson</groupId>
+			<artifactId>gson</artifactId>
+		</dependency>
+		<!-- FastJSON2：业务直接使用 com.alibaba.fastjson2.JSON，显式声明；版本根 pom 托管 -->
+		<dependency>
+			<groupId>com.alibaba.fastjson2</groupId>
+			<artifactId>fastjson2</artifactId>
+		</dependency>
 		<!-- springdoc-openapi 接口文档（替换 springfox） -->
 		<dependency>
 			<groupId>org.springdoc</groupId>

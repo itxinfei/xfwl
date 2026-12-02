@@ -98,6 +98,11 @@
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 		</dependency>
+		<!-- FastJSON2：业务直接使用 com.alibaba.fastjson2.JSON，显式声明；版本根 pom 托管 -->
+		<dependency>
+			<groupId>com.alibaba.fastjson2</groupId>
+			<artifactId>fastjson2</artifactId>
+		</dependency>
 		<!-- springdoc-openapi 接口文档（替换 springfox） -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
@@ -114,6 +119,18 @@
 			<artifactId>sa-token-redis-jackson</artifactId>
 		</dependency>
 		<!--规则（Drools 8.38，纯 KIE API 编程式装配，Drools8 已无 kie-spring 构件）-->
+		<!-- KIE API：业务直接使用 org.kie.api（KieServices/KieBuilder/KieContainer/KieSession），显式声明避免仅靠 drools-compiler 传递 -->
+		<dependency>
+			<groupId>org.kie</groupId>
+			<artifactId>kie-api</artifactId>
+			<version>${drools.version}</version>
+		</dependency>
+		<!-- kie-internal：DroolsAutoConfiguration 直接引用 org.kie.internal.io.ResourceFactory -->
+		<dependency>
+			<groupId>org.kie</groupId>
+			<artifactId>kie-internal</artifactId>
+			<version>${drools.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>org.drools</groupId>
 			<artifactId>drools-compiler</artifactId>
