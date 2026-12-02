@@ -213,6 +213,19 @@
                 <artifactId>guava</artifactId>
                 <version>${guava.version}</version>
             </dependency>
+            <!-- 版本收敛：gson 2.13.2 传递 2.41.0、guava 33.7.2-jre 传递 2.50.0，统一锁 2.50.0（注解包，向后兼容） -->
+            <dependency>
+                <groupId>com.google.errorprone</groupId>
+                <artifactId>error_prone_annotations</artifactId>
+                <version>2.50.0</version>
+            </dependency>
+            <!-- 版本收敛：drools-mvel 8.38.0.Final 传递 mvel2 2.4.15.Final，该旧版引用 JDK21 已删除的
+                 java.lang.Compiler，会致 KieBuilder 初始化 MVEL dialect 失败；统一锁 2.5.2.Final（已移除该引用） -->
+            <dependency>
+                <groupId>org.mvel</groupId>
+                <artifactId>mvel2</artifactId>
+                <version>2.5.2.Final</version>
+            </dependency>
             <!-- Google OR-Tools（xfwl-optimizer 约束求解/容量配载；版本统一在此锁定） -->
             <dependency>
                 <groupId>com.google.ortools</groupId>
@@ -332,6 +345,9 @@
                                 </excludes>
                                 <message>检测到被禁依赖（log4j-core 2.0~2.15 受 Log4Shell 影响 / fastjson 1.x&lt;1.2.83 存在反序列化历史漏洞），请勿引入；如确需，先走《60》技术栈评估并经安全确认。</message>
                             </bannedDependencies>
+                            <!-- 版本收敛：同一构件被多条链路解析到不同版本时，validate 阶段当场报错；
+                                 冲突优先在根 pom dependencyManagement 统一锁版本，不在子模块各自写版本 -->
+                            <dependencyConvergence/>
                         </rules>
                     </configuration>
                 </plugin>
