@@ -56,7 +56,7 @@
         <springdoc.version>3.2.1</springdoc.version>
         <swagger-core.version>2.2.55</swagger-core.version>
         <!-- Druid Spring Boot 4 starter（Boot4 专用，1.2.28 起提供 boot4-starter） -->
-        <druid-boot4.version>1.2.28</druid-boot4.version>
+        <druid.version>1.2.28</druid.version>
         <!-- Google Guava（原由 seata-core 传递，移除 Seata 后显式声明；33.4 修复旧版 CVE） -->
         <guava.version>33.7.2-jre</guava.version>
         <!-- Commons IO（Spring Boot 3.x BOM 不再托管，需统一显式版本） -->
@@ -205,7 +205,7 @@
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>druid-spring-boot-4-starter</artifactId>
-                <version>${druid-boot4.version}</version>
+                <version>${druid.version}</version>
             </dependency>
             <!-- Google Guava（业务公共工具，版本显式托管） -->
             <dependency>
