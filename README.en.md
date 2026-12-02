@@ -44,11 +44,11 @@
 
 <p align="center">
   <b>Cloudflare</b>　
-  <a href="https://xfwl.pages.dev/xfwl/"><b>🌐 Home</b></a> ·
-  <a href="https://xfwl.pages.dev/xfwl/demo/admin/"><b>🖥 Admin demo</b></a> ·
-  <a href="https://xfwl.pages.dev/xfwl/demo/app/customer/"><b>📱 Customer H5</b></a> ·
-  <a href="https://xfwl.pages.dev/xfwl/demo/app/courier/"><b>📦 Courier H5</b></a> ·
-  <a href="https://xfwl.pages.dev/xfwl/demo/app/driver/"><b>🚚 Driver H5</b></a>
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/"><b>🌐 Home</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/"><b>🖥 Admin demo</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/customer/"><b>📱 Customer H5</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/courier/"><b>📦 Courier H5</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/driver/"><b>🚚 Driver H5</b></a>
 </p>
 
 ---

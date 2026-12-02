@@ -88,7 +88,7 @@ pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -BuildApps       # 连带重建�
 ```
 你负责把 xfwl 演示站的页面改造上线，两站同步：
 GitHub https://itxinfei.github.io/xfwl/demo/admin/
-Cloudflare https://xfwl.pages.dev/xfwl/demo/admin/
+Cloudflare https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/
 工作目录 D:\MyCode\xfwl。
 
 先读 D:\MyCode\xfwl\PUBLISHING.md 与 AGENTS.md 的站点地址约定。

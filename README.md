@@ -18,11 +18,11 @@
 
 <p align="center">
   <b>Cloudflare</b>　
-  <a href="https://xfwl.pages.dev/xfwl/"><b>🌐 官网</b></a> ·
-  <a href="https://xfwl.pages.dev/xfwl/demo/admin/"><b>🖥 后台演示</b></a> ·
-  <a href="https://xfwl.pages.dev/xfwl/demo/app/customer/"><b>📱 客户端 H5</b></a> ·
-  <a href="https://xfwl.pages.dev/xfwl/demo/app/courier/"><b>📦 快递员端</b></a> ·
-  <a href="https://xfwl.pages.dev/xfwl/demo/app/driver/"><b>🚚 司机端</b></a>
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/"><b>🖥 后台演示</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/customer/"><b>📱 客户端 H5</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/courier/"><b>📦 快递员端</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/driver/"><b>🚚 司机端</b></a>
 </p>
 
 <p align="center">

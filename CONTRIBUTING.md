@@ -30,7 +30,7 @@
 - **模块归属**：订单 → `xfwl-oms`、调度 → `xfwl-dispatch`、作业 → `xfwl-work`、基础 → `xfwl-base`、轨迹 → `xfwl-netty`，严禁跨模块写业务
 - 不过度设计：只做直接需要的事
 - SQL 与种子数据不进仓库，涉及数据结构变更请在 Issue 中说明方案
-- **站点地址不要改回旧值**：官网和演示页是同一个站点，两个域名同路径各一份 —— GitHub Pages `itxinfei.github.io/xfwl/`、Cloudflare `xfwl.pages.dev/xfwl/`；后台演示在 `demo/admin/`，App 演示在 `demo/app/<端>/`。不要再把演示页写回独立仓库 `itxinfei.github.io/xfwl-demo/` 或 `xfwl-demo.pages.dev/`，也不要写回旧仓库名 `github.com/itxinfei/xinfei-tms`。原因见 `AGENTS.md`「站点地址约定」
+- **站点地址不要改回旧值**：官网和演示页是同一个站点，两个域名同路径各一份 —— GitHub Pages `itxinfei.github.io/xfwl/`、Cloudflare `itxinfei-xfwl.pages.dev/xfwl/`；后台演示在 `demo/admin/`，App 演示在 `demo/app/<端>/`。不要再把演示页写回独立仓库 `itxinfei.github.io/xfwl-demo/` 或 `xfwl-demo.pages.dev/`，也不要写回旧仓库名 `github.com/itxinfei/xinfei-tms`。原因见 `AGENTS.md`「站点地址约定」
 
 ## 4. PR 流程
 
