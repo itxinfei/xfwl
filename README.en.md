@@ -602,7 +602,7 @@ In-repo resources you can browse directly; internal design documents (requiremen
 | [docs/sql/区划数据/](docs/sql/区划数据/) | 4-level administrative division data (CSV) with coordinate / pinyin generation toolchain |
 | [docs/brand/](docs/brand/) | Brand assets (full-size logos / favicon) |
 | [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | Community files: vulnerability disclosure / code of conduct / contribution guide |
-| [LICENSE](LICENSE) | BUSL-1.1 license (free for personal study & research; commercial use requires authorization) |
+| [LICENSE](LICENSE) | AGPL-3.0, dual-licensed with a commercial option (free to use including commercially, provided the AGPL obligations are met; closed-source use requires a commercial license) |
 
 **Design diagrams** (in `docs/`): `system-arch.png` (system), `microservice-arch.png` (microservices), `tech-arch.png` (technology), `business-flow.png` (business flow).
 
@@ -650,7 +650,7 @@ The image is distributed via **Baidu Netdisk**; the link is **not public** — c
 
 ### 11.1 Paid Technical Services
 
-This project is licensed under **BUSL-1.1**: free for personal learning, research, teaching and graduation projects; commercial use (production, private deployment, providing services, etc.) requires a commercial license from the author. The author also offers commercial support:
+This project is licensed under **AGPL-3.0** and dual-licensed: free to use, modify and distribute, including commercially, provided the AGPL obligations are met; closed-source use (private delivery, closed-source SaaS, resale of derivatives) requires a commercial license from the author. The author also offers commercial support:
 
 - **Secondary development / customization** (platform integration, new features, UI adjustments)
 - **Private deployment delivery** (server, domain, environment, incl. VM image)
@@ -713,10 +713,10 @@ A Star is enough. If it saved you real work, sponsoring a little is also welcome
 ## 13. FAQ
 
 **Q: Can I use it commercially?**
-A: Free for personal learning, research, teaching and graduation projects; commercial use by enterprises (production environment, private deployment, providing services, etc.) requires a commercial license from the author (BUSL-1.1).
+A: Yes. AGPL-3.0 permits commercial use at no cost as long as you meet its obligations — publish the complete modified source, including when you let users interact with the software over a network. Closed-source commercial use requires a commercial license (see [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md)).
 
-**Q: Why does Gitee show "Unknown license"?**
-A: BUSL-1.1 is a newer license not yet indexed by Gitee's badge catalog — a platform limitation. The authoritative text is the [LICENSE](LICENSE) file in this repo, which remains fully effective.
+**Q: Can I keep my modifications private?**
+A: Yes if you use the software internally or distribute it with source under AGPL-3.0. If you expose it to network users or deliver it closed-source, you need a commercial license; the previous BUSL-1.1 releases are unaffected.
 
 **Q: Why such a modern stack (JDK 25 + Spring Boot 4.0)?**
 A: A new project in 2026 carries no legacy baggage; we adopt the latest LTS to avoid forced upgrades later.
