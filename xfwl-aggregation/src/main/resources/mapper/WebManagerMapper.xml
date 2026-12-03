@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xinfei.mapper.WebManagerMapper">
-    <select id="findDriverJobByPage" resultType="com.xinfei.DTO.DriverJobDTO">
+<mapper namespace="com.itxinfei.xfwl.mapper.WebManagerMapper">
+    <select id="findDriverJobByPage" resultType="com.itxinfei.xfwl.DTO.DriverJobDTO">
         SELECT
         driver_job.id,
         driver_job.driver_id,
@@ -41,7 +41,7 @@
         order by driver_job.create_time desc
     </select>
 
-    <select id="findTaskPickupDispatchJobByPage" resultType="com.xinfei.DTO.TaskPickupDispatchDTO">
+    <select id="findTaskPickupDispatchJobByPage" resultType="com.itxinfei.xfwl.DTO.TaskPickupDispatchDTO">
         SELECT
         task_pickup_dispatch.id,
         task_pickup_dispatch.order_id,
@@ -108,7 +108,7 @@
         order by task_pickup_dispatch.create_time desc
     </select>
 
-    <select id="findTransportOrderByPage" resultType="com.xinfei.DTO.TransportOrderDTO">
+    <select id="findTransportOrderByPage" resultType="com.itxinfei.xfwl.DTO.TransportOrderDTO">
         SELECT
         transport_order.id,
         transport_order.order_id,
@@ -180,7 +180,7 @@
         order by transport_order.create_time desc
     </select>
 
-    <select id="findTaskTransportByPage" resultType="com.xinfei.DTO.TaskTransportDTO">
+    <select id="findTaskTransportByPage" resultType="com.itxinfei.xfwl.DTO.TaskTransportDTO">
         SELECT
         task_transport.id,
         task_transport.trips_id,
@@ -229,19 +229,19 @@
     </select>
 
     <!-- 运输闭环看板（DSP-01）：三组状态聚合，name 返回状态码字符串，中文由 Service 按枚举真源映射 -->
-    <select id="countTaskTransportByStatus" resultType="com.xinfei.DTO.dashboard.NameValueDTO">
+    <select id="countTaskTransportByStatus" resultType="com.itxinfei.xfwl.DTO.dashboard.NameValueDTO">
         SELECT CAST(status AS CHAR) AS name, COUNT(*) AS value
         FROM work_task_transport
         GROUP BY status
     </select>
 
-    <select id="countTransportOrderByStatus" resultType="com.xinfei.DTO.dashboard.NameValueDTO">
+    <select id="countTransportOrderByStatus" resultType="com.itxinfei.xfwl.DTO.dashboard.NameValueDTO">
         SELECT CAST(status AS CHAR) AS name, COUNT(*) AS value
         FROM work_transport_order
         GROUP BY status
     </select>
 
-    <select id="countTransportOrderBySchedulingStatus" resultType="com.xinfei.DTO.dashboard.NameValueDTO">
+    <select id="countTransportOrderBySchedulingStatus" resultType="com.itxinfei.xfwl.DTO.dashboard.NameValueDTO">
         SELECT CAST(scheduling_status AS CHAR) AS name, COUNT(*) AS value
         FROM work_transport_order
         WHERE scheduling_status IS NOT NULL

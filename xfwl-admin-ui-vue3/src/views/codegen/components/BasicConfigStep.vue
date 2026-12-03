@@ -42,7 +42,7 @@
         <el-row :gutter="24">
           <el-col :span="12">
             <el-form-item label="主包名" prop="packageName">
-              <el-input v-model="formData.packageName" placeholder="com.xinfei.monolith">
+              <el-input v-model="formData.packageName" placeholder="com.itxinfei.xfwl.monolith">
                 <template #prefix>
                   <el-icon><Folder /></el-icon>
                 </template>

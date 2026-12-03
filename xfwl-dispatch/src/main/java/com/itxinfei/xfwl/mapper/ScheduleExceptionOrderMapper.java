@@ -1,0 +1,14 @@
+package com.itxinfei.xfwl.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.itxinfei.xfwl.entity.ScheduleExceptionOrder;
+import org.apache.ibatis.annotations.Mapper;
+import org.springframework.stereotype.Component;
+
+/**
+ * 异常调度订单 Mapper
+ */
+@Component
+@Mapper
+public interface ScheduleExceptionOrderMapper extends BaseMapper<ScheduleExceptionOrder> {
+}
