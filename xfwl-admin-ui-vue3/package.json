@@ -128,7 +128,7 @@
     "vite": "8.4.1",
     "vite-plugin-mock-dev-server": "^2.4.2",
     "vue-eslint-parser": "^10.4.1",
-    "vue-tsc": "3.3.11"
+    "vue-tsc": "3.3.14"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
