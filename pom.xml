@@ -94,11 +94,13 @@
             </dependency>
             <!-- Gateway 在 Cloud 2025.1.x 中被拆到独立嵌套 BOM（spring-cloud-gateway-dependencies），
                  其版本管理不会随 spring-cloud-dependencies 一并传递给消费方，故需在此显式 import，
-                 否则直接声明 spring-cloud-starter-gateway-server-webflux 会报"缺版本"。Boot4 线 gateway=5.0.2（旧 spring-cloud-starter-gateway 已拆为 -server-webflux / -server-webmvc）。 -->
+                 否则直接声明 spring-cloud-starter-gateway-server-webflux 会报"缺版本"。
+                 版本必须与外层 spring-cloud-dependencies 2025.1.5 内的 gateway.version（实测 5.0.5）对齐，
+                 不能降钉，否则网关组件实际解析低于 Cloud BOM 同代。旧 spring-cloud-starter-gateway 已拆为 -server-webflux / -server-webmvc。 -->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-gateway-dependencies</artifactId>
-                <version>5.0.2</version>
+                <version>5.0.5</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
