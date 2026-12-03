@@ -1347,7 +1347,8 @@ export function resolveDemo(config: any): DemoHit {
     const last = segments[segments.length - 1] ?? "";
     if (!/^(page|list|tree|options|my|simple|simple-list|check)$/.test(last)) {
       const base = "/" + segments.slice(0, -1).join("/");
-      const candidates = [demoPages[base + "/page"], demoPages[base]];
+      const pages = demoPages as Record<string, DemoPageEntry>;
+      const candidates = [pages[base + "/page"], pages[base]];
       const rows = candidates.find((entry) => entry && entry.rows?.length)?.rows;
       if (rows) {
         const wanted = String(config?.params?.id ?? last);
