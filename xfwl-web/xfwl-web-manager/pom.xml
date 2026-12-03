@@ -104,12 +104,6 @@
             <artifactId>sa-token-redis-jackson</artifactId>
         </dependency>
 
-        <!-- FastJSON2（替换 fastjson 1.x） -->
-        <dependency>
-            <groupId>com.alibaba.fastjson2</groupId>
-            <artifactId>fastjson2</artifactId>
-        </dependency>
-
         <!-- springdoc-openapi 接口文档（替换 springfox） -->
         <dependency>
             <groupId>org.springdoc</groupId>
