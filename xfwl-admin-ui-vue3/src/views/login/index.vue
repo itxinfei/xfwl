@@ -237,6 +237,8 @@ function getCaptcha() {
     .then((d) => {
       loginFormData.value.captchaId = d.captchaId;
       captchaBase64.value = d.captchaBase64;
+      // 演示环境：验证码仅作展示，自动填充占位值，访客不必识图即可登录
+      if (import.meta.env.VITE_DEMO === "true") loginFormData.value.captchaCode = "DEMO";
     })
     .finally(() => (codeLoading.value = false));
 }
