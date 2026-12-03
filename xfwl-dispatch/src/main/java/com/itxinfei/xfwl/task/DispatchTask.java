@@ -1,0 +1,79 @@
+package com.itxinfei.xfwl.task;
+import com.itxinfei.xfwl.DTO.OrderClassifyGroupDTO;
+import com.itxinfei.xfwl.DTO.OrderLineSimpleDTO;
+import com.itxinfei.xfwl.DTO.OrderLineTripsTruckDriverDTO;
+import com.itxinfei.xfwl.service.IBusinessOperationService;
+import com.itxinfei.xfwl.service.IScheduleJobService;
+import com.itxinfei.xfwl.service.ITaskOrderClassifyService;
+import com.itxinfei.xfwl.service.ITaskRoutePlanningService;
+import com.itxinfei.xfwl.service.ITaskTripsSchedulingService;
+import com.itxinfei.xfwl.utils.IdConvert;
+import com.xxl.job.core.context.XxlJobHelper;
+import com.xxl.job.core.handler.annotation.XxlJob;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Component;
+import java.util.List;
+/**
+ * 调度任务，每个机构都有一个任务
+ */
+@Slf4j
+@Component("dispatchTask")
+public class DispatchTask {
+    @Autowired
+    private ITaskOrderClassifyService orderClassifyService;
+    @Autowired
+    private ITaskTripsSchedulingService truckSchedulingService;
+    @Autowired
+    private ITaskRoutePlanningService routePlanningService;
+    @Autowired
+    private IBusinessOperationService businessOperationService;
+    /**
+     * ScheduleJobServiceImpl 已注入本类，此处反向注入用 @Lazy 打破循环依赖
+     */
+    @Autowired
+    @Lazy
+    private IScheduleJobService scheduleJobService;
+
+    /**
+     * 执行单个机构的智能调度全链路（订单分类 → 路线规划 → 运输任务 → 车次车辆司机）
+     */
+    public void run(Long businessId, String params, Long jobId, Long logId) {
+        String LOGID = businessId + "" + System.currentTimeMillis();
+        log.info("[{}]TestTask定时任务正在执行，参数为：{},{},{},{}", LOGID, businessId, params, jobId, logId);
+
+        // 订单分类
+        List<OrderClassifyGroupDTO> orderClassifys = orderClassifyService.execute(businessId, jobId, logId);
+        log.info("[{}] 订单分类完成:{}", LOGID, orderClassifys);
+
+        // 路线规划
+        List<OrderLineSimpleDTO> orderLineSimpleDTOS = routePlanningService.execute(orderClassifys, businessId, jobId, logId, params);
+        log.info("[{}] 路线规划完成:{}", LOGID, orderLineSimpleDTOS);
+
+        // 配载调度：货量汇总 → 候选车辆（含 GPS/占用过滤）→ 规则引擎多车拆分（C8《77》§8.8）
+        List<OrderLineTripsTruckDriverDTO> assignments = truckSchedulingService.execute(
+                orderLineSimpleDTOS, businessId, jobId, logId, businessId);
+        log.info("[{}] 配载分配项:{}", LOGID, assignments);
+
+        // WORK confirm 落库（本地事务）+ OMS 回写 + 任务 enrichment；缺资源已在调度阶段登记异常单
+        businessOperationService.confirmLoadPlans(assignments, businessId);
+        log.info("[{}] 配载确认完成,当前机构调度结束！！！！！", LOGID);
+    }
+
+    /**
+     * XXL-Job 调度入口：xxl-job-admin 控制台按机构配置任务，任务参数为机构ID。
+     * 租户绑定/失败重试/执行日志统一在 ScheduleJobServiceImpl#executeWithRetry 中处理。
+     */
+    @XxlJob("dispatchTask")
+    public void runJob() {
+        String param = XxlJobHelper.getJobParam();
+        Long orgId = IdConvert.toLong(param);
+        if (orgId == null) {
+            log.error("[XXL-Job] dispatchTask 参数非法（需要机构ID），param={}", param);
+            XxlJobHelper.handleFail("机构ID参数非法: " + param);
+            return;
+        }
+        scheduleJobService.runByOrgId(orgId);
+    }
+}

@@ -13,7 +13,7 @@ export type LicenseStatus =
 /** 授权码来源：ENV 环境变量只读 / FILE 页面激活落盘 / NONE 无授权 */
 export type LicenseSource = "ENV" | "FILE" | "NONE";
 
-/** 授权状态响应（对齐后端 com.xinfei.auth.license.LicenseInfo） */
+/** 授权状态响应（对齐后端 com.itxinfei.xfwl.auth.license.LicenseInfo） */
 export interface LicenseInfo {
   /** 七态状态机 */
   status: LicenseStatus;

@@ -73,6 +73,6 @@ xfwl:
 
 logging:
   level:
-    com.xinfei.optimizer: ${LOG_LEVEL_OPTIMIZER:INFO}
+    com.itxinfei.xfwl.optimizer: ${LOG_LEVEL_OPTIMIZER:INFO}
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"

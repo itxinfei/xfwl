@@ -1,0 +1,111 @@
+package com.itxinfei.xfwl.common.loadplan.engine;
+
+import com.itxinfei.xfwl.common.loadplan.model.LoadCargoItem;
+import com.itxinfei.xfwl.common.loadplan.model.LoadPlanIssueType;
+import com.itxinfei.xfwl.common.loadplan.model.LoadPlanRuleConfig;
+import com.itxinfei.xfwl.common.loadplan.model.LoadVehicleCandidate;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+/**
+ * 容量与装载率计算（《77》§5.2 / §5.5）
+ *
+ * <p>纯函数、无状态，全部可被单元测试直接断言。</p>
+ *
+ * @author catpaw
+ * @since 2026-11-26
+ */
+public final class LoadCapacityCalculator {
+
+    private LoadCapacityCalculator() {
+    }
+
+    /**
+     * 有效可装重量 = 准载重量 × 重量安全系数；准载为空时返回 0（视为不可装）
+     */
+    public static BigDecimal effectiveWeight(LoadVehicleCandidate vehicle, LoadPlanRuleConfig config) {
+        if (vehicle.getAllowableLoad() == null) {
+            return BigDecimal.ZERO;
+        }
+        return vehicle.getAllowableLoad().multiply(config.getWeightSafetyFactor());
+    }
+
+    /**
+     * 有效可装体积 = 准载体积 × 体积填充系数；准载为空时返回 0（视为不可装）
+     */
+    public static BigDecimal effectiveVolume(LoadVehicleCandidate vehicle, LoadPlanRuleConfig config) {
+        if (vehicle.getAllowableVolume() == null) {
+            return BigDecimal.ZERO;
+        }
+        return vehicle.getAllowableVolume().multiply(config.getVolumeFillFactor());
+    }
+
+    /**
+     * 单车能否装下该货量项（硬约束，不含资格判定）
+     */
+    public static boolean canFitItem(LoadVehicleCandidate vehicle, LoadCargoItem item, LoadPlanRuleConfig config) {
+        return effectiveWeight(vehicle, config).compareTo(item.getWeight()) >= 0
+                && effectiveVolume(vehicle, config).compareTo(item.getVolume()) >= 0;
+    }
+
+    /**
+     * 车辆维度资格检查，返回首个不合格原因（《77》§5.2 硬约束 3~8）
+     */
+    public static Optional<LoadPlanIssueType> checkVehicleEligibility(LoadVehicleCandidate vehicle,
+                                                                     LocalDateTime now,
+                                                                     LoadPlanRuleConfig config) {
+        if (vehicle.getTruckId() == null) {
+            return Optional.of(LoadPlanIssueType.NO_TRIP_BINDING);
+        }
+        if (vehicle.getTruckStatus() == null || vehicle.getTruckStatus() != 1) {
+            return Optional.of(LoadPlanIssueType.TRUCK_DISABLED);
+        }
+        if (vehicle.getOnlineStatus() == null || vehicle.getOnlineStatus() != 1) {
+            return Optional.of(LoadPlanIssueType.OFFLINE_TRUCK);
+        }
+        if (vehicle.getDriverId() == null || vehicle.getDriverStatus() == null || vehicle.getDriverStatus() != 1) {
+            return Optional.of(LoadPlanIssueType.DRIVER_UNAVAILABLE);
+        }
+        if (Boolean.TRUE.equals(vehicle.getOccupied())) {
+            return Optional.of(LoadPlanIssueType.TRUCK_OCCUPIED);
+        }
+        if (vehicle.getDepartureTime() == null) {
+            return Optional.of(LoadPlanIssueType.NO_TRIP_BINDING);
+        }
+        long leadMinutes = java.time.Duration.between(now, vehicle.getDepartureTime()).toMinutes();
+        if (leadMinutes < config.getMinDepartureLeadMinutes()) {
+            return Optional.of(LoadPlanIssueType.DEPARTURE_TOO_SOON);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * 利用率(%) = 已用 / 容量 × 100，容量非正时返回 0；保留两位小数四舍五入
+     */
+    public static BigDecimal utilizationPercent(BigDecimal used, BigDecimal capacity) {
+        if (used == null || capacity == null || capacity.signum() <= 0) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        return used.multiply(BigDecimal.valueOf(100))
+                .divide(capacity, 2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * 按最大利用率与阈值推导装载状态：0=空载(1)，小于阈值=半载(2)，达到阈值=满载(3)
+     *
+     * <p>口径与 {@code TransportTaskLoadingStatus} 枚举一致（1 空载 2 半载 3 满载）。</p>
+     */
+    public static Integer resolveLoadingStatus(BigDecimal maxUtilizationPercent, Integer fullThresholdPercent) {
+        int threshold = fullThresholdPercent == null ? 90 : fullThresholdPercent;
+        if (maxUtilizationPercent == null || maxUtilizationPercent.signum() <= 0) {
+            return 1;
+        }
+        if (maxUtilizationPercent.compareTo(BigDecimal.valueOf(threshold)) >= 0) {
+            return 3;
+        }
+        return 2;
+    }
+}

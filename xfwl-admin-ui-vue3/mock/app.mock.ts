@@ -33,7 +33,7 @@ const appList: Array<Record<string, any>> = [
     appName: "心飞物流TMS App",
     appCode: "xfwl-tms-app",
     platform: "APPLE",
-    appId: "com.xinfei.tms.app",
+    appId: "com.itxinfei.xfwl.tms.app",
     appSecret: "",
     status: 0,
     remark: "iOS 端应用（已停用）",

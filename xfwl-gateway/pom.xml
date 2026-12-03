@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.xinfei</groupId>
+        <groupId>com.itxinfei</groupId>
         <artifactId>xinfei-tms</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>xfwl-gateway</artifactId>

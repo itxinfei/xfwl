@@ -4,26 +4,26 @@
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<artifactId>xinfei-tms</artifactId>
-		<groupId>com.xinfei</groupId>
-		<version>1.0.0-SNAPSHOT</version>
+		<groupId>com.itxinfei</groupId>
+		<version>1.0.0</version>
 	</parent>
-	<groupId>com.xinfei</groupId>
+	<groupId>com.itxinfei</groupId>
 	<artifactId>xfwl-work</artifactId>
-	<version>1.0.0-SNAPSHOT</version>
+	<version>1.0.0</version>
 	<name>xfwl-work</name>
 	<description>作业服务</description>
 
 	<dependencies>
 		<!--项目依赖-->
 		<dependency>
-			<groupId>com.xinfei</groupId>
+			<groupId>com.itxinfei</groupId>
 			<artifactId>xfwl-common</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
+			<version>1.0.0</version>
 		</dependency>
 		<dependency>
-			<groupId>com.xinfei</groupId>
+			<groupId>com.itxinfei</groupId>
 			<artifactId>xfwl-service-work-domain</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
+			<version>1.0.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -65,14 +65,14 @@
 			<optional>true</optional>
 		</dependency>
 		<dependency>
-			<groupId>com.xinfei</groupId>
+			<groupId>com.itxinfei</groupId>
 			<artifactId>xfwl-service-work-api</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
+			<version>1.0.0</version>
 		</dependency>
 		<dependency>
-			<groupId>com.xinfei</groupId>
+			<groupId>com.itxinfei</groupId>
 			<artifactId>xfwl-service-oms-api</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
+			<version>1.0.0</version>
 		</dependency>
 		<!-- MyBatis-Plus（Spring Boot 4 starter；版本由根 pom 统一托管） -->
 		<dependency>
