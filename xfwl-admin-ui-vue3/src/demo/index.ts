@@ -118,7 +118,8 @@ const demoAdapter: AxiosAdapter = async (config) => {
   const urlPath = String(config.url ?? "").split("?")[0];
 
   // 轻微延迟，让表格 loading 有过程，观感更接近真实后端
-  await sleep(160 + Math.random() * 240);
+  // 演示接口延迟压到 60–100ms：仅够让 loading 态闪一下，不再让整站每次点击都等 160–400ms
+  await sleep(60 + Math.random() * 40);
 
   // 演示站登录必须手动输入图形验证码：空着或输错直接拒绝，不进入登录流程
   if (!isBinary && /\/api\/auth\/anno\/login$/.test(urlPath)) {

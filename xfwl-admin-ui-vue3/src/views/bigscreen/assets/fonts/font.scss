@@ -1,6 +1,8 @@
+/* 书法标题字体已按大屏实际文案子集化：844KB woff → 40KB woff2 */
 @font-face {
   font-family: YouSheBiaoTiHei;
-  src: url("./YouSheBiaoTiHei.woff");
+  src: url("./YouSheBiaoTiHei.woff2") format("woff2");
+  font-display: swap;
 }
 
 @font-face {

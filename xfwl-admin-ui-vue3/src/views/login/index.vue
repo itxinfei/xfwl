@@ -362,14 +362,13 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     overflow: hidden;
   }
 
-  /* 几何网格：暗示运力网络，缓慢横向漂移 */
+  /* 几何网格：暗示运力网络。静态绘制——底下压着 backdrop-filter 运单卡，网格一动整块模糊层每帧重算 */
   &__grid {
     position: absolute;
     inset: -20% -60%;
     background:
       repeating-linear-gradient(90deg, transparent 0 87px, rgb(255 255 255 / 4.5%) 87px 89px),
       repeating-linear-gradient(0deg, transparent 0 87px, rgb(255 255 255 / 4.5%) 87px 89px);
-    animation: brand-grid-drift 26s linear infinite;
   }
 
   /* 顶部品牌红光晕：呼应主色，但极低透明度不刺眼 */
@@ -380,7 +379,6 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     width: 66%;
     aspect-ratio: 1;
     background: radial-gradient(circle, color-mix(in srgb, var(--el-color-primary) 10%, transparent) 0%, transparent 58%);
-    animation: brand-glow-breathe 7s ease-in-out infinite;
   }
 
   /* 内容列：标语 → 运单场景 → 运行数据，纵向居中 */
@@ -455,7 +453,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
       height: 6px;
       background: #fff;
       border-radius: 50%;
-      animation: brand-pill-blink 1.2s ease-in-out infinite;
+      animation: brand-pill-blink 3s ease-in-out infinite;
     }
   }
 
@@ -498,7 +496,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
       );
       border-radius: inherit;
       opacity: 0.45;
-      animation: brand-dash-flow 1.2s linear infinite;
+      animation: brand-dash-flow 2.4s linear infinite;
     }
 
     /* 运输进度填充：品牌红 */
@@ -648,31 +646,6 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     font-size: 12px;
     color: rgb(255 255 255 / 45%);
     text-align: center;
-  }
-}
-
-/* 网格缓慢漂移 */
-@keyframes brand-grid-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-
-  to {
-    transform: translate3d(87px, -87px, 0);
-  }
-}
-
-/* 品牌红光晕呼吸 */
-@keyframes brand-glow-breathe {
-  0%,
-  100% {
-    opacity: 0.75;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
   }
 }
 
