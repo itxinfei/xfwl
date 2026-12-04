@@ -286,10 +286,11 @@ $text-muted: #98a2b3;
 $input-h: 44px;
 // 品牌主色：跟随主题色板运行时变量（切换配色体系时登录页同步变色）
 $brand-red: var(--el-color-primary);
-// 左侧品牌区配色（夜航底）：由主题主色派生深色调，切换配色体系时同步跟随
-$navy-top: color-mix(in srgb, var(--el-color-primary), #0b1020 62%);
-$navy-mid: color-mix(in srgb, var(--el-color-primary), #0b1020 74%);
-$navy-bot: color-mix(in srgb, var(--el-color-primary), #0b1020 84%);
+// 左侧品牌区配色（夜航底）：中性深靛为底，只掺极少量主题色保留品牌温度
+// 红色仅出现在状态徽标、路线标记、进度线等点缀处，避免整片暗红压满视野
+$navy-top: color-mix(in srgb, var(--el-color-primary) 6%, #0d1c2f 94%);
+$navy-mid: color-mix(in srgb, var(--el-color-primary) 4%, #0a1526 96%);
+$navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
 
 .login-page {
   // 品牌色阶：从运行时主题色派生，切换配色体系时整页跟随
@@ -359,7 +360,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary), #0b1020 84%);
     left: -10%;
     width: 72%;
     aspect-ratio: 1;
-    background: radial-gradient(circle, color-mix(in srgb, var(--el-color-primary) 22%, transparent) 0%, transparent 62%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--el-color-primary) 10%, transparent) 0%, transparent 58%);
     animation: brand-glow-breathe 7s ease-in-out infinite;
   }
 
@@ -424,7 +425,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary), #0b1020 84%);
     color: #fff;
     background: linear-gradient(135deg, var(--brand-light) 0%, $brand-red 100%);
     border-radius: 999px;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--el-color-primary) 30%, transparent);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--el-color-primary) 20%, transparent);
 
     i {
       width: 6px;
@@ -601,7 +602,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary), #0b1020 84%);
     top: 12%;
     left: 50%;
     z-index: 1;
-    padding-left: 8px; // 抵消末字后多出的字距，让整行在视觉上真正居中
+    padding-left: var(--space-2); // 抵消末字后多出的字距，让整行在视觉上真正居中
     font-family: "STXingkai", "STKaiti", "KaiTi", "楷体", serif;
     font-size: 68px;
     font-weight: 700;
@@ -609,11 +610,11 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary), #0b1020 84%);
     color: #fff;
     letter-spacing: 8px;
     white-space: nowrap;
-    transform: translateX(-50%);
     text-shadow:
       0 2px 4px rgb(0 0 0 / 30%),
       0 6px 22px rgb(0 0 0 / 45%);
     user-select: none;
+    transform: translateX(-50%);
   }
 
   &__copyright {
@@ -918,13 +919,13 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary), #0b1020 84%);
     background: $brand-red;
     border-color: $brand-red;
     border-radius: 8px;
-    box-shadow: 0 12px 24px color-mix(in srgb, var(--el-color-primary) 20%, transparent);
+    box-shadow: 0 12px 24px color-mix(in srgb, var(--el-color-primary) 12%, transparent);
 
     &:hover,
     &:focus {
       background: var(--brand-strong);
       border-color: var(--brand-strong);
-      box-shadow: 0 14px 28px color-mix(in srgb, var(--el-color-primary) 26%, transparent);
+      box-shadow: 0 14px 28px color-mix(in srgb, var(--el-color-primary) 16%, transparent);
     }
 
     &:focus,

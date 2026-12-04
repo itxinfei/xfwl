@@ -24,7 +24,7 @@ $pad: 8px;
 
 // 卡片内紧凑错误态：去掉大图标与大留白，只留文案 + 重试
 .dash-result {
-  padding: 4px 0;
+  padding: var(--space-1) 0;
 
   :deep(.el-result__icon) {
     display: none;
@@ -137,7 +137,7 @@ $pad: 8px;
     height: 40px;
     color: var(--el-text-color-primary);
     background: var(--el-fill-color-light);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
 
     // 只有告警卡保留语义色：信号只在该出现的地方出现，不做四色并列
     &--alert {
@@ -197,8 +197,8 @@ $pad: 8px;
     &--chart {
       display: flex;
       flex-direction: column;
+      padding: var(--space-2) var(--space-4);
       overflow: hidden;
-      padding: 8px 16px 8px;
     }
 
     &--scroll {
@@ -212,10 +212,10 @@ $pad: 8px;
 // Chart & bottom grids
 .dash-chart {
   display: grid;
-  min-height: 0;
   // 首行趋势图与任务状态环各占一半（原 3fr:1.15fr，环图过窄趋势图过宽）
   grid-template-columns: 1fr 1fr;
   gap: $gap;
+  min-height: 0;
 
   // 第二行（三桶 + 排行）等宽，避免进度条被拉得过宽
   &--half {
@@ -284,7 +284,7 @@ $pad: 8px;
     height: 4px;
     overflow: hidden;
     background: var(--el-fill-color);
-    border-radius: 2px;
+    border-radius: calc(var(--radius-sm) / 2);
   }
 
   &__bar {
@@ -358,14 +358,14 @@ $pad: 8px;
 .feed {
   display: flex;
   flex-direction: column;
-  padding: 4px 16px 4px;
+  padding: var(--space-1) var(--space-4);
 
   &__item {
     display: flex;
     gap: 8px;
     align-items: center;
     // 行距紧凑化（原 8px），与待办列表行高一致
-    padding: 3px 0;
+    padding: var(--space-1) 0;
     cursor: pointer;
     border-radius: 4px;
     transition: background 0.2s ease;
