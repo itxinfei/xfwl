@@ -5,6 +5,7 @@
       <div class="bs-pie__total">{{ total }}</div>
       <div class="bs-pie__hint">订单总数</div>
     </div>
+    <PieLegend :items="legend" />
   </div>
 </template>
 
@@ -12,6 +13,7 @@
 import { computed } from "vue";
 import type { EChartsOption } from "echarts";
 import ECharts from "@/components/ECharts/index.vue";
+import PieLegend from "./pie-legend.vue";
 
 defineOptions({ name: "OrderStatusPie" });
 
@@ -26,68 +28,48 @@ const props = defineProps<{
 
 const total = computed(() => props.pending + props.inTransit + props.completed);
 
+const pct = (v: number) => (total.value ? `${((v / total.value) * 100).toFixed(1)}%` : "0.0%");
+
+const legend = computed(() => [
+  { name: "待处理", count: props.pending, unit: "单", pct: pct(props.pending), tone: "warn" as const },
+  { name: "运输中", count: props.inTransit, unit: "单", pct: pct(props.inTransit), tone: "cyan" as const },
+  { name: "已签收", count: props.completed, unit: "单", pct: pct(props.completed), tone: "green" as const },
+]);
+
 const option = computed<EChartsOption>(() => ({
   tooltip: {
     trigger: "item",
-    backgroundColor: "rgba(2,16,54,0.92)",
-    borderColor: "rgba(0,234,255,0.4)",
-    textStyle: { color: "#d6ecff", fontSize: 12 },
+    backgroundColor: "rgba(8, 20, 44, 0.94)",
+    borderColor: "rgba(122, 180, 255, 0.22)",
+    borderWidth: 1,
+    padding: [8, 12],
+    textStyle: { color: "#e8f2ff", fontSize: 12 },
     formatter: "{b}：{c} 单（{d}%）",
-  },
-  legend: {
-    right: 14,
-    top: "middle",
-    orient: "vertical",
-    itemWidth: 10,
-    itemHeight: 10,
-    itemGap: 18,
-    icon: "circle",
-    textStyle: { color: "#cfe8ff", fontSize: 13 },
-    // 图例直接带单量，环上就不必再挤百分比
-    formatter: (name: string) => {
-      const map: Record<string, number> = {
-        待处理: props.pending,
-        运输中: props.inTransit,
-        已签收: props.completed,
-      };
-      const val = map[name] ?? 0;
-      const pct = total.value ? ((val / total.value) * 100).toFixed(1) : "0";
-      return `${name}  ${val} 单  ${pct}%`;
-    },
   },
   series: [
     {
       type: "pie",
-      radius: ["42%", "70%"],
-      center: ["32%", "50%"],
+      radius: ["46%", "70%"],
+      center: ["30%", "50%"],
       avoidLabelOverlap: true,
       padAngle: 2,
       itemStyle: {
-        borderColor: "rgba(5,12,30,0.65)",
+        // 环与环之间留一道背景色缝，形成克制的分隔而不是发光描边
+        borderColor: "rgba(8, 20, 44, 0.9)",
         borderWidth: 2,
-        borderRadius: 5,
+        borderRadius: 4,
       },
-      label: {
-        // 百分比已在右侧图例给出，环里再写会压住中心总数
-        show: false,
-        position: "inside",
-        color: "#ffffff",
-        fontSize: 14,
-        fontWeight: 700,
-        textBorderColor: "rgba(0,0,0,0.55)",
-        textBorderWidth: 2,
-      },
+      label: { show: false },
       labelLine: { show: false },
-      labelLayout: { hideOverlap: true },
       emphasis: {
         scale: true,
-        scaleSize: 6,
-        label: { show: true },
+        scaleSize: 4,
+        label: { show: false },
       },
       data: [
-        { value: props.pending, name: "待处理", itemStyle: { color: "#ffc14d" } },
-        { value: props.inTransit, name: "运输中", itemStyle: { color: "#00eaff" } },
-        { value: props.completed, name: "已签收", itemStyle: { color: "#00ff7f" } },
+        { value: props.pending, name: "待处理", itemStyle: { color: "#f2bf5c" } },
+        { value: props.inTransit, name: "运输中", itemStyle: { color: "#3ee0f2" } },
+        { value: props.completed, name: "已签收", itemStyle: { color: "#35d39a" } },
       ],
     },
   ],
@@ -103,26 +85,27 @@ const option = computed<EChartsOption>(() => ({
   &__center {
     position: absolute;
     top: 50%;
-    left: 32%;
+    left: 30%;
     transform: translate(-50%, -50%);
+    width: 96px;
     text-align: center;
     pointer-events: none;
   }
 
   &__total {
     font-family: var(--bs-font-num);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1.15;
-    color: #fff;
-    text-shadow: 0 0 14px rgba(0, 234, 255, 0.6);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-25);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--bs-text-num);
   }
 
   &__hint {
-    margin-top: 5px;
-    font-size: 9px;
-    color: var(--bs-text-dim);
-    letter-spacing: 2px;
+    margin-top: var(--bs-s2);
+    font-size: var(--bs-fs-11);
+    color: var(--bs-text-mute);
+    letter-spacing: 0.1em;
   }
 }
 </style>

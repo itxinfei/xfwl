@@ -2,6 +2,13 @@
   <div class="bs-map">
     <ECharts :options="option" width="100%" height="100%" />
     <div v-if="!hasAnyData" class="bs-map__empty">暂无车辆与网点定位数据</div>
+    <!-- 图例放面板内左下角：地图上的点太密，靠标签解释会互相压，图例一眼就能对的 -->
+    <div v-else class="bs-map__legend">
+      <span v-for="l in LEGEND" :key="l.name" class="bs-map__lg">
+        <i class="bs-map__lg-dot" :class="`bs-map__lg-dot--${l.key}`" />
+        {{ l.name }}
+      </span>
+    </div>
   </div>
 </template>
 
@@ -85,12 +92,21 @@ const heatPoints = computed<[number, number, number][]>(() => {
 const heatMax = computed(() => Math.max(1, ...heatPoints.value.map((p) => p[2])));
 
 const ORG_COLORS: Record<number, string> = {
-  1: "#00eaff",
-  2: "#2f6bff",
-  3: "#00ff7f",
-  4: "#ffc14d",
+  1: "#3ee0f2",
+  2: "#5b86f5",
+  3: "#35d39a",
+  4: "#8ba6c4",
 };
-const ORG_SIZE: Record<number, number> = { 1: 16, 2: 12, 3: 9, 4: 7 };
+const ORG_SIZE: Record<number, number> = { 1: 15, 2: 11, 3: 8, 4: 6 };
+
+/** 与 ORG_COLORS 同源，只在这里声明一份给人看的文案 */
+const LEGEND = [
+  { key: "org1", name: "分公司" },
+  { key: "org2", name: "一级转运" },
+  { key: "org3", name: "二级转运" },
+  { key: "org4", name: "末端网点" },
+  { key: "vehicle", name: "在途车辆" },
+];
 
 const orgPoints = computed(() =>
   (props.orgs ?? [])
@@ -100,13 +116,8 @@ const orgPoints = computed(() =>
       value: o.value,
       symbolSize: ORG_SIZE[o.orgType] ?? 7,
       itemStyle: { color: ORG_COLORS[o.orgType] ?? "#9fdfff" },
-      // 总部与分拨中心直接标城市名，末端网点靠 hover；否则 26 个标签在底图上糊成一片
-      label: {
-        show: o.orgType === 1,
-        position: "top",
-        distance: 4,
-        formatter: o.name.replace(/(分拨中心|转运中心|分公司)/g, ""),
-      },
+      // 点太密，直接在图上写机构名会压成一团，改为面板内图例说明
+      label: { show: false },
     })),
 );
 
@@ -128,9 +139,11 @@ const hasAnyData = computed(() => vehiclePoints.value.length > 0 || orgPoints.va
 const option = computed<EChartsOption>(() => ({
   tooltip: {
     trigger: "item",
-    backgroundColor: "rgba(2,16,54,0.92)",
-    borderColor: "rgba(0,234,255,0.4)",
-    textStyle: { color: "#d6ecff", fontSize: 12 },
+    backgroundColor: "rgba(8, 20, 44, 0.94)",
+    borderColor: "rgba(122, 180, 255, 0.22)",
+    borderWidth: 1,
+    padding: [8, 12],
+    textStyle: { color: "#e8f2ff", fontSize: 12 },
     formatter: (params: unknown) => {
       const p = params as { seriesType?: string; data?: { name?: string; value?: unknown; driver?: string; time?: string } };
       if (p.seriesType === "lines") {
@@ -159,7 +172,7 @@ const option = computed<EChartsOption>(() => ({
     seriesIndex: 0,
     inRange: {
       // 热力只做薄底，不能盖住网点与车辆：最高档也要留出可读的透明度
-      color: ["rgba(0,90,200,0.05)", "rgba(0,234,255,0.16)", "rgba(255,138,61,0.26)"],
+      color: ["rgba(36, 96, 200, 0.04)", "rgba(62, 224, 242, 0.13)", "rgba(255, 154, 92, 0.22)"],
     },
     calculable: false,
   },
@@ -167,20 +180,32 @@ const option = computed<EChartsOption>(() => ({
     map: "china",
     aspectScale: 0.85,
     layoutCenter: ["50%", "54%"],
-    // 地图要撑满面板，98% 会四周留一大圈空，联调口径按 112% 收敛
+    // 地图要撑满面板，98% 会四周留一大圈空，联调口径按 130% 收敛
     layoutSize: "130%",
     roam: true,
     label: { show: false },
     itemStyle: {
-      areaColor: "rgba(7,21,55,0.8)",
-      borderColor: "#0177ff",
-      borderWidth: 1.2,
-      shadowColor: "rgba(7,21,55,0.8)",
-      shadowBlur: 10,
+      // 省域用低饱和深蓝石板，边界一道细冷光：地图是「底」不是图形主角
+      areaColor: {
+        type: "linear",
+        x: 0,
+        y: 0,
+        x2: 0,
+        y2: 1,
+        colorStops: [
+          { offset: 0, color: "rgba(18, 40, 82, 0.82)" },
+          { offset: 1, color: "rgba(8, 22, 50, 0.88)" },
+        ],
+      },
+      borderColor: "rgba(104, 158, 232, 0.42)",
+      borderWidth: 1,
+      shadowColor: "rgba(20, 64, 130, 0.35)",
+      shadowBlur: 14,
+      shadowOffsetY: 4,
     },
     emphasis: {
       label: { show: false },
-      itemStyle: { areaColor: "rgba(0,90,200,0.7)" },
+      itemStyle: { areaColor: "rgba(42, 96, 176, 0.62)" },
     },
   },
   series: [
@@ -200,17 +225,17 @@ const option = computed<EChartsOption>(() => ({
       zlevel: 1,
       effect: {
         show: true,
-        period: 5,
-        trailLength: 0.4,
+        period: 6,
+        trailLength: 0.3,
         symbol: "arrow",
-        symbolSize: 5,
-        color: "#9fe8ff",
+        symbolSize: 4,
+        color: "rgba(140, 210, 255, 0.75)",
       },
       lineStyle: {
-        color: "rgba(0,234,255,0.45)",
+        color: "rgba(62, 224, 242, 0.3)",
         width: 1,
-        opacity: 0.6,
-        curveness: 0.3,
+        opacity: 0.5,
+        curveness: 0.28,
       },
       data: orgLines.value,
     },
@@ -220,7 +245,7 @@ const option = computed<EChartsOption>(() => ({
       coordinateSystem: "geo",
       zlevel: 2,
       symbol: "circle",
-      itemStyle: { shadowBlur: 8, shadowColor: "rgba(0,234,255,0.6)" },
+      itemStyle: { borderColor: "rgba(4, 14, 34, 0.9)", borderWidth: 1.5 },
       label: {
         show: false,
         position: "top",
@@ -241,14 +266,13 @@ const option = computed<EChartsOption>(() => ({
       coordinateSystem: "geo",
       zlevel: 3,
       showEffectOn: "render",
-      rippleEffect: { brushType: "stroke", scale: 2.6 },
-      symbolSize: 10,
+      // 波纹只做极轻的呼吸，周期拉长、圈数减少，避免整张图像在闪
+      rippleEffect: { period: 5, brushType: "stroke", scale: 1.8, number: 2 },
+      symbolSize: 6.5,
       itemStyle: {
-        color: "#ff9d4d",
-        borderColor: "rgba(255,240,225,0.85)",
+        color: "#ff9a5c",
+        borderColor: "rgba(255, 246, 236, 0.9)",
         borderWidth: 1,
-        shadowBlur: 8,
-        shadowColor: "rgba(255,138,61,0.85)",
       },
       emphasis: {
         label: {
@@ -277,9 +301,63 @@ const option = computed<EChartsOption>(() => ({
     left: 50%;
     transform: translate(-50%, -50%);
     color: var(--bs-text-dim);
-    font-size: 14px;
-    letter-spacing: 3px;
+    font-size: var(--bs-fs-14);
+    letter-spacing: 0.06em;
     pointer-events: none;
+  }
+
+  &__legend {
+    position: absolute;
+    left: 4px;
+    bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: var(--bs-s8);
+    pointer-events: none;
+  }
+
+  &__lg {
+    display: flex;
+    align-items: center;
+    gap: var(--bs-s3);
+    font-size: var(--bs-fs-11);
+    color: var(--bs-text-mute);
+    white-space: nowrap;
+  }
+
+  &__lg-dot {
+    flex: none;
+    border-radius: 50%;
+
+    &--org1 {
+      width: var(--bs-s5);
+      height: var(--bs-s5);
+      background: var(--bs-cyan);
+    }
+
+    &--org2 {
+      width: var(--bs-s4);
+      height: var(--bs-s4);
+      background: var(--bs-blue);
+    }
+
+    &--org3 {
+      width: var(--bs-s3);
+      height: var(--bs-s3);
+      background: var(--bs-green);
+    }
+
+    &--org4 {
+      width: var(--bs-s3);
+      height: var(--bs-s3);
+      background: var(--bs-text-dim);
+    }
+
+    &--vehicle {
+      width: var(--bs-s3);
+      height: var(--bs-s3);
+      background: var(--bs-orange);
+    }
   }
 }
 </style>

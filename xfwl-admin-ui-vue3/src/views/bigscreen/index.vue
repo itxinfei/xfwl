@@ -21,7 +21,7 @@
             <OrderTrendChart v-if="trend.length" :points="trend" />
             <div v-else class="bs-empty">暂无数据</div>
           </PanelFrame>
-          <PanelFrame title="订单状态构成" class="bs-panel--scan bs-col__pie-lg">
+          <PanelFrame title="订单状态构成" class="bs-col__pie-lg">
             <OrderStatusPie
               :pending="overview?.pendingCount ?? 0"
               :in-transit="overview?.inTransitCount ?? 0"
@@ -32,7 +32,7 @@
             <LineVolumeChart v-if="lineVolumes.length" :items="lineVolumes" />
             <div v-else class="bs-empty">暂无数据</div>
           </PanelFrame>
-          <PanelFrame title="重点车辆轨迹回放" class="bs-panel--scan bs-track-panel">
+          <PanelFrame title="重点车辆轨迹回放" class="bs-track-panel">
             <template #extra>
               <select
                 v-model="selectedVehicle"
@@ -64,7 +64,7 @@
 
         <!-- 右列：实时告警 / 待处理订单 / 车辆状态 -->
         <div class="bs-col">
-          <PanelFrame title="实时告警" class="bs-panel--scan">
+          <PanelFrame title="实时告警">
             <AlertScroll :alarms="alarms" />
           </PanelFrame>
           <PanelFrame title="待处理订单">
@@ -335,7 +335,11 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #050b24 url("./assets/images/bg.webp") center / cover no-repeat;
+  /**
+   * 背景用纯 CSS 生成的三层光（token 在 screen.scss 的 --bs-screen-bg）：
+   * 底部托光把地图抬起来，顶部弱光呼应标题，深层深海军蓝保证文字对比度。无图片请求。
+   */
+  background: var(--bs-screen-bg);
 }
 
 .bs-stage {
@@ -344,8 +348,8 @@ onBeforeUnmount(() => {
   left: 50%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px 20px 16px;
+  gap: var(--bs-s6);
+  padding: var(--bs-s6) var(--bs-s9) var(--bs-s8);
   transform-origin: center center;
   /* 居中由 translate 配合 scale 完成（-50% 基于自身尺寸，缩放后仍居中） */
   margin-left: -960px;
@@ -357,13 +361,13 @@ onBeforeUnmount(() => {
   min-height: 0;
   display: grid;
   grid-template-columns: 460px 1fr 460px;
-  gap: 12px;
+  gap: var(--bs-s6);
 }
 
 .bs-col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--bs-s6);
   min-height: 0;
 
   > :nth-child(1) {
@@ -379,13 +383,13 @@ onBeforeUnmount(() => {
 
   > :nth-child(3) {
     /* 线路 TOP8 要给足高度，否则类目标签会叠在一起 */
-    flex: 1.45;
+    flex: 1.65;
     min-height: 0;
   }
 
   > :nth-child(4) {
     /* 轨迹回放是放大地图的，高度太小整条轨迹会挤成一条线 */
-    flex: 1.7;
+    flex: 1.85;
     min-height: 0;
   }
 
@@ -399,7 +403,7 @@ onBeforeUnmount(() => {
 .bs-center {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--bs-s6);
   min-height: 0;
 }
 
@@ -424,21 +428,26 @@ onBeforeUnmount(() => {
   justify-content: center;
   height: 100%;
   color: var(--bs-text-dim);
-  font-size: 13px;
+  font-size: var(--bs-fs-13);
   letter-spacing: 2px;
 }
 
 .bs-track-select {
   margin-left: auto;
   max-width: 168px;
-  padding: 2px 6px;
-  font-size: 12px;
-  color: var(--bs-cyan);
-  background: rgba(0, 234, 255, 0.08);
+  padding: var(--bs-s2) var(--bs-s4);
+  font-size: var(--bs-fs-12);
+  font-family: var(--bs-font-num);
+  color: var(--bs-text);
+  background: var(--bs-tint-10);
   border: 1px solid var(--bs-panel-border);
-  border-radius: 2px;
+  border-radius: var(--bs-radius-sm);
   outline: none;
   cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--bs-panel-border-strong);
+  }
 
   &:disabled {
     opacity: 0.4;

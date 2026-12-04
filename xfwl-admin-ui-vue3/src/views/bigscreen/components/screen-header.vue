@@ -10,9 +10,9 @@
     <div class="bs-header__side bs-header__side--right">
       <div class="bs-header__weather">
         <!-- 内联天气图标，避免依赖图标包 -->
-        <svg class="bs-header__wicon" viewBox="0 0 1024 1024" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round">
-          <circle cx="512" cy="512" r="190" />
-          <path d="M512 120v-56M512 960v-56M120 512H64M960 512h-56M254 254l-40-40M810 810l-40-40M254 770l-40 40M810 214l-40 40" />
+        <svg class="bs-header__wicon" viewBox="0 0 1024 1024" fill="none" stroke="currentColor" stroke-width="52" stroke-linecap="round">
+          <circle cx="512" cy="512" r="176" />
+          <path d="M512 132v-52M512 944v-52M132 512h-52M944 512h-52M243 243l-37-37M818 818l-37-37M243 781l-37 37M818 206l-37 37" />
         </svg>
         <div class="bs-header__wtext">
           <div class="bs-header__wtemp">{{ weatherTemp }}</div>
@@ -22,7 +22,6 @@
       <div class="bs-header__time">{{ timeText }}</div>
       <router-link class="bs-header__exit" to="/dashboard">退出</router-link>
     </div>
-    <span class="bs-header__scan" />
   </header>
 </template>
 
@@ -43,7 +42,7 @@ let timer: ReturnType<typeof setInterval> | null = null;
 
 const refresh = () => {
   const now = new Date();
-  dateText.value = parseTime(now, "YYYY年MM月DD日");
+  dateText.value = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
   weekText.value = "日一二三四五六"[now.getDay()];
   ampmText.value = now.getHours() < 12 ? "上午" : "下午";
   timeText.value = parseTime(now, "HH:mm:ss");
@@ -68,9 +67,20 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 72px;
-  padding: 0 32px;
-  background: url("../assets/images/header-bg.webp") center / 100% 100% no-repeat;
+  height: 76px;
+  padding: 0 var(--bs-s11);
+  // 顶部只留一道极淡的冷光渐变，让标题区与面板区有层次，不挂装饰图
+  background: linear-gradient(180deg, var(--bs-header-top) 0%, var(--bs-header-bottom) 78%, transparent 100%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--bs-tint-22) 20%, var(--bs-tint-22) 80%, transparent);
+  }
 
   &__side {
     flex: 1 1 0;
@@ -78,133 +88,121 @@ onBeforeUnmount(() => {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: var(--bs-s1);
 
     &--right {
       flex-direction: row;
       align-items: center;
       justify-content: flex-end;
-      gap: 24px;
+      gap: var(--bs-s10);
     }
   }
 
   &__date {
     font-family: var(--bs-font-num);
-    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-21);
     font-weight: 600;
     color: var(--bs-text);
-    letter-spacing: 1px;
-    text-shadow: 0 0 10px rgba(0, 234, 255, 0.25);
+    letter-spacing: 0.01em;
   }
 
   &__week {
-    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: var(--bs-s4);
+    font-size: var(--bs-fs-13);
     color: var(--bs-text-dim);
-    letter-spacing: 1px;
+    letter-spacing: 0.04em;
   }
 
   &__ampm {
-    margin-left: 10px;
-    padding: 0 8px;
+    padding: var(--bs-s1) var(--bs-s3);
     font-style: normal;
     font-family: var(--bs-font-num);
-    font-size: 14px;
+    font-size: var(--bs-fs-11);
+    line-height: 1.5;
     color: var(--bs-cyan);
-    border: 1px solid var(--bs-panel-border);
-    border-radius: 2px;
+    background: var(--bs-cyan-dim);
+    border-radius: var(--bs-radius-sm);
   }
 
   &__weather {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--bs-s4);
     color: var(--bs-cyan);
   }
 
   &__wicon {
-    width: 32px;
-    height: 32px;
-    filter: drop-shadow(0 0 6px rgba(0, 234, 255, 0.5));
+    width: 26px;
+    height: 26px;
+    opacity: 0.85;
   }
 
   &__wtext {
     display: flex;
     flex-direction: column;
-    line-height: 1.1;
+    line-height: 1.15;
   }
 
   &__wtemp {
     font-family: var(--bs-font-num);
-    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-17);
     font-weight: 600;
     color: var(--bs-text);
+    text-align: right;
   }
 
   &__wdesc {
-    font-size: 12px;
-    color: var(--bs-text-dim);
+    font-size: var(--bs-fs-11);
+    color: var(--bs-text-mute);
+    letter-spacing: 0.08em;
+    text-align: right;
   }
 
   &__time {
     font-family: var(--bs-font-num);
-    font-size: 32px;
-    font-weight: 700;
-    color: var(--bs-cyan);
-    letter-spacing: 2px;
-    text-shadow: 0 0 14px rgba(0, 234, 255, 0.6);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-30);
+    font-weight: 600;
+    color: var(--bs-text);
+    letter-spacing: 0.02em;
   }
 
   &__title {
     position: absolute;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -54%);
+    transform: translate(-50%, -50%);
     margin: 0;
-    font-family: var(--bs-font-title);
-    font-size: 36px;
-    font-weight: 400;
-    letter-spacing: 10px;
-    color: #fff;
-    text-shadow: 0 0 18px rgba(0, 234, 255, 0.65), 0 2px 4px rgba(0, 0, 0, 0.6);
-    animation: bs-title-glow 3.6s ease-in-out infinite;
-  }
-
-  &__scan {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--bs-cyan), transparent);
-    box-shadow: 0 0 12px rgba(0, 234, 255, 0.8);
-    animation: bs-scan-x 5s linear infinite;
+    font-family: "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: var(--bs-fs-30);
+    font-weight: 600;
+    // 大字号收紧字距，否则字与字之间散架（Apple 字号-字距对应原则）
+    letter-spacing: 0.18em;
+    // letter-spacing 会在末字后补一格空白，补一个同宽右缩进让标题视觉居中
+    text-indent: 0.18em;
+    color: var(--bs-text-num);
+    white-space: nowrap;
   }
 
   &__exit {
-    font-size: 13px;
+    padding: var(--bs-s2) var(--bs-s6);
+    font-size: var(--bs-fs-12);
     color: var(--bs-text-dim);
     text-decoration: none;
     border: 1px solid var(--bs-panel-border);
-    padding: 2px 10px;
-    border-radius: 2px;
-    transition: color 0.2s, border-color 0.2s;
+    border-radius: var(--bs-radius-md);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
 
     &:hover {
-      color: var(--bs-cyan);
-      border-color: var(--bs-cyan);
+      color: var(--bs-text);
+      border-color: var(--bs-panel-border-strong);
+      background: var(--bs-tint-8);
     }
   }
-}
-
-@keyframes bs-title-glow {
-  0%, 100% { text-shadow: 0 0 18px rgba(0, 234, 255, 0.55), 0 2px 4px rgba(0, 0, 0, 0.6); }
-  50% { text-shadow: 0 0 28px rgba(0, 234, 255, 0.95), 0 0 8px rgba(0, 234, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.6); }
-}
-
-@keyframes bs-scan-x {
-  0% { transform: translateX(-30%); opacity: 0; }
-  20% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: translateX(30%); opacity: 0; }
 }
 </style>

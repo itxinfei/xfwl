@@ -1,7 +1,10 @@
 <template>
   <div class="bs-track">
     <div class="bs-track__bar">
-      <span class="bs-track__name">{{ vehicleName || "未选择车辆" }}</span>
+      <div class="bs-track__legend">
+        <span class="bs-track__lg-item"><i class="bs-track__lg bs-track__lg--plan" />计划线路</span>
+        <span class="bs-track__lg-item"><i class="bs-track__lg bs-track__lg--done" />已行驶</span>
+      </div>
       <div class="bs-track__speeds">
         <button
           v-for="s in [1, 2, 4]"
@@ -74,12 +77,14 @@ const speed = ref(1);
 const STEP_BASE = 600;
 let timer: ReturnType<typeof setInterval> | null = null;
 
-// 轨迹更新时，若当前索引越界则夹紧到末尾
+// 轨迹首次到达时落到 45% 位置：从 0 起会只剩一个点，看不出"已行驶"这条实线
 watch(
   () => props.trail.length,
-  (len) => {
+  (len, old) => {
     if (currentIndex.value > len - 1) currentIndex.value = Math.max(0, len - 1);
+    if (!old && len > 1) currentIndex.value = Math.round((len - 1) * 0.45);
   },
+  { immediate: true },
 );
 
 const currentTime = computed(() => {
@@ -97,22 +102,25 @@ const currentPoint = computed(() => {
   return p ? [p.lng, p.lat] : null;
 });
 
-/** 轨迹包围盒：同城/邻省线路只有两三百公里，不放大在整张中国地图上就是一小截看不见 */
-const geoFocus = computed(() => {
+/**
+ * 聚焦范围交给 boundingCoords：手算 zoom 永远对不上宽高比，
+ * 这条 460×130 的窄条面板会把整条线路压成一小截。给包围盒加 35% 留白即可。
+ */
+const geoBounds = computed<[[number, number], [number, number]]>(() => {
   const pts = props.trail;
-  if (pts.length < 2) {
-    return { center: [114.3, 30.6], zoom: 1.8 };
-  }
+  if (pts.length < 2) return [[73, 3], [135, 54]];
   const lngs = pts.map((p) => p.lng);
   const lats = pts.map((p) => p.lat);
-  const cx = (Math.min(...lngs) + Math.max(...lngs)) / 2;
-  const cy = (Math.min(...lats) + Math.max(...lats)) / 2;
-  const span = Math.max(
-    Math.max(...lngs) - Math.min(...lngs),
-    Math.max(...lats) - Math.min(...lats),
-    0.8,
-  );
-  return { center: [cx, cy], zoom: Math.min(6, Math.max(2.2, 22 / span)) };
+  const minLng = Math.min(...lngs);
+  const maxLng = Math.max(...lngs);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const padLng = Math.max((maxLng - minLng) * 0.32, 0.45);
+  const padLat = Math.max((maxLat - minLat) * 0.32, 0.45);
+  return [
+    [minLng - padLng, minLat - padLat],
+    [maxLng + padLng, maxLat + padLat],
+  ];
 });
 
 /**
@@ -130,29 +138,50 @@ const option = computed<EChartsOption>(() => ({
     right: 8,
     top: 8,
     bottom: 8,
-    center: geoFocus.value.center,
-    zoom: geoFocus.value.zoom,
+    // boundingCoords 生效时 center/zoom 只在 roam 之后接管初始视图，这里给 1 即可
+    boundingCoords: geoBounds.value,
+    zoom: 1,
     roam: true,
     scaleLimit: { min: 1, max: 8 },
-    label: { show: false },
+    // 放大到省级视角时，省名是唯一的方位参照，不标会失去"这是哪段路"的感觉
+    label: {
+      show: true,
+      color: "rgba(168, 204, 248, 0.5)",
+      fontSize: 11,
+      fontFamily: '"Microsoft YaHei", sans-serif',
+    },
     itemStyle: {
-      areaColor: "rgba(7,21,55,0.35)",
-      borderColor: "rgba(20,70,140,0.55)",
-      borderWidth: 0.7,
+      // 聚焦到省域级别时，如果没有填充色，只剩一堆细边界线，看起来像乱码
+      areaColor: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: "rgba(20, 46, 92, 0.92)" },
+        { offset: 1, color: "rgba(8, 22, 48, 0.95)" },
+      ]),
+      borderColor: "rgba(104, 160, 235, 0.46)",
+      borderWidth: 1,
     },
     emphasis: { disabled: true },
   },
   series: [
     {
-      name: "完整轨迹",
+      name: "规划线路",
       type: "lines",
       coordinateSystem: "geo",
       zlevel: 4,
       silent: true,
       // 97 个点的折线必须显式开 polyline，否则 ECharts 只画前两个点
       polyline: true,
-      lineStyle: { color: "rgba(42,233,255,0.85)", width: 2.2, curveness: 0.1 },
+      lineStyle: { color: "rgba(140, 190, 245, 0.6)", width: 1.6, curveness: 0.1, type: "dashed" },
       data: fullPath.value.length > 1 ? [{ coords: fullPath.value }] : [],
+    },
+    {
+      name: "起点",
+      type: "scatter",
+      coordinateSystem: "geo",
+      zlevel: 6,
+      symbolSize: 7,
+      // 静态点即可：起点不需要呼吸动画，动画只留给"当前位置"
+      itemStyle: { color: "#35d39a", borderColor: "rgba(236, 255, 250, 0.9)", borderWidth: 1.4 },
+      data: props.trail.length ? [[props.trail[0].lng, props.trail[0].lat]] : [],
     },
     {
       name: "已行驶",
@@ -161,18 +190,24 @@ const option = computed<EChartsOption>(() => ({
       zlevel: 5,
       silent: true,
       polyline: true,
-      lineStyle: { color: "#00eaff", width: 2.4, curveness: 0.1, shadowColor: "rgba(0,234,255,0.6)", shadowBlur: 6 },
+      lineStyle: {
+        color: "#3ee0f2",
+        width: 2.6,
+        curveness: 0.1,
+        shadowColor: "rgba(62, 224, 242, 0.45)",
+        shadowBlur: 6,
+      },
       data: traveled.value.length > 1 ? [{ coords: traveled.value }] : [],
     },
     {
       name: "当前位置",
       type: "effectScatter",
       coordinateSystem: "geo",
-      zlevel: 3,
-      symbolSize: 9,
+      zlevel: 6,
+      symbolSize: 7,
       showEffectOn: "render",
-      rippleEffect: { brushType: "stroke", scale: 3 },
-      itemStyle: { color: "#ff8a3d", shadowBlur: 10, shadowColor: "rgba(255,138,61,0.9)" },
+      rippleEffect: { brushType: "stroke", scale: 2.6, period: 4 },
+      itemStyle: { color: "#ff9a5c", borderColor: "rgba(255, 246, 236, 0.9)", borderWidth: 1.2 },
       data: currentPoint.value ? [currentPoint.value] : [],
     },
   ],
@@ -236,34 +271,25 @@ onBeforeUnmount(stop);
   &__bar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-  }
-
-  &__name {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-family: var(--bs-font-num);
-    font-size: 13px;
-    color: var(--bs-cyan);
+    justify-content: flex-end;
+    gap: var(--bs-s4);
+    margin-bottom: var(--bs-s3);
   }
 
   &__play {
     flex: none;
-    padding: 2px 12px;
-    font-size: 12px;
+    padding: var(--bs-s2) var(--bs-s7);
+    font-size: var(--bs-fs-12);
     color: var(--bs-cyan);
-    background: rgba(0, 234, 255, 0.1);
-    border: 1px solid var(--bs-panel-border);
-    border-radius: 2px;
+    background: var(--bs-cyan-10);
+    border: 1px solid var(--bs-cyan-28);
+    border-radius: var(--bs-radius-sm);
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, border-color 0.2s;
 
     &:hover:not(:disabled) {
-      background: rgba(0, 234, 255, 0.22);
+      background: var(--bs-cyan-18);
+      border-color: var(--bs-cyan-50);
     }
 
     &:disabled {
@@ -272,29 +298,64 @@ onBeforeUnmount(stop);
     }
   }
 
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: var(--bs-s6);
+    margin-right: auto;
+    font-size: var(--bs-fs-11);
+    color: var(--bs-text-mute);
+  }
+
+  &__lg-item {
+    display: flex;
+    align-items: center;
+    gap: var(--bs-s3);
+  }
+
+  &__lg {
+    width: 14px;
+    height: 0;
+    border-top-width: 2px;
+
+    &--plan {
+      border-top-style: dashed;
+      border-top-color: rgba(140, 190, 245, 0.7);
+    }
+
+    &--done {
+      border-top-style: solid;
+      border-top-color: var(--bs-cyan);
+    }
+  }
+
   &__speeds {
     display: flex;
-    gap: 2px;
+    gap: var(--bs-s1);
   }
 
   &__speed {
     flex: none;
-    padding: 2px 6px;
-    font-size: 12px;
+    padding: var(--bs-s2) var(--bs-s4);
+    font-family: var(--bs-font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-12);
     line-height: 1.4;
     color: var(--bs-text-dim);
     background: transparent;
     border: 1px solid var(--bs-panel-border);
-    border-radius: 2px;
+    border-radius: var(--bs-radius-sm);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color 0.2s, background 0.2s, border-color 0.2s;
 
     &:hover:not(:disabled) {
-      color: var(--bs-cyan);
+      color: var(--bs-text);
+      border-color: var(--bs-panel-border-strong);
     }
 
+    /* 选中态用实底 + 深色字，是唯一允许的强对比按钮 */
     &.is-active {
-      color: #04101f;
+      color: var(--bs-on-accent);
       background: var(--bs-cyan);
       border-color: var(--bs-cyan);
       font-weight: 600;
@@ -308,18 +369,18 @@ onBeforeUnmount(stop);
 
   &__reset {
     flex: none;
-    padding: 2px 10px;
-    font-size: 12px;
+    padding: var(--bs-s2) var(--bs-s5);
+    font-size: var(--bs-fs-12);
     color: var(--bs-text-dim);
     background: transparent;
     border: 1px solid var(--bs-panel-border);
-    border-radius: 2px;
+    border-radius: var(--bs-radius-sm);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color 0.2s, border-color 0.2s;
 
     &:hover:not(:disabled) {
-      color: var(--bs-cyan);
-      border-color: var(--bs-cyan);
+      color: var(--bs-text);
+      border-color: var(--bs-panel-border-strong);
     }
 
     &:disabled {
@@ -336,14 +397,14 @@ onBeforeUnmount(stop);
   &__ctrl {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 4px;
+    gap: var(--bs-s4);
+    margin-top: var(--bs-s2);
   }
 
   &__time {
     flex: none;
     font-family: var(--bs-font-num);
-    font-size: 12px;
+    font-size: var(--bs-fs-12);
     color: var(--bs-text-dim);
   }
 
@@ -356,7 +417,7 @@ onBeforeUnmount(stop);
   &__idx {
     flex: none;
     font-family: var(--bs-font-num);
-    font-size: 12px;
+    font-size: var(--bs-fs-12);
     color: var(--bs-text-dim);
   }
 }

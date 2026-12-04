@@ -6,8 +6,8 @@
         <div v-for="(item, key) in doubled" :key="`${item.id}-${key}`" class="bs-alert__item">
           <span class="bs-alert__tag" :class="tagClass(item.alarmType)">{{ alarmTypeText(item.alarmType) }}</span>
           <span class="bs-alert__content">{{ item.alarmContent || "运输过程异常，请及时关注" }}</span>
-          <span class="bs-alert__time">{{ item.alarmTime || item.createTime || "" }}</span>
-          <i v-if="item.status === 0" class="bs-alert__dot" />
+          <span class="bs-alert__time">{{ (item.alarmTime || item.createTime || "").slice(5, 19) }}</span>
+          <i v-if="item.status === 0" class="bs-alert__dot" title="未处理" />
         </div>
       </div>
     </div>
@@ -41,17 +41,20 @@ const tagClass = (code?: number) =>
     justify-content: center;
     height: 100%;
     color: var(--bs-text-dim);
-    font-size: 13px;
-    letter-spacing: 2px;
+    font-size: var(--bs-fs-13);
+    letter-spacing: 0.08em;
   }
 
   &__viewport {
     height: 100%;
     overflow: hidden;
+    /* 无缝滚动的列表在上下边缘会被切半行，用渐隐把它做成"继续滚动"的暗示 */
+    mask-image: linear-gradient(180deg, transparent 0, #000 var(--bs-s8), #000 calc(100% - var(--bs-s8)), transparent 100%);
   }
 
+  /* 滚动本身是信息密度需要（清单会越堆越长），缓速平移即可，不加闪烁强调 */
   &__track.is-scrolling {
-    animation: bs-scroll-up 18s linear infinite;
+    animation: bs-scroll-up 22s linear infinite;
 
     &:hover {
       animation-play-state: paused;
@@ -59,65 +62,67 @@ const tagClass = (code?: number) =>
   }
 
   &__item {
-    display: flex;
+    display: grid;
+    /* 时间列固定、消息列吃掉剩余：flex 下时间会顶着右边缘，未处理点被挤出面板 */
+    grid-template-columns: 70px minmax(0, 1fr) 84px 6px;
     align-items: center;
-    gap: 10px;
-    height: 40px;
-    padding: 0 8px;
-    border-bottom: 1px dashed rgba(0, 190, 255, 0.15);
-    font-size: 13px;
+    gap: var(--bs-s5);
+    height: 38px;
+    padding: 0 var(--bs-s4);
+    border-bottom: 1px solid var(--bs-hairline);
+    border-radius: var(--bs-radius-sm);
+    font-size: var(--bs-fs-13);
+
+    &:hover {
+      background: var(--bs-tint-6);
+    }
   }
 
+  /* 类型标签：淡底无边框，颜色只作分类线索 */
   &__tag {
-    flex: none;
-    padding: 1px 8px;
-    border: 1px solid;
-    border-radius: 2px;
-    font-size: 12px;
+    justify-self: start;
+    padding: var(--bs-s1) var(--bs-s4);
+    border-radius: var(--bs-radius-sm);
+    font-size: var(--bs-fs-11);
     line-height: 18px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
 
     &--gps {
-      color: #ff8a80;
-      border-color: rgba(255, 91, 107, 0.55);
-      background: rgba(255, 91, 107, 0.12);
+      color: var(--bs-text-bad);
+      background: var(--bs-red-14);
     }
 
     &--manual {
-      color: #ffd166;
-      border-color: rgba(255, 193, 77, 0.5);
-      background: rgba(255, 193, 77, 0.1);
+      color: var(--bs-text-warn);
+      background: var(--bs-warn-13);
     }
   }
 
   &__content {
-    flex: 1;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: var(--bs-text);
+    color: var(--bs-text-body);
   }
 
   &__time {
-    flex: none;
     font-family: var(--bs-font-num);
-    font-size: 12px;
-    color: var(--bs-text-dim);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-12);
+    color: var(--bs-text-mute);
+    text-align: right;
+    white-space: nowrap;
   }
 
   &__dot {
-    flex: none;
-    width: 7px;
-    height: 7px;
+    justify-self: end;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: var(--bs-red);
-    box-shadow: 0 0 8px var(--bs-red);
-    animation: bs-blink 1.4s ease-in-out infinite;
+    box-shadow: var(--bs-dot-halo);
   }
-}
-
-@keyframes bs-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
 }
 </style>

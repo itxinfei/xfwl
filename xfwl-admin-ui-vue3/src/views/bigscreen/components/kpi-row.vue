@@ -33,8 +33,11 @@
         </svg>
       </div>
       <div class="bs-kpi__main">
-        <div class="bs-kpi__value">{{ display[idx] }}</div>
         <div class="bs-kpi__label">{{ item.label }}</div>
+        <div class="bs-kpi__value">
+          <span class="bs-kpi__num">{{ splitValue(display[idx]).main }}</span>
+          <span v-if="splitValue(display[idx]).unit" class="bs-kpi__unit">{{ splitValue(display[idx]).unit }}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -67,22 +70,29 @@ interface KpiItem {
 }
 
 const items = computed<KpiItem[]>(() => [
-  { label: "今日订单", value: props.todayOrderCount, icon: "order", color: "#00eaff" },
-  { label: "今日运单", value: props.todayTransportOrderCount, icon: "waybill", color: "#00ff7f" },
-  { label: "运输任务", value: props.todayTaskCount, icon: "task", color: "#9d7bff" },
-  { label: "在途车辆", value: props.activeTruckCount, icon: "truck", color: "#2f6bff" },
-  { label: "待执行车辆", value: props.pendingTruckCount, icon: "truck", color: "#ffc14d" },
-  { label: "空闲车辆", value: props.idleTruckCount, icon: "truck", color: "#5ad1c4" },
-  { label: "未处理告警", value: props.pendingAlarmCount, icon: "alarm", color: "#ff5b6b" },
+  { label: "今日订单", value: props.todayOrderCount, icon: "order", color: "#3ee0f2" },
+  { label: "今日运单", value: props.todayTransportOrderCount, icon: "waybill", color: "#6fa8ff" },
+  { label: "运输任务", value: props.todayTaskCount, icon: "task", color: "#9b8cf5" },
+  { label: "在途车辆", value: props.activeTruckCount, icon: "truck", color: "#35d39a" },
+  { label: "待执行车辆", value: props.pendingTruckCount, icon: "truck", color: "#f2bf5c" },
+  { label: "空闲车辆", value: props.idleTruckCount, icon: "truck", color: "#8ba6c4" },
+  { label: "未处理告警", value: props.pendingAlarmCount, icon: "alarm", color: "#ff6b78" },
   {
     label: "准时率",
     value: props.onTimeRate ?? 0,
     icon: "rate",
-    color: "#00eaff",
+    color: "#3ee0f2",
     isRate: true,
     placeholder: props.onTimeRate == null,
   },
 ]);
+
+/** 数字里的小数位（准时率 96.4%）用更小的字号，读起来不笨重 */
+const splitValue = (text: string) => {
+  const match = /^([\d,]+)(\.\d+%)?$/.exec(text);
+  if (!match || !match[2]) return { main: text, unit: "" };
+  return { main: match[1], unit: match[2] };
+};
 
 // 数字滚动动画：每次刷新从旧值平滑补间到新值
 const display = ref<string[]>(items.value.map(() => "0"));
@@ -115,68 +125,50 @@ onBeforeUnmount(() => cancelAnimationFrame(raf));
 <style scoped lang="scss">
 .bs-kpi {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--bs-s5);
   align-items: stretch;
 
+  /**
+   * KPI 卡：一块与面板同材质的浅层，靠图标底色与数字取色区分指标，
+   * 不给每张卡描彩色边、不整卡染色——八种彩块并排会让版面变成色卡。
+   */
   &__item {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 7px 12px 7px 14px;
-    background: linear-gradient(135deg, rgba(2, 18, 56, 0.6), rgba(2, 10, 34, 0.35));
+    gap: var(--bs-s6);
+    padding: var(--bs-s4) var(--bs-s6);
+    min-height: 56px;
+    background: var(--bs-card-bg);
     border: 1px solid var(--bs-panel-border);
-    border-radius: 5px;
-    overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s;
-
-    /* 左侧主题色光条 */
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: var(--c);
-      box-shadow: 0 0 10px var(--c);
-    }
-
-    /* 主题色淡染层 */
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--c);
-      opacity: 0.08;
-      pointer-events: none;
-    }
+    border-radius: var(--bs-radius-md);
+    box-shadow: var(--bs-inset-hi);
+    transition: border-color 0.25s, background 0.25s;
 
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      background: rgba(14, 32, 68, 0.62);
+      border-color: var(--bs-panel-border-strong);
     }
   }
 
+  /* 图标：色块底而不是彩边框，颜色作为指标的身份标识保留，但压低存在感 */
   &__icon {
     position: relative;
     z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     flex: none;
-    border-radius: 8px;
+    border-radius: var(--bs-radius-md);
     color: var(--c);
-    background: rgba(2, 16, 54, 0.55);
-    border: 1px solid var(--c);
-    box-shadow: 0 0 8px var(--c);
+    background: color-mix(in srgb, var(--c) 14%, transparent);
 
     svg {
-      width: 19px;
-      height: 19px;
+      width: 17px;
+      height: 17px;
     }
   }
 
@@ -186,26 +178,40 @@ onBeforeUnmount(() => cancelAnimationFrame(raf));
     min-width: 0;
     display: flex;
     flex-direction: column;
-    line-height: 1.05;
-  }
-
-  &__value {
-    font-family: var(--bs-font-title);
-    font-size: 23px;
-    font-weight: 700;
-    color: #eaf6ff;
-    white-space: nowrap;
-    text-shadow: 0 0 10px var(--c);
+    gap: var(--bs-s1);
   }
 
   &__label {
-    margin-top: 2px;
-    font-size: 11px;
-    letter-spacing: 0.5px;
+    font-size: var(--bs-fs-11);
+    letter-spacing: 0.08em;
     color: var(--bs-text-dim);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  &__value {
+    display: flex;
+    align-items: baseline;
+    gap: var(--bs-s1);
+    white-space: nowrap;
+  }
+
+  &__num {
+    font-family: var(--bs-font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-25);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    color: var(--bs-text-num);
+  }
+
+  &__unit {
+    font-family: var(--bs-font-num);
+    font-size: var(--bs-fs-14);
+    font-weight: 600;
+    color: var(--bs-text-dim);
   }
 }
 </style>

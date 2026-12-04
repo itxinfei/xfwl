@@ -201,13 +201,24 @@ function injectDemoWatermark(): void {
     "position:absolute;left:-25%;top:-15%;width:150%;height:130%;display:flex;flex-wrap:wrap;transform:rotate(-24deg);";
 
   const text = "演示环境 · 心飞软件";
+  const cells: HTMLDivElement[] = [];
   for (let i = 0; i < 90; i++) {
     const cell = document.createElement("div");
     cell.style.cssText =
-      "width:220px;height:104px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;letter-spacing:1px;color:rgba(15,23,42,0.10);white-space:nowrap;user-select:none;";
+      "width:220px;height:104px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;letter-spacing:1px;white-space:nowrap;user-select:none;";
     cell.textContent = text;
     inner.appendChild(cell);
+    cells.push(cell);
   }
+
+  // 深色大屏上，深色水印会浮在亮色柱子上像渲染残影，按路由切换明暗两套水印色
+  const applyColor = () => {
+    const dark = location.hash.includes("bigscreen");
+    const color = dark ? "rgba(200, 222, 255, 0.035)" : "rgba(15, 23, 42, 0.10)";
+    for (const c of cells) c.style.color = color;
+  };
+  applyColor();
+  window.addEventListener("hashchange", applyColor);
 
   layer.appendChild(inner);
   document.body.appendChild(layer);
@@ -224,21 +235,33 @@ function injectDemoResetButton(): void {
   btn.type = "button";
   btn.textContent = "重置演示数据";
   btn.title = "清空本机保存的演示数据，回到出厂样例";
-  btn.style.cssText = [
-    "position:fixed",
-    "left:16px",
-    "bottom:16px",
-    "z-index:3001",
-    "padding:6px 12px",
-    "border-radius:999px",
-    "border:1px solid rgba(15,23,42,0.16)",
-    "background:rgba(255,255,255,0.94)",
-    "color:#475569",
-    "font-size:12px",
-    "line-height:18px",
-    "cursor:pointer",
-    "box-shadow:0 2px 10px rgba(15,23,42,0.12)",
-  ].join(";");
+  // 运营大屏是整屏深色场景，白色胶囊按钮会像贴上去的一张标签，按路由切到深色皮肤
+  const applySkin = () => {
+    const onBigScreen = location.hash.includes("bigscreen");
+    // 大屏是纯展示场景，左下角浮一颗按钮会压在轨迹回放面板上，直接隐藏
+    if (onBigScreen) {
+      btn.style.display = "none";
+      return;
+    }
+    btn.style.display = "";
+    btn.style.cssText = [
+      "position:fixed",
+      "left:16px",
+      "bottom:16px",
+      "z-index:3001",
+      "padding:6px 12px",
+      "border-radius:999px",
+      "border:1px solid rgba(15,23,42,0.16)",
+      "background:rgba(255,255,255,0.94)",
+      "color:#475569",
+      "font-size:12px",
+      "line-height:18px",
+      "cursor:pointer",
+      "box-shadow:0 2px 10px rgba(15,23,42,0.12)",
+    ].join(";");
+  };
+  applySkin();
+  window.addEventListener("hashchange", applySkin);
   btn.addEventListener("click", () => {
     ElMessageBox.confirm("将清空本机保存的所有演示改动，恢复到样例数据。", "重置演示数据", {
       confirmButtonText: "重置",

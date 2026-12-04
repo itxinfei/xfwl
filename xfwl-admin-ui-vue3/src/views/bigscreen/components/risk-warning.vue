@@ -1,18 +1,11 @@
 <template>
   <div class="bs-risk">
-    <!-- 风险等级汇总（控制塔式概览） -->
+    <!-- 风险等级汇总：一行读完，不做三张彩色卡片 -->
     <div class="bs-risk__summary">
-      <div class="bs-risk__chip bs-risk__chip--high">
-        <span class="bs-risk__chip-num">{{ counts.high }}</span>
-        <span class="bs-risk__chip-label">高危</span>
-      </div>
-      <div class="bs-risk__chip bs-risk__chip--mid">
-        <span class="bs-risk__chip-num">{{ counts.mid }}</span>
-        <span class="bs-risk__chip-label">中危</span>
-      </div>
-      <div class="bs-risk__chip bs-risk__chip--low">
-        <span class="bs-risk__chip-num">{{ counts.low }}</span>
-        <span class="bs-risk__chip-label">低危</span>
+      <div class="bs-risk__chip" :class="`bs-risk__chip--${lv.key}`" v-for="lv in levels" :key="lv.key">
+        <i class="bs-risk__level" />
+        <span class="bs-risk__chip-num">{{ lv.count }}</span>
+        <span class="bs-risk__chip-label">{{ lv.label }}</span>
       </div>
       <div class="bs-risk__total">
         在险事件 <b>{{ items.length }}</b> 起
@@ -28,12 +21,11 @@
         class="bs-risk__item"
         :class="`bs-risk__item--${item.level}`"
       >
-        <span class="bs-risk__bar" />
+        <i class="bs-risk__dot" />
         <span class="bs-risk__tag">{{ item.category }}</span>
         <span class="bs-risk__title">{{ item.title }}</span>
         <span class="bs-risk__detail">{{ item.detail }}</span>
         <span class="bs-risk__time">{{ item.time ? item.time.slice(5, 16) : "" }}</span>
-        <i v-if="item.level === 'high'" class="bs-risk__dot" />
       </div>
     </div>
   </div>
@@ -68,8 +60,14 @@ const counts = computed(() => {
   return c;
 });
 
-// 卡片只展示 Top 若干，避免挤占地图区域
-const topItems = computed(() => props.items.slice(0, 6));
+const levels = computed(() => [
+  { key: "high", label: "高危", count: counts.value.high },
+  { key: "mid", label: "中危", count: counts.value.mid },
+  { key: "low", label: "低危", count: counts.value.low },
+]);
+
+// 面板高度只放得下 5 行，第 6 行会被裁掉半截；总数仍按全量统计展示
+const topItems = computed(() => props.items.slice(0, 5));
 </script>
 
 <style scoped lang="scss">
@@ -79,61 +77,65 @@ const topItems = computed(() => props.items.slice(0, 6));
   height: 100%;
   min-height: 0;
 
+  --risk-high: var(--bs-red);
+  --risk-mid: var(--bs-orange);
+  --risk-low: var(--bs-blue);
+
   &__summary {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 8px;
+    gap: var(--bs-s4);
+    margin-bottom: var(--bs-s4);
   }
 
+  /* 等级用一个小圆点表达，不给整块描彩边：三块彩框并排会盖过下面的清单 */
   &__chip {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    min-width: 64px;
-    padding: 4px 10px;
-    border: 1px solid;
-    border-radius: 4px;
-    background: rgba(2, 16, 54, 0.45);
+    gap: var(--bs-s3);
+    padding: var(--bs-s2) var(--bs-s5) var(--bs-s2) var(--bs-s4);
+    background: var(--bs-tint-6);
+    border-radius: var(--bs-radius-sm);
 
-    &--high {
-      color: var(--bs-red);
-      border-color: rgba(255, 91, 107, 0.5);
-      box-shadow: 0 0 12px rgba(255, 91, 107, 0.25);
-    }
+    &--high { --risk-c: var(--risk-high); }
+    &--mid { --risk-c: var(--risk-mid); }
+    &--low { --risk-c: var(--risk-low); }
+  }
 
-    &--mid {
-      color: var(--bs-orange);
-      border-color: rgba(255, 138, 61, 0.5);
-    }
-
-    &--low {
-      color: var(--bs-blue);
-      border-color: rgba(47, 107, 255, 0.5);
-    }
+  &__level {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--risk-c);
   }
 
   &__chip-num {
-    font-family: var(--bs-font-title);
-    font-size: 22px;
-    line-height: 1.1;
-    text-shadow: 0 0 10px currentColor;
+    font-family: var(--bs-font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-17);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--bs-text);
   }
 
   &__chip-label {
-    font-size: 12px;
+    font-size: var(--bs-fs-11);
     color: var(--bs-text-dim);
   }
 
   &__total {
     margin-left: auto;
-    font-size: 13px;
+    font-size: var(--bs-fs-12);
     color: var(--bs-text-dim);
 
     b {
-      color: var(--bs-cyan);
+      margin: 0 var(--bs-s1);
+      color: var(--bs-text);
       font-family: var(--bs-font-num);
-      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--bs-fs-15);
+      font-weight: 600;
     }
   }
 
@@ -143,8 +145,8 @@ const topItems = computed(() => props.items.slice(0, 6));
     justify-content: center;
     flex: 1;
     color: var(--bs-text-dim);
-    font-size: 13px;
-    letter-spacing: 2px;
+    font-size: var(--bs-fs-13);
+    letter-spacing: 0.08em;
   }
 
   &__viewport {
@@ -154,51 +156,50 @@ const topItems = computed(() => props.items.slice(0, 6));
   }
 
   &__item {
-    position: relative;
     display: grid;
-    grid-template-columns: 3px 56px 1fr 1.4fr 78px;
+    grid-template-columns: 6px 78px minmax(0, 1fr) minmax(0, 1.25fr) 68px;
     align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 0 6px;
-    border-bottom: 1px dashed rgba(0, 190, 255, 0.12);
-    font-size: 13px;
+    gap: var(--bs-s5);
+    height: 30px;
+    padding: 0 var(--bs-s3);
+    border-radius: var(--bs-radius-sm);
+    border-bottom: 1px solid var(--bs-hairline);
+    font-size: var(--bs-fs-13);
 
-    &--high {
-      background: linear-gradient(90deg, rgba(255, 91, 107, 0.12), transparent);
-    }
+    &:last-child { border-bottom: 0; }
 
-    &--mid {
-      background: linear-gradient(90deg, rgba(255, 138, 61, 0.1), transparent);
-    }
+    /* 行级染色只给高危，且极淡——提醒存在，不制造焦虑 */
+    &--high { background: var(--bs-red-6); }
+    &--mid { background: var(--bs-orange-4); }
   }
 
-  &__bar {
-    width: 3px;
-    height: 16px;
-    border-radius: 2px;
-    background: var(--bs-blue);
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--risk-low);
   }
 
-  &__item--high &__bar {
-    background: var(--bs-red);
-    box-shadow: 0 0 8px var(--bs-red);
-  }
-
-  &__item--mid &__bar {
-    background: var(--bs-orange);
-  }
+  &__item--high &__dot { background: var(--risk-high); }
+  &__item--mid &__dot { background: var(--risk-mid); }
 
   &__tag {
-    color: var(--bs-text);
+    padding: var(--bs-s1) var(--bs-s3);
+    font-size: var(--bs-fs-11);
+    line-height: 1.5;
+    text-align: center;
+    color: var(--bs-text-chip);
+    background: var(--bs-tint-10);
+    border-radius: var(--bs-radius-sm);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   &__title {
-    color: var(--bs-cyan);
     font-family: var(--bs-font-num);
+    font-variant-numeric: tabular-nums;
+    color: var(--bs-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -206,35 +207,19 @@ const topItems = computed(() => props.items.slice(0, 6));
 
   &__detail {
     color: var(--bs-text-dim);
+    font-size: var(--bs-fs-12);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   &__time {
-    color: var(--bs-text-dim);
-    text-align: right;
     font-family: var(--bs-font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--bs-fs-12);
+    color: var(--bs-text-mute);
+    text-align: right;
+    white-space: nowrap;
   }
-
-  &__dot {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-  }
-
-  &__item--high &__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--bs-red);
-    box-shadow: 0 0 8px var(--bs-red);
-    animation: bs-blink 1.4s ease-in-out infinite;
-  }
-}
-
-@keyframes bs-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
 }
 </style>
