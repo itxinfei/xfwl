@@ -107,7 +107,7 @@ if ($changed -eq 0) {
 
 Write-Host "完成，两站约 1 分钟后自动生效：" -ForegroundColor Green
 Write-Host "  GitHub     https://itxinfei.github.io/xfwl/" -ForegroundColor Green
-Write-Host "  Cloudflare https://xfwl.pages.dev/xfwl/" -ForegroundColor Green
+Write-Host "  Cloudflare https://itxinfei-xfwl.pages.dev/xfwl/" -ForegroundColor Green
 Write-Host "  后台演示   .../xfwl/demo/admin/" -ForegroundColor Green
 Write-Host "  客户端 H5  .../xfwl/demo/app/customer/" -ForegroundColor Green
 Write-Host "  快递员端   .../xfwl/demo/app/courier/" -ForegroundColor Green
