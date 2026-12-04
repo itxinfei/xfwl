@@ -2,7 +2,7 @@
   <view class="page track-page">
     <view class="map-wrap" :class="{ 'map-wrap--demo': isDemo }">
       <view v-if="isDemo" class="map map-demo">
-        <text class="map-demo-t">演示环境不接地图底图</text>
+        <text class="map-demo-t">地图底图未启用</text>
         <text class="map-demo-s">坐标与轨迹点见下方信息</text>
       </view>
       <map

@@ -17,7 +17,7 @@
       <text class="scan-hint">{{ tip }}</text>
       <u-button type="primary" text="用示例任务打开" :customStyle="sampleStyle" @click="openSample" />
       <view class="scan-retry" @click="retry"><text>重新打开摄像头</text></view>
-      <text class="scan-note">演示环境：识别到的码只用于打开任务详情，不会建单</text>
+      <text v-if="isDemoEnv" class="scan-note">识别到的码只用于打开任务详情，不会建单</text>
     </view>
   </view>
 </template>
@@ -25,6 +25,9 @@
 <script setup lang="ts">
 // 扫码接单（H5）：调摄像头实时取景，支持时用原生 BarcodeDetector 识别条码，不支持则给手动入口
 import { ref, onUnmounted } from 'vue'
+import { isDemo } from '@/demo/mock.js'
+
+const isDemoEnv = isDemo()
 
 const tip = ref('正在打开摄像头…')
 const sampleStyle = { width: '100%', height: 'var(--s-13)', fontSize: 'var(--f-sub)' }

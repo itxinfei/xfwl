@@ -150,10 +150,11 @@ async function onLogin() {
     loading.value = false
   }
 }
-// 演示站浏览器标题（仅 H5 生效，生产构建不受影响）
+// 演示站浏览器标题由构建环境注入（仅 H5 生效，生产构建不执行）
 // #ifdef H5
-if (import.meta.env.VITE_DEMO === 'true') {
-  setTimeout(function () { document.title = '心飞物流 · 司机端演示' }, 300)
+if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
+  const demoTitle = import.meta.env.VITE_DEMO_TITLE as string
+  setTimeout(function () { document.title = demoTitle }, 300)
 }
 // #endif
 </script>

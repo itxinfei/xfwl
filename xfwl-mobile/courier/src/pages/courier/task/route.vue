@@ -3,7 +3,7 @@
     <view v-if="message" class="card t-aux" role="status">{{ message }}</view>
     <view class="card map-card">
       <view v-if="isDemo" class="map map-demo">
-        <text class="map-demo-t">演示环境不接地图底图</text>
+        <text class="map-demo-t">地图底图未启用</text>
         <text class="map-demo-s">路由节点见下方列表</text>
       </view>
       <map

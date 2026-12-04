@@ -481,7 +481,8 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
  * 演示水印：明示页面数据为虚构样例
  * 只在 H5 环境注入，小程序 / App 端无 document 时自动跳过
  * ============================================ */
-if (DEMO_FLAG && typeof document !== 'undefined') {
+// 用 import.meta.env 内联判断：真实构建时该值为字面量 false，整块被摇树删除，产物不留演示文案
+if (import.meta.env.VITE_DEMO === 'true' && typeof document !== 'undefined') {
   const WATERMARK_TEXT = '演示环境 · 心飞软件';
 
   const buildWatermark = () => {
