@@ -1,0 +1,1 @@
+import{Cs as e}from"./index.h1EaX1Zt.js";var t=(e=``)=>e.replace(/[|\\{}()[\]^$+*?.]/g,`\\$&`).replace(/-/g,`\\x2d`),n=t=>e(t);export{t as n,n as t};
