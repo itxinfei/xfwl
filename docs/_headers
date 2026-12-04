@@ -10,9 +10,6 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  # 国内网络到 Cloudflare 的 QUIC(UDP 443) 经常握手超时，浏览器按指数退避要等约 15s 才回退 TCP。
-  # 发 Alt-Svc: clear 让浏览器清掉 h3 广告、只用 h2，消除这段随机卡顿（RFC 7838）。
-  Alt-Svc: clear
 
 # 后台演示（带 /xfwl 前缀与不带前缀两种请求路径）
 /xfwl/demo/admin/js/*
