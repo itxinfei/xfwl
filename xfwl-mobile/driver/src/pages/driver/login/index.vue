@@ -5,7 +5,7 @@
       <view class="login-mark">
         <image class="login-mark-icon" src="/static/logo-mark.png" mode="aspectFit" />
       </view>
-      <view class="login-end">心飞司机宝</view>
+      <view class="login-end">心飞物流</view>
       <view class="login-slogan">心飞物流，让货运更简单</view>
     </view>
 
@@ -59,7 +59,7 @@
       <view class="login-agree">登录即代表同意《用户协议》和《隐私政策》</view>
     </view>
 
-    <view class="login-footer">心飞司机宝</view>
+    <view class="login-footer">心飞物流</view>
   </view>
 </template>
 

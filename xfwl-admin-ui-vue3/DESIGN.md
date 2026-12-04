@@ -9,24 +9,25 @@
 
 | 变量 | 值 | 用途 |
 |---|---|---|
-| `--brand` | `#FF0033` | 心飞红主色：按钮、选中、主链接 |
-| `--brand-hover` / `--brand-active` | `#E6002E` / `#CC0029` | 悬停 / 按压 |
-| `--brand-tint` | `#FFE5EA` | 浅底：标签底、选中底 |
-| `--text-title` / `--text-body` / `--text-caption` | `#1D2129` / `#4E5969` / `#86909C` | 标题 / 正文 / 辅助 |
+| `--brand` | `#CC0029` | 心飞红主色：按钮、选中、主链接 |
+| `--brand-hover` / `--brand-active` | `#A80022` / `#A80022` | 悬停 / 按压 |
+| `--brand-tint` | `#FFF0F2` | 浅底：标签底、选中底 |
+| `--brand-bright` | `#FF0033` | ≤1% 面积点缀，禁做按钮底色 |
+| `--text-title` / `--text-body` / `--text-caption` | `#1D2129` / `#4E5969` / `#626E7E` | 标题 / 正文 / 辅助 |
 | `--text-placeholder` | `#C9CDD4` | 占位、禁用 |
 | `--surface-page` / `--surface-card` | `#F5F6F8` / `#FFFFFF` | 页面背景 / 卡片 |
 | `--line` / `--line-strong` | `#E5E6EB` / `#C9CDD4` | 分割线 / 边框 |
-| `--state-success` / `--state-warning` / `--state-danger` | `#00B42A` / `#FF7D00` / `#F53F3F` | 完成 / 待处理 / 异常 |
+| `--state-success` / `--state-warning` / `--state-danger` | `#00B42A` / `#FF7D00` / `#D93025` | 完成 / 待处理 / 异常 |
 
 状态色映射全站统一：**待处理=warning、进行中=primary、已完成=success、异常=error**（`el-tag` type，禁手写色值）。
 
-图表色板：`--chart-1..8` = `#FF0033 #00B42A #FF7D00 #F53F3F #8E44AD #13C2C2 #FFC53D #86909C`。
+图表色板：`--chart-1..8` = `#CC0029 #00B42A #FF7D00 #D93025 #8E44AD #13C2C2 #FFC53D #8A93A0`。
 
 ### 1.2 间距 / 字号 / 圆角 / 阴影
 
 - 间距：`--space-1..6,8` = `4/8/12/16/20/24/32px`（页面内边距 16、卡片间距 12、区块间距 20）。
-- 字号：`--font-title 18 / --font-sub 16 / --font-body 14 / --font-aux 13 / --font-tip 12`（正文不低于 12）。
-- 圆角：`--radius-sm 4 / --radius-md 8 / --radius-lg 12 / --radius-round 999`。
+- 字号：`--font-title 20 / --font-sub 16 / --font-body 14 / --font-aux 13 / --font-tip 12`（正文不低于 12）。
+- 圆角：`--radius-sm 8 / --radius-md 12 / --radius-lg 16 / --radius-round 999`。
 - 阴影：`--shadow-card`（卡片）、`--shadow-float`（弹层）、`--shadow-night`（仅深色底浮层），一次只用一层不叠加。
 
 token 定义在 `src/tokens.css`，Element Plus 主题接线在 `src/theme/lib-bridge.css`（改色只改这两处之一，禁逐页改）。

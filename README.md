@@ -167,7 +167,7 @@
 </tr>
 </table>
 
-<p align="center"><b>移动端 · 心飞物流客户端 / 心飞快递员 / 心飞司机宝</b></p>
+<p align="center"><b>移动端 · 心飞物流客户端 / 快递员端 / 司机端</b></p>
 
 <table>
 <tr>

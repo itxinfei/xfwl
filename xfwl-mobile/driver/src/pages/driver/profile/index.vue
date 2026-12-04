@@ -49,7 +49,7 @@
       @click="onLogout"
     ></u-button>
 
-    <view class="version">心飞司机宝 v{{ appVersion }}</view>
+    <view class="version">心飞物流 v{{ appVersion }}</view>
   </view>
 </template>
 

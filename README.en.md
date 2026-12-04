@@ -169,9 +169,9 @@ Xinfei TMS puts resource preparation, ordering, dispatch, transport, delivery, s
 | End | Name | Users | Core capabilities |
 | --- | --- | --- | --- |
 | Admin Console | Xinfei TMS Admin | Internal admins | Master data, order management, waybill management |
-| Customer App | **Xinfei Express** | External customers | Booking, shipment tracking |
-| Courier App | **Xinfei Courier** | Internal couriers | Pickup &amp; delivery tasks |
-| Driver App | **Xinfei Driver** | Internal drivers | Transport tasks, location reporting |
+| Customer App | **Xinfei Logistics** | External customers | Booking, shipment tracking |
+| Courier App | **Xinfei Logistics** | Internal couriers | Pickup &amp; delivery tasks |
+| Driver App | **Xinfei Logistics** | Internal drivers | Transport tasks, location reporting |
 
 ---
 
@@ -240,9 +240,9 @@ xfwl/
 ├── Frontend (4 ends)
 │   ├── xfwl-admin-ui-vue3/     # Admin (Vue3 + Element Plus)
 │   └── xfwl-mobile/            # Mobile 3 ends (uni-app Vue3)
-│       ├── customer/         #   Customer · Xinfei Express
-│       ├── courier/          #   Courier · Xinfei Courier
-│       └── driver/           #   Driver · Xinfei Driver
+│       ├── customer/         #   Customer · Xinfei Logistics
+│       ├── courier/          #   Courier · Xinfei Logistics
+│       └── driver/           #   Driver · Xinfei Logistics
 ├── deploy/                   # Docker Compose orchestration & deployment scripts
 └── docs/                     # Docs + screenshots + badges
 ```
@@ -516,7 +516,7 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 <table>
 <tr>
 <td align="center" width="100%">
-<b>Customer · Xinfei Express</b> (H5, :8084)<br/><br/>
+<b>Customer · Xinfei Logistics</b> (H5, :8084)<br/><br/>
 <img src="docs/screenshots/mobile-customer-home.png" alt="Customer home" style="width:23%;margin:0 4px;border:1px solid #e5e7eb;border-radius:6px;"/>
 <img src="docs/screenshots/mobile-customer-order.png" alt="Book order" style="width:23%;margin:0 4px;border:1px solid #e5e7eb;border-radius:6px;"/>
 <img src="docs/screenshots/mobile-customer-list.png" alt="My waybills" style="width:23%;margin:0 4px;border:1px solid #e5e7eb;border-radius:6px;"/>
@@ -526,7 +526,7 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 </tr>
 <tr>
 <td align="center" width="100%">
-<b>Courier · Xinfei Courier</b> (H5, :8083)<br/><br/>
+<b>Courier · Xinfei Logistics</b> (H5, :8083)<br/><br/>
 <img src="docs/screenshots/mobile-courier-list.png" alt="Task list" style="width:23%;margin:0 4px;border:1px solid #e5e7eb;border-radius:6px;"/>
 <img src="docs/screenshots/mobile-courier-detail.png" alt="Task detail" style="width:23%;margin:0 4px;border:1px solid #e5e7eb;border-radius:6px;"/>
 <br/><sub>Pickup/delivery task list · Task detail (sign / inbound / handover / verify)</sub>
@@ -534,7 +534,7 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 </tr>
 <tr>
 <td align="center" width="100%">
-<b>Driver · Xinfei Driver</b> (H5, :8082)<br/><br/>
+<b>Driver · Xinfei Logistics</b> (H5, :8082)<br/><br/>
 <img src="docs/screenshots/mobile-driver-home.png" alt="Driver home" style="width:23%;margin:0 4px;border:1px solid #e5e7eb;border-radius:6px;"/>
 <img src="docs/screenshots/mobile-driver-location.png" alt="Location report" style="width:23%;margin:0 4px;border:1px solid #e5e7eb;border-radius:6px;"/>
 <br/><sub>Home / transport tasks · Location reporting toggle (enabled)</sub>

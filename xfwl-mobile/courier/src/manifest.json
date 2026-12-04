@@ -1,7 +1,7 @@
 {
-    "name" : "心飞快递员",
+    "name" : "心飞物流",
     "appid" : "",
-    "description" : "心飞快递员：取件派件、扫码接单、签收管理",
+    "description" : "心飞物流：取件派件、扫码接单、签收管理",
     "versionName" : "1.0.0",
     "versionCode" : "100",
     "transformPx" : false,
@@ -96,7 +96,7 @@
         "router" : {
             "base" : "/xfwl/demo/app/courier/"
         },
-        "title" : "心飞快递员",
+        "title" : "心飞物流",
         "template" : "index.html"
     },
     "vueVersion" : "3"
