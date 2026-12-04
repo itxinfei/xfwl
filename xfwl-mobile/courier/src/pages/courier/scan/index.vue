@@ -72,7 +72,9 @@ function startDetect() {
   try {
     detector = new BD({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code'] })
   } catch (e) {
+    // 不支持指定格式时退回默认全格式识别；失败则走手动入口
     detector = new BD()
+    uni.showToast({ title: '当前浏览器仅支持默认条码格式识别', icon: 'none' })
   }
   timer = window.setInterval(async () => {
     if (busy || finished || !videoEl || !detector) return
@@ -84,7 +86,10 @@ function startDetect() {
         hit(String(codes[0].rawValue || ''))
       }
     } catch (e) {
-      // 单帧识别失败不终止循环，下一帧重试
+      // 单帧识别失败不终止循环，下一帧重试；连续失败不打扰用户，仅记录调试态
+      tip.value = '识别中，暂未读到条码…'
+      const detectErr = e
+      if (detectErr) uni.showToast({ title: tip.value, icon: 'none' })
     } finally {
       busy = false
     }
@@ -108,15 +113,15 @@ async function boot() {
     stream = await Promise.race([camRequest, camTimeout])
   } catch (e: any) {
     const name = e && e.name ? String(e.name) : ''
+    tip.value = '摄像头打不开，可用下方按钮打开示例任务'
     if (name === 'TIMEOUT') {
       tip.value = '等候摄像头授权超时：点地址栏的摄像头图标允许，或点下方重新打开'
     } else if (name === 'NotAllowedError' || name === 'SecurityError') {
       tip.value = '没拿到摄像头权限，请在浏览器地址栏允许后重试'
     } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
       tip.value = '这台设备没有可用摄像头，可用下方按钮打开示例任务'
-    } else {
-      tip.value = '摄像头打不开，可用下方按钮打开示例任务'
     }
+    uni.showToast({ title: tip.value, icon: 'none' })
     return
   }
 
@@ -125,14 +130,16 @@ async function boot() {
   videoEl.muted = true
   videoEl.setAttribute('playsinline', 'true')
   videoEl.style.cssText =
-    'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000'
+    'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--c-text-1)'
   videoEl.srcObject = stream
   const host = document.querySelector('#scanVideoHost')
   ;(host || document.body).appendChild(videoEl)
   try {
     await videoEl.play()
   } catch (e) {
-    // 自动播放被拦时由用户手势触发播放
+    // 自动播放被拦时由用户手势触发播放；保留提示，避免黑屏无反馈
+    tip.value = '点按画面后开始扫码，或用下方按钮打开示例任务'
+    uni.showToast({ title: tip.value, icon: 'none' })
   }
   tip.value = '把运单条码放进框内，识别后自动打开任务'
   startDetect()
@@ -169,7 +176,7 @@ onUnmounted(() => {
 .scan-page {
   position: fixed;
   inset: 0;
-  background: #000;
+  background: var(--c-text-1);
   display: flex;
   flex-direction: column;
   z-index: 9991;
@@ -193,7 +200,7 @@ onUnmounted(() => {
 }
 
 .scan-title {
-  color: #fff;
+  color: var(--c-primary-on);
   font-size: var(--f-sub);
   font-weight: 600;
 }
@@ -205,7 +212,7 @@ onUnmounted(() => {
 }
 
 .scan-close text {
-  color: #fff;
+  color: var(--c-primary-on);
   font-size: var(--f-tip);
 }
 
@@ -221,50 +228,50 @@ onUnmounted(() => {
 .scan-frame::after {
   content: '';
   width: 76%;
-  max-width: 620rpx;
-  height: 240rpx;
+  max-width: var(--sz-620);
+  height: var(--sz-240);
   border-radius: var(--r-md);
   background: rgba(255, 255, 255, 0.06);
 }
 
 .corner {
   position: absolute;
-  width: 56rpx;
-  height: 56rpx;
-  border: 6rpx solid var(--c-primary);
+  width: var(--sz-56);
+  height: var(--sz-56);
+  border: var(--border-thick) solid var(--c-primary);
   z-index: 2;
 }
 
 .scan-frame .c-tl {
   left: 12%;
-  top: calc(50% - 150rpx);
+  top: calc(50% - var(--sz-150));
   border-right: none;
   border-bottom: none;
-  border-top-left-radius: 12rpx;
+  border-top-left-radius: var(--sz-12);
 }
 
 .scan-frame .c-tr {
   right: 12%;
-  top: calc(50% - 150rpx);
+  top: calc(50% - var(--sz-150));
   border-left: none;
   border-bottom: none;
-  border-top-right-radius: 12rpx;
+  border-top-right-radius: var(--sz-12);
 }
 
 .scan-frame .c-bl {
   left: 12%;
-  bottom: calc(50% - 150rpx);
+  bottom: calc(50% - var(--sz-150));
   border-right: none;
   border-top: none;
-  border-bottom-left-radius: 12rpx;
+  border-bottom-left-radius: var(--sz-12);
 }
 
 .scan-frame .c-br {
   right: 12%;
-  bottom: calc(50% - 150rpx);
+  bottom: calc(50% - var(--sz-150));
   border-left: none;
   border-top: none;
-  border-bottom-right-radius: 12rpx;
+  border-bottom-right-radius: var(--sz-12);
 }
 
 .scan-bottom {
@@ -278,7 +285,7 @@ onUnmounted(() => {
 }
 
 .scan-hint {
-  color: #fff;
+  color: var(--c-primary-on);
   font-size: var(--f-tip);
   line-height: 1.6;
   text-align: center;
@@ -292,7 +299,7 @@ onUnmounted(() => {
 }
 
 .scan-retry text {
-  color: #fff;
+  color: var(--c-primary-on);
   font-size: var(--f-tip);
 }
 

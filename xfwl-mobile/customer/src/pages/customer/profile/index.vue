@@ -182,8 +182,8 @@ onShow(() => {
   transform: scale(var(--tap-scale));
 }
 .menu-icon {
-  width: 72rpx;
-  height: 72rpx;
+  width: var(--sz-72);
+  height: var(--sz-72);
   border-radius: var(--r-sm);
   background: var(--c-fill-1);
   display: flex;

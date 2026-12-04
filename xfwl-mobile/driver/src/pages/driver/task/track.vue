@@ -46,6 +46,7 @@
 import { ref, reactive, onUnmounted } from 'vue'
 import { traceLatest, traceReplay } from '@/common/api/driver'
 import { wgs84ToGcj02 } from '@/common/utils/coord'
+import { MAP_LINE } from '@/common/theme.js'
 import { onLoad } from '@dcloudio/uni-app'
 
 const truckId = ref('')
@@ -100,6 +101,7 @@ async function refreshLatest() {
     }
   } catch (e) {
     latest.value = null
+    uni.showToast({ title: '定位刷新失败，稍后重试', icon: 'none' })
   }
 }
 
@@ -116,7 +118,7 @@ async function onReplay() {
     polylines.value = [
       {
         points: pts,
-        color: '#CC0029',
+        color: MAP_LINE,
         width: 6,
         dottedLine: false,
       },
@@ -155,7 +157,7 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .track-page {
   padding: 0;
 }
@@ -177,7 +179,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  background: var(--c-bg-2);
+  background: var(--c-fill-1);
   border-bottom: 1px solid var(--c-border);
 }
 .map-demo-t {

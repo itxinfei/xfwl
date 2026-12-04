@@ -82,6 +82,8 @@ $fw-semibold: 600;
 
 // 圆角（对齐全站 DESIGN.md §4.2）
 $r-sm: 8rpx; $r-md: 16rpx; $r-lg: 24rpx; $r-round: 999rpx;
+// 描边宽度：hairline 1rpx/2rpx 之外的局部粗描边（扫码框角标等）集中托管
+$border-thick: 6rpx;
 
 // 动效曲线与按压反馈（DESIGN.md §6）
 $ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
@@ -100,12 +102,12 @@ $fixed-bottom-h: 160rpx;
 // --sz-* 用于组件固定尺寸与大跨度留白（缩略图、签到画布、logo、状态栏留白），
 // 这些值强套 4pt 网格会把盒子拉变形，故只做集中托管、不做就近取整。
 // P2 阶段再逐档收紧，页面在此之前不得重新出现 rpx 字面量（R7 守住）。
-$sz-6: 6rpx;     $sz-10: 10rpx;   $sz-18: 18rpx;   $sz-26: 26rpx;
+$sz-6: 6rpx;     $sz-10: 10rpx;   $sz-12: 12rpx;   $sz-18: 18rpx;   $sz-26: 26rpx;
 $sz-30: 30rpx;   $sz-34: 34rpx;   $sz-36: 36rpx;   $sz-38: 38rpx;
-$sz-44: 44rpx;   $sz-60: 60rpx;   $sz-72: 72rpx;   $sz-88: 88rpx;
-$sz-92: 92rpx;   $sz-120: 120rpx; $sz-140: 140rpx; $sz-160: 160rpx;
-$sz-180: 180rpx; $sz-200: 200rpx; $sz-320: 320rpx; $sz-360: 360rpx;
-$sz-480: 480rpx; $sz-840: 840rpx;
+$sz-44: 44rpx;   $sz-56: 56rpx;  $sz-60: 60rpx;   $sz-72: 72rpx;   $sz-88: 88rpx;
+$sz-92: 92rpx;   $sz-120: 120rpx; $sz-140: 140rpx; $sz-150: 150rpx; $sz-160: 160rpx;
+$sz-180: 180rpx; $sz-200: 200rpx; $sz-240: 240rpx; $sz-320: 320rpx; $sz-360: 360rpx;
+$sz-480: 480rpx; $sz-620: 620rpx; $sz-840: 840rpx;
 
 // 语义化层级：固定层一档、tabBar 一档、弹层一档
 $z-fixed: 10; $z-tabbar: 20; $z-modal: 100;
@@ -183,6 +185,7 @@ $z-fixed: 10; $z-tabbar: 20; $z-modal: 100;
     --lh-body: #{$lh-body};
     --fw-semibold: #{$fw-semibold};
     --r-sm: #{$r-sm}; --r-md: #{$r-md}; --r-lg: #{$r-lg}; --r-round: #{$r-round};
+    --border-thick: #{$border-thick};
 
     --ease-out: #{$ease-out};
     --ease-spring: #{$ease-spring};
@@ -190,12 +193,12 @@ $z-fixed: 10; $z-tabbar: 20; $z-modal: 100;
     --shadow-card: #{$shadow-card};
     --shadow-float: #{$shadow-float};
 
-    --sz-6: #{$sz-6};     --sz-10: #{$sz-10};   --sz-18: #{$sz-18};   --sz-26: #{$sz-26};
+    --sz-6: #{$sz-6};     --sz-10: #{$sz-10};   --sz-12: #{$sz-12};   --sz-18: #{$sz-18};   --sz-26: #{$sz-26};
     --sz-30: #{$sz-30};   --sz-34: #{$sz-34};   --sz-36: #{$sz-36};   --sz-38: #{$sz-38};
-    --sz-44: #{$sz-44};   --sz-60: #{$sz-60};   --sz-72: #{$sz-72};   --sz-88: #{$sz-88};
-    --sz-92: #{$sz-92};   --sz-120: #{$sz-120}; --sz-140: #{$sz-140}; --sz-160: #{$sz-160};
-    --sz-180: #{$sz-180}; --sz-200: #{$sz-200}; --sz-320: #{$sz-320}; --sz-360: #{$sz-360};
-    --sz-480: #{$sz-480}; --sz-840: #{$sz-840};
+    --sz-44: #{$sz-44};   --sz-56: #{$sz-56};  --sz-60: #{$sz-60};   --sz-72: #{$sz-72};   --sz-88: #{$sz-88};
+    --sz-92: #{$sz-92};   --sz-120: #{$sz-120}; --sz-140: #{$sz-140}; --sz-150: #{$sz-150}; --sz-160: #{$sz-160};
+    --sz-180: #{$sz-180}; --sz-200: #{$sz-200}; --sz-240: #{$sz-240}; --sz-320: #{$sz-320}; --sz-360: #{$sz-360};
+    --sz-480: #{$sz-480}; --sz-620: #{$sz-620}; --sz-840: #{$sz-840};
 
     --fixed-bottom-h: #{$fixed-bottom-h};
     --z-fixed: #{$z-fixed}; --z-tabbar: #{$z-tabbar}; --z-modal: #{$z-modal};
