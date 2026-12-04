@@ -1,66 +1,75 @@
 # Cloudflare Pages 响应头规则
 #
-# Pages 默认给所有文件发 Cache-Control: public, max-age=0, must-revalidate，
-# 带内容哈希的 js/css/图片每次都要重新协商。这里按「文件名带 hash = 内容永不变」长缓存，HTML 短缓存。
-# 约束：_headers 每条 URL 只允许一个 *（官方文档），多通配规则无效，因此按实际目录逐条写；上限 100 条。
-# 说明：_redirects 会把 /xfwl/** 内部重写到 /**，两套路径各写一份。
+# 背景：Pages 默认给所有文件发 Cache-Control: public, max-age=0, must-revalidate，
+#       带内容哈希的 js/css/图片每次访问都要重新协商，弱网体验差。这里按扩展名给长缓存，HTML 保持短缓存。
+# 约束：_headers 每条 URL 只允许一个 *，且 * 贪婪匹配任意层级；因此用「目录 + 扩展名」表达，
+#       禁止 /demo/*/assets/* 这类多星规则（不报错但不生效）。规则上限 100 条。
+# 说明：_redirects 会把 /xfwl/** 内部重写到 /**，两套前缀各写一份，避免匹配落空。
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-# 演示端静态资源
-/xfwl/demo/admin/css/*
+# 演示端静态资源（后台 + 各端 App，任意子目录）
+/xfwl/demo/*.js
   Cache-Control: public, max-age=31536000, immutable
-/demo/admin/css/*
+/demo/*.js
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/admin/fonts/*
+/xfwl/demo/*.css
   Cache-Control: public, max-age=31536000, immutable
-/demo/admin/fonts/*
+/demo/*.css
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/admin/js/*
+/xfwl/demo/*.png
   Cache-Control: public, max-age=31536000, immutable
-/demo/admin/js/*
+/demo/*.png
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/admin/images/preview/*
+/xfwl/demo/*.jpg
   Cache-Control: public, max-age=31536000, immutable
-/demo/admin/images/preview/*
+/demo/*.jpg
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/admin/images/qrcode/*
+/xfwl/demo/*.jpeg
   Cache-Control: public, max-age=31536000, immutable
-/demo/admin/images/qrcode/*
+/demo/*.jpeg
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/app/courier/assets/*
+/xfwl/demo/*.svg
   Cache-Control: public, max-age=31536000, immutable
-/demo/app/courier/assets/*
+/demo/*.svg
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/app/courier/static/*
+/xfwl/demo/*.webp
   Cache-Control: public, max-age=31536000, immutable
-/demo/app/courier/static/*
+/demo/*.webp
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/app/customer/assets/*
+/xfwl/demo/*.gif
   Cache-Control: public, max-age=31536000, immutable
-/demo/app/customer/assets/*
+/demo/*.gif
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/app/customer/static/*
+/xfwl/demo/*.ico
   Cache-Control: public, max-age=31536000, immutable
-/demo/app/customer/static/*
+/demo/*.ico
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/app/driver/assets/*
+/xfwl/demo/*.woff
   Cache-Control: public, max-age=31536000, immutable
-/demo/app/driver/assets/*
+/demo/*.woff
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/app/driver/static/*
+/xfwl/demo/*.woff2
   Cache-Control: public, max-age=31536000, immutable
-/demo/app/driver/static/*
+/demo/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/*.ttf
+  Cache-Control: public, max-age=31536000, immutable
+/demo/*.ttf
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/*.eot
+  Cache-Control: public, max-age=31536000, immutable
+/demo/*.eot
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/*.map
+  Cache-Control: public, max-age=31536000, immutable
+/demo/*.map
   Cache-Control: public, max-age=31536000, immutable
 
-# 官网图片
-/xfwl/screenshots/*
-  Cache-Control: public, max-age=604800
+# 官网图片（不含内容哈希，用一周缓存）
 /screenshots/*
-  Cache-Control: public, max-age=604800
-/xfwl/brand/*
   Cache-Control: public, max-age=604800
 /brand/*
   Cache-Control: public, max-age=604800
