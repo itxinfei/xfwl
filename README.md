@@ -232,7 +232,7 @@ xfwl-monolith/     单体装配层        xfwl-common/ + xfwl-service-api/  支�
 | 规则 | Drools 8.38.0.Final（调度与计费）· OR-Tools 9.12（配载，缺失时降级规则引擎） |
 | 调度 | XXL-Job 3.5.0 |
 | 中间件 | Nacos · Redis · RabbitMQ · MySQL |
-| 前端 | Vue 3.5.41 · Vite 8.2.1 · Element Plus 2.14.4 · TypeScript 6.0.3 · Pinia · ECharts |
+| 前端 | Vue 3.5.46 · Vite 8.4.1 · Element Plus 2.14.9 · TypeScript 6.0.3 · Pinia 4.1.0 · Vue Router 5.6.0 · ECharts |
 | 移动 | uni-app（Vue 3）· uview-plus |
 
 <sub>版本取自 `pom.xml` 与 `package.json` 实测（2026-11-30），不是文档抄写。</sub>
