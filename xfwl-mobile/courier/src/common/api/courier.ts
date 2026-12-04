@@ -11,14 +11,14 @@ import {
   TENANT_CODE,
 } from '../config'
 import { get, post, put, handle401 } from '../request'
-import { isDemo, DEMO_CAPTCHA_SRC, DEMO_ATTACHMENT } from '../../demo/mock.js'
+import { isDemo, demoCaptcha, checkDemoCaptcha, DEMO_ATTACHMENT } from '../../demo/mock.js'
 // 签收二态 / 异常类型常量（定义在 constants.ts，便于页面从本模块统一引入）
 export { DELIVERED_SIGN, DELIVERED_REJECT, COURIER_EXCEPTION_TYPES } from '../constants'
 
 // ============ 鉴权（三端共用 xfwl-auth）============
 export function captchaSrc(key: string): string {
-  // 演示模式不请求验证码接口，直接给内联图片，输入任意验证码即可登录
-  if (isDemo()) return DEMO_CAPTCHA_SRC
+  // 演示模式不请求验证码接口，给本地生成的随机图，登录时必须手动输入图上字符
+  if (isDemo()) return demoCaptcha(key).src
   return CAPTCHA_URL + '?key=' + key
 }
 export function loginApi(data: {
@@ -26,7 +26,12 @@ export function loginApi(data: {
   password: string
   key: string
   code: string
+  tenantCode?: string
 }) {
+  // 演示模式先校验手输验证码，输错不进入登录流程
+  if (isDemo() && !checkDemoCaptcha(data.code)) {
+    return Promise.reject(new Error('验证码错误'))
+  }
   // 企业编码为登录必填项（后端 LoginParamDTO 校验），统一在此注入
   return post(LOGIN_URL, { ...data, tenantCode: TENANT_CODE })
 }

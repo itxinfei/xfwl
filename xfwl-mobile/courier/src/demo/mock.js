@@ -190,17 +190,45 @@ const ROUTE_NODES = [
   { agencyName: '武昌中南路配送站 · 派送中', arrivalTime: hoursAgo(0), lng: 114.335, lat: 30.553 },
 ];
 
-/* ---------- 演示验证码图（不请求后端，直接给 data URI） ---------- */
-const CAPTCHA_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="44">' +
-  '<rect width="120" height="44" rx="4" fill="#f2f3f5"/>' +
-  '<text x="14" y="30" font-size="21" font-family="Consolas,monospace" fill="#d4380d" transform="rotate(-6 14 30)">8</text>' +
-  '<text x="40" y="29" font-size="21" font-family="Consolas,monospace" fill="#0958d9" transform="rotate(5 40 29)">4</text>' +
-  '<text x="66" y="31" font-size="21" font-family="Consolas,monospace" fill="#389e0d" transform="rotate(-4 66 31)">6</text>' +
-  '<text x="92" y="29" font-size="21" font-family="Consolas,monospace" fill="#d4380d" transform="rotate(7 92 29)">2</text>' +
-  '</svg>';
+/* ---------- 演示验证码：随机 4 位数字，登录时必须手动输入正确 ---------- */
+let captchaState = { key: '', code: '', src: '' };
 
-export const DEMO_CAPTCHA_SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CAPTCHA_SVG);
+function buildCaptchaSvg(code) {
+  const colors = ['#d4380d', '#0958d9', '#389e0d', '#b45309'];
+  const xs = [10, 35, 60, 85];
+  const rots = [-7, 6, -5, 8];
+  let body = '';
+  code.split('').forEach((ch, i) => {
+    body +=
+      '<text x="' + xs[i] + '" y="29" font-size="21" font-family="Consolas,monospace" fill="' +
+      colors[i] + '" transform="rotate(' + rots[i] + ' ' + xs[i] + ' 26)">' + ch + '</text>';
+  });
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="44">' +
+    '<rect width="120" height="44" rx="4" fill="#f2f3f5"/>' +
+    '<path d="M4 32 L116 12" stroke="#c9d3e3" stroke-width="1"/>' +
+    body +
+    '</svg>'
+  );
+}
+
+/** 取验证码：同一个 key 返回同一张图，key 变了（点刷新）才重新生成 */
+export function demoCaptcha(key = '') {
+  const k = String(key);
+  if (captchaState.key && captchaState.key === k) return captchaState;
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  captchaState = {
+    key: k,
+    code,
+    src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildCaptchaSvg(code))
+  };
+  return captchaState;
+}
+
+/** 校验用户手输的验证码是否与图上一致 */
+export function checkDemoCaptcha(code) {
+  return String(code || '').trim() === captchaState.code;
+}
 
 /** 上传接口的演示返回值（签收照片 / 电子签名） */
 export const DEMO_ATTACHMENT = {

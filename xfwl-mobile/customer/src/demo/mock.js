@@ -20,6 +20,46 @@ export const isDemo = () => DEMO_FLAG;
 /** 未匹配接口的占位返回（避免页面因 undefined 崩） */
 export const DEMO_MISS = Symbol('demo-miss');
 
+/* ---------- 演示验证码：随机 4 位数字，登录时必须手动输入正确 ---------- */
+let captchaState = { key: '', code: '', src: '' };
+
+function buildCaptchaSvg(code) {
+  const colors = ['#d4380d', '#0958d9', '#389e0d', '#b45309'];
+  const xs = [10, 35, 60, 85];
+  const rots = [-7, 6, -5, 8];
+  let body = '';
+  code.split('').forEach((ch, i) => {
+    body +=
+      '<text x="' + xs[i] + '" y="29" font-size="21" font-family="Consolas,monospace" fill="' +
+      colors[i] + '" transform="rotate(' + rots[i] + ' ' + xs[i] + ' 26)">' + ch + '</text>';
+  });
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="44">' +
+    '<rect width="120" height="44" rx="4" fill="#f2f3f5"/>' +
+    '<path d="M4 32 L116 12" stroke="#c9d3e3" stroke-width="1"/>' +
+    body +
+    '</svg>'
+  );
+}
+
+/** 取验证码：同一个 key 返回同一张图，key 变了（点刷新）才重新生成 */
+export function demoCaptcha(key = '') {
+  const k = String(key);
+  if (captchaState.key && captchaState.key === k) return captchaState;
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  captchaState = {
+    key: k,
+    code,
+    src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildCaptchaSvg(code))
+  };
+  return captchaState;
+}
+
+/** 校验用户手输的验证码是否与图上一致 */
+export function checkDemoCaptcha(code) {
+  return String(code || '').trim() === captchaState.code;
+}
+
 const pad = (n) => String(n).padStart(2, '0');
 const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const daysAgo = (n, h = 9, m = 20) => {

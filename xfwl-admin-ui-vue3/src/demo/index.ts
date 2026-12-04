@@ -21,8 +21,11 @@ export const DEMO_ACCOUNT = { username: "admin", password: "123456" };
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** 画一张演示验证码：不依赖后端，字符随机，带干扰线 */
-async function makeCaptcha(): Promise<ArrayBuffer> {
+/** 当前这张验证码的标准答案：key 来自前端 captchaId，登录时一次性校验 */
+let captchaAnswer = { key: "", text: "" };
+
+/** 画一张演示验证码：不依赖后端，字符随机，带干扰线；同时记下答案供登录校验 */
+async function makeCaptcha(key: string): Promise<ArrayBuffer> {
   const canvas = document.createElement("canvas");
   canvas.width = 120;
   canvas.height = 40;
@@ -34,6 +37,7 @@ async function makeCaptcha(): Promise<ArrayBuffer> {
 
   const chars = "ABCDEFGHJKLMNPQRSTUVWXY3456789";
   const text = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  captchaAnswer = { key, text };
 
   // 干扰线
   for (let i = 0; i < 6; i++) {
@@ -78,6 +82,31 @@ function notifySaved() {
   ElMessage.success("已保存到本机浏览器，刷新后仍在");
 }
 
+/** 从请求里取出提交的字段（axios 正常会先序列化成字符串） */
+function readRequestBody(raw: unknown): Record<string, any> {
+  if (!raw) return {};
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  return raw as Record<string, any>;
+}
+
+/** 统一构造 AxiosResponse，保证拦截器拿到同样的结构 */
+function buildResponse(config: any, payload: unknown): AxiosResponse {
+  return {
+    data: payload,
+    status: 200,
+    statusText: "OK",
+    headers: {},
+    config,
+    request: {},
+  } as AxiosResponse;
+}
+
 /**
  * 演示适配器：所有请求不出网，按接口路径返回本地假数据
  * 返回体保持后端契约 {code,data,msg}，让业务拦截器照常解包
@@ -86,24 +115,39 @@ const demoAdapter: AxiosAdapter = async (config) => {
   const hit = resolveDemo(config);
   const method = String(config.method ?? "get").toLowerCase();
   const isBinary = config.responseType === "arraybuffer" || config.responseType === "blob";
+  const urlPath = String(config.url ?? "").split("?")[0];
 
   // 轻微延迟，让表格 loading 有过程，观感更接近真实后端
   await sleep(160 + Math.random() * 240);
+
+  // 演示站登录必须手动输入图形验证码：空着或输错直接拒绝，不进入登录流程
+  if (!isBinary && /\/api\/auth\/anno\/login$/.test(urlPath)) {
+    const body = readRequestBody(config.data);
+    const typed = String(body.code ?? "").trim().toUpperCase();
+    const expect = captchaAnswer.text.toUpperCase();
+    if (!expect || typed !== expect) {
+      return buildResponse(config, { code: 4001, data: null, msg: "验证码错误，请重新输入" });
+    }
+    captchaAnswer = { key: "", text: "" }; // 一次性，用过即失效
+  }
 
   let payload: unknown;
   if (isBinary) {
     // 验证码要 PNG；导出类接口要真 Blob（前端直接 createObjectURL，给 ArrayBuffer 会报重载失败）
     const isCaptcha = /captcha/i.test(String(config.url));
-    payload = isCaptcha
-      ? await makeCaptcha()
-      : new Blob([`心飞物流演示环境导出样例\n生成时间：${new Date().toLocaleString("zh-CN")}\n说明：演示站不生成真实报表文件\n`], {
-          type: "application/octet-stream",
-        });
+    if (isCaptcha) {
+      const key = decodeURIComponent(String(config.url).split("key=")[1] || "");
+      payload = await makeCaptcha(key);
+    } else {
+      payload = new Blob([`心飞物流演示环境导出样例\n生成时间：${new Date().toLocaleString("zh-CN")}\n说明：演示站不生成真实报表文件\n`], {
+        type: "application/octet-stream",
+      });
+    }
   } else {
     const body = hit && "data" in hit ? hit.data : {};
     const isWrite =
       method !== "get" &&
-      !/\/page$|\/list$|\/options$|\/orderMsg$|\/export|\/tree$/.test(String(config.url).split("?")[0]);
+      !/\/page$|\/list$|\/options$|\/orderMsg$|\/export|\/tree$/.test(urlPath);
     // 真落库的模块（订单）由页面自己提示成功，这里只对"看起来成功、其实没存"的模块补一句说明
     if (isWrite) {
       const persisted = hit && "persisted" in hit ? hit.persisted : undefined;
@@ -112,16 +156,7 @@ const demoAdapter: AxiosAdapter = async (config) => {
     payload = { code: 0, data: body, msg: "ok" };
   }
 
-  const response = {
-    data: payload,
-    status: 200,
-    statusText: "OK",
-    headers: {},
-    config,
-    request: {},
-  } as AxiosResponse;
-
-  return response;
+  return buildResponse(config, payload);
 };
 
 /**
@@ -246,8 +281,8 @@ export function setupDemo(): void {
     ElNotification({
       title: "在线演示环境",
       message: isPersistent()
-        ? `订单等模块可以直接新建、修改、取消，数据保存在本机浏览器，刷新不会丢；点左下角「重置演示数据」可回到样例。登录用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password}，验证码任意填写。`
-        : `当前浏览器禁用了本地存储，改动只在本次会话内有效。登录用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password}，验证码任意填写。`,
+        ? `订单等模块可以直接新建、修改、取消，数据保存在本机浏览器，刷新不会丢；点左下角「重置演示数据」可回到样例。登录用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password}，验证码按图片里的字符填写。`
+        : `当前浏览器禁用了本地存储，改动只在本次会话内有效。登录用 ${DEMO_ACCOUNT.username} / ${DEMO_ACCOUNT.password}，验证码按图片里的字符填写。`,
       type: "info",
       duration: 5000,
       position: "bottom-right",

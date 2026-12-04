@@ -136,8 +136,11 @@ async function onLogin() {
     setTimeout(() => {
       uni.switchTab({ url: '/pages/driver/home/index' })
     }, 600)
-  } catch (e) {
-    loginError.value = '账号、密码或验证码不正确，请核对后重试'
+  } catch (e: any) {
+    const msg = String((e && (e.message || e.msg)) || '')
+    loginError.value = /验证码|captcha/i.test(msg)
+      ? '验证码错误或已过期，请重新输入'
+      : '账号或密码不正确，请核对后重试'
     uni.showToast({ title: loginError.value, icon: 'none' })
     refreshCaptcha()
     form.code = ''
