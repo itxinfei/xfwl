@@ -1,0 +1,69 @@
+# Cloudflare Pages 响应头规则
+#
+# 背景：Pages 默认给所有文件发 `Cache-Control: public, max-age=0, must-revalidate`，
+#       带内容哈希的 js/css/图片每次访问都要重新协商，弱网/跨境访问体验很差。
+#       这里按“文件名带 hash = 内容永不变”的约定给长缓存，HTML 保持短缓存。
+#
+# 说明：_redirects 会把 /xfwl/** 内部重写到 /**，两套路径都写一份，避免匹配落空。
+#       语法：路径行 + 缩进的 Header 行，空行分隔规则块。
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# 后台演示（带 /xfwl 前缀与不带前缀两种请求路径）
+/xfwl/demo/admin/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/images/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/webp/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/map/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/demo/admin/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/images/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/webp/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/map/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 三端 H5 产物（assets 带 hash，static 内含图片字体）
+/xfwl/demo/app/*/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/app/*/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/app/*/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/app/*/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 官网静态图片资源
+/xfwl/screenshots/*
+  Cache-Control: public, max-age=604800
+/xfwl/brand/*
+  Cache-Control: public, max-age=604800
+/screenshots/*
+  Cache-Control: public, max-age=604800
+/brand/*
+  Cache-Control: public, max-age=604800
+
+# HTML 保持短缓存，保证发版即生效
+/xfwl/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
