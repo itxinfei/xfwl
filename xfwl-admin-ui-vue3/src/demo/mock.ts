@@ -512,55 +512,6 @@ function areaFull(id: number) {
 }
 
 /** 组织架构：集团 → 分公司 → 网点，岗位的 orgId 直接对应这里的网点 id */
-const ORG_TREE = [
-  {
-    id: 1000,
-    name: "心飞物流集团",
-    orgType: 1,
-    status: 1,
-    contractNumber: "027-8765 4321",
-    sortValue: 1,
-    children: [
-      {
-        id: 1100,
-        name: "华中分公司",
-        orgType: 1,
-        status: 1,
-        contractNumber: "027-8765 4388",
-        sortValue: 2,
-        children: [
-          { id: 1110, name: "武汉运营中心", orgType: 2, status: 1, contractNumber: "027-8765 4401", sortValue: 3 },
-          { id: 1120, name: "黄冈营业部", orgType: 4, status: 1, contractNumber: "0713-8612 300", sortValue: 4 },
-          { id: 1130, name: "宜昌营业部", orgType: 4, status: 1, contractNumber: "0717-6238 117", sortValue: 5 },
-        ],
-      },
-      {
-        id: 1200,
-        name: "华南分公司",
-        orgType: 1,
-        status: 1,
-        contractNumber: "020-3891 2200",
-        sortValue: 6,
-        children: [
-          { id: 1210, name: "广州转运中心", orgType: 2, status: 1, contractNumber: "020-3891 2255", sortValue: 7 },
-          { id: 1220, name: "深圳营业部", orgType: 4, status: 1, contractNumber: "0755-8623 7018", sortValue: 8 },
-        ],
-      },
-      {
-        id: 1300,
-        name: "华东分公司",
-        orgType: 1,
-        status: 1,
-        contractNumber: "025-8471 6600",
-        sortValue: 9,
-        children: [
-          { id: 1310, name: "南京分拨中心", orgType: 2, status: 1, contractNumber: "025-8471 6622", sortValue: 10 },
-          { id: 1320, name: "苏州营业部", orgType: 4, status: 1, contractNumber: "0512-6789 3011", sortValue: 11 },
-        ],
-      },
-    ],
-  },
-];
 
 /** 岗位：名称是岗位，不是公司名；description 写岗位职责，别塞异常文案 */
 const STATIONS: Record<string, unknown>[] = [
@@ -865,25 +816,219 @@ const TODO = [
   },
 ];
 
+/** 大屏地图：机构网点规格 [名称, 经度, 纬度, 机构类型, 上级名称]；类型 1 集团 / 2 分拨 / 3 网点 / 4 末端 */
+const ORG_SPEC: [string, number, number, number, string][] = [
+  ["心飞物流集团", 114.3053, 30.5931, 1, ""],
+  ["长沙分拨中心", 113.0307, 28.2282, 2, "心飞物流集团"],
+  ["郑州分拨中心", 113.6654, 34.7469, 2, "心飞物流集团"],
+  ["南昌分拨中心", 115.8921, 28.6761, 2, "心飞物流集团"],
+  ["南京分拨中心", 118.7969, 32.0603, 2, "心飞物流集团"],
+  ["成都分拨中心", 104.0665, 30.5728, 2, "心飞物流集团"],
+  ["广州分拨中心", 113.2644, 23.1291, 2, "心飞物流集团"],
+  ["西安分拨中心", 108.9398, 34.3416, 2, "心飞物流集团"],
+  ["合肥分拨中心", 117.2828, 31.8604, 2, "心飞物流集团"],
+  ["襄阳网点", 112.1441, 32.0424, 3, "心飞物流集团"],
+  ["宜昌网点", 111.2865, 30.6919, 3, "心飞物流集团"],
+  ["上海网点", 121.4737, 31.2304, 3, "南京分拨中心"],
+  ["杭州网点", 120.1551, 30.2741, 3, "南京分拨中心"],
+  ["深圳网点", 114.0579, 22.5431, 3, "广州分拨中心"],
+  ["北京网点", 116.4074, 39.9042, 3, "郑州分拨中心"],
+  ["天津网点", 117.201, 39.0842, 3, "北京网点"],
+  ["十堰网点", 110.7879, 32.6469, 4, "襄阳网点"],
+  ["荆州网点", 112.2384, 30.3269, 4, "宜昌网点"],
+  ["九江网点", 115.9928, 29.712, 4, "南昌分拨中心"],
+  ["岳阳网点", 113.1291, 29.3571, 4, "长沙分拨中心"],
+  ["洛阳网点", 112.454, 34.6197, 4, "郑州分拨中心"],
+  ["绵阳网点", 104.6796, 31.4675, 4, "成都分拨中心"],
+  ["黄石网点", 115.0389, 30.1997, 4, "武汉总部"],
+  ["孝感网点", 113.9268, 30.9245, 4, "武汉总部"],
+  ["信阳网点", 114.0913, 32.147, 4, "郑州分拨中心"],
+  ["东莞网点", 113.7518, 23.0207, 4, "广州分拨中心"],
+];
+
+/** 城市坐标表（轨迹生成的终点、签收网点用） */
+const CITY_COORD: Record<string, [number, number]> = Object.fromEntries(
+  ORG_SPEC.filter((item) => !item[0].startsWith("武汉")).map((item) => [
+    item[0].replace(/(分拨中心|网点|总部)$/, ""),
+    [item[1], item[2]],
+  ]),
+);
+CITY_COORD["武汉"] = [114.3053, 30.5931];
+
+/** 网点树：按上级名称挂父子，大屏用扁平化后的 parent 坐标画机构流向线 */
+function buildOrgTree() {
+  const nodes = ORG_SPEC.map(([name, longitude, latitude, orgType], i) => ({
+    id: 1000 + i,
+    name,
+    orgType,
+    longitude,
+    latitude,
+    status: 1,
+    children: [] as unknown[],
+  }));
+  const byName = new Map(nodes.map((n) => [n.name, n]));
+  ORG_SPEC.forEach(([name, , , , parentName]) => {
+    if (parentName && byName.has(parentName)) {
+      (byName.get(parentName)!.children as typeof nodes).push(byName.get(name)!);
+    }
+  });
+  return [byName.get("心飞物流集团")!];
+}
+
+/** 大屏：在途车辆最新定位 [businessId, 车牌, 车队, 任务号, 经度, 纬度, 司机, 终点城市] */
+const TRACE_SPEC: [string, string, string, string, number, number, string, string][] = [
+  ["TRK1004", "鄂A·D5518", "成都专线", "TT20261204005", 108.624, 30.918, "陈军", "成都"],
+  ["TRK1005", "鄂A·D6620", "华南专线", "TT20261204006", 112.948, 25.817, "赵明", "广州"],
+  ["TRK1009", "鄂A·DA013", "华北专线", "TT20261204010", 115.517, 36.624, "孙亮", "北京"],
+  ["TRK1008", "鄂A·D9902", "华东专线", "TT20261204009", 119.421, 31.517, "郑凯", "上海"],
+  ["TRK1006", "鄂A·D7734", "西北专线", "TT20261204007", 110.421, 33.052, "周涛", "西安"],
+  ["TRK1014", "鄂A·DF571", "西南专线", "TT20261204015", 105.802, 27.186, "邓辉", "昆明"],
+  ["TRK1015", "鄂A·DG683", "西南专线", "TT20261204016", 109.502, 27.315, "唐磊", "贵阳"],
+  ["TRK1016", "鄂A·DH795", "西北专线", "TT20261204017", 108.204, 34.104, "白俊", "兰州"],
+  ["TRK1017", "鄂A·DJ807", "华北专线", "TT20261204018", 114.802, 38.004, "郭鹏", "石家庄"],
+  ["TRK1018", "鄂A·DK919", "华北专线", "TT20261204019", 112.604, 35.619, "任涛", "太原"],
+  ["TRK1019", "鄂A·DL031", "东北专线", "TT20261204020", 118.906, 40.512, "冯亮", "沈阳"],
+  ["TRK1020", "鄂A·DM143", "重庆专线", "TT20261204021", 107.204, 30.204, "蒋勇", "重庆"],
+  ["TRK1021", "鄂A·DN255", "华南专线", "TT20261204022", 114.302, 23.204, "韩雪", "深圳"],
+  ["TRK1022", "鄂A·DP367", "华东专线", "TT20261204023", 119.904, 30.304, "杨帆", "杭州"],
+  ["TRK1000", "鄂A·D1886", "心飞干线一队", "TT20261204001", 114.021, 29.512, "张伟", "长沙"],
+  ["TRK1001", "鄂A·D2567", "心飞干线一队", "TT20261204002", 114.183, 32.061, "李强", "郑州"],
+  ["TRK1002", "鄂A·D3390", "心飞干线二队", "TT20261204003", 115.352, 29.418, "王磊", "南昌"],
+  ["TRK1003", "鄂A·D4471", "心飞干线二队", "TT20261204004", 117.052, 31.284, "刘洋", "南京"],
+  ["TRK1007", "鄂A·D8849", "心飞干线三队", "TT20261204008", 116.418, 31.521, "吴刚", "合肥"],
+  ["TRK1010", "鄂A·DB126", "武汉同城组", "TT20261204011", 114.318, 30.617, "黄勇", "武汉"],
+  ["TRK1011", "鄂A·DC238", "鄂西北专线", "TT20261204012", 112.581, 31.622, "马超", "襄阳"],
+  ["TRK1012", "鄂A·DD347", "鄂西南专线", "TT20261204013", 111.854, 30.723, "徐斌", "宜昌"],
+  ["TRK1013", "鄂A·DE459", "湘北专线", "TT20261204014", 113.118, 29.362, "罗健", "岳阳"],
+];
+
+/** 在途车辆最新定位（每个 businessId 一条，车牌/司机/上报时间齐全） */
+function latestLocations() {
+  return TRACE_SPEC.map(([businessId, licensePlate, team, transportTaskId, lng, lat, driver], i) => {
+    const reportedAt = new Date(TODAY.getTime() - (2 + i * 2.5) * 60 * 1000);
+    return {
+      id: `LOC${1001 + i}`,
+      businessId,
+      name: driver,
+      licensePlate,
+      team,
+      transportTaskId,
+      longitude: lng.toFixed(5),
+      latitude: lat.toFixed(5),
+      coordSystem: 1,
+      source: i % 3 === 0 ? "JT808" : "NETTY_TCP",
+      speed: 42 + ((i * 7) % 46),
+      reportTime: fmt(reportedAt),
+      createTime: fmt(reportedAt),
+    };
+  });
+}
+
+/**
+ * 单辆车历史轨迹：从武汉总部沿直线插值到该车当前位置，中途加轻微摆动模拟国道绕行。
+ * 96 个点、3 分钟一点，回放约 5 小时车程，和真实干线节奏一致。
+ */
+function buildTraceReplay(businessId: string) {
+  const vehicle = TRACE_SPEC.find((item) => item[0] === businessId) ?? TRACE_SPEC[0];
+  const [, licensePlate, team, transportTaskId, curLng, curLat, driver, dest] = vehicle;
+  const end = dest === "武汉" ? [114.318, 30.617] : CITY_COORD[dest] ?? [curLng, curLat];
+  const start: [number, number] = [114.3053, 30.5931];
+  const target: [number, number] = end[0] === start[0] && end[1] === start[1] ? [curLng, curLat] : end;
+  const steps = 96;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const r = i / steps;
+    // 二次贝塞尔侧偏，让轨迹不是一条死直线
+    const bend = Math.sin(r * Math.PI) * 0.28;
+    const lng = start[0] + (target[0] - start[0]) * r + bend * (target[1] - start[1]) * 0.08;
+    const lat = start[1] + (target[1] - start[1]) * r - bend * (target[0] - start[0]) * 0.05;
+    const at = new Date(TODAY.getTime() - (steps - i) * 3 * 60 * 1000);
+    return {
+      id: `RP${businessId}-${i}`,
+      businessId,
+      name: driver,
+      licensePlate,
+      team,
+      transportTaskId,
+      longitude: lng.toFixed(5),
+      latitude: lat.toFixed(5),
+      coordSystem: 1,
+      speed: Math.max(18, Math.round(62 + Math.sin(r * 8) * 18)),
+      reportTime: fmt(at),
+      createTime: fmt(at),
+    };
+  });
+}
+
+/** 大屏：近 8 小时 GPS + 人工上报告警，按时间倒序，未处理的置顶 */
+const ALARM_SPEC: [number, number, string, string, number][] = [
+  [1, 0, "鄂A·D2567", "车辆超速：时速 96km/h，限速 80km/h", 8],
+  [3, 0, "鄂A·D5518", "偏离规划线路 12km，已推送司机改线", 16],
+  [4, 0, "鄂A·D9902", "GPS 信号中断 18 分钟，判定车辆离线", 27],
+  [2, 0, "鄂A·D3390", "长时间停留 45 分钟（九江服务区）", 41],
+  [1, 1, "鄂A·D1886", "车辆超速：时速 89km/h，限速 80km/h", 56],
+  [15, 1, "TT20261204005", "成都专线预计延误 40 分钟，已通知收货方", 68],
+  [3, 1, "鄂A·D7734", "偏离规划线路 8km，已推送司机改线", 79],
+  [10, 1, "TT20261204006", "货物外包装破损，现场拍照留证", 92],
+  [2, 1, "鄂A·DA013", "长时间停留 38 分钟（邯郸服务区）", 105],
+  [12, 1, "TT20261204009", "收货地址门牌有误，调度已回电确认", 118],
+  [1, 1, "鄂A·D4471", "车辆超速：时速 92km/h，限速 80km/h", 132],
+  [4, 1, "鄂A·DC238", "GPS 信号中断 9 分钟，已恢复", 146],
+  [13, 1, "鄂A·DE459", "车辆故障：右后轮胎压异常，已联系就近维修", 160],
+  [2, 1, "鄂A·DB126", "长时间停留 26 分钟（汉口北装卸区）", 175],
+  [11, 1, "TT20261204014", "客户拒收 2 箱，原因「外箱磕碰」，已转退货流程", 190],
+  [3, 1, "鄂A·D6620", "偏离规划线路 15km，已推送司机改线", 205],
+  [1, 1, "鄂A·D8849", "车辆超速：时速 87km/h，限速 80km/h", 221],
+  [14, 1, "TT20261204003", "货物损失：1 件家电破损，保险已报案", 238],
+  [4, 1, "鄂A·D7734", "GPS 信号中断 6 分钟，已恢复", 254],
+  [2, 1, "鄂A·D1886", "长时间停留 32 分钟（岳阳服务区）", 271],
+];
+
+/** 告警列表（结构对齐 netty 告警分页，时间以今天为基准往前推） */
+function buildAlarms() {
+  return ALARM_SPEC.map(([alarmType, status, truckId, alarmContent, minutesAgo], i) => {
+    const at = new Date(TODAY.getTime() - minutesAgo * 60 * 1000);
+    const vehicle = TRACE_SPEC.find((item) => item[1] === truckId);
+    return {
+      id: `AL20261204${String(i + 1).padStart(3, "0")}`,
+      alarmType,
+      status,
+      truckId,
+      transportTaskId: vehicle?.[3] ?? alarmContent.match(/TT\d+/)?.[0] ?? "",
+      driverId: vehicle ? `DRV${vehicle[0].slice(3)}` : "",
+      alarmContent,
+      alarmTime: fmt(at),
+      createTime: fmt(at),
+      longitude: vehicle ? String(vehicle[4]) : "114.30",
+      latitude: vehicle ? String(vehicle[5]) : "30.59",
+    };
+  });
+}
+
 /** 运营大屏汇总 */
 const BIGSCREEN = {
   todayOrderCount: 26,
   todayTransportOrderCount: 24,
   todayTaskCount: 17,
-  activeTruckCount: 14,
+  activeTruckCount: 23,
   pendingTruckCount: 6,
   idleTruckCount: 5,
-  totalTruckCount: 25,
-  taskStatusCounts: OVERVIEW.taskStatusCounts,
+  totalTruckCount: 34,
+  taskStatusCounts: [
+    { name: "待执行", value: 14 },
+    { name: "执行中", value: 22 },
+    { name: "已完成", value: 26 },
+    { name: "已取消", value: 4 },
+    { name: "异常", value: 3 },
+  ],
   lineVolumes: [
     { name: "武汉 → 长沙", taskCount: 42 },
     { name: "武汉 → 郑州", taskCount: 36 },
-    { name: "武汉 → 南昌", taskCount: 28 },
-    { name: "武汉 → 南京", taskCount: 24 },
-    { name: "武汉 → 成都", taskCount: 19 },
-    { name: "武汉 → 广州", taskCount: 16 },
-    { name: "武汉同城 · 江岸线", taskCount: 61 },
-    { name: "武汉同城 · 洪山线", taskCount: 55 },
+    { name: "武汉 → 南昌", taskCount: 31 },
+    { name: "武汉 → 南京", taskCount: 28 },
+    { name: "武汉 → 成都", taskCount: 24 },
+    { name: "武汉 → 广州", taskCount: 21 },
+    { name: "武汉 → 西安", taskCount: 17 },
+    { name: "武汉 → 合肥", taskCount: 14 },
   ],
   onTimeRate: 96.4,
 };
@@ -1096,7 +1241,7 @@ export function resolveDemo(config: any): DemoHit {
   }
 
   // 组织架构 / 岗位：岗位的 orgId 必须能对上组织树的节点 id，否则"所属组织"列只显示编码
-  if (url.endsWith("/api/auth/org/tree")) return { data: ORG_TREE };
+  if (url.endsWith("/api/auth/org/tree")) return { data: buildOrgTree() };
   if (url.endsWith("/api/auth/station/page")) return { data: pageShell(STATIONS, config) };
 
   // 在线会话：token 用脱敏串，别把公司名顶进去
@@ -1165,6 +1310,24 @@ export function resolveDemo(config: any): DemoHit {
   if (url.endsWith("/api/manager/dashboard/trend")) return { data: trend() };
   if (url.endsWith("/api/manager/dashboard/todo")) return { data: TODO };
   if (url.includes("/api/manager/dashboard/bigscreen/summary")) return { data: BIGSCREEN };
+
+  // 运营大屏：轨迹与告警这三个 netty 端点在真实库里的量太少，演示站给满一整张运力网，
+  // 否则地图只剩底图、轨迹面板没有车可选、告警面板只有四行。
+  if (url.includes("/api/netty-service/trace/latestAll")) return { data: latestLocations() };
+  if (url.includes("/api/netty-service/trace/replay")) {
+    return { data: buildTraceReplay(String(config?.params?.businessId ?? "")) };
+  }
+  if (url.includes("/api/netty-service/trace/page")) {
+    const items = latestLocations();
+    return { data: { items, total: items.length, pages: 1, page: 1, pageSize: items.length } };
+  }
+  if (url.endsWith("/api/netty-service/alarm")) {
+    const all = buildAlarms();
+    const pendingOnly = String(config?.params?.status ?? "") === "0";
+    const rows = pendingOnly ? all.filter((item) => item.status === 0) : all;
+    const pageSize = Number(config?.params?.pageSize ?? 20) || 20;
+    return { data: { items: rows.slice(0, pageSize), total: rows.length, pages: 1, page: 1, pageSize } };
+  }
 
   // 订单
   // 车型：手写规格表，避免通用生成器把尺寸/准载/货物类型填成公司名

@@ -3,7 +3,7 @@
     <!-- 中性头部：品牌红只留小面积点缀，不再铺满渐变 hero -->
     <view class="head">
       <view class="head-top">
-        <text class="brand"><text class="accent-dot">·</text>心飞速运 · 司机端</text>
+        <text class="brand"><text class="accent-dot">·</text>心飞物流 · 司机端</text>
         <text class="head-date t-aux">{{ today }}</text>
       </view>
       <text class="greeting t-title">您好，{{ displayName }}</text>

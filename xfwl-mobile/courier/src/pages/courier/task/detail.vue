@@ -51,7 +51,7 @@
     <!-- 路由时间轴（标题常驻：无节点也可进地图看实时位置） -->
     <view class="card route-card">
       <view class="route-head">
-        <text class="addr-title" style="margin-bottom: 0">路由轨迹</text>
+        <text class="addr-title addr-title--flat">路由轨迹</text>
         <text class="route-entry" @click="goRoute">地图路线 ›</text>
       </view>
       <!-- 修改点：uview-plus 无 u-time-line 组件，改用普通 view + CSS 时间轴 -->
@@ -231,6 +231,9 @@ onLoad((options: any) => {
   color: var(--c-text-1);
   font-weight: bold;
   margin-bottom: var(--s-2);
+}
+.addr-title--flat {
+  margin-bottom: 0;
 }
 .addr-row {
   display: flex;

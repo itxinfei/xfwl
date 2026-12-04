@@ -28,7 +28,7 @@
               :completed="overview?.completedCount ?? 0"
             />
           </PanelFrame>
-          <PanelFrame title="近 7 日各线路运量 TOP10">
+          <PanelFrame title="近 7 日各线路运量 TOP8">
             <LineVolumeChart v-if="lineVolumes.length" :items="lineVolumes" />
             <div v-else class="bs-empty">暂无数据</div>
           </PanelFrame>
@@ -372,23 +372,25 @@ onBeforeUnmount(() => {
   }
 
   > :nth-child(2) {
-    flex: 1.15;
+    flex: 0.95;
     min-height: 0;
   }
 
   > :nth-child(3) {
-    flex: 0.85;
+    /* 线路 TOP8 要给足高度，否则类目标签会叠在一起 */
+    flex: 1.5;
     min-height: 0;
   }
 
   > :nth-child(4) {
-    flex: 1.3;
+    /* 轨迹回放是放大地图的，高度太小整条轨迹会挤成一条线 */
+    flex: 1.75;
     min-height: 0;
   }
 
   /* 两个饼图面板加高，使饼图绝对尺寸更大、文字更清晰 */
   > .bs-col__pie-lg {
-    flex: 2;
+    flex: 1.5;
     min-height: 0;
   }
 }

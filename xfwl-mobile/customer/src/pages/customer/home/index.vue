@@ -2,7 +2,7 @@
   <view class="page home-page">
     <!-- 中性标题区：品牌 + 问候；不再用整屏红渐变承载白字（对比度 3.07:1） -->
     <view class="home-head">
-      <text class="head-brand t-aux">心飞速运</text>
+      <text class="head-brand t-aux">心飞物流</text>
       <text class="t-title head-greeting">{{ greeting }}</text>
       <text class="t-aux head-sub">寄件、查件，从这里开始</text>
     </view>

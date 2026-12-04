@@ -20,7 +20,7 @@ const option = computed<EChartsOption>(() => {
   const values = props.items.map((i) => i.taskCount ?? 0).reverse();
 
   return {
-    grid: { top: 8, right: 36, bottom: 8, left: 8, containLabel: true },
+    grid: { top: 6, right: 40, bottom: 4, left: 4, containLabel: true },
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
@@ -36,7 +36,7 @@ const option = computed<EChartsOption>(() => {
       type: "value",
       minInterval: 1,
       splitLine: { lineStyle: { color: "rgba(0,150,255,0.12)" } },
-      axisLabel: { color: "rgba(148,197,255,0.65)", fontSize: 13 },
+      axisLabel: { color: "rgba(148,197,255,0.65)", fontSize: 11 },
     },
     yAxis: {
       type: "category",
@@ -44,9 +44,11 @@ const option = computed<EChartsOption>(() => {
       axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: {
+        // TOP10 十行必须全显示：默认 interval:auto 会隔项抽标签，看起来像只剩三条
+        interval: 0,
         color: "#9fc7e8",
-        fontSize: 13,
-        width: 130,
+        fontSize: 12,
+        width: 152,
         overflow: "truncate",
       },
     },
@@ -54,7 +56,7 @@ const option = computed<EChartsOption>(() => {
       {
         type: "bar",
         data: values,
-        barMaxWidth: 14,
+        barMaxWidth: 9,
         itemStyle: {
           borderRadius: [0, 7, 7, 0],
           color: {
@@ -70,7 +72,7 @@ const option = computed<EChartsOption>(() => {
           show: true,
           position: "right",
           color: "#00eaff",
-          fontSize: 13,
+          fontSize: 11,
           fontFamily: "DIN, sans-serif",
         },
       },

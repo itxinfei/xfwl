@@ -21,7 +21,7 @@
     </div>
 
     <div class="bs-track__map">
-      <ECharts :options="option" width="100%" height="100%" />
+      <ECharts :key="mapKey" :options="option" width="100%" height="100%" />
     </div>
 
     <div class="bs-track__ctrl">
@@ -97,13 +97,41 @@ const currentPoint = computed(() => {
   return p ? [p.lng, p.lat] : null;
 });
 
+/** 轨迹包围盒：同城/邻省线路只有两三百公里，不放大在整张中国地图上就是一小截看不见 */
+const geoFocus = computed(() => {
+  const pts = props.trail;
+  if (pts.length < 2) {
+    return { center: [114.3, 30.6], zoom: 1.8 };
+  }
+  const lngs = pts.map((p) => p.lng);
+  const lats = pts.map((p) => p.lat);
+  const cx = (Math.min(...lngs) + Math.max(...lngs)) / 2;
+  const cy = (Math.min(...lats) + Math.max(...lats)) / 2;
+  const span = Math.max(
+    Math.max(...lngs) - Math.min(...lngs),
+    Math.max(...lats) - Math.min(...lats),
+    0.8,
+  );
+  return { center: [cx, cy], zoom: Math.min(6, Math.max(2.2, 22 / span)) };
+});
+
+/**
+ * geo 的 center/zoom 在 ECharts merge 模式下不会覆盖已渲染的视图状态，
+ * 换车时必须重挂图表才能让新的聚焦范围生效。
+ */
+const mapKey = computed(() => `${props.trail.length}:${props.trail[0]?.t ?? 0}`);
+
 const option = computed<EChartsOption>(() => ({
   tooltip: { show: false },
   geo: {
     map: "china",
     aspectScale: 0.85,
-    layoutCenter: ["50%", "50%"],
-    layoutSize: "96%",
+    left: 8,
+    right: 8,
+    top: 8,
+    bottom: 8,
+    center: geoFocus.value.center,
+    zoom: geoFocus.value.zoom,
     roam: true,
     scaleLimit: { min: 1, max: 8 },
     label: { show: false },
@@ -121,7 +149,7 @@ const option = computed<EChartsOption>(() => ({
       coordinateSystem: "geo",
       zlevel: 1,
       silent: true,
-      lineStyle: { color: "rgba(0,234,255,0.22)", width: 1, curveness: 0 },
+      lineStyle: { color: "rgba(0,234,255,0.6)", width: 1.8, curveness: 0 },
       data: fullPath.value.length > 1 ? [{ coords: fullPath.value }] : [],
     },
     {

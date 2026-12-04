@@ -90,7 +90,7 @@ const ORG_COLORS: Record<number, string> = {
   3: "#00ff7f",
   4: "#ffc14d",
 };
-const ORG_SIZE: Record<number, number> = { 1: 13, 2: 10, 3: 9, 4: 7 };
+const ORG_SIZE: Record<number, number> = { 1: 16, 2: 12, 3: 9, 4: 7 };
 
 const orgPoints = computed(() =>
   (props.orgs ?? [])
@@ -100,6 +100,13 @@ const orgPoints = computed(() =>
       value: o.value,
       symbolSize: ORG_SIZE[o.orgType] ?? 7,
       itemStyle: { color: ORG_COLORS[o.orgType] ?? "#9fdfff" },
+      // 总部与分拨中心直接标城市名，末端网点靠 hover；否则 26 个标签在底图上糊成一片
+      label: {
+        show: o.orgType === 1 || o.orgType === 2,
+        position: "top",
+        distance: 4,
+        formatter: o.name.replace(/(分拨中心|转运中心|分公司)/g, ""),
+      },
     })),
 );
 
@@ -151,7 +158,8 @@ const option = computed<EChartsOption>(() => ({
     max: heatMax.value,
     seriesIndex: 0,
     inRange: {
-      color: ["rgba(0,90,200,0.12)", "rgba(0,234,255,0.55)", "rgba(255,138,61,0.9)"],
+      // 热力只做薄底，不能盖住网点与车辆：最高档也要留出可读的透明度
+      color: ["rgba(0,90,200,0.10)", "rgba(0,234,255,0.34)", "rgba(255,138,61,0.55)"],
     },
     calculable: false,
   },
@@ -180,8 +188,8 @@ const option = computed<EChartsOption>(() => ({
       type: "heatmap",
       coordinateSystem: "geo",
       zlevel: 0,
-      pointSize: 22,
-      blurSize: 30,
+      pointSize: 13,
+      blurSize: 18,
       data: heatPoints.value,
     },
     {
@@ -216,7 +224,7 @@ const option = computed<EChartsOption>(() => ({
         show: false,
         position: "right",
         color: "#cfe8ff",
-        fontSize: 13,
+        fontSize: 11,
         formatter: "{b}",
       },
       emphasis: { label: { show: true } },

@@ -2,7 +2,7 @@
   <view class="page">
     <!-- 中性标题区：品牌 + 问候；不再用红渐变 hero 承载白字 -->
     <view class="home-head">
-      <text class="head-brand t-aux">心飞速运 · 快递员工作台</text>
+      <text class="head-brand t-aux">心飞物流 · 快递员工作台</text>
       <text class="t-title head-greeting">您好，快递员</text>
       <text class="t-aux head-sub">取件派件 · 扫码接单 · 实时追踪</text>
     </view>
