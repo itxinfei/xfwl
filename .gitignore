@@ -314,3 +314,15 @@ _shots/
 
 # Maven flatten 生成物
 .flattened-pom.xml
+
+# --- 2026-12-04 v9 官网产物放行（Astro 构建）---
+!/docs/_astro/
+!/docs/_astro/**
+!/docs/_headers
+!/docs/_redirects
+!/docs/sitemap-*.xml
+!/docs/robots.txt
+!/docs/brand-mark.png
+!/docs/xfwl-workbench.png
+!/docs/favicon.ico
+!/docs/404.html
