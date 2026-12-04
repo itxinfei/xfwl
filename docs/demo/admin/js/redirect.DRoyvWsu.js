@@ -1,1 +1,0 @@
-import{Do as e,So as t,Wo as n,dt as r,ut as i}from"./index.BpLYsuhY.js";var a=e({__name:`redirect`,setup(e){let a=i(),o=r(),s=a.params.path,c=Array.isArray(s)?s.join(`/`):s;return o.replace({path:`/${c||``}`,query:a.query}),(e,r)=>(n(),t(`div`))}});export{a as default};
