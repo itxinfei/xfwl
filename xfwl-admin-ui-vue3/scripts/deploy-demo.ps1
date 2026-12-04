@@ -78,7 +78,8 @@ foreach ($end in $Ends) {
 
 Write-Host "[3/4] 同步产物到主仓库 docs/demo" -ForegroundColor Cyan
 # 只同步后台自身产物；app 子目录单独同步到 docs/demo/app，避免在 admin 下出现重复的一份
-robocopy $Dist $AdminOut /MIR /XD (Join-Path $Dist "app") /NFL /NDL /NJH /NJS | Out-Null
+# images/preview 是真实代码里的界面截图素材（public 下保留），演示站零引用且 7.9MB，产物不同步
+robocopy $Dist $AdminOut /MIR /XD (Join-Path $Dist "app") (Join-Path $Dist "images\preview") /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "同步 admin 失败，退出码 $LASTEXITCODE" }
 $srcApps = Join-Path $Dist "app"
 if (Test-Path $srcApps) {
