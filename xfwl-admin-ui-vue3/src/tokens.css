@@ -54,6 +54,8 @@
   /* 阴影：卡片一层，禁叠加 */
   --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
   --shadow-float: 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  /* 深色底（登录夜航区）上的浮层投影，浅色底不要用 */
+  --shadow-night: 0 24px 60px rgba(2, 6, 16, 0.45);
 
   /* 间距阶梯：只用这 7 个值 */
   --space-1: 4px;

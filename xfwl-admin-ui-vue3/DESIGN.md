@@ -27,7 +27,7 @@
 - 间距：`--space-1..6,8` = `4/8/12/16/20/24/32px`（页面内边距 16、卡片间距 12、区块间距 20）。
 - 字号：`--font-title 18 / --font-sub 16 / --font-body 14 / --font-aux 13 / --font-tip 12`（正文不低于 12）。
 - 圆角：`--radius-sm 4 / --radius-md 8 / --radius-lg 12 / --radius-round 999`。
-- 阴影：`--shadow-card`（卡片）、`--shadow-float`（弹层），二选一不叠加。
+- 阴影：`--shadow-card`（卡片）、`--shadow-float`（弹层）、`--shadow-night`（仅深色底浮层），一次只用一层不叠加。
 
 token 定义在 `src/tokens.css`，Element Plus 主题接线在 `src/theme/lib-bridge.css`（改色只改这两处之一，禁逐页改）。
 

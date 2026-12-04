@@ -10,6 +10,10 @@
         <div class="login-brand__scene" aria-hidden="true">
           <div class="login-brand__grid"></div>
           <div class="login-brand__glow"></div>
+        </div>
+
+        <div class="login-brand__content">
+          <div class="login-brand__slogan">{{ t("login.slogan") }}</div>
 
           <!-- 运单跟踪演示卡：可视化 TMS 核心能力「全程可视」 -->
           <div class="login-brand__panel">
@@ -50,23 +54,33 @@
                 </li>
               </ol>
             </div>
-
-            <!-- 数据徽标：体现"系统在跑"的实时感 -->
-            <div class="login-brand__chip login-brand__chip--a">
-              <el-icon :size="18"><Box /></el-icon>
-              <span>{{ t("login.scene.inTransit") }}<b>1,284</b></span>
-            </div>
-            <div class="login-brand__chip login-brand__chip--b">
-              <el-icon :size="18"><Timer /></el-icon>
-              <span>{{ t("login.scene.onTime") }}<b>98.6%</b></span>
-            </div>
-            <div class="login-brand__chip login-brand__chip--c">
-              <el-icon :size="18"><CircleCheck /></el-icon>
-              <span>{{ t("login.scene.signedToday") }}<b>3,462</b></span>
-            </div>
           </div>
+
+          <!-- 运行数据：三等分基座，体现"系统在跑" -->
+          <ul class="login-brand__stats">
+            <li class="brand-stat">
+              <span class="brand-stat__meta">
+                <el-icon :size="15"><Box /></el-icon>
+                <span class="brand-stat__label">{{ t("login.scene.inTransit") }}</span>
+              </span>
+              <b class="brand-stat__value">1,284</b>
+            </li>
+            <li class="brand-stat">
+              <span class="brand-stat__meta">
+                <el-icon :size="15"><Timer /></el-icon>
+                <span class="brand-stat__label">{{ t("login.scene.onTime") }}</span>
+              </span>
+              <b class="brand-stat__value">98.6%</b>
+            </li>
+            <li class="brand-stat">
+              <span class="brand-stat__meta">
+                <el-icon :size="15"><CircleCheck /></el-icon>
+                <span class="brand-stat__label">{{ t("login.scene.signedToday") }}</span>
+              </span>
+              <b class="brand-stat__value">3,462</b>
+            </li>
+          </ul>
         </div>
-        <div class="login-brand__slogan">{{ t("login.slogan") }}</div>
         <div class="login-brand__copyright">{{ t("login.copyright") }}</div>
       </div>
 
@@ -328,14 +342,19 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
 
 .login-brand {
   position: relative;
+  display: flex;
   flex: 0 0 65%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: 100vh;
+  padding: clamp(40px, 7vh, 88px) var(--space-6) var(--space-8);
   overflow: hidden;
-  /* 深蓝夜航底：纯 CSS 场景，红色只在终点定位针与品牌标识处点缀 */
+  /* 深靛夜航底：中性深色打底，主题色只掺 6% 保留品牌温度 */
   background: linear-gradient(160deg, $navy-top 0%, $navy-mid 55%, $navy-bot 100%);
   animation: login-pane-in 0.36s ease-out both;
 
-  /* CSS 动画场景层（网格 + 光晕 + 行驶轨迹 + 货车） */
+  /* CSS 动画场景层（网格 + 光晕） */
   &__scene {
     position: absolute;
     inset: 0;
@@ -348,40 +367,44 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     position: absolute;
     inset: -20% -60%;
     background:
-      repeating-linear-gradient(90deg, transparent 0 87px, rgb(255 255 255 / 5%) 87px 89px),
-      repeating-linear-gradient(0deg, transparent 0 87px, rgb(255 255 255 / 5%) 87px 89px);
+      repeating-linear-gradient(90deg, transparent 0 87px, rgb(255 255 255 / 4.5%) 87px 89px),
+      repeating-linear-gradient(0deg, transparent 0 87px, rgb(255 255 255 / 4.5%) 87px 89px);
     animation: brand-grid-drift 26s linear infinite;
   }
 
   /* 顶部品牌红光晕：呼应主色，但极低透明度不刺眼 */
   &__glow {
     position: absolute;
-    top: -22%;
-    left: -10%;
-    width: 72%;
+    top: -26%;
+    left: -12%;
+    width: 66%;
     aspect-ratio: 1;
     background: radial-gradient(circle, color-mix(in srgb, var(--el-color-primary) 10%, transparent) 0%, transparent 58%);
     animation: brand-glow-breathe 7s ease-in-out infinite;
   }
 
-  /* 运单跟踪演示面板（玻璃拟态卡 + 浮动数据徽标） */
-  &__panel {
-    position: absolute;
-    top: 46%;
-    right: 7%;
-    left: 7%;
+  /* 内容列：标语 → 运单场景 → 运行数据，纵向居中 */
+  &__content {
+    position: relative;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    align-items: center;
+    width: min(640px, 100%);
+  }
+
+  &__panel {
+    width: 100%;
   }
 
   /* ---------- 运单跟踪卡 ---------- */
   .track-card {
-    width: min(520px, 100%);
-    padding: 16px 24px 20px;
-    margin: 0 auto;
-    background: rgb(255 255 255 / 8%);
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 14px;
-    box-shadow: 0 18px 44px rgb(5 10 25 / 35%);
+    padding: var(--space-5) var(--space-6) var(--space-6);
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-night);
     backdrop-filter: blur(14px);
     animation: track-card-in 0.6s ease-out 0.15s both;
   }
@@ -391,7 +414,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     gap: 12px;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: var(--space-5);
   }
 
   .track-card__waybill {
@@ -406,7 +429,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
       overflow: hidden;
       text-overflow: ellipsis;
       font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
       color: #fff;
       letter-spacing: 0.5px;
@@ -425,7 +448,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     color: #fff;
     background: linear-gradient(135deg, var(--brand-light) 0%, $brand-red 100%);
     border-radius: 999px;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--el-color-primary) 20%, transparent);
+    box-shadow: var(--shadow-float);
 
     i {
       width: 6px;
@@ -444,10 +467,10 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
 
   .track-route__city {
     flex-shrink: 0;
-    max-width: 96px;
+    max-width: 112px;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 13px;
+    font-size: 14px;
     color: rgb(255 255 255 / 88%);
     white-space: nowrap;
 
@@ -529,7 +552,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     display: flex;
     justify-content: space-between;
     padding: 0;
-    margin: 16px 4px 0;
+    margin: var(--space-5) 0 0;
     list-style: none;
   }
 
@@ -551,80 +574,79 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     }
   }
 
-  /* ---------- 浮动数据徽标 ---------- */
-  &__chip {
-    position: absolute;
-    display: inline-flex;
-    gap: 8px;
+  /* ---------- 运行数据：三等分基座，替代原浮动徽标 ---------- */
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .brand-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     align-items: center;
-    padding: 8px 16px;
-    font-size: 12px;
-    color: rgb(255 255 255 / 65%);
-    background: rgb(255 255 255 / 8%);
-    border: 1px solid rgb(255 255 255 / 12%);
-    border-radius: 10px;
-    box-shadow: 0 10px 26px rgb(5 10 25 / 30%);
-    backdrop-filter: blur(10px);
-    animation: brand-chip-float 6s ease-in-out infinite;
+    padding: 0 var(--space-5);
+    text-align: center;
 
-    .el-icon {
-      color: $brand-red;
+    &:first-child {
+      padding-left: 0;
     }
 
-    b {
-      margin-left: 4px;
-      font-size: 15px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: #fff;
+    &:last-child {
+      padding-right: 0;
     }
 
-    &--a {
-      top: -52px;
-      right: 6%;
-    }
-
-    &--b {
-      bottom: -56px;
-      left: 4%;
-      animation-delay: -2s;
-    }
-
-    &--c {
-      right: 4%;
-      bottom: -56px;
-      animation-delay: -4s;
+    & + & {
+      border-left: 1px solid rgb(255 255 255 / 8%);
     }
   }
 
-  &__slogan {
-    position: absolute;
-    top: 12%;
-    left: 50%;
-    z-index: 1;
-    padding-left: var(--space-2); // 抵消末字后多出的字距，让整行在视觉上真正居中
-    font-family: "STXingkai", "STKaiti", "KaiTi", "楷体", serif;
-    font-size: 68px;
+  .brand-stat__meta {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    font-size: 12px;
+    color: rgb(255 255 255 / 52%);
+
+    .el-icon {
+      color: rgb(255 255 255 / 62%);
+    }
+  }
+
+  .brand-stat__value {
+    font-size: calc(var(--font-title) * 1.33);
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     line-height: 1.2;
     color: #fff;
-    letter-spacing: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  &__slogan {
+    padding-left: var(--space-1); // 抵消末字后多出的字距，让整行在视觉上真正居中
+    font-family: "STXingkai", "STKaiti", "KaiTi", "楷体", serif;
+    font-size: clamp(44px, 4vw, 60px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #fff;
+    letter-spacing: 6px;
     white-space: nowrap;
-    text-shadow:
-      0 2px 4px rgb(0 0 0 / 30%),
-      0 6px 22px rgb(0 0 0 / 45%);
+    text-shadow: 0 2px 12px rgb(0 0 0 / 38%);
     user-select: none;
-    transform: translateX(-50%);
   }
 
   &__copyright {
     position: absolute;
     right: 0;
-    bottom: 24px;
+    bottom: var(--space-5);
     left: 0;
     z-index: 1;
     font-size: 12px;
-    color: rgb(255 255 255 / 55%);
+    color: rgb(255 255 255 / 45%);
     text-align: center;
   }
 }
@@ -791,17 +813,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
   }
 }
 
-/* 数据徽标缓慢浮动 */
-@keyframes brand-chip-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-8px);
-  }
-}
+/* 数据徽标缓慢浮动（已停用：改为静态数据基座） */
 
 .login-card {
   position: relative;
@@ -919,13 +931,12 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     background: $brand-red;
     border-color: $brand-red;
     border-radius: 8px;
-    box-shadow: 0 12px 24px color-mix(in srgb, var(--el-color-primary) 12%, transparent);
+    box-shadow: var(--shadow-card);
 
     &:hover,
     &:focus {
       background: var(--brand-strong);
       border-color: var(--brand-strong);
-      box-shadow: 0 14px 28px color-mix(in srgb, var(--el-color-primary) 16%, transparent);
     }
 
     &:focus,
@@ -1072,7 +1083,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     inset: 0;
     z-index: 0;
     content: "";
-    background: linear-gradient(180deg, rgb(10 16 32 / 18%) 0%, rgb(10 16 32 / 42%) 100%);
+    background: linear-gradient(180deg, rgb(10 16 32 / 8%) 0%, rgb(10 16 32 / 22%) 100%);
   }
 
   &__slogan {
@@ -1187,8 +1198,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
     .track-route__line::after,
     .track-route__fill,
     .track-route__marker,
-    .track-step__dot,
-    &__chip {
+    .track-step__dot {
       animation: none;
     }
 
