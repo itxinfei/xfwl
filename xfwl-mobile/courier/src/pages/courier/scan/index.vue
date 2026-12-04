@@ -25,7 +25,7 @@
 <script setup lang="ts">
 // 扫码接单（H5）：调摄像头实时取景，支持时用原生 BarcodeDetector 识别条码，不支持则给手动入口
 import { ref, onUnmounted } from 'vue'
-import { isDemo } from '@/demo/mock.js'
+import { isDemo } from '../../../demo/mock.js'
 
 const isDemoEnv = isDemo()
 

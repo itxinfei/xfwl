@@ -84,7 +84,7 @@
 import { ref, computed } from 'vue'
 import StatusBlock from '@/components/StatusBlock.vue'
 import { pickupDispatchPage } from '@/common/api/courier'
-import { isDemo } from '@/demo/mock.js'
+import { isDemo } from '../../../demo/mock.js'
 import { taskStatusView, taskTypeView } from '@/common/constants'
 import { maskName } from '@/common/utils/desensitive'
 import { onShow, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
