@@ -69,7 +69,7 @@ interface KpiItem {
 const items = computed<KpiItem[]>(() => [
   { label: "今日订单", value: props.todayOrderCount, icon: "order", color: "#00eaff" },
   { label: "今日运单", value: props.todayTransportOrderCount, icon: "waybill", color: "#00ff7f" },
-  { label: "今日任务", value: props.todayTaskCount, icon: "task", color: "#9d7bff" },
+  { label: "运输任务", value: props.todayTaskCount, icon: "task", color: "#9d7bff" },
   { label: "在途车辆", value: props.activeTruckCount, icon: "truck", color: "#2f6bff" },
   { label: "待执行车辆", value: props.pendingTruckCount, icon: "truck", color: "#ffc14d" },
   { label: "空闲车辆", value: props.idleTruckCount, icon: "truck", color: "#5ad1c4" },

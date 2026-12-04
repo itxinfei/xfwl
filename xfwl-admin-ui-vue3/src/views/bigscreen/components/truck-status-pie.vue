@@ -32,18 +32,30 @@ const option = computed<EChartsOption>(() => ({
     formatter: "{b}：{c} 辆（{d}%）",
   },
   legend: {
-    bottom: 4,
-    itemWidth: 13,
-    itemHeight: 13,
-    itemGap: 16,
+    right: 14,
+    top: "middle",
+    orient: "vertical",
+    itemWidth: 10,
+    itemHeight: 10,
+    itemGap: 18,
     icon: "circle",
-    textStyle: { color: "#cfe8ff", fontSize: 14 },
+    textStyle: { color: "#cfe8ff", fontSize: 13 },
+    formatter: (name: string) => {
+      const map: Record<string, number> = {
+        在途: props.active,
+        待执行: props.pending,
+        空闲: props.idle,
+      };
+      const val = map[name] ?? 0;
+      const pct = total.value ? ((val / total.value) * 100).toFixed(1) : "0";
+      return `${name}  ${val} 辆  ${pct}%`;
+    },
   },
   series: [
     {
       type: "pie",
-      radius: ["38%", "50%"],
-      center: ["50%", "49%"],
+      radius: ["42%", "70%"],
+      center: ["32%", "50%"],
       avoidLabelOverlap: true,
       padAngle: 2,
       itemStyle: {
@@ -52,16 +64,16 @@ const option = computed<EChartsOption>(() => ({
         borderRadius: 5,
       },
       label: {
-        show: true,
+        show: false,
         position: "inside",
-        formatter: "{d}%",
         color: "#ffffff",
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: 700,
         textBorderColor: "rgba(0,0,0,0.55)",
         textBorderWidth: 2,
       },
       labelLine: { show: false },
+      labelLayout: { hideOverlap: true },
       emphasis: {
         scale: true,
         scaleSize: 6,
@@ -85,23 +97,25 @@ const option = computed<EChartsOption>(() => ({
 
   &__center {
     position: absolute;
-    top: 49%;
-    left: 50%;
+    top: 50%;
+    left: 32%;
     transform: translate(-50%, -50%);
     text-align: center;
     pointer-events: none;
   }
 
   &__total {
-    font-family: var(--bs-font-title);
-    font-size: 34px;
+    font-family: var(--bs-font-num);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.15;
     color: #fff;
     text-shadow: 0 0 14px rgba(0, 234, 255, 0.6);
   }
 
   &__hint {
-    margin-top: 2px;
-    font-size: 12px;
+    margin-top: 5px;
+    font-size: 9px;
     color: var(--bs-text-dim);
     letter-spacing: 2px;
   }

@@ -20,7 +20,7 @@ const option = computed<EChartsOption>(() => {
   const completed = props.points.map((p) => p.completedCount ?? 0);
 
   return {
-    grid: { top: 42, right: 16, bottom: 28, left: 40 },
+    grid: { top: 34, right: 18, bottom: 22, left: 38 },
     tooltip: {
       trigger: "axis",
       backgroundColor: "rgba(2,16,54,0.92)",
@@ -46,8 +46,9 @@ const option = computed<EChartsOption>(() => {
     yAxis: {
       type: "value",
       minInterval: 1,
+      splitNumber: 3,
       splitLine: { lineStyle: { color: "rgba(0,150,255,0.12)" } },
-      axisLabel: { color: "rgba(148,197,255,0.65)", fontSize: 13 },
+      axisLabel: { color: "rgba(148,197,255,0.65)", fontSize: 12 },
     },
     series: [
       {

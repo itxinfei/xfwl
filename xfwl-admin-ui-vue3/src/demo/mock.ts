@@ -937,10 +937,11 @@ function buildTraceReplay(businessId: string) {
   const steps = 96;
   return Array.from({ length: steps + 1 }, (_, i) => {
     const r = i / steps;
-    // 二次贝塞尔侧偏，让轨迹不是一条死直线
-    const bend = Math.sin(r * Math.PI) * 0.28;
-    const lng = start[0] + (target[0] - start[0]) * r + bend * (target[1] - start[1]) * 0.08;
-    const lat = start[1] + (target[1] - start[1]) * r - bend * (target[0] - start[0]) * 0.05;
+    // 二次贝塞尔侧偏，加上逐点抖动，让轨迹像贴着国道高速走而不是一条死直线
+    const bend = Math.sin(r * Math.PI) * 0.55;
+    const wobble = Math.sin(r * Math.PI * 5.5) * 0.035 * Math.sin(r * Math.PI);
+    const lng = start[0] + (target[0] - start[0]) * r + bend * (target[1] - start[1]) * 0.16 + wobble;
+    const lat = start[1] + (target[1] - start[1]) * r - bend * (target[0] - start[0]) * 0.1 + wobble * 0.8;
     const at = new Date(TODAY.getTime() - (steps - i) * 3 * 60 * 1000);
     return {
       id: `RP${businessId}-${i}`,
@@ -1008,7 +1009,8 @@ function buildAlarms() {
 const BIGSCREEN = {
   todayOrderCount: 26,
   todayTransportOrderCount: 24,
-  todayTaskCount: 17,
+  // 与任务五态合计（14+22+26+4+3=69）保持一致，KPI 和面板不能互相打脸
+  todayTaskCount: 69,
   activeTruckCount: 23,
   pendingTruckCount: 6,
   idleTruckCount: 5,

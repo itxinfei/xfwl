@@ -367,24 +367,25 @@ onBeforeUnmount(() => {
   min-height: 0;
 
   > :nth-child(1) {
-    flex: 1;
+    /* 趋势图高度不足时 Y 轴刻度会互相压，给到 1.35 让两条曲线有呼吸感 */
+    flex: 1.35;
     min-height: 0;
   }
 
   > :nth-child(2) {
-    flex: 0.95;
+    flex: 1.15;
     min-height: 0;
   }
 
   > :nth-child(3) {
     /* 线路 TOP8 要给足高度，否则类目标签会叠在一起 */
-    flex: 1.5;
+    flex: 1.45;
     min-height: 0;
   }
 
   > :nth-child(4) {
     /* 轨迹回放是放大地图的，高度太小整条轨迹会挤成一条线 */
-    flex: 1.75;
+    flex: 1.7;
     min-height: 0;
   }
 

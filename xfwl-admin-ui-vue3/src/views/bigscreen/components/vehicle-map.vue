@@ -102,7 +102,7 @@ const orgPoints = computed(() =>
       itemStyle: { color: ORG_COLORS[o.orgType] ?? "#9fdfff" },
       // 总部与分拨中心直接标城市名，末端网点靠 hover；否则 26 个标签在底图上糊成一片
       label: {
-        show: o.orgType === 1 || o.orgType === 2,
+        show: o.orgType === 1,
         position: "top",
         distance: 4,
         formatter: o.name.replace(/(分拨中心|转运中心|分公司)/g, ""),
@@ -159,15 +159,16 @@ const option = computed<EChartsOption>(() => ({
     seriesIndex: 0,
     inRange: {
       // 热力只做薄底，不能盖住网点与车辆：最高档也要留出可读的透明度
-      color: ["rgba(0,90,200,0.10)", "rgba(0,234,255,0.34)", "rgba(255,138,61,0.55)"],
+      color: ["rgba(0,90,200,0.05)", "rgba(0,234,255,0.16)", "rgba(255,138,61,0.26)"],
     },
     calculable: false,
   },
   geo: {
     map: "china",
     aspectScale: 0.85,
-    layoutCenter: ["50%", "52%"],
-    layoutSize: "98%",
+    layoutCenter: ["50%", "54%"],
+    // 地图要撑满面板，98% 会四周留一大圈空，联调口径按 112% 收敛
+    layoutSize: "130%",
     roam: true,
     label: { show: false },
     itemStyle: {
@@ -188,8 +189,8 @@ const option = computed<EChartsOption>(() => ({
       type: "heatmap",
       coordinateSystem: "geo",
       zlevel: 0,
-      pointSize: 13,
-      blurSize: 18,
+      pointSize: 10,
+      blurSize: 15,
       data: heatPoints.value,
     },
     {
@@ -222,9 +223,13 @@ const option = computed<EChartsOption>(() => ({
       itemStyle: { shadowBlur: 8, shadowColor: "rgba(0,234,255,0.6)" },
       label: {
         show: false,
-        position: "right",
-        color: "#cfe8ff",
+        position: "top",
+        distance: 5,
+        color: "#dff3ff",
         fontSize: 11,
+        fontWeight: 600,
+        textBorderColor: "rgba(2,12,38,0.9)",
+        textBorderWidth: 3,
         formatter: "{b}",
       },
       emphasis: { label: { show: true } },
@@ -236,12 +241,14 @@ const option = computed<EChartsOption>(() => ({
       coordinateSystem: "geo",
       zlevel: 3,
       showEffectOn: "render",
-      rippleEffect: { brushType: "stroke", scale: 3.2 },
-      symbolSize: 9,
+      rippleEffect: { brushType: "stroke", scale: 2.6 },
+      symbolSize: 10,
       itemStyle: {
-        color: "#ff8a3d",
-        shadowBlur: 10,
-        shadowColor: "rgba(255,138,61,0.9)",
+        color: "#ff9d4d",
+        borderColor: "rgba(255,240,225,0.85)",
+        borderWidth: 1,
+        shadowBlur: 8,
+        shadowColor: "rgba(255,138,61,0.85)",
       },
       emphasis: {
         label: {
