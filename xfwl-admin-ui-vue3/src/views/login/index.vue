@@ -461,7 +461,7 @@ $navy-bot: color-mix(in srgb, var(--el-color-primary) 3%, #060b16 97%);
 
   .track-card__route {
     display: flex;
-    gap: 16px;
+    gap: var(--space-6);
     align-items: center;
   }
 
