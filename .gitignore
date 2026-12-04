@@ -306,6 +306,7 @@ tmp-verify/
 !/docs/wiki/
 !/docs/wiki/**
 !/docs/index.html
+!/docs/favicon.svg
 !/docs/README.md
 !/docs/README.en.md
 # 调试过程截图与临时产物，不进仓库
