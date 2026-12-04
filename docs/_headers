@@ -1,2 +1,76 @@
+# Cloudflare Pages 响应头规则
+#
+# Pages 默认给所有文件发 Cache-Control: public, max-age=0, must-revalidate，
+# 带内容哈希的 js/css/图片每次都要重新协商。这里按「文件名带 hash = 内容永不变」长缓存，HTML 短缓存。
+# 约束：_headers 每条 URL 只允许一个 *（官方文档），多通配规则无效，因此按实际目录逐条写；上限 100 条。
+# 说明：_redirects 会把 /xfwl/** 内部重写到 /**，两套路径各写一份。
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# 演示端静态资源
+/xfwl/demo/admin/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/images/preview/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/images/preview/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/admin/images/qrcode/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/admin/images/qrcode/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/app/courier/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/app/courier/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/app/courier/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/app/courier/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/app/customer/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/app/customer/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/app/customer/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/app/customer/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/app/driver/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/app/driver/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/xfwl/demo/app/driver/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/app/driver/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 官网图片
+/xfwl/screenshots/*
+  Cache-Control: public, max-age=604800
+/screenshots/*
+  Cache-Control: public, max-age=604800
+/xfwl/brand/*
+  Cache-Control: public, max-age=604800
+/brand/*
+  Cache-Control: public, max-age=604800
+
+# HTML 保持短缓存，发版即生效
+/xfwl/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Astro 构建产物
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
