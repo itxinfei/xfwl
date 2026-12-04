@@ -119,7 +119,7 @@ export class BaiduMapProvider implements MapProvider {
     const polyline = new this.ns.Polyline(
       points.map((p) => this.point(p)),
       {
-        strokeColor: "#FF0033",
+        strokeColor: "#CC0029",
         strokeWeight: 4,
         strokeOpacity: 0.8,
         ...style,

@@ -32,7 +32,7 @@ export const themePalettePresets = [
     name: "心飞红",
     description: "品牌心飞红，默认推荐",
     colors: {
-      primary: "#FF0033",
+      primary: "#CC0029",
       success: "#00B42A",
       warning: "#FF7D00",
       danger: "#F53F3F",

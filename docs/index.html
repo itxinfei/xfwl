@@ -6,7 +6,7 @@
 <title>心飞物流 · XINFEI TMS｜开源运输管理系统</title>
 <meta name="description" content="心飞物流 TMS：面向运输企业与承运商的开源运输管理系统，运力准备 → 下单 → 调度 → 运输 → 派送 → 签收 → 结算全链路闭环，四端协同，14 个微服务，71 张数据表。">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201024%201024%22%20width%3D%221024%22%20height%3D%221024%22%3E%0A%20%20%0A%20%20%3Cdefs%3E%3Cmask%20id%3D%22markCut%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%221024%22%20height%3D%221024%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M512%20908C356%20786%20176%20648%20128%20500%20100%20404%20122%20296%20210%20242%20298%20188%20412%20214%20474%20310L512%20372%20550%20310C612%20214%20726%20188%20814%20242%20902%20296%20924%20404%20896%20500%20848%20648%20668%20786%20512%20908Z%22%2F%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M512%20346L664%20548H560V792H464V548H360Z%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%221024%22%20height%3D%221024%22%20rx%3D%22220%22%20fill%3D%22%23D7413B%22%2F%3E%0A%20%20%3Cg%20transform%3D%22translate%28252%20252%29%20scale%280.5078125%29%22%3E%3Cpath%20fill%3D%22%23ffffff%22%20mask%3D%22url%28%23markCut%29%22%20d%3D%22M512%20908C356%20786%20176%20648%20128%20500%20100%20404%20122%20296%20210%20242%20298%20188%20412%20214%20474%20310L512%20372%20550%20310C612%20214%20726%20188%20814%20242%20902%20296%20924%20404%20896%20500%20848%20648%20668%20786%20512%20908Z%22%2F%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="心飞物流 · XINFEI TMS">
 <meta property="og:title" content="心飞物流 TMS｜开源运输管理系统">
@@ -40,21 +40,21 @@
   --line:#E4EAF0;
   --line-2:#CFD9E2;
   --ink-inv:#FFFFFF;
-  /* 主色：运输红 */
-  --amber:#D7413B;
-  --amber-strong:#C0362F;
-  --amber-ink:#8E2A25;
-  --amber-soft:#FFF2F0;
+  /* 主色：运输红（全站 DESIGN.md §2.1 唯一口径 #CC0029） */
+  --amber:#CC0029;
+  --amber-strong:#A80022;
+  --amber-ink:#7A0019;
+  --amber-soft:#FFF0F2;
   /* 辅助：同族深红 */
-  --brand:#D7413B;
-  --brand-soft:#FDEAE8;
+  --brand:#CC0029;
+  --brand-soft:#FFF0F2;
   --gitee:#C71D23;
   --gh:#181717;
   --cf:#F38020;
   /* 遮罩灰度：仅 SVG mask 内部使用 */
   --mask-on:#FFFFFF; --mask-off:#000000;
   --ok:#1F8A5B;
-  --red:#BE3A2C;
+  --red:#CC0029;
   --code-bg:#F6F8FA;
   --code-ink:#24303B;
   /* 焦点环：浅底深环，深底白环，两套都过 3:1 */
@@ -111,7 +111,7 @@ img{max-width:100%;height:auto;display:block}
 .header-in{display:flex;align-items:center;gap:var(--sp-6);height:var(--sp-16);min-width:0}
 .brand{display:flex;align-items:center;gap:var(--sp-2);font-weight:800;font-size:var(--fs-16);color:var(--ink);flex:0 0 auto}
 .brand{display:inline-flex;align-items:center;gap:var(--sp-3);text-decoration:none}
-.brand-glyph{width:34px;height:34px;display:grid;place-items:center;background:var(--amber);color:#FFFFFF;border-radius:var(--radius-sm);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.02em;flex:0 0 auto}
+.brand-glyph{width:34px;height:34px;display:block;flex:0 0 auto;border-radius:var(--radius-sm)}
 .brand-txt{display:flex;flex-direction:column;line-height:1.15}
 .brand-txt b{font-size:16px;color:var(--ink);letter-spacing:.02em}
 .brand-txt i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.14em}
@@ -409,7 +409,7 @@ img{max-width:100%;height:auto;display:block}
 <header class="header">
   <div class="wrap header-in">
     <a class="brand" href="#top" aria-label="心飞物流 首页">
-      <span class="brand-glyph">WL</span><span class="brand-txt"><b>心飞物流</b><i>LOGISTICS</i></span>
+      <img class="brand-glyph" src="brand/logo-mark-120.png" alt="心飞物流品牌标识" width="34" height="34"><span class="brand-txt"><b>心飞物流</b><i>LOGISTICS</i></span>
 
     </a>
 
@@ -948,7 +948,7 @@ mvn -DskipTests install</code></pre>
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <span class="brand-glyph">WL</span><span class="brand-txt"><b>心飞物流</b><i>LOGISTICS</i></span>
+        <img class="brand-glyph" src="brand/logo-mark-120.png" alt="心飞物流品牌标识" width="34" height="34"><span class="brand-txt"><b>心飞物流</b><i>LOGISTICS</i></span>
         <p>多租户运输管理系统。下单、调度、运输、在途、派送、回单、结算一整条线，四端协同，单机 Compose 就能跑。</p>
       </div>
       <div class="footer-col">

@@ -185,7 +185,7 @@ const statusBars = computed<OverviewBar[]>(() => {
       label: "运输中",
       valueText: `${formatNumber(t)} 单 · ${pct(t)}%`,
       percent: pct(t),
-      color: getCssVar("--el-color-primary", "#FF0033"),
+      color: getCssVar("--el-color-primary", "#CC0029"),
     },
     {
       label: "已签收",
@@ -293,7 +293,7 @@ const taskPieOptions = computed<EChartsOption>(() => {
   const textPrimary = getCssVar("--el-text-color-primary", "#1d2129");
   const taskStatusColors = [
     getCssVar("--el-color-warning", "#ff7d00"),
-    getCssVar("--el-color-primary", "#FF0033"),
+    getCssVar("--el-color-primary", "#CC0029"),
     getCssVar("--el-color-success", "#00b42a"),
     "#A8B0BD",
     getCssVar("--el-color-danger", "#f53f3f"),

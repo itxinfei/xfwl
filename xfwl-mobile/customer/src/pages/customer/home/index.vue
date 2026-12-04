@@ -8,7 +8,7 @@
     </view>
 
     <!-- 整页唯一视觉主操作：品牌红只占这一小块 -->
-    <view class="primary-cta">
+    <view class="card primary-cta card-press">
       <u-button
         type="primary"
         text="我要寄件"
@@ -45,11 +45,13 @@
       <view
         v-for="q in quickLinks"
         :key="q.text"
-        class="card quick-item"
-        hover-class="card-hover"
+        class="quick-item"
+        hover-class="quick-item-hover"
         @click="q.click"
       >
-        <u-icon :name="q.icon" color="var(--c-primary)" size="24" />
+        <view class="quick-icon">
+          <u-icon :name="q.icon" color="var(--c-primary)" size="24" />
+        </view>
         <text class="t-sub quick-text">{{ q.text }}</text>
       </view>
     </view>
@@ -142,7 +144,7 @@ onShow(() => {
 .head-brand { letter-spacing: var(--s-1); }
 .head-greeting { margin-top: var(--s-3); }
 .head-sub { margin-top: var(--s-2); }
-.primary-cta { margin: 0 0 var(--s-8); }
+.primary-cta { margin: 0 0 var(--s-5); }
 .cta-hint { display: block; text-align: center; margin-top: var(--s-3); }
 .search-card { padding: var(--s-4); }
 .search-label { display: block; margin-bottom: var(--s-3); }
@@ -158,17 +160,34 @@ onShow(() => {
 .quick-grid {
   display: flex;
   gap: var(--s-3);
-  margin-top: var(--s-6);
+  margin-top: var(--s-3);
 }
 .quick-item {
   flex: 1 1 0;
   min-width: 0;
+  background: var(--c-surface);
+  border: 1rpx solid var(--c-border);
+  border-radius: var(--r-md);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: var(--s-5) 0;
-  margin: 0;
+  transition: transform 100ms var(--ease-out), background-color 150ms ease;
+}
+.quick-item-hover {
+  transform: scale(var(--tap-scale));
+  background: var(--c-primary-light);
+}
+.quick-icon {
+  width: var(--s-13);
+  height: var(--s-13);
+  border-radius: var(--r-md);
+  background: var(--c-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--s-2);
 }
 .quick-text { margin-top: var(--s-2); }
 </style>

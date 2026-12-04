@@ -116,7 +116,7 @@ async function onReplay() {
     polylines.value = [
       {
         points: pts,
-        color: '#FF0033',
+        color: '#CC0029',
         width: 6,
         dottedLine: false,
       },

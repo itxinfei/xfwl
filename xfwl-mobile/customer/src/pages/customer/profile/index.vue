@@ -25,7 +25,9 @@
           hover-class="menu-hover"
           @click="item.click"
         >
-          <u-icon :name="item.icon" color="var(--c-primary)" size="20" />
+          <view class="menu-icon">
+            <u-icon :name="item.icon" color="var(--c-text-2)" size="20" />
+          </view>
           <text class="menu-text">{{ item.text }}</text>
           <u-icon name="arrow-right" color="var(--c-text-4)" size="18" />
         </view>
@@ -170,12 +172,24 @@ onShow(() => {
 .menu-row {
   display: flex;
   align-items: center;
-  padding: var(--s-7) 0;
+  padding: var(--s-5) 0;
   border-bottom: 1rpx solid var(--c-border);
+  transition: background-color 150ms ease, transform 100ms var(--ease-out);
 }
 .menu-row:last-child { border-bottom: none; }
 .menu-hover {
-  background-color: var(--c-primary-light);
+  background-color: var(--c-fill-1);
+  transform: scale(var(--tap-scale));
+}
+.menu-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--r-sm);
+  background: var(--c-fill-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 .menu-text {
   flex: 1;

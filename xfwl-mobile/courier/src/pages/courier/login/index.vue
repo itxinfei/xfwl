@@ -1,8 +1,10 @@
 <template>
   <view class="page login-page">
-    <!-- 品牌区：放大 logo + 端名 + slogan -->
+    <!-- 品牌区：mark + 端名 + slogan（中性浅底，品牌色克制） -->
     <view class="login-brand">
-      <image class="login-logo" src="/static/logo-full-login.png" mode="widthFix" />
+      <view class="login-mark">
+        <image class="login-mark-icon" src="/static/logo-mark.png" mode="aspectFit" />
+      </view>
       <view class="login-end">心飞快递员</view>
       <view class="login-slogan">心飞物流，让货运更简单</view>
     </view>
@@ -161,7 +163,7 @@ if (import.meta.env.VITE_DEMO === 'true') {
 .login-page {
   position: relative;
   min-height: 100vh;
-  background: linear-gradient(160deg, var(--c-primary) 0%, var(--c-primary-dark) 100%);
+  background: var(--c-bg);
 }
 .login-brand {
   position: relative;
@@ -171,34 +173,51 @@ if (import.meta.env.VITE_DEMO === 'true') {
   flex-direction: column;
   align-items: center;
 }
-.login-logo {
-  width: var(--sz-840);
-  max-width: 90vw;
-  height: auto;
-  filter: drop-shadow(0 var(--s-1) var(--s-4) rgba(0, 0, 0, 0.35));
+.login-mark {
+  width: var(--sz-120);
+  height: var(--sz-120);
+  border-radius: var(--r-lg);
+  background: var(--c-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 var(--s-5) var(--s-10) rgba(204, 0, 41, 0.24);
+  animation: mark-in var(--dur-slow, 420ms) var(--ease-spring, cubic-bezier(.34,1.4,.5,1)) both;
+}
+.login-mark-icon {
+  width: var(--sz-72);
+  height: var(--sz-72);
+}
+@keyframes mark-in {
+  from { opacity: 0; transform: scale(.7) rotate(-6deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0); }
 }
 .login-end {
   margin-top: var(--s-4);
-  color: var(--c-primary-on);
-  font-size: var(--f-body);
-  font-weight: 600;
-  letter-spacing: 2rpx;
-  text-shadow: 0 2rpx var(--s-3) rgba(0, 0, 0, 0.4);
+  color: var(--c-text-1);
+  font-size: var(--f-title);
+  font-weight: 700;
+  letter-spacing: 1rpx;
 }
 .login-slogan {
   margin-top: var(--s-2);
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--c-text-3);
   font-size: var(--f-aux);
-  letter-spacing: 2rpx;
 }
 .login-card {
   position: relative;
   z-index: 1;
-  margin: var(--s-11) var(--s-5) 0;
-  background: rgba(255, 255, 255, 0.97);
+  margin: var(--s-8) var(--s-5) 0;
+  background: var(--c-surface);
+  border: 1rpx solid var(--c-border);
   border-radius: var(--r-lg);
-  padding: var(--s-9) var(--s-8) var(--s-8);
-  box-shadow: 0 var(--s-6) var(--s-11) rgba(0, 0, 0, 0.3);
+  padding: var(--s-8) var(--s-6) var(--s-6);
+  box-shadow: var(--shadow-card);
+  animation: card-up var(--dur-med, 280ms) var(--ease-out, cubic-bezier(.16,1,.3,1)) both;
+}
+@keyframes card-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
 }
 .login-title {
   margin: 0;
@@ -212,14 +231,19 @@ if (import.meta.env.VITE_DEMO === 'true') {
   color: var(--c-text-3);
 }
 .field {
-  margin-top: var(--s-7);
+  margin-top: var(--s-5);
   height: var(--sz-92);
-  background: var(--c-bg);
-  border: 2rpx solid var(--c-border);
+  background: var(--c-fill-1);
+  border: 1rpx solid transparent;
   border-radius: var(--r-md);
-  padding: 0 var(--s-6);
+  padding: 0 var(--s-5);
   display: flex;
   align-items: center;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+.field:focus-within {
+  background: var(--c-surface);
+  box-shadow: 0 0 0 2rpx var(--c-primary-light);
 }
 .field-captcha {
   padding-right: var(--s-3);
@@ -233,14 +257,14 @@ if (import.meta.env.VITE_DEMO === 'true') {
   border-radius: var(--r-sm);
   flex-shrink: 0;
 }
-.login-btn { margin-top: var(--s-10); }
+.login-btn { margin-top: var(--s-8); }
 .login-error {
   margin-top: var(--s-3);
   color: var(--c-error);
   text-align: center;
 }
 .field-remember {
-  margin-top: var(--s-6);
+  margin-top: var(--s-5);
   display: flex;
   align-items: center;
 }
@@ -248,11 +272,12 @@ if (import.meta.env.VITE_DEMO === 'true') {
   width: var(--sz-34);
   height: var(--sz-34);
   border-radius: 50%;
-  border: 2rpx solid var(--c-border);
+  border: 2rpx solid var(--c-text-4);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-right: var(--s-3);
+  transition: all 150ms var(--ease-spring, cubic-bezier(.34,1.4,.5,1));
 }
 .remember-box.on {
   background: var(--c-primary);
@@ -263,7 +288,7 @@ if (import.meta.env.VITE_DEMO === 'true') {
   color: var(--c-text-3);
 }
 .login-agree {
-  margin-top: var(--s-8);
+  margin-top: var(--s-6);
   text-align: center;
   color: var(--c-text-3);
   font-size: var(--f-tip);
@@ -274,8 +299,7 @@ if (import.meta.env.VITE_DEMO === 'true') {
   margin-top: var(--s-9);
   padding-bottom: var(--s-10);
   text-align: center;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--c-text-3);
   font-size: var(--f-tip);
-  text-shadow: 0 1rpx var(--s-2) rgba(0, 0, 0, 0.35);
 }
 </style>

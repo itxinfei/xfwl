@@ -764,7 +764,7 @@ function openInfoWindow(point: any, title: string, rows: Array<[string, unknown]
     })
     .join("");
   const html = `<div style="max-width:260px;">
-    <div style="margin-bottom:6px;font-size:13px;font-weight:600;color:#FF0033;">${escapeHtml(title)}</div>
+    <div style="margin-bottom:6px;font-size:13px;font-weight:600;color:#CC0029;">${escapeHtml(title)}</div>
     ${rowsHtml}
   </div>`;
   instance.openInfoWindow(new BMap.InfoWindow(html, { width: 280 }), point);
@@ -962,7 +962,7 @@ function renderLines() {
     if (!start || !end) return;
     const isTarget = targetLine.value?.id === line.id;
     const polyline = new BMap.Polyline([start, end], {
-      strokeColor: isTarget ? "#FF0033" : cssVar("--el-color-info", "#909399"),
+      strokeColor: isTarget ? "#CC0029" : cssVar("--el-color-info", "#909399"),
       strokeWeight: isTarget ? 3 : 2,
       strokeOpacity: isTarget ? 0.9 : 0.4,
     });

@@ -1,14 +1,14 @@
 <template>
   <view class="page">
-    <!-- 品牌头：主色改为令牌后白字对比度 5.83:1，不再用硬编码高饱和红 -->
-    <view class="hero">
-      <view class="hero-bar"><text class="hero-brand">心飞速运 · 快递员工作台</text></view>
-      <text class="t-title hero-title">您好，快递员</text>
-      <text class="t-aux hero-sub">取件派件 · 扫码接单 · 实时追踪</text>
+    <!-- 中性标题区：品牌 + 问候；不再用红渐变 hero 承载白字 -->
+    <view class="home-head">
+      <text class="head-brand t-aux">心飞速运 · 快递员工作台</text>
+      <text class="t-title head-greeting">您好，快递员</text>
+      <text class="t-aux head-sub">取件派件 · 扫码接单 · 实时追踪</text>
     </view>
 
     <!-- 作业端第一步：扫码。主按钮 ≥96rpx，删掉只赋值不加载数据的装饰 u-tabs -->
-    <view class="card scan-cta">
+    <view class="card scan-cta card-press">
       <text class="t-sub scan-label">开始作业</text>
       <u-button
         type="primary"
@@ -26,6 +26,7 @@
         <text class="stat-num">{{ statFailed ? '—' : pickupCount }}</text>
         <text class="stat-label">取件任务</text>
       </view>
+      <view class="stat-divider"></view>
       <view class="stat-item">
         <text class="stat-num">{{ statFailed ? '—' : dispatchCount }}</text>
         <text class="stat-label">派件任务</text>
@@ -37,17 +38,17 @@
     </view>
 
     <!-- 其余入口降为次要宫格，不与扫码争主视觉 -->
-    <view class="card entry-grid">
+    <view class="entry-grid">
       <view class="entry" @click="goTab('pages/courier/task/list')">
-        <view class="entry-icon"><u-icon name="list" size="40" color="var(--c-primary)"></u-icon></view>
+        <view class="entry-icon"><u-icon name="list" size="24" color="var(--c-primary)"></u-icon></view>
         <text class="entry-text">我的任务</text>
       </view>
       <view class="entry" @click="goStats">
-        <view class="entry-icon"><u-icon name="rmb" size="40" color="var(--c-primary)"></u-icon></view>
+        <view class="entry-icon"><u-icon name="rmb" size="24" color="var(--c-primary)"></u-icon></view>
         <text class="entry-text">绩效统计</text>
       </view>
       <view class="entry" @click="goWarehousing">
-        <view class="entry-icon"><u-icon name="box" size="40" color="var(--c-primary)"></u-icon></view>
+        <view class="entry-icon"><u-icon name="box" size="24" color="var(--c-primary)"></u-icon></view>
         <text class="entry-text">批量入库</text>
       </view>
     </view>
@@ -126,37 +127,34 @@ onShow(() => loadCount())
 </script>
 
 <style lang="scss" scoped>
-.hero {
-  background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-dark) 100%);
-  margin: calc(var(--s-4) * -1) calc(var(--s-4) * -1) var(--s-4);
-  padding: calc(var(--s-8) + env(safe-area-inset-top)) var(--s-6) var(--s-8);
-}
-.hero-bar {
+.home-head {
   display: flex;
-  justify-content: center;
-  margin-bottom: var(--s-2);
+  flex-direction: column;
+  padding: calc(var(--s-8) + env(safe-area-inset-top)) 0 var(--s-6);
 }
-.hero-brand {
-  font-size: var(--f-sub);
-  font-weight: var(--fw-semibold);
-  color: var(--c-primary-on);
-}
-.hero-title { display: block; color: var(--c-primary-on); }
-.hero-sub { display: block; color: var(--c-primary-on); margin-top: var(--s-2); }
+.head-brand { letter-spacing: var(--s-1); }
+.head-greeting { margin-top: var(--s-3); }
+.head-sub { margin-top: var(--s-2); }
 .scan-cta { padding: var(--s-5); }
 .scan-label { display: block; margin-bottom: var(--s-4); }
 .scan-hint { display: block; text-align: center; margin-top: var(--s-3); }
-.stat-card { display: flex; }
+.stat-card { display: flex; align-items: center; }
 .stat-item {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
+.stat-divider {
+  width: 1rpx;
+  height: var(--sz-72);
+  background: var(--c-border);
+}
 .stat-num {
   font-size: var(--f-title);
-  color: var(--c-primary);
+  color: var(--c-text-1);
   font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
 }
 .stat-label {
   font-size: var(--f-tip);
@@ -171,8 +169,15 @@ onShow(() => loadCount())
   margin-bottom: var(--s-4);
 }
 .stat-error :deep(.u-button) { margin-left: var(--s-3); }
-.entry-grid { display: flex; justify-content: space-around; }
-.entry { display: flex; flex-direction: column; align-items: center; }
+.entry-grid { display: flex; justify-content: space-around; margin-top: var(--s-3); }
+.entry {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 100ms var(--ease-out);
+}
+.entry:active { transform: scale(var(--tap-scale)); }
 .entry-icon {
   width: var(--s-13);
   height: var(--s-13);

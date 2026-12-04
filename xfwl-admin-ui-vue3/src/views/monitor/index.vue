@@ -280,7 +280,7 @@ function renderRealtimeMarkers() {
       key: vehicleKey(item),
       lngLat: lngLatOf(item),
       label: item.licensePlate || item.name || "",
-      background: getCssVar("--el-color-primary", "#FF0033"),
+      background: getCssVar("--el-color-primary", "#CC0029"),
       onClick: () => {
         activeKey.value = vehicleKey(item);
         openInfoWindow(item, lngLatOf(item));
@@ -378,7 +378,7 @@ function drawReplay() {
   if (replayCoords.length >= 2) {
     // 已行驶（品牌红实线）+ 未行驶（灰弱线）双段：播放中只 setPath 不重建覆盖物
     playedLine = provider.drawPolyline(map, [replayCoords[0]], {
-      strokeColor: "#FF0033",
+      strokeColor: "#CC0029",
       strokeWeight: 4,
       strokeOpacity: 0.9,
     });
@@ -391,7 +391,7 @@ function drawReplay() {
   // 起终点标注：绿=起点、红=终点（规范§6.5）；GL 版不支持 marker.setLabel，用独立 Label
   const endpointStyle = { padding: "2px 6px", fontSize: "12px", color: "#fff", border: "none", borderRadius: "4px" };
   const startLabel = provider.createLabel(map, "起点", replayCoords[0], { ...endpointStyle, background: "#00B42A" });
-  const endLabel = provider.createLabel(map, "终点", replayCoords[replayCoords.length - 1], { ...endpointStyle, background: "#FF0033" });
+  const endLabel = provider.createLabel(map, "终点", replayCoords[replayCoords.length - 1], { ...endpointStyle, background: "#CC0029" });
   replayMarker = provider.createMarker(map, replayCoords[0]);
   replayOverlays.push(playedLine, remainLine, startLabel, endLabel, replayMarker);
   provider.fitViewport(map, replayCoords);

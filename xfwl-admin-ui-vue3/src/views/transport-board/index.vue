@@ -212,7 +212,7 @@ import TransportOrderAPI, {
 } from "@/api/transport-order";
 
 /** 图表色板（《14-管理端UI规范》§2.3，图表允许使用色板常量） */
-const CHART_COLORS = ["#FF0033", "#00B42A", "#FF7D00", "#F53F3F", "#8E44AD", "#13C2C2", "#FFC53D", "#86909C"];
+const CHART_COLORS = ["#CC0029", "#00B42A", "#FF7D00", "#F53F3F", "#8E44AD", "#13C2C2", "#FFC53D", "#86909C"];
 
 const EMPTY_BOARD: TransportBoard = { stages: [], taskStatusCounts: [], transportOrderStatusCounts: [] };
 

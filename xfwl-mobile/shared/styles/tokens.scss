@@ -80,8 +80,17 @@ $lh-tight: 1.25;
 $lh-body:  1.6;
 $fw-semibold: 600;
 
-// 圆角
+// 圆角（对齐全站 DESIGN.md §4.2）
 $r-sm: 8rpx; $r-md: 16rpx; $r-lg: 24rpx; $r-round: 999rpx;
+
+// 动效曲线与按压反馈（DESIGN.md §6）
+$ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+$ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+$tap-scale:   0.97;
+
+// 阴影分层：卡片一层、浮层一层，禁叠加（DESIGN.md §5）
+$shadow-card: 0 1rpx 2rpx rgba(29, 33, 41, 0.04), 0 8rpx 32rpx rgba(29, 33, 41, 0.06);
+$shadow-float: 0 16rpx 64rpx rgba(29, 33, 41, 0.14);
 
 // 布局常量：吸收原先散落的 140rpx / 160rpx 手写占位（不是间距标尺）
 $fixed-bottom-h: 160rpx;
@@ -175,6 +184,12 @@ $z-fixed: 10; $z-tabbar: 20; $z-modal: 100;
     --fw-semibold: #{$fw-semibold};
     --r-sm: #{$r-sm}; --r-md: #{$r-md}; --r-lg: #{$r-lg}; --r-round: #{$r-round};
 
+    --ease-out: #{$ease-out};
+    --ease-spring: #{$ease-spring};
+    --tap-scale: #{$tap-scale};
+    --shadow-card: #{$shadow-card};
+    --shadow-float: #{$shadow-float};
+
     --sz-6: #{$sz-6};     --sz-10: #{$sz-10};   --sz-18: #{$sz-18};   --sz-26: #{$sz-26};
     --sz-30: #{$sz-30};   --sz-34: #{$sz-34};   --sz-36: #{$sz-36};   --sz-38: #{$sz-38};
     --sz-44: #{$sz-44};   --sz-60: #{$sz-60};   --sz-72: #{$sz-72};   --sz-88: #{$sz-88};
@@ -206,6 +221,25 @@ $z-fixed: 10; $z-tabbar: 20; $z-modal: 100;
     padding: var(--s-4);
     margin-bottom: var(--s-3);
     box-sizing: border-box;
+    box-shadow: var(--shadow-card);
+  }
+
+  // 次级入口卡：浅灰底、无描边无阴影（DESIGN.md §5）
+  .card-fill {
+    background: var(--c-fill-1);
+    border-radius: var(--r-md);
+    padding: var(--s-4);
+    margin-bottom: var(--s-3);
+    box-sizing: border-box;
+  }
+
+  // 可按压卡片：按下即缩放，松手回弹
+  .card-press {
+    transition: transform 100ms var(--ease-out), background-color 150ms ease;
+  }
+  .card-press:active {
+    transform: scale(var(--tap-scale));
+    background: var(--c-primary-light);
   }
 
   .action-bar {

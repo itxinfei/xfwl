@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="心飞速运 mark">
+  <!-- 几何货车 mark：纯几何直线条，小尺寸可辨；品牌红底，白描线 -->
+  <rect width="96" height="96" rx="22" fill="#CC0029"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 车厢 -->
+    <path d="M18 34h34v28H18z"/>
+    <!-- 车头 -->
+    <path d="M52 44h14l12 11v7H52"/>
+    <!-- 后轮 -->
+    <circle cx="28" cy="64" r="5"/>
+    <!-- 前轮 -->
+    <circle cx="66" cy="64" r="5"/>
+  </g>
+  <!-- 轨迹虚线（运输链路） -->
+  <path d="M22 24h52" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".55"/>
+</svg>

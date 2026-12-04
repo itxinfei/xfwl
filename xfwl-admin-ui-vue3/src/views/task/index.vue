@@ -540,7 +540,7 @@ const pointMapOption = computed<echarts.EChartsCoreOption>(() => {
           fontSize: 12,
           color: "#303133",
         },
-        itemStyle: { color: getCssVar("--el-color-primary", "#FF0033") },
+        itemStyle: { color: getCssVar("--el-color-primary", "#CC0029") },
       },
     ],
   };

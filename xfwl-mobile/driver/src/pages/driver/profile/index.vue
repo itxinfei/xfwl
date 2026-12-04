@@ -111,9 +111,11 @@ onShow(() => loadProfile())
 
 <style lang="scss" scoped>
 .hero {
-  background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-dark) 100%);
-  margin: calc(var(--s-4) * -1) calc(var(--s-4) * -1) var(--s-4);
-  padding: var(--s-8) var(--s-6);
+  background: var(--c-surface);
+  border: 1rpx solid var(--c-border);
+  border-radius: var(--r-md);
+  margin: 0 var(--s-4) var(--s-4);
+  padding: var(--s-6) var(--s-5);
   display: flex;
   align-items: center;
 }
@@ -123,12 +125,12 @@ onShow(() => loadProfile())
   flex-direction: column;
 }
 .hero-name {
-  color: var(--c-surface);
+  color: var(--c-text-1);
   font-size: var(--f-title);
-  font-weight: bold;
+  font-weight: var(--fw-semibold);
 }
 .hero-phone {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--c-text-3);
   font-size: var(--f-aux);
   margin-top: var(--s-1);
 }
@@ -151,7 +153,7 @@ onShow(() => loadProfile())
   align-items: center;
 }
 .row-hover {
-  background-color: rgba(255, 0, 51, 0.04);
+  background-color: var(--c-fill-1);
 }
 .version {
   margin-top: var(--s-4);

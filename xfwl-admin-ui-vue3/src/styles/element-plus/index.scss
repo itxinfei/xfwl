@@ -8,7 +8,7 @@
  *
  * 顺序关键：必须先以覆盖值配置 EP 公共变量（主色等），再全量引入主题样式，
  * 否则编译出的 --el-color-primary 会是默认蓝 #409EFF。
- * 运行时主题切换（src/settings.ts 默认 #FF0033）仍通过 JS 覆盖 --el-color-*，不受影响。
+ * 运行时主题切换（src/settings.ts 默认 #CC0029）仍通过 JS 覆盖 --el-color-*，不受影响。
  */
 @use "@/styles/element-plus-vars.scss" as *;
 @use "element-plus/theme-chalk/src/index.scss" as *;

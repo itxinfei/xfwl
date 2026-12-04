@@ -9,16 +9,18 @@
  * element-plus-vars.scss，本次不收口（只改当前屏），禁止在新页面混用旧口径。
  */
 :root {
-  /* 品牌色：心飞红，按压 #CC0029、浅底 #FFE5EA */
-  --brand: #FF0033;
-  --brand-hover: #E6002E;
-  --brand-active: #CC0029;
-  --brand-tint: #FFE5EA;
+  /* 品牌色：收口 #CC0029 深品牌红（全站 DESIGN.md §2.1 唯一口径） */
+  --brand: #CC0029;
+  --brand-hover: #A80022;
+  --brand-active: #A80022;
+  --brand-tint: #FFF0F2;
+  --brand-bright: #FF0033;
+  --brand-on: #FFFFFF;
 
   /* 文字 */
   --text-title: #1D2129;
   --text-body: #4E5969;
-  --text-caption: #86909C;
+  --text-caption: #626E7E;
   --text-placeholder: #C9CDD4;
   --text-inverse: #FFFFFF;
 
@@ -32,48 +34,58 @@
   /* 状态语义：全站只有一套含义（待处理=warning / 进行中=primary / 已完成=success / 异常=error） */
   --state-success: #00B42A;
   --state-warning: #FF7D00;
-  --state-danger: #F53F3F;
-  --state-info: #4E5969;
+  --state-danger: #D93025;
+  --state-info: #626E7E;
 
-  /* 图表色板（《14》§2.3） */
-  --chart-1: #FF0033;
+  /* 图表色板：首色品牌红，禁用亮红起头 */
+  --chart-1: #CC0029;
   --chart-2: #00B42A;
   --chart-3: #FF7D00;
-  --chart-4: #F53F3F;
+  --chart-4: #D93025;
   --chart-5: #8E44AD;
   --chart-6: #13C2C2;
   --chart-7: #FFC53D;
-  --chart-8: #86909C;
+  --chart-8: #8A93A0;
 
-  /* 圆角 */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* 圆角（对齐 DESIGN.md §4.2） */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-round: 999px;
 
-  /* 阴影：卡片一层，禁叠加 */
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
-  --shadow-float: 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  /* 阴影：卡片一层、浮层一层，禁叠加（DESIGN.md §5） */
+  --shadow-card: 0 1px 2px rgba(29, 33, 41, 0.04), 0 4px 16px rgba(29, 33, 41, 0.06);
+  --shadow-float: 0 8px 32px rgba(29, 33, 41, 0.14);
   /* 深色底（登录夜航区）上的浮层投影，浅色底不要用 */
   --shadow-night: 0 24px 60px rgba(2, 6, 16, 0.45);
 
-  /* 间距阶梯：只用这 7 个值 */
+  /* 间距阶梯：4pt 基准（DESIGN.md §4.1） */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
   --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 48px;
 
-  /* 字号 */
-  --font-title: 18px;
+  /* 字号（DESIGN.md §3） */
+  --font-display: 28px;
+  --font-hero: 24px;
+  --font-title: 20px;
   --font-sub: 16px;
   --font-body: 14px;
   --font-aux: 13px;
   --font-tip: 12px;
 
+  /* 动效曲线（DESIGN.md §6.1） */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --tap-scale: 0.97;
+
   /* 字体 */
-  --font-sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --font-num: ui-monospace, "SF Mono", Consolas, monospace;
 }

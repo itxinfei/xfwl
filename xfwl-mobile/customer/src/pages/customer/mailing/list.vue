@@ -31,7 +31,7 @@
       @retry="reload"
     >
       <view class="order-list">
-      <view v-for="item in list" :key="item.id" class="card order-card" hover-class="card-hover" @click="goDetail(item.id)">
+      <view v-for="item in list" :key="item.id" class="card order-card card-press" hover-class="card-hover" @click="goDetail(item.id)">
         <view class="order-head">
           <view class="order-no">单号 {{ item.id }}</view>
           <u-tag :text="statusInfo(item.status).label" :type="statusInfo(item.status).type" :plain="false" />
@@ -213,7 +213,7 @@ onShow(() => {
   padding: var(--s-4) var(--s-6);
 }
 .order-card {
-  padding: var(--s-6);
+  padding: var(--s-5);
 }
 .order-head {
   display: flex;
@@ -261,9 +261,10 @@ onShow(() => {
 }
 .amount {
   font-size: var(--f-sub);
-  color: var(--c-error);
+  color: var(--c-text-1);
   font-weight: 600;
   margin-right: var(--s-3);
+  font-variant-numeric: tabular-nums;
 }
 .pay { margin-right: var(--s-3); }
 .foot-route {
