@@ -79,7 +79,7 @@
         <!-- ↓↓↓ SCA 供应链安全（T-SEC-E4：《72》依赖漏洞扫描；不绑 lifecycle，sca.yml 显式调 goal） ↓↓↓ -->
         <dependency-check.version>12.1.0</dependency-check.version>
         <cyclonedx.version>2.9.1</cyclonedx.version>
-        <maven-enforcer.version>3.5.0</maven-enforcer.version>
+        <maven-enforcer.version>3.6.3</maven-enforcer.version>
     </properties>
 
     <dependencyManagement>
@@ -340,6 +340,12 @@
                     <configuration>
                         <fail>true</fail>
                         <rules>
+                            <requireMavenVersion>
+                                <version>[3.9,)</version>
+                            </requireMavenVersion>
+                            <requireJavaVersion>
+                                <version>[25,)</version>
+                            </requireJavaVersion>
                             <bannedDependencies>
                                 <excludes>
                                     <exclude>org.apache.logging.log4j:log4j-core:[2.0,2.15.0)</exclude>
