@@ -227,7 +227,7 @@ xfwl-monolith/     单体装配层        xfwl-common/ + xfwl-service-api/  支�
 | 层 | 选型 |
 | --- | --- |
 | 后端 | JDK 25（LTS）· Spring Boot **4.0.10** · Spring Cloud 2025.1.5 · Spring Cloud Alibaba 2025.1.0.0 |
-| 持久 | MyBatis-Plus 3.5.17 · Druid 1.2.28 · MySQL 8.4.13 |
+| 持久 | MyBatis-Plus 3.5.18.1 · Druid 1.2.28 · MySQL 8.4.13 |
 | 认证 | Sa-Token 1.46.0（多租户） |
 | 规则 | Drools 8.38.0.Final（调度与计费）· OR-Tools 9.12（配载，缺失时降级规则引擎） |
 | 调度 | XXL-Job 3.5.0 |
@@ -320,13 +320,13 @@ node node_modules/vite/bin/vite.js preview --mode demo --port 4173
 
 - 商务联系 **QQ 747011882**
 - 欢迎赞助：服务器、域名、地图 Key、短信通道每个月都在花钱，用得顺手就赞助一点，不必多。渠道见官网 [「赞助支持」](https://itxinfei.github.io/xfwl/#support)
-- 公众号「心飞为你飞」（二维码见 `docs/心飞为你飞.jpg`），发送关键词 `心飞物流` 可领取 7 天体验授权
+- 公众号「心飞为你飞」（二维码见 `docs/心飞为你飞.jpg`），回复关键词 `心飞物流` 可获取演示入口与文档资料（不提供体验授权码）
 - 授权激活：登录 → 系统管理 → 授权管理 → 粘贴密钥 → 激活（RSA-2048 本地验签，不联网）
 
 <details>
 <summary>展开：授权与体验细则</summary>
 
-- 体验 7 天全功能，到期后可用同一密钥无限续期，页面会提前提醒（每 3 天最多一次）；
+- 未激活状态按机器指纹提供 7 天试用（到期后需购买正式授权，不可续期），页面会提前提醒（每 3 天最多一次）；
 - 正式授权密钥绑定付款主体全称，含授权类型、实例数、有效期，公开验真见 [`AUTH-REGISTRY.md`](AUTH-REGISTRY.md)；
 - 体验版水印由前端全局组件实现，只提示状态，不阻断业务接口；
 - 机制设计与防滥用边界见 [`LICENSE-KEY-DESIGN.md`](LICENSE-KEY-DESIGN.md)。

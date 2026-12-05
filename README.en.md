@@ -285,7 +285,7 @@ To lower the deployment and ops barrier for small and mid-sized customers, the r
 | | Spring Cloud | 2025.1.1 | Aligned with Boot 4.0 |
 | | Spring Cloud Alibaba | 2025.1.0.0 | Nacos registry/config |
 | | Spring Cloud Gateway | 5.0.2 | Reactive (WebFlux) |
-| **Persistence** | MyBatis-Plus | 3.5.17 | boot4 starter, MyBatis-Spring 4.0.0 |
+| **Persistence** | MyBatis-Plus | 3.5.18.1 | boot4 starter, MyBatis-Spring 4.1.0 |
 | | Druid | 1.2.28 | boot4 starter connection pool |
 | | MySQL | 8.4.13 | utf8mb4, single-db-by-domain |
 | **Auth** | Sa-Token | 1.46.0 | boot4 starter, multi-tenant |
