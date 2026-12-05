@@ -43,8 +43,7 @@
         <sa-token.version>1.46.0</sa-token.version>
         <!-- MyBatis-Plus -->
         <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
-        <!-- MyBatis-Spring（Spring Framework 7 兼容线；Boot4 强制需 4.0.0） -->
-        <mybatis-spring.version>4.0.0</mybatis-spring.version>
+        <!-- MyBatis-Spring 不单独定版：由 mybatis-plus-spring-boot4-starter 传递 4.1.0 -->
         <!-- 算术/图形验证码（登录） -->
         <easy-captcha.version>1.6.2</easy-captcha.version>
         <!-- Excel 导入导出（用户等管理端，SYS#4） -->
@@ -146,17 +145,11 @@
                 <version>${easyexcel.version}</version>
             </dependency>
 
-            <!-- MyBatis-Plus（与 Boot4 / Spring Framework 7 兼容；mybatis-spring 显式覆盖为 4.0.0，见下方） -->
+            <!-- MyBatis-Plus（与 Boot4 / Spring Framework 7 兼容；mybatis-spring 由 starter 传递 4.1.0） -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
                 <version>${mybatis-plus.version}</version>
-            </dependency>
-            <!-- MyBatis-Spring 4.0.0：支持 Spring Framework 7（Boot4 强制）；覆盖 MP starter 传递的 3.x -->
-            <dependency>
-                <groupId>org.mybatis</groupId>
-                <artifactId>mybatis-spring</artifactId>
-                <version>${mybatis-spring.version}</version>
             </dependency>
             <!-- MyBatis-Plus 扩展（MybatisPlusInterceptor / Page 等） -->
             <dependency>

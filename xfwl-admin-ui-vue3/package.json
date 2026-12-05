@@ -131,7 +131,8 @@
     "vue-tsc": "3.3.14"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=24.16.0",
+    "npm": ">=11.0.0"
   },
   "repository": "https://gitee.com/itxinfei/xfwl.git",
   "author": "xinfei",
