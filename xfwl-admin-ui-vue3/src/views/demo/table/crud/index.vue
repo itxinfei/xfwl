@@ -165,14 +165,14 @@ function handleToolbarClick(name: string) {
  */
 const handleOperateClick = (data: IObject) => {
   if (data.name === "detail") {
-    editModalConfig.drawer = { ...editModalConfig.drawer, title: "查看" };
+    editModalConfig.drawer!.title = "查看";
     handleViewClick(data.row, async () => {
       // 加载下拉数据源，建议在初始化配置项"initFn 中加载，避免多次请求
       // editModalConfig.formItems[2]!.attrs!.data = await DeptAPI.getOptions();
       return await UserAPI.getFormData(data.row.id); // 根据 ID 获取详情
     });
   } else if (data.name === "edit") {
-    editModalConfig.drawer = { ...editModalConfig.drawer, title: "修改" };
+    editModalConfig.drawer!.title = "修改";
     handleEditClick(data.row, async () => {
       return await UserAPI.getFormData(data.row.id); // 根据 ID 获取详情
     });
@@ -202,10 +202,10 @@ const handleOperateClick = (data: IObject) => {
  */
 const handleOperateClick2 = (data: IOperateData) => {
   if (data.name === "view") {
-    editModalConfig.drawer = { ...editModalConfig.drawer, title: "查看" };
+    editModalConfig.drawer!.title = "查看";
     handleViewClick(data.row);
   } else if (data.name === "edit") {
-    editModalConfig.drawer = { ...editModalConfig.drawer, title: "修改" };
+    editModalConfig.drawer!.title = "修改";
     handleEditClick(data.row);
   } else if (data.name === "delete") {
     ElMessage.success("模拟删除成功");

@@ -931,7 +931,7 @@ function latestLocations() {
 function buildTraceReplay(businessId: string) {
   const vehicle = TRACE_SPEC.find((item) => item[0] === businessId) ?? TRACE_SPEC[0];
   const [, licensePlate, team, transportTaskId, curLng, curLat, driver, dest] = vehicle;
-  const end = dest === "武汉" ? [114.318, 30.617] : CITY_COORD[dest] ?? [curLng, curLat];
+  const end: [number, number] = dest === "武汉" ? [114.318, 30.617] : (CITY_COORD[dest] ?? [curLng, curLat]) as [number, number];
   const start: [number, number] = [114.3053, 30.5931];
   const target: [number, number] = end[0] === start[0] && end[1] === start[1] ? [curLng, curLat] : end;
   const steps = 96;
