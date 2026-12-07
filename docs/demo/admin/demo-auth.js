@@ -1,25 +1,23 @@
 /**
  * 作者：心飞为你飞
  * 主页：https://gitee.com/itxinfei
- * 描述：演示站公众号口令门禁（一期固定口令版，纯前端实现，仅挡普通访客；二期可将 verifyCode 替换为服务端校验）
- * 说明：固定口令写在前端 JS 中，F12 可见，不具备真正保密性，禁止存放任何敏感信息。
+ * 仓库：https://gitee.com/itxinfei/xfwl.git
+ * 描述：演示站公众号口令门禁（一期固定口令版，纯前端实现，仅挡普通访客；二期可替换为 hub/demo-gate 公共 SDK 的 B1 服务端校验）
+ * 说明：统一访问码 itxinfei 写在前端 JS 中，F12 可见，不具备真正保密性，禁止存放任何敏感信息。
+ *      各站可用 <script data-demo-code="xxx"> 覆盖默认码；公众号关键词自动回复统一回 itxinfei。
  */
 (function () {
   'use strict';
 
-  // ===== 配置：优先读取 <script data-*>，缺省回退到 xfwl =====
+  // ===== 配置：优先读取 <script data-*>，缺省回退到 xfwl / 统一码 itxinfei =====
   var current = document.currentScript || document.querySelector('script[data-demo-project]');
   var dataset = (current && current.dataset) || {};
   var PROJECT = String(dataset.demoProject || 'xfwl').toLowerCase();
   var QR_SRC = dataset.demoQrcode || './images/qrcode/mp-account-qrcode.jpg';
   var SITE_TITLE = dataset.demoTitle || '心飞系列演示';
   var MP_NAME = dataset.demoMpName || '心飞为你飞';
+  var CODE = String(dataset.demoCode || 'itxinfei').trim(); // 全站统一演示口令，可被 data-demo-code 覆盖
   var TTL_MS = 12 * 60 * 60 * 1000; // 网页会话有效期 12 小时
-
-  // 一期固定口令表（公开在前端，仅作演示访问门槛）。二期改为服务端 /demo-access/verify 后下线此表。
-  var DEMO_CODES = {
-    xfwl: 'xfwl123'
-  };
 
   var STORAGE_KEY = 'xinfei:demo:gate:' + PROJECT;
 
@@ -39,9 +37,7 @@
   }
 
   function verifyCode(input) {
-    var expected = DEMO_CODES[PROJECT];
-    if (!expected) return false;
-    return String(input || '').trim().toLowerCase() === expected.toLowerCase();
+    return String(input || '').trim().toLowerCase() === CODE.toLowerCase();
   }
 
   // 已通过门禁：不注入任何 UI，直接放行让宿主应用挂载
@@ -107,10 +103,10 @@
       '</div>' +
       '<ol class="da-steps">' +
         '<li>1. 微信扫码关注公众号 <b>' + MP_NAME + '</b></li>' +
-        '<li>2. 在公众号发送项目名 <b>' + PROJECT + '</b>（或「心飞物流」）</li>' +
+        '<li>2. 在公众号发送项目名 <b>' + PROJECT + '</b>（或「心飞物流」）获取口令</li>' +
         '<li>3. 复制公众号回复的口令，填入下方</li>' +
       '</ol>' +
-      '<div class="da-field"><input class="da-input" id="da-code" type="text" maxlength="32" autocomplete="off" placeholder="请输入演示口令，如 xfwl123" aria-label="演示口令" /></div>' +
+      '<div class="da-field"><input class="da-input" id="da-code" type="text" maxlength="32" autocomplete="off" placeholder="请输入演示口令" aria-label="演示口令" /></div>' +
       '<p class="da-error" id="da-error">口令不正确，请确认公众号回复后重试</p>' +
       '<button class="da-btn" id="da-submit" type="button">进入演示</button>' +
       '<p class="da-foot">口令由公众号自动回复，仅用于演示访问控制<br/>演示数据为模拟数据，请勿录入真实业务信息</p>' +
@@ -183,6 +179,7 @@
   // 调试/退出：浏览器控制台执行 DemoAuth.logout() 可清除会话并刷新
   window.DemoAuth = {
     project: PROJECT,
+    mode: 'local',
     logout: function () {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       location.reload();
