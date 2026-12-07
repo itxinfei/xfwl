@@ -1,10 +1,12 @@
-# 站点路径重写规则（Cloudflare Pages / Workers 静态资源通用）
+# 站点路径规则（Cloudflare Pages）
 #
-# 背景：GitHub Pages 因为仓库名，站点根天然带 /xfwl/ 前缀；
-#       Cloudflare 直接以 docs/ 作为站点根，没有这一层。
-# 为让两站 URL 与构建 base 完全一致，把 /xfwl/** 内部映射回根。
-#
-# 顺序敏感：具体规则在前，_redirects 逐行匹配，首条命中即生效。
+# 背景：GitHub Pages 因仓库名，站点根天然带 /xfwl/ 前缀；
+#       Cloudflare 以 docs/ 作为站点根，没有这一层，因此把 /xfwl/** 内部映射回根。
+# 顺序敏感：_redirects 逐行匹配，首条命中即生效，具体规则必须在前。
 
+# 1) 无尾斜杠 → 补 301（Cloudflare 不会给目录自动补斜杠，/xfwl 会 404）
+/xfwl        /xfwl/        301
+
+# 2) 前缀映射回根目录
 /xfwl/       /            200
 /xfwl/*      /:splat       200
