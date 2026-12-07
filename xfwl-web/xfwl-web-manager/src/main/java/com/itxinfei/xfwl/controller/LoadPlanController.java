@@ -184,6 +184,20 @@ public class LoadPlanController {
         return loadPlanFeign.unseal(id, remark);
     }
 
+    @Operation(summary = "发车：方案须已封签，触发运输任务转 PROCESSING")
+    @PostMapping("/{id}/departure")
+    @SaCheckPermission("loadplan:operate")
+    public Result departure(@PathVariable("id") Long id) {
+        return loadPlanFeign.departure(id);
+    }
+
+    @Operation(summary = "到车：全部卸车核验完成后方可调用，方案转已卸车")
+    @PostMapping("/{id}/arrival")
+    @SaCheckPermission("loadplan:operate")
+    public Result arrival(@PathVariable("id") Long id) {
+        return loadPlanFeign.arrival(id);
+    }
+
     @Operation(summary = "取消方案并释放资源")
     @PostMapping("/{id}/cancel")
     @SaCheckPermission("loadplan:operate")

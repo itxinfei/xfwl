@@ -8,7 +8,7 @@ import request from "@/utils/request";
  * - POST /dispatch/load-plan/confirm   人工确认（转 WORK confirm）
  * - POST /dispatch/load-plan/page      分页
  * - GET  /dispatch/load-plan/{id}      详情
- * - POST /dispatch/load-plan/{id}/adjust | /manual-confirm | /seal | /unseal | /cancel
+ * - POST /dispatch/load-plan/{id}/adjust | /manual-confirm | /seal | /unseal | /departure | /arrival | /cancel
  *
  * 写操作后端返回带 code 的 Result，由 request 拦截器统一判成败：成功解包 data，失败提示并 reject。
  */
@@ -339,6 +339,22 @@ const LoadPlanAPI = {
       url: `${LOAD_PLAN_BASE_URL}/${id}/unseal`,
       method: "post",
       params: { remark },
+    });
+  },
+
+  /** 发车（须已封签；触发运输任务转 PROCESSING 并写实际发车时间） */
+  departure(id: string) {
+    return request<unknown, LoadPlanResult>({
+      url: `${LOAD_PLAN_BASE_URL}/${id}/departure`,
+      method: "post",
+    });
+  },
+
+  /** 到车（全部卸车核验完成后调用，方案转已卸车） */
+  arrival(id: string) {
+    return request<unknown, LoadPlanResult>({
+      url: `${LOAD_PLAN_BASE_URL}/${id}/arrival`,
+      method: "post",
     });
   },
 

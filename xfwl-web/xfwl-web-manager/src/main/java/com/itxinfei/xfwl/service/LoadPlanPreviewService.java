@@ -34,7 +34,6 @@ import com.itxinfei.xfwl.util.Rx;
 import com.itxinfei.xfwl.vo.dispatch.LoadPlanListVO;
 import com.itxinfei.xfwl.vo.dispatch.LoadPlanPreviewForm;
 import com.itxinfei.xfwl.vo.dispatch.LoadPlanPreviewVO;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -349,13 +348,50 @@ public class LoadPlanPreviewService {
             log.warn("[C8] 配载方案分页无数据: {}", result == null ? "xfwl-work 无响应" : result.get("msg"));
             return null;
         }
+        Map<?, ?> map = (Map<?, ?>) data;
         try {
-            return objectMapper.convertValue(data, new TypeReference<PageResponse<LoadPlanDTO>>() {
-            });
+            // WORK 分页返回的是 MyBatis-Plus Page（current/records/size/total/pages），
+            // 管理端对外统一 PageResponse（page/pagesize/counts/pages/items），字段名不同，
+            // 直接 convertValue 会因未知字段 records/total 解析失败，这里显式搬运。
+            Object records = map.containsKey("records") ? map.get("records") : map.get("items");
+            List<LoadPlanDTO> items = new ArrayList<>();
+            if (records instanceof List<?> rows) {
+                for (Object row : rows) {
+                    if (row != null) {
+                        items.add(objectMapper.convertValue(row, LoadPlanDTO.class));
+                    }
+                }
+            }
+            PageResponse<LoadPlanDTO> page = new PageResponse<>();
+            page.setItems(items);
+            page.setCounts(asLong(map.containsKey("total") ? map.get("total") : map.get("counts")));
+            page.setPages(asLong(map.get("pages")));
+            page.setPage(asInt(map.containsKey("current") ? map.get("current") : map.get("page")));
+            page.setPagesize(asInt(map.containsKey("size") ? map.get("size") : map.get("pagesize")));
+            return page;
         } catch (Exception e) {
             log.error("[C8] 配载方案分页数据解析失败", e);
             return null;
         }
+    }
+
+    private Long asLong(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        try {
+            return Long.valueOf(String.valueOf(value).trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private Integer asInt(Object value) {
+        Long longValue = asLong(value);
+        return longValue == null ? null : longValue.intValue();
     }
 
     private PageResponse<LoadPlanListVO> emptyPage(int page, int pageSize, PageResponse<?> remote) {

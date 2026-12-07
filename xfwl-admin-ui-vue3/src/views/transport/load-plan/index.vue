@@ -85,7 +85,7 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" width="180" align="center">
+          <el-table-column label="操作" fixed="right" width="200" align="center">
             <template #default="{ row }">
               <el-button type="primary" link size="small" @click="openDetail(row as LoadPlan)">详情</el-button>
               <el-button
@@ -104,6 +104,22 @@
                 size="small"
                 @click="handleUnseal(row as LoadPlan)"
               >解封</el-button>
+              <el-button
+                v-if="row.status === LoadPlanStatus.SEALED"
+                v-hasPerm="['loadplan:operate']"
+                type="primary"
+                link
+                size="small"
+                @click="handleDeparture(row as LoadPlan)"
+              >发车</el-button>
+              <el-button
+                v-if="row.status === LoadPlanStatus.SEALED"
+                v-hasPerm="['loadplan:operate']"
+                type="success"
+                link
+                size="small"
+                @click="handleArrival(row as LoadPlan)"
+              >到车</el-button>
               <el-button
                 v-if="canCancel(row as LoadPlan)"
                 v-hasPerm="['loadplan:operate']"
@@ -423,6 +439,44 @@ async function handleUnseal(row: LoadPlan) {
   }
   await LoadPlanAPI.unseal(row.id, remark.value || undefined);
   ElMessage.success("解封成功");
+  await loadList();
+  if (detail.value?.id === row.id) {
+    await openDetail(row);
+  }
+}
+
+/** 发车：方案须已封签，WORK 会把运输任务推到 PROCESSING 并记录实际发车时间 */
+async function handleDeparture(row: LoadPlan) {
+  try {
+    await ElMessageBox.confirm(
+      `确认方案 ${row.planNo || row.id} 发车？发车后清单不可再调整，运输任务转入在途。`,
+      "发车确认",
+      { type: "warning", confirmButtonText: "发车", cancelButtonText: "取消" }
+    );
+  } catch {
+    return;
+  }
+  await LoadPlanAPI.departure(row.id);
+  ElMessage.success("发车成功");
+  await loadList();
+  if (detail.value?.id === row.id) {
+    await openDetail(row);
+  }
+}
+
+/** 到车：WORK 侧要求全部运单卸车核验完成，否则拒绝并提示未卸车运单号 */
+async function handleArrival(row: LoadPlan) {
+  try {
+    await ElMessageBox.confirm(
+      `确认方案 ${row.planNo || row.id} 到车？须先完成全部卸车核验，否则会被拒绝。`,
+      "到车确认",
+      { type: "warning", confirmButtonText: "到车", cancelButtonText: "取消" }
+    );
+  } catch {
+    return;
+  }
+  await LoadPlanAPI.arrival(row.id);
+  ElMessage.success("到车成功，方案转已卸车");
   await loadList();
   if (detail.value?.id === row.id) {
     await openDetail(row);

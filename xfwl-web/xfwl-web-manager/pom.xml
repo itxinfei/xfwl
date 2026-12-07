@@ -114,6 +114,16 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
         </dependency>
+
+        <!-- Jackson 2 兼容层用的 java.time 模块：Boot 4 只托管 Jackson 3（java.time 内建），
+             Jackson 2 的 ObjectMapper（JacksonCompatConfig 提供）解析带 LocalDateTime 的 DTO
+             （如配载方案分页 LoadPlanDTO）必须有 jsr310，否则 convertValue 直接抛
+             IllegalArgumentException。版本与 classpath 中 jackson-databind 2.21.8 对齐（依赖树实测）。 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>2.21.8</version>
+        </dependency>
     </dependencies>
 
     <build>
