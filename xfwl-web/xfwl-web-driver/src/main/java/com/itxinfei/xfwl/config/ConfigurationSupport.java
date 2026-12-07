@@ -141,12 +141,26 @@ public class ConfigurationSupport implements WebMvcConfigurer {
         // 改用 WebMvcConfigurer.extendMessageConverters 在 Boot 默认转换器列表上做增量：
         // 移除 Boot 自动注入的默认 Jackson converter，替换为保留 null->''、Long->String 等
         // 全局 JSON 契约的定制版，并保留其余默认 converter（表单/字节/资源等）。
+        // 先记住 Boot 默认 Jackson converter 的位置，替换时原位放回。
+        // 历史写法 add(0)/add(1) 会把自定义 Jackson 顶到 ByteArrayHttpMessageConverter 前面，
+        // 于是 byte[] 响应（springdoc 的 /v3/api-docs）被当成普通对象序列化成 base64 字符串，
+        // 前端和 Swagger UI 都解析不了。必须保持「字节 → 字符串 → … → JSON」的原顺序。
+        int jsonIndex = -1;
+        for (int i = 0; i < converters.size(); i++) {
+            if (converters.get(i) instanceof JacksonJsonHttpMessageConverter) {
+                jsonIndex = i;
+                break;
+            }
+        }
         converters.removeIf(c -> c instanceof JacksonJsonHttpMessageConverter);
-        // 在 json 转换之前先进行 string 转换
-        converters.add(0, new StringHttpMessageConverter());
-        // 添加自定义 json 转换（保留现有序列化契约）
+        // 字符串转换保持在 JSON 之前：Boot 默认已带 StringHttpMessageConverter，缺失时才补
+        boolean hasStringConverter = converters.stream().anyMatch(c -> c instanceof StringHttpMessageConverter);
+        if (!hasStringConverter) {
+            converters.add(0, new StringHttpMessageConverter());
+        }
+        // 添加自定义 json 转换（保留现有序列化契约），位置沿用被替换的那一个
         JacksonJsonHttpMessageConverter jacksonJsonHttpMessageConverter = new JacksonJsonHttpMessageConverter(buildJacksonObjectMapper());
-        converters.add(1, jacksonJsonHttpMessageConverter);
+        converters.add(jsonIndex < 0 ? converters.size() : Math.min(jsonIndex, converters.size()), jacksonJsonHttpMessageConverter);
     }
 
     private static JsonMapper buildJacksonObjectMapper() {

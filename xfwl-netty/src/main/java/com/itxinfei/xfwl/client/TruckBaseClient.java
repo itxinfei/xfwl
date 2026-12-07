@@ -3,6 +3,8 @@ package com.itxinfei.xfwl.client;
 import cn.dev33.satoken.same.SaSameUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.itxinfei.xfwl.common.context.AsyncRequestHeaders;
+import com.itxinfei.xfwl.common.context.TenantContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
@@ -67,6 +69,13 @@ public class TruckBaseClient {
         //（姿势对齐网关 ForwardSameTokenFilter：头名 SaSameUtil.SAME_TOKEN，值 getToken()，Redis 共享变量多实例一致）
         this.restTemplate.getInterceptors().add((request, body, execution) -> {
             request.getHeaders().set(SaSameUtil.SAME_TOKEN, SaSameUtil.getToken());
+            // 多租户：xfwl-base 的心跳/查证 SQL 由多租户插件追加 tenant_id 条件，缺失该头时下游回落租户 0，
+            // 车辆（tenant_id=1）会更新 0 行并返回「车辆不存在或已禁用」，心跳恒失败。
+            // 取值来源与 Feign 侧 RequestHeaderInterceptor 一致：MQ 消费线程已 setTenantId。
+            Long tenantId = TenantContextHolder.getTenantId();
+            if (tenantId != null) {
+                request.getHeaders().set(AsyncRequestHeaders.TENANT_ID, String.valueOf(tenantId));
+            }
             return execution.execute(request, body);
         });
     }
@@ -147,7 +156,7 @@ public class TruckBaseClient {
     /**
      * 从 Nacos 选择一个 xfwl-base 实例（轮询），返回根地址
      *
-     * @return 形如 http://192.168.20.130:8185；无可用实例返回 null
+     * @return 形如 http://192.168.20.88:8185；无可用实例返回 null
      */
     private String chooseInstanceUrl() {
         try {

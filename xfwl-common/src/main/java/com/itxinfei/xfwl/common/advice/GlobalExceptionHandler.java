@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import org.springframework.http.HttpStatus;
 
@@ -80,6 +82,28 @@ public class GlobalExceptionHandler {
     public Result handleMediaType(HttpMediaTypeNotSupportedException e) {
         log.warn("[媒体类型] 415: {}", e.getMessage());
         return Result.error(HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(), "不支持的请求媒体类型");
+    }
+
+    /**
+     * 路由/静态资源不存在：404。
+     *
+     * <p>Spring Boot 3.2+ 在无匹配 handler 且无静态资源时抛 {@link NoResourceFoundException}，
+     * 若不加此分支会被兜底 {@link #handleException} 当成 500「系统繁忙」返回，
+     * 前端无法区分「接口写错了」和「服务挂了」。</p>
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Result handleNoResourceFound(NoResourceFoundException e) {
+        log.warn("[路径不存在] 404: {}", e.getResourcePath());
+        return Result.error(HttpStatus.NOT_FOUND.value(), "接口不存在");
+    }
+
+    /** 路径无对应处理器（需 throw-exception-if-no-handler-found=true，留作兼容） */
+    @ExceptionHandler(NoHandlerFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Result handleNoHandlerFound(NoHandlerFoundException e) {
+        log.warn("[路径不存在] 404: {} {}", e.getHttpMethod(), e.getRequestURL());
+        return Result.error(HttpStatus.NOT_FOUND.value(), "接口不存在");
     }
 
     /** 兜底：未分类异常统一 500，不外露堆栈与内部信息 */

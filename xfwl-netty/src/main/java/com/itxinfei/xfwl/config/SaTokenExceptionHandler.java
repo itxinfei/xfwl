@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 全局异常处理（2026-10-11）。
@@ -39,6 +41,27 @@ public class SaTokenExceptionHandler {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Result handleSameTokenInvalid(SameTokenInvalidException e) {
         return Result.error(HttpStatus.UNAUTHORIZED.value(), "非法来源请求，请通过网关访问");
+    }
+
+    /**
+     * 路由/静态资源不存在：404。
+     *
+     * <p>本类优先级最高，兜底 {@code Exception} 会把 {@code NoResourceFoundException}
+     * 当系统异常返回 500；必须在此先拦成 404，否则 common 的 404 分支不会被命中。</p>
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Result handleNoResourceFound(NoResourceFoundException e) {
+        log.warn("[路径不存在] 404: {}", e.getResourcePath());
+        return Result.error(HttpStatus.NOT_FOUND.value(), "接口不存在");
+    }
+
+    /** 路径无对应处理器（需 throw-exception-if-no-handler-found=true，留作兼容） */
+    @ExceptionHandler(NoHandlerFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Result handleNoHandlerFound(NoHandlerFoundException e) {
+        log.warn("[路径不存在] 404: {} {}", e.getHttpMethod(), e.getRequestURL());
+        return Result.error(HttpStatus.NOT_FOUND.value(), "接口不存在");
     }
 
     /** 兜底：其余未捕获异常返回 500 JSON，堆栈仅落日志 */

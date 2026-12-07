@@ -18,6 +18,8 @@ import java.util.List;
  */
 @Service
 public class ReloadDroolsRulesService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ReloadDroolsRulesService.class);
+
     @Autowired
     private ChargeRuleMapper chargeRuleMapper;
 
@@ -41,11 +43,29 @@ public class ReloadDroolsRulesService {
      * 重新创建KieContainer对象
      */
     public void reload() {
+        List<ChargeRule> ruleList = loadRules();
+        // 规则表为空时 KieBuilder 不会产出任何 KieModule，newKieContainer 会抛
+        // "Cannot find KieModule: org.default:artifact:1.0.0" 并中断启动。
+        // 计费规则缺失属于可降级场景（仅影响自动计费），不应阻断服务启动。
+        if (ruleList == null || ruleList.isEmpty()) {
+            log.warn("未查到 rule_key=tms 的计费规则（oms_charge_rule 为空），跳过 Drools 容器加载，服务继续启动");
+            this.kieContainer = null;
+            return;
+        }
         KieContainer newContainer;
-        synchronized (reloadLock) {
-            newContainer = this.loadContainerFromString(loadRules());
+        try {
+            synchronized (reloadLock) {
+                newContainer = this.loadContainerFromString(ruleList);
+            }
+        } catch (RuntimeException e) {
+            // 库里规则脚本编译失败（如仍引用已改名的旧包）时 KieBuilder 产不出 KieModule。
+            // 规则不可用只影响自动计价，OrderServiceImpl 已对 container==null 做降级，不应拖垮启动。
+            log.error("计费规则编译失败，Drools 容器置空，服务继续启动: {}", e.getMessage());
+            this.kieContainer = null;
+            return;
         }
         this.kieContainer = newContainer;
+        log.info("计费规则加载成功: rule_key=tms 共 {} 条，Drools 容器已就绪", ruleList.size());
     }
 
     /**
