@@ -346,6 +346,9 @@ public class OrderController {
         List<Order> orders = orderService.listByIds(IdConverter.toLongList(ids));
         List<OrderDTO> result = new ArrayList<>();
         orders.forEach(item -> result.add(orderConverter.toDto(item)));
+        // 与 list 端点语义对齐：调度一键派单等调用方依赖 orderCargoDto 校验货量，
+        // 缺装配会导致「件数/重量/体积缺失」误判而无法建运单
+        attachCargoSummary(result);
         return result;
     }
 
