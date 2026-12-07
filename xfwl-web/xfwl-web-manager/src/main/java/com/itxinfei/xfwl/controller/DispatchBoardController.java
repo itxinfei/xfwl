@@ -7,6 +7,7 @@ import com.itxinfei.xfwl.DTO.OrderDTO;
 import com.itxinfei.xfwl.DTO.OrderSearchDTO;
 import com.itxinfei.xfwl.DTO.OrgDTO;
 import com.itxinfei.xfwl.DTO.transportline.TransportLineDto;
+import com.itxinfei.xfwl.DTO.transportline.TransportTripsTruckDriverDto;
 import com.itxinfei.xfwl.DTO.truck.TruckDto;
 import com.itxinfei.xfwl.DTO.truck.TruckTypeDto;
 import com.itxinfei.xfwl.common.utils.Result;
@@ -16,6 +17,7 @@ import com.itxinfei.xfwl.feign.LoadPlanFeign;
 import com.itxinfei.xfwl.feign.OrderFeign;
 import com.itxinfei.xfwl.feign.OrgFeign;
 import com.itxinfei.xfwl.feign.transportline.TransportLineFeign;
+import com.itxinfei.xfwl.feign.transportline.TransportTripsFeign;
 import com.itxinfei.xfwl.feign.truck.TruckFeign;
 import com.itxinfei.xfwl.feign.truck.TruckTypeFeign;
 import com.itxinfei.xfwl.util.Rx;
@@ -70,6 +72,7 @@ public class DispatchBoardController {
     private final OrderFeign orderFeign;
     private final OrgFeign orgFeign;
     private final TransportLineFeign transportLineFeign;
+    private final TransportTripsFeign transportTripsFeign;
     private final TruckFeign truckFeign;
     private final TruckTypeFeign truckTypeFeign;
     private final LoadPlanFeign loadPlanFeign;
@@ -128,6 +131,12 @@ public class DispatchBoardController {
             return Result.error(400, "承运车辆不存在或已停用");
         }
 
+        // 承运司机：车辆必须已绑定司机，否则方案 driver_id 为空 → WORK 不建司机作业单 → 司机端无任务、无法交付
+        TransportTripsTruckDriverDto binding = findTruckDriverBinding(form.getTruckId(), form.getTripsId());
+        if (binding == null) {
+            return Result.error(400, "承运车辆未绑定司机，请先在「车次管理」为该车辆绑定司机与车次");
+        }
+
         List<OrderDTO> orders = Rx.list(orderFeign.findByIds(form.getOrderIds()));
         if (orders.isEmpty()) {
             return Result.error(404, "订单不存在或已变更状态");
@@ -151,8 +160,10 @@ public class DispatchBoardController {
 
         LoadPlanConfirmDTO dto = new LoadPlanConfirmDTO();
         dto.setTransportLineId(toLong(matched.getId()));
-        dto.setTripsId(toLong(form.getTripsId()));
+        dto.setTripsId(StringUtils.isNotBlank(form.getTripsId())
+                ? toLong(form.getTripsId()) : toLong(binding.getTransportTripsId()));
         dto.setTruckId(toLong(form.getTruckId()));
+        dto.setDriverId(toLong(binding.getUserId()));
         dto.setStartOrgId(toLong(startOrgId));
         dto.setEndOrgId(toLong(matched.getEndOrgId()));
         dto.setSource(LoadPlanSource.MANUAL.getCode());
@@ -199,16 +210,58 @@ public class DispatchBoardController {
             return result == null ? Result.error("xfwl-work 不可用，派单失败") : result;
         }
 
+        // OMS 推进：网点入库(4) → 待装车(5)。自动配载链路在 xfwl-dispatch 侧做这一步，管理端手工派单原先漏了，
+        // 导致交付时订单仍停在 4，状态机拒绝 4→6（在途），订单永远走不到运输中/签收。
+        Long planIdValue = extractLong(result, "id");
+        Long taskIdValue = extractLong(result, "taskId");
+        for (OrderDTO order : orders) {
+            if (order == null || StringUtils.isBlank(order.getId())
+                    || !OrderStatus.OUTLETS_WAREHOUSE.getCode().equals(order.getStatus())) {
+                continue;
+            }
+            OrderDTO advance = new OrderDTO();
+            advance.setStatus(OrderStatus.FOR_LOADING.getCode());
+            OrderDTO advanced = orderFeign.updateById(order.getId(), advance);
+            // 失败时 OMS 返回的是 Result 错误体，Feign 会解析成 id 为空的 DTO，不能只看 null
+            if (advanced == null || advanced.getId() == null) {
+                log.warn("[DSP] 派单后订单状态回写失败，取消方案: plan={}, order={}", planIdValue, order.getId());
+                if (planIdValue != null) {
+                    loadPlanFeign.cancel(planIdValue, "订单状态回写失败，派单自动取消");
+                }
+                return Result.error(500, "订单[" + order.getId() + "]状态回写失败，派单已取消");
+            }
+        }
+
         // 返回「不含 code 的裸 Map」由 GlobalResponseAdvice 包成 {code,msg,data}：
         // Result 继承 HashMap 且 ok(map) 是扁平 putAll，自带 code 会被 Advice 原样放行，
         // 前端 request.ts 取 body.data 得到 undefined（曾导致提示「生成 0 张运输单」）
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("planId", extractLong(result, "id"));
-        data.put("taskId", extractLong(result, "taskId"));
+        data.put("planId", planIdValue);
+        data.put("taskId", taskIdValue);
         data.put("orderCount", items.size());
         data.put("startOrgId", startOrgId);
         data.put("endOrgId", matched.getEndOrgId());
         return data;
+    }
+
+    /**
+     * 解析车辆绑定司机（车次-车辆-司机关联）。
+     * 指定车次时按车次精确匹配，否则取该车辆任一可用绑定；无绑定时返回 null 由调用方拦截。
+     */
+    private TransportTripsTruckDriverDto findTruckDriverBinding(String truckId, String tripsId) {
+        try {
+            List<TransportTripsTruckDriverDto> bindings = transportTripsFeign.findAllTruckDriverTransportTrips(
+                    StringUtils.isBlank(tripsId) ? null : tripsId, truckId, null);
+            if (bindings == null || bindings.isEmpty()) {
+                return null;
+            }
+            return bindings.stream()
+                    .filter(binding -> binding != null && StringUtils.isNotBlank(binding.getUserId()))
+                    .findFirst().orElse(null);
+        } catch (Exception e) {
+            log.warn("[DSP] 查询车辆司机绑定失败: truck={}, trips={}, err={}", truckId, tripsId, e.getMessage());
+            return null;
+        }
     }
 
     private BigDecimal firstPositive(BigDecimal... values) {

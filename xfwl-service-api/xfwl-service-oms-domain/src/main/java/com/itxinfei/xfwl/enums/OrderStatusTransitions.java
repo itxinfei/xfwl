@@ -21,7 +21,7 @@ import java.util.Set;
  *   <li>网点自寄(3) → 网点入库(4) / 已取消(12)（自寄订单交件直接入库）</li>
  *   <li>网点入库(4) → 待装车(5) / 已取消(12)</li>
  *   <li>待装车(5) → 运输中(6) / 已取消(12)</li>
- *   <li>运输中(6) → 网点出库(7) / 已取消(12)</li>
+ *   <li>运输中(6) → 网点出库(7) / 中转网点入库(4) / 已取消(12)（中转到达回库，等待下一段派单）</li>
  *   <li>网点出库(7) → 待派送(8) / 派送中(9) / 已取消(12)（快递员接件可直接进入派送，兼容跳过待派送）</li>
  *   <li>待派送(8) → 派送中(9) / 已取消(12)</li>
  *   <li>派送中(9) → 已签收(10) / 拒收(11) / 已取消(12)</li>
@@ -72,9 +72,11 @@ public final class OrderStatusTransitions {
             OrderStatus.CANCELLED.getCode()
         ));
 
-        // 运输中 → 网点出库 / 已取消
+        // 运输中 → 网点出库 / 中转网点入库 / 已取消
+        // 中转回库：到达中转网点（非最终网点）后货物入库，等待下一段派单，不能再停在「运输中」
         map.put(OrderStatus.IN_TRANSIT.getCode(), immutableOf(
             OrderStatus.OUTLETS_EX_WAREHOUSE.getCode(),
+            OrderStatus.OUTLETS_WAREHOUSE.getCode(),
             OrderStatus.CANCELLED.getCode()
         ));
 

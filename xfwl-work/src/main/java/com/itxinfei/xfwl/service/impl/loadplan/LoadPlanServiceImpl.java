@@ -12,6 +12,7 @@ import com.itxinfei.xfwl.DTO.LoadPlanOrderDTO;
 import com.itxinfei.xfwl.DTO.LoadPlanQueryDTO;
 import com.itxinfei.xfwl.DTO.LoadPlanScanDTO;
 import com.itxinfei.xfwl.DTO.LoadPlanSealDTO;
+import com.itxinfei.xfwl.DTO.OrderDTO;
 import com.itxinfei.xfwl.DTO.TaskTransportDTO;
 import com.itxinfei.xfwl.DTO.TransportOrderDTO;
 import com.itxinfei.xfwl.common.context.RequestContext;
@@ -24,6 +25,7 @@ import com.itxinfei.xfwl.entity.loadplan.WorkLoadPlan;
 import com.itxinfei.xfwl.entity.loadplan.WorkLoadPlanOrder;
 import com.itxinfei.xfwl.entity.loadplan.WorkLoadScanEvent;
 import com.itxinfei.xfwl.enums.driverjob.DriverJobStatus;
+import com.itxinfei.xfwl.enums.OrderStatus;
 import com.itxinfei.xfwl.enums.loadplan.LoadPlanSource;
 import com.itxinfei.xfwl.enums.loadplan.LoadPlanStatus;
 import com.itxinfei.xfwl.enums.loadplan.LoadScanEventType;
@@ -751,6 +753,23 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
                 TransportOrderDTO updated = transportOrderFeign.updateById(to.getId(), updateDto);
                 if (updated == null) {
                     throw new XfException("运单[" + to.getId() + "]状态更新失败，发运已回滚");
+                }
+            }
+
+            // 订单推进：待装车(5) → 运输中(6)。
+            // 派单只把订单推到 5，BFF 发运也只回写任务；缺这一步订单永远停在待装车，
+            // 到达交付时 5→4/5→7 会被状态机拒绝（交付 500，订单卡死）。
+            if (to.getOrderId() != null) {
+                String orderId = String.valueOf(to.getOrderId());
+                OrderDTO order = orderFeign.findById(orderId);
+                if (order != null && OrderStatus.FOR_LOADING.getCode().equals(order.getStatus())) {
+                    OrderDTO orderUpdate = new OrderDTO();
+                    orderUpdate.setStatus(OrderStatus.IN_TRANSIT.getCode());
+                    OrderDTO orderUpdated = orderFeign.updateById(orderId, orderUpdate);
+                    // OMS 失败返回错误体，Feign 解析成 id 为空的 DTO，不能只判 null
+                    if (orderUpdated == null || orderUpdated.getId() == null) {
+                        throw new XfException("订单[" + orderId + "]状态推进失败，发运已回滚", 500);
+                    }
                 }
             }
         }

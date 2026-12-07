@@ -52,6 +52,9 @@ public class StateTransitionValidatorTest {
         // 运输中 → 网点出库
         assertTrue(validator.validateOrderStatusTransition(
             OrderStatus.IN_TRANSIT.getCode(), OrderStatus.OUTLETS_EX_WAREHOUSE.getCode()));
+        // 运输中 → 中转网点入库（到达中转场回库，等待下一段派单）
+        assertTrue(validator.validateOrderStatusTransition(
+            OrderStatus.IN_TRANSIT.getCode(), OrderStatus.OUTLETS_WAREHOUSE.getCode()));
         // 网点出库 → 派送中（接件直接进入派送）
         assertTrue(validator.validateOrderStatusTransition(
             OrderStatus.OUTLETS_EX_WAREHOUSE.getCode(), OrderStatus.DISPATCHING.getCode()));

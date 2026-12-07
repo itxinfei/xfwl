@@ -6,14 +6,17 @@ import com.itxinfei.xfwl.DTO.OrderDTO;
 import com.itxinfei.xfwl.DTO.OrderSearchDTO;
 import com.itxinfei.xfwl.DTO.OrgDTO;
 import com.itxinfei.xfwl.DTO.transportline.TransportLineDto;
+import com.itxinfei.xfwl.DTO.transportline.TransportTripsTruckDriverDto;
 import com.itxinfei.xfwl.DTO.truck.TruckDto;
 import com.itxinfei.xfwl.DTO.truck.TruckTypeDto;
 import com.itxinfei.xfwl.common.utils.Result;
+import com.itxinfei.xfwl.enums.OrderStatus;
 import com.itxinfei.xfwl.enums.loadplan.LoadPlanSource;
 import com.itxinfei.xfwl.feign.LoadPlanFeign;
 import com.itxinfei.xfwl.feign.OrderFeign;
 import com.itxinfei.xfwl.feign.OrgFeign;
 import com.itxinfei.xfwl.feign.transportline.TransportLineFeign;
+import com.itxinfei.xfwl.feign.transportline.TransportTripsFeign;
 import com.itxinfei.xfwl.feign.truck.TruckFeign;
 import com.itxinfei.xfwl.feign.truck.TruckTypeFeign;
 import com.itxinfei.xfwl.vo.dispatch.DispatchAssignForm;
@@ -52,6 +55,7 @@ public class DispatchBoardControllerTest {
     private OrderFeign orderFeign;
     private OrgFeign orgFeign;
     private TransportLineFeign lineFeign;
+    private TransportTripsFeign tripsFeign;
     private TruckFeign truckFeign;
     private TruckTypeFeign truckTypeFeign;
     private LoadPlanFeign loadPlanFeign;
@@ -63,11 +67,23 @@ public class DispatchBoardControllerTest {
         orderFeign = mock(OrderFeign.class);
         orgFeign = mock(OrgFeign.class);
         lineFeign = mock(TransportLineFeign.class);
+        tripsFeign = mock(TransportTripsFeign.class);
         truckFeign = mock(TruckFeign.class);
         truckTypeFeign = mock(TruckTypeFeign.class);
         loadPlanFeign = mock(LoadPlanFeign.class);
-        controller = new DispatchBoardController(orderFeign, orgFeign, lineFeign,
+        // 默认：车辆已绑定司机（派单硬前提，缺司机会导致司机端拿不到任务）
+        when(tripsFeign.findAllTruckDriverTransportTrips(any(), any(), any()))
+                .thenReturn(List.of(truckDriver("9111", "401")));
+        controller = new DispatchBoardController(orderFeign, orgFeign, lineFeign, tripsFeign,
                 truckFeign, truckTypeFeign, loadPlanFeign);
+    }
+
+    private TransportTripsTruckDriverDto truckDriver(String userId, String tripsId) {
+        TransportTripsTruckDriverDto dto = new TransportTripsTruckDriverDto();
+        dto.setUserId(userId);
+        dto.setTransportTripsId(tripsId);
+        dto.setTruckId("501");
+        return dto;
     }
 
     private OrgDTO org(long id, String name, String lng, String lat) {
@@ -96,6 +112,8 @@ public class DispatchBoardControllerTest {
         dto.setSenderName("发件人" + id);
         dto.setReceiverName("收件人" + id);
         dto.setCurrentAgencyId(agencyId);
+        // 待调度订单默认停在网点入库(4)，派单后应被推进到待装车(5)
+        dto.setStatus(OrderStatus.OUTLETS_WAREHOUSE.getCode());
         OrderCargoDto cargo = new OrderCargoDto();
         cargo.setQuantity(10);
         cargo.setTotalWeight(new BigDecimal("500"));
@@ -214,6 +232,7 @@ public class DispatchBoardControllerTest {
         type.setMeasureHigh(new BigDecimal("240"));
         when(truckTypeFeign.fineById("60")).thenReturn(type);
         when(loadPlanFeign.confirm(any(LoadPlanConfirmDTO.class))).thenReturn(confirmOk(12345L, 8888L));
+        when(orderFeign.updateById(any(), any())).thenAnswer(inv -> order(inv.getArgument(0), "1001"));
 
         DispatchAssignForm form = new DispatchAssignForm();
         form.setOrderIds(List.of("9001"));
@@ -239,6 +258,9 @@ public class DispatchBoardControllerTest {
         LoadPlanConfirmDTO dto = captor.getValue();
         assertEquals(301L, dto.getTransportLineId());
         assertEquals(501L, dto.getTruckId());
+        // 未指定车次时按车辆绑定兜底，司机必须落到配载入参（否则 WORK 不建司机作业单）
+        assertEquals(401L, dto.getTripsId());
+        assertEquals(9111L, dto.getDriverId());
         assertEquals(1001L, dto.getStartOrgId());
         assertEquals(1002L, dto.getEndOrgId());
         assertEquals(Integer.valueOf(LoadPlanSource.MANUAL.getCode()), dto.getSource());
@@ -251,6 +273,11 @@ public class DispatchBoardControllerTest {
         assertEquals(new BigDecimal("500"), dto.getOrders().get(0).getWeight());
         assertEquals(new BigDecimal("2"), dto.getOrders().get(0).getVolume());
         assertEquals(1, dto.getOrders().get(0).getLoadSeq());
+
+        // 派单后必须把订单从网点入库(4)推到待装车(5)，否则交付时 4→6 会被状态机拒绝
+        ArgumentCaptor<OrderDTO> orderCaptor = ArgumentCaptor.forClass(OrderDTO.class);
+        verify(orderFeign).updateById(any(), orderCaptor.capture());
+        assertEquals(OrderStatus.FOR_LOADING.getCode(), orderCaptor.getValue().getStatus());
     }
 
     @Test
@@ -308,6 +335,24 @@ public class DispatchBoardControllerTest {
     }
 
     @Test
+    @DisplayName("一键派单前置校验：车辆未绑定司机时拒绝派单，不得建出无司机方案")
+    public void testAssignRequiresDriverBinding() {
+        when(orderFeign.findByIds(anyList())).thenReturn(List.of(order("9001", "1001")));
+        mockLinesAndOrgs();
+        when(truckFeign.fineById("501")).thenReturn(truck("501", null, "鄂A10001"));
+        when(tripsFeign.findAllTruckDriverTransportTrips(any(), any(), any())).thenReturn(List.of());
+
+        DispatchAssignForm form = new DispatchAssignForm();
+        form.setOrderIds(List.of("9001"));
+        form.setTruckId("501");
+
+        Map<?, ?> blocked = (Map<?, ?>) controller.assign(form);
+        assertEquals(400, blocked.get("code"));
+        assertTrue(String.valueOf(blocked.get("msg")).contains("绑定司机"));
+        verify(loadPlanFeign, never()).confirm(any(LoadPlanConfirmDTO.class));
+    }
+
+    @Test
     @DisplayName("WORK confirm 失败时透传错误结果，不抛异常（避免误判成功）")
     public void testAssignWorkFailurePassesThrough() {
         when(orderFeign.findByIds(anyList())).thenReturn(List.of(order("9001", "1001")));
@@ -331,6 +376,7 @@ public class DispatchBoardControllerTest {
         mockLinesAndOrgs();
         when(truckFeign.fineById("501")).thenReturn(truck("501", null, "鄂A10001"));
         when(loadPlanFeign.confirm(any(LoadPlanConfirmDTO.class))).thenReturn(confirmOk(12345L, 8888L));
+        when(orderFeign.updateById(any(), any())).thenAnswer(inv -> order(inv.getArgument(0), "1001"));
 
         DispatchAssignForm form = new DispatchAssignForm();
         form.setOrderIds(List.of("9001"));

@@ -741,7 +741,10 @@ public class CargoController {
                     pickupDispatchTaskDTO.setAssignedStatus(StringUtils.isNotBlank(courierId) ? PickupDispatchTaskAssignedStatus.DISTRIBUTED.getCode() : PickupDispatchTaskAssignedStatus.MANUAL_DISTRIBUTED.getCode());
                     pickupDispatchTaskDTO.setCreateTime(LocalDateTime.now());
                     pickupDispatchTaskDTO.setOrgId(endOrgId);
-                    pickupDispatchTaskDTO.setCourierId(Long.valueOf(courierId));
+                    // 网点可能没有在岗快递员：此时转人工分配，不能对空串做 Long.valueOf（会 500 打断交付）
+                    if (StringUtils.isNotBlank(courierId)) {
+                        pickupDispatchTaskDTO.setCourierId(Long.valueOf(courierId));
+                    }
                     pickupDispatchTaskDTO.setEstimatedStartTime(LocalDateTime.now());
                     pickupDispatchTaskDTO.setEstimatedEndTime(LocalDateTime.now().plusHours(1));
                     TaskPickupDispatchDTO savedDispatchTask = pickupDispatchTaskFeign.save(pickupDispatchTaskDTO);
@@ -753,7 +756,9 @@ public class CargoController {
                 }
             } else {
                 transportOrderDTO.setStatus(TransportOrderStatus.ARRIVED.getCode());
-                orderDTOUpdate.setStatus(OrderStatus.IN_TRANSIT.getCode());
+                // 中转网点到达：货物入库等待下一段派单。
+                // 原先写 IN_TRANSIT(6)，订单既不在「网点入库」也不会再上调度看板，直接卡死在中转场
+                orderDTOUpdate.setStatus(OrderStatus.OUTLETS_WAREHOUSE.getCode());
             }
             TransportOrderDTO transportOrderUpdateResult = transportOrderFeign.updateById(transportOrderId, transportOrderDTO);
             if (transportOrderUpdateResult == null) {
@@ -762,9 +767,11 @@ public class CargoController {
             }
             log.info("修改运单状态: {} {}", transportOrderId, transportOrderDTO);
             OrderDTO orderUpdateResult = orderFeign.updateById(orderId, orderDTOUpdate);
-            if (orderUpdateResult == null) {
-                log.error("交付失败：订单状态更新未生效 orderId={}", orderId);
-                throw new XfException("订单状态更新失败", 500);
+            // OMS 失败时返回的是 Result 错误体，Feign 会解析成 id 为空的 DTO：
+            // 只判 null 会让交付「成功」但订单状态没推进（曾导致订单卡在网点入库）
+            if (orderUpdateResult == null || orderUpdateResult.getId() == null) {
+                log.error("交付失败：订单状态更新未生效 orderId={}, targetStatus={}", orderId, orderDTOUpdate.getStatus());
+                throw new XfException("订单状态更新失败：状态流转不合法或订单不存在", 500);
             }
             log.info("修改订单状态和当前机构: {} {}", orderId, orderDTOUpdate);
         }
