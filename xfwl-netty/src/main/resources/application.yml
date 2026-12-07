@@ -18,7 +18,7 @@ spring:
   rabbitmq:
     host: ${RABBITMQ_HOST:192.168.20.88}
     port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME:xinfei}
+    username: ${RABBITMQ_USERNAME:xf}
     # dev 统一口令默认值（口径见 CLAUDE.md §5.2 /《57-账号密码与凭据总表》）；线上由环境变量覆盖
     password: ${RABBITMQ_PASSWORD:123456}
     virtual-host: ${RABBITMQ_VHOST:/}

@@ -45,7 +45,7 @@ public class AttachmentController {
 
     public AttachmentController(
             @Value("${xinfei.file.upload-root:/data/attachments}") String uploadRoot,
-            @Value("${xinfei.file.public-base-url:http://192.168.20.130:8760/api/file/view}") String publicBaseUrl) {
+            @Value("${xinfei.file.public-base-url:http://192.168.20.88:8760/api/file/view}") String publicBaseUrl) {
         this.uploadRoot = Path.of(uploadRoot).toAbsolutePath().normalize();
         this.publicBaseUrl = publicBaseUrl.endsWith("/")
                 ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
