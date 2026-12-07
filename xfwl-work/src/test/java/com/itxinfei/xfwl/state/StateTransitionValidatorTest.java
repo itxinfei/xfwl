@@ -256,13 +256,15 @@ public class StateTransitionValidatorTest {
         // 待人工 → 已确认
         assertTrue(validator.validateLoadPlanTransition(
             LoadPlanStatus.DRAFT.getCode(), LoadPlanStatus.CONFIRMED.getCode()));
-        // 已确认 → 装车中 → 已封签 → 已卸车
+        // 已确认 → 装车中 → 已封签 → 已发车 → 已卸车
         assertTrue(validator.validateLoadPlanTransition(
             LoadPlanStatus.CONFIRMED.getCode(), LoadPlanStatus.LOADING.getCode()));
         assertTrue(validator.validateLoadPlanTransition(
             LoadPlanStatus.LOADING.getCode(), LoadPlanStatus.SEALED.getCode()));
         assertTrue(validator.validateLoadPlanTransition(
-            LoadPlanStatus.SEALED.getCode(), LoadPlanStatus.UNLOADED.getCode()));
+            LoadPlanStatus.SEALED.getCode(), LoadPlanStatus.DEPARTED.getCode()));
+        assertTrue(validator.validateLoadPlanTransition(
+            LoadPlanStatus.DEPARTED.getCode(), LoadPlanStatus.UNLOADED.getCode()));
     }
 
     @Test
@@ -284,6 +286,12 @@ public class StateTransitionValidatorTest {
         // 待人工直接封签：跳变拦截（必须先装车）
         assertFalse(validator.validateLoadPlanTransition(
             LoadPlanStatus.DRAFT.getCode(), LoadPlanStatus.SEALED.getCode()));
+        // 已封签直接到车：跳变拦截（必须经过已发车）
+        assertFalse(validator.validateLoadPlanTransition(
+            LoadPlanStatus.SEALED.getCode(), LoadPlanStatus.UNLOADED.getCode()));
+        // 已发车不可解封回装车中
+        assertFalse(validator.validateLoadPlanTransition(
+            LoadPlanStatus.DEPARTED.getCode(), LoadPlanStatus.LOADING.getCode()));
         // 已卸车回退装车中：终态不可流出
         assertFalse(validator.validateLoadPlanTransition(
             LoadPlanStatus.UNLOADED.getCode(), LoadPlanStatus.LOADING.getCode()));
@@ -298,6 +306,10 @@ public class StateTransitionValidatorTest {
         assertTrue(fromConfirmed.contains(LoadPlanStatus.LOADING.getCode()));
         assertTrue(fromConfirmed.contains(LoadPlanStatus.CANCELLED.getCode()));
         assertFalse(fromConfirmed.contains(LoadPlanStatus.UNLOADED.getCode()));
+
+        Set<Integer> fromDeparted = validator.getAllowedNextLoadPlanStatuses(LoadPlanStatus.DEPARTED.getCode());
+        assertTrue(fromDeparted.contains(LoadPlanStatus.UNLOADED.getCode()));
+        assertFalse(fromDeparted.contains(LoadPlanStatus.LOADING.getCode()));
 
         Set<Integer> fromTerminal = validator.getAllowedNextLoadPlanStatuses(LoadPlanStatus.UNLOADED.getCode());
         assertEquals(0, fromTerminal.size());

@@ -113,7 +113,7 @@
                 @click="handleDeparture(row as LoadPlan)"
               >发车</el-button>
               <el-button
-                v-if="row.status === LoadPlanStatus.SEALED"
+                v-if="row.status === LoadPlanStatus.DEPARTED"
                 v-hasPerm="['loadplan:operate']"
                 type="success"
                 link
@@ -277,6 +277,7 @@ const STATUS_OPTIONS: { value: LoadPlanStatus; label: string; type: TagType }[] 
   { value: LoadPlanStatus.CONFIRMED, label: "已确认", type: "primary" },
   { value: LoadPlanStatus.LOADING, label: "装车中", type: "primary" },
   { value: LoadPlanStatus.SEALED, label: "已封签", type: "success" },
+  { value: LoadPlanStatus.DEPARTED, label: "已发车", type: "primary" },
   { value: LoadPlanStatus.UNLOADED, label: "已卸车", type: "success" },
   { value: LoadPlanStatus.CANCELLED, label: "已取消", type: "info" },
 ];
@@ -457,7 +458,7 @@ async function handleDeparture(row: LoadPlan) {
     return;
   }
   await LoadPlanAPI.departure(row.id);
-  ElMessage.success("发车成功");
+  ElMessage.success("发车成功，方案转已发车");
   await loadList();
   if (detail.value?.id === row.id) {
     await openDetail(row);

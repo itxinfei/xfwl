@@ -5,7 +5,11 @@ import com.itxinfei.xfwl.common.base.BaseStatusEnum;
 /**
  * 配载方案状态（《77》§6.1）
  *
- * <p>流转：DRAFT(1)→CONFIRMED(2)→LOADING(3)→SEALED(4)→UNLOADED(5)；CANCELLED(6) 可从 DRAFT/CONFIRMED/LOADING 进入。</p>
+ * <p>流转：DRAFT(1)→CONFIRMED(2)→LOADING(3)→SEALED(4)→DEPARTED(7)→UNLOADED(5)；
+ * CANCELLED(6) 可从 DRAFT/CONFIRMED/LOADING 进入。</p>
+ *
+ * <p>注：DEPARTED 的编码取 7 而不是 5，是为了不改动历史数据里已落库的
+ * UNLOADED(5)/CANCELLED(6)，新增状态只追加不重排。</p>
  *
  * @author catpaw
  * @since 2026-11-26
@@ -40,7 +44,12 @@ public enum LoadPlanStatus implements BaseStatusEnum<Integer, String> {
     /**
      * 已取消
      */
-    CANCELLED(6, "已取消");
+    CANCELLED(6, "已取消"),
+
+    /**
+     * 已发车（运输任务已转 PROCESSING，方案在途，卸车核验完成后方可到车）
+     */
+    DEPARTED(7, "已发车");
 
     private final Integer code;
     private final String value;

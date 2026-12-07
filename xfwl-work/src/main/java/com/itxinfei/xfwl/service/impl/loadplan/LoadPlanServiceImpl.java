@@ -421,7 +421,8 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
                 .in(WorkLoadPlan::getStatus, List.of(
                         LoadPlanStatus.CONFIRMED.getCode(),
                         LoadPlanStatus.LOADING.getCode(),
-                        LoadPlanStatus.SEALED.getCode()))
+                        LoadPlanStatus.SEALED.getCode(),
+                        LoadPlanStatus.DEPARTED.getCode()))
                 .isNotNull(WorkLoadPlan::getTruckId)
                 .ne(WorkLoadPlan::getTruckId, 0L)
                 .orderByDesc(WorkLoadPlan::getId));
@@ -445,7 +446,8 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
                 .in(WorkLoadPlan::getStatus, List.of(
                         LoadPlanStatus.CONFIRMED.getCode(),
                         LoadPlanStatus.LOADING.getCode(),
-                        LoadPlanStatus.SEALED.getCode()))
+                        LoadPlanStatus.SEALED.getCode(),
+                        LoadPlanStatus.DEPARTED.getCode()))
                 .in(WorkLoadPlan::getTruckId, truckIds));
         return active.stream().map(WorkLoadPlan::getTruckId).toList();
     }
@@ -500,12 +502,14 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
         if (eventType == null) {
             throw new XfException("未知扫码事件类型: " + dto.getEventType(), 400);
         }
-        // 装车：CONFIRMED/LOADING；卸车：SEALED/UNLOADED 之外不允许
+        // 装车：CONFIRMED/LOADING；卸车：已封签/已发车/已卸车（到车后补扫需放行）
         boolean loading = LoadScanEventType.LOAD.getCode().equals(eventType.getCode());
         if (loading) {
             requireStatusIn(plan, List.of(LoadPlanStatus.CONFIRMED, LoadPlanStatus.LOADING), "当前方案状态不允许装车扫码");
         } else {
-            requireStatusIn(plan, List.of(LoadPlanStatus.SEALED, LoadPlanStatus.UNLOADED), "当前方案状态不允许卸车扫码");
+            requireStatusIn(plan,
+                    List.of(LoadPlanStatus.SEALED, LoadPlanStatus.DEPARTED, LoadPlanStatus.UNLOADED),
+                    "当前方案状态不允许卸车扫码");
         }
 
         WorkLoadPlanOrder orderRow = planOrderMapper.selectOne(new LambdaQueryWrapper<WorkLoadPlanOrder>()
@@ -607,6 +611,9 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
     @Transactional(rollbackFor = Exception.class)
     public boolean unseal(Long id, String remark) {
         WorkLoadPlan plan = requirePlan(id);
+        if (LoadPlanStatus.DEPARTED.getCode().equals(plan.getStatus())) {
+            throw new XfException("方案已发车，不允许解封", 400);
+        }
         requireStatus(plan, LoadPlanStatus.SEALED, "仅已封签方案可解封");
         transitionPlan(plan, LoadPlanStatus.LOADING.getCode());
         LambdaUpdateWrapper<WorkLoadPlan> update = new LambdaUpdateWrapper<>();
@@ -689,9 +696,12 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
     @Transactional(rollbackFor = Exception.class)
     public boolean departure(Long id) {
         WorkLoadPlan plan = requirePlan(id);
-        // 发运门禁：必须 SEALED
+        // 发运门禁：必须 SEALED；已发车直接拒绝（幂等由调用方按任务状态判断）
+        if (LoadPlanStatus.DEPARTED.getCode().equals(plan.getStatus())) {
+            throw new XfException("方案已发车，请勿重复操作", 400);
+        }
         if (!LoadPlanStatus.SEALED.getCode().equals(plan.getStatus())) {
-            throw new XfException("请先完成装车核验并封签", 400);
+            throw new XfException("请先完成装车核验并封签，当前状态: " + plan.getStatus(), 400);
         }
         TaskTransport task = taskTransportMapper.selectById(plan.getTaskId());
         if (task == null) {
@@ -745,6 +755,9 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
             }
         }
 
+        // 方案 → 已发车（发运门禁状态，此后不可解封、不可取消）
+        transitionPlan(plan, LoadPlanStatus.DEPARTED.getCode());
+
         // BFF 在发运成功后回写 OMS（此处仅提示，实际由 web-manager/driver 调用方补偿）
         log.info("配载方案[{}]发运完成：任务[{}] 进入在途", plan.getPlanNo(), task.getId());
         return true;
@@ -754,7 +767,23 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
     @Transactional(rollbackFor = Exception.class)
     public boolean arrival(Long id) {
         WorkLoadPlan plan = requirePlan(id);
-        requireStatusIn(plan, List.of(LoadPlanStatus.SEALED, LoadPlanStatus.UNLOADED), "仅已封签方案可到车核验");
+        TaskTransport task = taskTransportMapper.selectById(plan.getTaskId());
+        if (task == null) {
+            throw new XfException("方案关联运输任务不存在: " + plan.getTaskId(), 400);
+        }
+
+        // 到车门禁：必须已发车（DEPARTED）。
+        // 兼容历史数据：DEPARTED 上线前发车的方案状态停在 SEALED、任务已 PROCESSING，
+        // 这里补一次 SEALED → DEPARTED 流转，避免升级后老方案永远到不了车。
+        if (LoadPlanStatus.SEALED.getCode().equals(plan.getStatus())) {
+            if (!TransportTaskStatus.PROCESSING.getCode().equals(task.getStatus())) {
+                throw new XfException("方案尚未发车，请先发车再做到车核验，当前状态: " + plan.getStatus(), 400);
+            }
+            transitionPlan(plan, LoadPlanStatus.DEPARTED.getCode());
+            log.info("配载方案[{}]历史数据补流转：已封签 → 已发车", plan.getPlanNo());
+        } else if (!LoadPlanStatus.DEPARTED.getCode().equals(plan.getStatus())) {
+            throw new XfException("仅已发车方案可到车核验，当前状态: " + plan.getStatus(), 400);
+        }
 
         // 校验全部卸车扫码完成
         List<WorkLoadPlanOrder> orders = listOrdersEntity(id);
@@ -768,10 +797,6 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
             throw new XfException("存在未完成卸车的运单：" + notUnloaded, 400);
         }
 
-        TaskTransport task = taskTransportMapper.selectById(plan.getTaskId());
-        if (task == null) {
-            throw new XfException("方案关联运输任务不存在: " + plan.getTaskId(), 400);
-        }
         Integer targetStatus = TransportTaskStatus.CONFIRM.getCode();
         if (!stateTransitionValidator.validateTransportTaskTransition(task.getStatus(), targetStatus)) {
             throw new XfException("运输任务状态不允许到达，当前状态: " + task.getStatus(), 400);
@@ -786,7 +811,11 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
             throw new XfException("运输任务状态已变化，到达失败", 400);
         }
 
-        // 方案 → UNLOADED
+        // 方案 → UNLOADED（经统一校验器：DEPARTED → UNLOADED）
+        if (!stateTransitionValidator.validateLoadPlanTransition(plan.getStatus(), LoadPlanStatus.UNLOADED.getCode())) {
+            throw new XfException("配载方案状态流转非法：" + plan.getStatus() + " → "
+                    + LoadPlanStatus.UNLOADED.getCode(), 400);
+        }
         LambdaUpdateWrapper<WorkLoadPlan> planUpdate = new LambdaUpdateWrapper<>();
         planUpdate.eq(WorkLoadPlan::getId, id)
                 .eq(WorkLoadPlan::getStatus, plan.getStatus())
@@ -828,6 +857,7 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
                         LoadPlanStatus.CONFIRMED.getCode(),
                         LoadPlanStatus.LOADING.getCode(),
                         LoadPlanStatus.SEALED.getCode(),
+                        LoadPlanStatus.DEPARTED.getCode(),
                         LoadPlanStatus.UNLOADED.getCode()))
                 .orderByDesc(WorkLoadPlan::getId));
         return plans.isEmpty() ? null : plans.get(0);

@@ -299,6 +299,7 @@ const PLAN_STATUS_OPTIONS: { value: LoadPlanStatus; label: string; type: TagType
   { value: LoadPlanStatus.CONFIRMED, label: "已确认", type: "primary" },
   { value: LoadPlanStatus.LOADING, label: "装车中", type: "primary" },
   { value: LoadPlanStatus.SEALED, label: "已封签", type: "success" },
+  { value: LoadPlanStatus.DEPARTED, label: "已发车", type: "primary" },
   { value: LoadPlanStatus.UNLOADED, label: "已卸车", type: "info" },
   { value: LoadPlanStatus.CANCELLED, label: "已取消", type: "info" },
 ];

@@ -558,12 +558,20 @@ public class CargoController {
         if (!(planIdValue instanceof Number) || !(statusValue instanceof Number)) {
             return Result.error(400, "配载方案数据异常，请刷新后重试");
         }
-        if (((Number) statusValue).intValue() != LoadPlanStatus.SEALED.getCode()) {
-            return Result.error(400, "请先完成装车核验并封签");
+        if (((Number) planIdValue).intValue() <= 0) {
+            return Result.error(400, "配载方案数据异常，请刷新后重试");
         }
+        int planStatus = ((Number) statusValue).intValue();
+        // 幂等优先：任务已在途说明上一次发运已成功（可能方案已落 DEPARTED），直接放行
         if (TransportTaskStatus.PROCESSING.getCode().equals(taskStatus)) {
             log.info("运输任务{}已在途，跳过重复发运", taskTransportId);
             return null;
+        }
+        if (planStatus == LoadPlanStatus.DEPARTED.getCode()) {
+            return Result.error(400, "配载方案已发车，请刷新任务状态");
+        }
+        if (planStatus != LoadPlanStatus.SEALED.getCode()) {
+            return Result.error(400, "请先完成装车核验并封签");
         }
         Result departureResult = loadPlanFeign.departure(((Number) planIdValue).longValue());
         if (departureResult == null || !Integer.valueOf(0).equals(departureResult.get("code"))) {

@@ -14,7 +14,7 @@ import request from "@/utils/request";
  */
 const LOAD_PLAN_BASE_URL = "/api/manager/dispatch/load-plan";
 
-/** 方案状态（1待人工 2已确认 3装车中 4已封签 5已卸车 6已取消） */
+/** 方案状态（1待人工 2已确认 3装车中 4已封签 5已卸车 6已取消 7已发车） */
 export enum LoadPlanStatus {
   /** 待人工处理（自动调度未闭环） */
   PENDING_MANUAL = 1,
@@ -28,6 +28,8 @@ export enum LoadPlanStatus {
   UNLOADED = 5,
   /** 已取消 */
   CANCELLED = 6,
+  /** 已发车（编码 7 为后补，避免与已落库的 5/6 冲突） */
+  DEPARTED = 7,
 }
 
 /** 方案来源（1自动调度 2人工调度） */

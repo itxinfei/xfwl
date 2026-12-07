@@ -62,8 +62,8 @@ public class StateTransitionValidator {
      * 配载方案状态流转图（C8《77》§6.3）
      *
      * <p>DRAFT(1)→CONFIRMED(2)/CANCELLED(6)；CONFIRMED(2)→LOADING(3)/CANCELLED(6)；
-     * LOADING(3)→SEALED(4)/CANCELLED(6)；SEALED(4)→LOADING(3，发车前解封需权限)/UNLOADED(5)；
-     * UNLOADED(5)/CANCELLED(6) 为终态。</p>
+     * LOADING(3)→SEALED(4)/CANCELLED(6)；SEALED(4)→LOADING(3，发车前解封需权限)/DEPARTED(7)；
+     * DEPARTED(7)→UNLOADED(5)；UNLOADED(5)/CANCELLED(6) 为终态。</p>
      */
     private static final Map<Integer, Set<Integer>> LOAD_PLAN_TRANSITIONS = new HashMap<>();
 
@@ -233,9 +233,14 @@ public class StateTransitionValidator {
                 LoadPlanStatus.CANCELLED.getCode()
         )));
 
-        // 已封签 → 装车中（发车前解封）/ 已卸车
+        // 已封签 → 装车中（发车前解封）/ 已发车
         LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.SEALED.getCode(), new HashSet<>(Arrays.asList(
                 LoadPlanStatus.LOADING.getCode(),
+                LoadPlanStatus.DEPARTED.getCode()
+        )));
+
+        // 已发车 → 已卸车（到车核验完成）；发车后不可回退解封
+        LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.DEPARTED.getCode(), new HashSet<>(Arrays.asList(
                 LoadPlanStatus.UNLOADED.getCode()
         )));
 
