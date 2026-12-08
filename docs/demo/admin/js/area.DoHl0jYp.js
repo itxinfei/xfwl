@@ -1,1 +1,0 @@
-import{p as e}from"./index.BEU9ABHf.js";var t=`/api/auth/area`,n={children(n){return e({url:`${t}/children`,method:`get`,params:n==null?{}:{parentId:n}})},search(n){return e({url:`${t}/search`,method:`get`,params:{name:n}})},detail(n){return e({url:`${t}/detail`,method:`get`,params:{id:n}})}};export{n as t};
