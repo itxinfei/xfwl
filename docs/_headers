@@ -11,20 +11,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
 
 # 演示端静态资源（后台 + 各端 App，任意子目录）
-# 门禁脚本/二维码不带内容哈希，禁止长缓存
-# 规则优先级=书写顺序，先命中者生效；必须放在下面 *.js 长缓存规则之前
-/xfwl/demo/assets/gate/*.js
-  Cache-Control: public, max-age=0, must-revalidate
-/demo/assets/gate/*.js
-  Cache-Control: public, max-age=0, must-revalidate
-/xfwl/demo/admin/demo-auth.js
-  Cache-Control: public, max-age=0, must-revalidate
-/demo/admin/demo-auth.js
-  Cache-Control: public, max-age=0, must-revalidate
-/xfwl/demo/assets/gate/*.jpg
-  Cache-Control: public, max-age=0, must-revalidate
-/demo/assets/gate/*.jpg
-  Cache-Control: public, max-age=0, must-revalidate
 /xfwl/demo/*.js
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.js
@@ -98,21 +84,30 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 门禁脚本/二维码不带内容哈希，禁止长缓存（否则改版后老访客一年都拿旧版）
-# 规则位置必须在上面 *.js 之后：Cloudflare Pages 按顺序合并，后命中的覆盖先命中的
+# 门禁脚本与二维码不带内容哈希，禁止长缓存
+# Cloudflare Pages：命中多条规则时 Cache-Control 会以逗号拼接（冲突），必须用 ! Cache-Control 先摘再设，
+# 且窄规则要放在上面按扩展名长缓存的规则之后
 /xfwl/demo/assets/gate/*.js
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /demo/assets/gate/*.js
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /xfwl/demo/admin/demo-auth.js
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /demo/admin/demo-auth.js
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /xfwl/demo/assets/gate/*.jpg
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /demo/assets/gate/*.jpg
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /xfwl/demo/admin/images/qrcode/*.jpg
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /demo/admin/images/qrcode/*.jpg
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
