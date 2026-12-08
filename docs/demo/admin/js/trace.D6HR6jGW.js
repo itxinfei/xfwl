@@ -1,0 +1,1 @@
+import{p as e}from"./index.BGDHuvqY.js";var t=`/api/netty-service/trace`,n={page(n){return e({url:`${t}/page`,method:`post`,data:n})},latestAll(n){return e({url:`${t}/latestAll`,method:`get`,params:n})},replay(n){return e({url:`${t}/replay`,method:`get`,params:n})}};export{n as t};
