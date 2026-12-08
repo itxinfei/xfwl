@@ -5,7 +5,9 @@
 # 说明：deploy-demo.ps1 用 robocopy /MIR 镜像产物，会把门禁文件清掉，所以在镜像之后必须再跑本脚本。
 
 param(
-  [Parameter(Mandatory = $true)][string]$AdminOut
+  [Parameter(Mandatory = $true)][string]$AdminOut,
+  # 三端 App 演示产物目录（customer / courier / driver）；不传则只处理后台
+  [string[]]$AppOuts = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,3 +39,29 @@ if ($idx -notmatch 'demo-auth\.js') {
 }
 
 Write-Host ("  门禁就绪：" + (Join-Path $AdminOut 'demo-auth.js')) -ForegroundColor DarkGray
+
+# 三端 App 演示：产物是 uni-app 独立 index.html，首屏本身就是各自登录页，
+# 所以用公共 SDK 的 standalone 模式（只浮弹窗，不画骨架），引用走绝对路径避免目录深度差异。
+$EndTitles = @{
+  customer = '心飞物流 TMS · 客户下单端'
+  courier  = '心飞物流 TMS · 骑手端'
+  driver   = '心飞物流 TMS · 司机端'
+}
+foreach ($appOut in $AppOuts) {
+  if (-not (Test-Path $appOut)) { Write-Host "  跳过（目录不存在）：$appOut" -ForegroundColor DarkYellow; continue }
+  $appIdx = Join-Path $appOut 'index.html'
+  if (-not (Test-Path $appIdx)) { Write-Host "  跳过（无 index.html）：$appOut" -ForegroundColor DarkYellow; continue }
+  $end = Split-Path -Leaf $appOut
+  $title = if ($EndTitles.ContainsKey($end)) { $EndTitles[$end] } else { '心飞物流 TMS' }
+  $html = Get-Content $appIdx -Raw -Encoding utf8
+  if ($html -match 'demo-gate\.js') {
+    Write-Host "  app/$end 门禁已存在，跳过注入" -ForegroundColor DarkGray
+    continue
+  }
+  if ($html -notmatch '</head>') { throw "app/$end 的 index.html 里找不到 </head>，无法注入门禁" }
+  $tag = '<script src="/xfwl/demo/assets/gate/demo-gate.js" data-demo-project="xfwl" data-demo-title="' + $title +
+         '" data-demo-code="itxinfei" data-demo-qrcode="/xfwl/demo/assets/gate/qrcode.jpg" data-demo-mp-name="心飞为你飞" data-demo-standalone="1"></script>'
+  $html = $html -replace '</head>', ($tag + "`r`n  </head>")
+  [System.IO.File]::WriteAllText($appIdx, $html, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Host "  app/$end 门禁已注入" -ForegroundColor DarkGray
+}
