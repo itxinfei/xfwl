@@ -296,9 +296,12 @@ onMounted(() => getCaptcha());
   display: block;
 }
 
-/* 暗色下 logo 原图是深字，压深底看不清：反相 + 色相回转，红色图标保持红 */
+/* 暗色下 logo 原图是深字，压深底会看不清：给一块白底承载，保持品牌红原色
+   （不用反相滤镜——反相会把品牌红偏成粉色，品牌标识失真） */
 .dark .login-card__logo-full {
-  filter: invert(1) hue-rotate(180deg);
+  background: var(--surface-card);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
 }
 
 .login-card__title {
