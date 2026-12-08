@@ -58,6 +58,8 @@
     "copyright": "© 2020-2026 Xinfei Logistics Group",
     "footer": "Copyright © 2020-2026 Xinfei TMS",
     "demoHint": "Demo account: admin / 123456 (tap to autofill, demo only)",
+    "demoLogin": "Demo Login",
+    "backToLogin": "Back to sign in",
     "capsLock": "Caps Lock is On",
     "rememberMe": "Remember Me",
     "forgetPassword": "Forget Password?",

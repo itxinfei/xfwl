@@ -22,6 +22,8 @@
     "copyright": "© 2020-2026 心飞物流集团",
     "footer": "Copyright © 2020-2026 心飞物流TMS",
     "demoHint": "演示账号 admin，密码 123456（点击自动填充，仅用于演示）",
+    "demoLogin": "演示登录",
+    "backToLogin": "返回登录",
     "capsLock": "大写锁定已打开",
     "rememberMe": "记住我",
     "forgetPassword": "忘记密码？",

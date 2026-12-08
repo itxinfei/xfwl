@@ -231,7 +231,7 @@ watch(
       text-align: center;
 
       :deep(a) {
-        color: var(--el-color-danger) !important;
+        color: var(--el-color-danger);
         text-decoration: none;
 
         &:hover {
