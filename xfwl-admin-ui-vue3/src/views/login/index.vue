@@ -456,5 +456,10 @@ onMounted(() => getCaptcha());
     padding: var(--space-6) var(--space-5);
     border-radius: var(--radius-md);
   }
+
+  /* 给左下角「重置演示数据」胶囊按钮让位，避免版权文字被压住 */
+  .login-footer {
+    padding-bottom: var(--space-10);
+  }
 }
 </style>
