@@ -273,8 +273,12 @@ onMounted(() => getCaptcha());
   border: 1px solid var(--el-border-color);
   border-radius: var(--radius-lg);
 
-  /* Element 控件口径：44px 高（--el-border-radius-base 已是 12px） */
+  /* Element 控件口径：44px 高 */
   --el-component-size-large: 44px;
+
+  /* 输入类控件圆角：按设计系统规范取 4px。
+     只在本页局部生效，不动全站 --el-border-radius-base（那是 Element 控件基准）。 */
+  --lp-radius-input: 4px;
 }
 
 .login-card__inner,
@@ -326,7 +330,7 @@ onMounted(() => getCaptcha());
 }
 
 .login-card :deep(.el-input__wrapper) {
-  border-radius: var(--radius-md);
+  border-radius: var(--lp-radius-input);
 }
 
 /* 聚焦：品牌红描边，键盘可见（Element 默认 inset 外圈保留） */
@@ -350,7 +354,7 @@ onMounted(() => getCaptcha());
   flex: 0 0 116px;
   height: 44px;
   border: 1px solid var(--el-border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--lp-radius-input);
   background: var(--el-fill-color-light);
   display: flex;
   align-items: center;
@@ -401,11 +405,16 @@ onMounted(() => getCaptcha());
   outline-offset: 2px;
 }
 
+/* 勾选框与输入框同属输入类控件，圆角统一 4px */
+.login-card :deep(.el-checkbox__inner) {
+  border-radius: var(--lp-radius-input);
+}
+
 /* ---- 主操作：全页唯一 Primary ---- */
 .login-card__submit {
   width: 100%;
   font-weight: 500;
-  border-radius: var(--radius-md);
+  /* 圆角沿用 Element 默认 6px（= 规范 radius-md「标准按钮」档），高于输入框 4px 保留层级差 */
 }
 
 /* ---- 演示入口：幽灵按钮，低频操作不抢视觉 ---- */

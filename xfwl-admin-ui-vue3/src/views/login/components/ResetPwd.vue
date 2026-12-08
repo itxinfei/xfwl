@@ -92,6 +92,15 @@ const submit = async () => {
 </script>
 
 <style scoped lang="scss">
+/* 与登录页同口径：输入类控件圆角 4px（--lp-radius-input 由 .login-card 提供） */
+:deep(.el-input__wrapper) {
+  border-radius: var(--lp-radius-input);
+}
+
+:deep(.el-checkbox__inner) {
+  border-radius: var(--lp-radius-input);
+}
+
 /* 提示条走中性灰，全屏只保留品牌红一个强调色 */
 .reset-alert {
   background: var(--el-fill-color-light);
