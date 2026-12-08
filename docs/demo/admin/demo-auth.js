@@ -54,8 +54,10 @@
 
   var style = document.createElement('style');
   style.textContent = [
-    '.da-mask{position:fixed;inset:0;z-index:2147483647;overflow-y:auto;overflow-x:hidden;display:flex;justify-content:center;padding:24px 16px;background:#f4f6fb;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;}',
-    '.da-card{width:100%;max-width:420px;min-width:0;flex:0 1 auto;margin:auto 0;background:#fff;border:1px solid #e6e8eb;border-radius:14px;box-shadow:0 12px 40px rgba(20,24,31,.10);padding:28px 28px 24px;box-sizing:border-box;}',
+    'html.da-locked,html.da-locked body{overflow:hidden;}',
+    '.da-mask{position:fixed;inset:0;z-index:2147483647;overflow-y:auto;overflow-x:hidden;display:flex;justify-content:center;padding:24px 16px;box-sizing:border-box;background:rgba(12,18,28,.42);-webkit-backdrop-filter:blur(12px) saturate(115%);backdrop-filter:blur(12px) saturate(115%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;}',
+    '.da-mask--boot{background:#f4f6fb;-webkit-backdrop-filter:none;backdrop-filter:none;}',
+    '.da-card{width:100%;max-width:420px;min-width:0;flex:0 1 auto;margin:auto;background:#fff;border:1px solid rgba(255,255,255,.7);border-radius:14px;box-shadow:0 24px 60px rgba(8,14,24,.30),0 2px 6px rgba(8,14,24,.10);padding:28px 28px 24px;box-sizing:border-box;}',
     '.da-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px;}',
     '.da-brand__logo{width:34px;height:34px;border-radius:8px;background:#1f4ed8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex:0 0 auto;}',
     '.da-brand__name{font-size:14px;font-weight:600;color:#14181f;overflow-wrap:break-word;}',
@@ -86,7 +88,7 @@
   document.head.appendChild(style);
 
   var mask = document.createElement('div');
-  mask.className = 'da-mask';
+  mask.className = 'da-mask da-mask--boot';
   mask.id = 'demo-auth-mask';
   mask.setAttribute('role', 'dialog');
   mask.setAttribute('aria-modal', 'true');
@@ -113,6 +115,19 @@
     '</div>';
   // 挂到 <html> 下并全屏覆盖，避免宿主应用 body 渲染造成闪烁
   root.appendChild(mask);
+
+  // 门禁浮在真实登录页之上：等登录页渲染完成再撤掉纯色底，露出模糊背景
+  (function revealBackdrop() {
+    var waited = 0;
+    (function check() {
+      waited += 60;
+      if (document.querySelector('.login-page') || waited >= 4000) {
+        mask.classList.remove('da-mask--boot');
+        return;
+      }
+      setTimeout(check, 60);
+    })();
+  })();
 
   var qrImg = mask.querySelector('.da-qr__img');
   var qrFallback = mask.querySelector('.da-qr__fallback');
@@ -175,6 +190,17 @@
   });
 
   setTimeout(function () { input.focus(); }, 60);
+
+  // 焦点锁在弹层内：Tab / Shift+Tab 不会跑到背景登录页
+  mask.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var items = mask.querySelectorAll('input,button,a[href],[tabindex]:not([tabindex="-1"])');
+    if (!items.length) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   // 调试/退出：浏览器控制台执行 DemoAuth.logout() 可清除会话并刷新
   window.DemoAuth = {

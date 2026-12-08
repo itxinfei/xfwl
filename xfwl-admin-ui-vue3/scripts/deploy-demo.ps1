@@ -81,6 +81,8 @@ Write-Host "[3/4] 同步产物到主仓库 docs/demo" -ForegroundColor Cyan
 # images/preview 是真实代码里的界面截图素材（public 下保留），演示站零引用且 7.9MB，产物不同步
 robocopy $Dist $AdminOut /MIR /XD (Join-Path $Dist "app") (Join-Path $Dist "images\preview") /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "同步 admin 失败，退出码 $LASTEXITCODE" }
+# /MIR 会删掉门禁文件、覆盖被注入过的 index.html，镜像完必须重新落地公众号门禁
+& (Join-Path $Root "scripts\demo-gate\apply.ps1") -AdminOut $AdminOut
 $srcApps = Join-Path $Dist "app"
 if (Test-Path $srcApps) {
     robocopy $srcApps (Join-Path $DocsDemo "app") /MIR /NFL /NDL /NJH /NJS | Out-Null
