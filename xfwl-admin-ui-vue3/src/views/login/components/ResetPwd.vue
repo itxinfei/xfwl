@@ -29,7 +29,9 @@
     </el-alert>
 
     <div class="reset-back">
-      <button type="button" class="reset-back__btn" @click="toLogin">{{ t("login.backToLogin") }}</button>
+      <button type="button" class="reset-back__btn" @click="toLogin">
+        {{ t("login.backToLogin") }}
+      </button>
     </div>
   </div>
 </template>
@@ -129,7 +131,9 @@ const submit = async () => {
   line-height: 20px;
   color: var(--el-text-color-secondary);
   border-radius: var(--radius-sm);
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .reset-back__btn:hover {

@@ -77,7 +77,9 @@
                 </el-form-item>
 
                 <div class="login-card__options">
-                  <el-checkbox v-model="loginFormData.rememberMe">{{ t("login.rememberMe") }}</el-checkbox>
+                  <el-checkbox v-model="loginFormData.rememberMe">
+                    {{ t("login.rememberMe") }}
+                  </el-checkbox>
                   <button type="button" class="login-card__forget" @click="component = 'resetPwd'">
                     {{ t("login.forgetPassword") }}
                   </button>
@@ -94,7 +96,12 @@
                 </el-button>
 
                 <div class="login-card__demo">
-                  <el-button text size="small" class="login-card__demo-btn" @click="fillDemoAccount">
+                  <el-button
+                    text
+                    size="small"
+                    class="login-card__demo-btn"
+                    @click="fillDemoAccount"
+                  >
                     {{ t("login.demoLogin") }}
                   </el-button>
                 </div>
@@ -158,7 +165,9 @@ const loginRules = computed(() => ({
     { required: true, trigger: "blur", message: t("login.message.password.required") },
     { min: 6, message: t("login.message.password.min"), trigger: "blur" },
   ],
-  captchaCode: [{ required: true, trigger: "blur", message: t("login.message.captchaCode.required") }],
+  captchaCode: [
+    { required: true, trigger: "blur", message: t("login.message.captchaCode.required") },
+  ],
 }));
 
 // 四端统一演示账号 admin/123456（演示模式下任意账号密码均可登录，此组合仅用于预填）
@@ -432,7 +441,9 @@ onMounted(() => getCaptcha());
 /* ---- 视图切换过渡 ---- */
 .fade-slide-enter-active,
 .fade-slide-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 
 .fade-slide-enter-from {
