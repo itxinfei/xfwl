@@ -6,6 +6,8 @@
  * 说明：统一访问码 itxinfei 写在前端 JS 中，F12 可见，不具备真正保密性，禁止存放任何敏感信息。
  *      各站可用 <script data-demo-code="xxx"> 覆盖默认码；公众号关键词自动回复统一回 itxinfei。
  *      维护：源文件为 xfwl-admin-ui-vue3/scripts/demo-gate/demo-auth.js，改完执行 scripts/demo-gate/apply.ps1 同步到 docs/demo/admin。
+ * 2026-12-08 新增 · 链接带码自动放行：?code=itxinfei（短写法 ?k=）点开即过门禁，参数自动从地址栏抹掉；
+ *      仅本地固定码模式生效，码不匹配照常弹门禁；大小写不敏感。
  */
 (function () {
   'use strict';
@@ -41,8 +43,63 @@
     return String(input || '').trim().toLowerCase() === CODE.toLowerCase();
   }
 
-  // 已通过门禁：不注入任何 UI，直接放行让宿主应用挂载
-  if (readSession()) return;
+  // ===== URL 带码自动放行（2026-12-08）=====
+  // 公众号回复里的演示链接带 ?code=itxinfei（短写法 ?k=itxinfei），点开即自动通过门禁，
+  // 不用再复制粘贴。命中后写 12h 会话、把参数从地址栏抹掉，然后直接放行（不 reload），
+  // 隐私模式写不了 localStorage 时本次页面也能进；码不匹配按普通访问照常弹门禁。
+  function urlCode() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var v = q.get('code') || q.get('k') || '';
+      if (!v && location.hash) {
+        var i = location.hash.indexOf('?');
+        if (i > -1) {
+          var hq = new URLSearchParams(location.hash.slice(i + 1));
+          v = hq.get('code') || hq.get('k') || '';
+        }
+      }
+      return v;
+    } catch (e) { return ''; }
+  }
+
+  function stripUrlCode() {
+    try {
+      if (!window.history || !history.replaceState) return;
+      var u = new URL(location.href);
+      u.searchParams.delete('code');
+      u.searchParams.delete('k');
+      var i = u.hash.indexOf('?');
+      if (i > -1) {
+        var hq = new URLSearchParams(u.hash.slice(i + 1));
+        hq.delete('code');
+        hq.delete('k');
+        var rest = hq.toString();
+        u.hash = u.hash.slice(0, i) + (rest ? '?' + rest : '');
+      }
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* 不支持时保留原地址，不影响放行 */ }
+  }
+
+  function unlockFromUrl() {
+    var v = urlCode();
+    if (!v) return false;
+    stripUrlCode();
+    if (!verifyCode(v)) return false;
+    var now = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        token: 'url-' + now.toString(36) + '-' + Math.random().toString(36).slice(2, 10),
+        project: PROJECT,
+        loginAt: now,
+        exp: now + TTL_MS
+      }));
+    } catch (e) { /* 隐私模式等无法写存储时，本次页面仍放行 */ }
+    return true;
+  }
+
+  // 会话有效，或链接自带正确访问码：不注入任何 UI，直接放行让宿主应用挂载
+  var fromUrl = unlockFromUrl();
+  if (readSession() || fromUrl) return;
 
   // 解析二维码为绝对地址（相对当前脚本，避免页面无尾斜杠时解析偏差）
   var qrSrc = QR_SRC;
