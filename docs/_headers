@@ -83,3 +83,22 @@
 # Astro 构建产物
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# 门禁脚本/二维码不带内容哈希，禁止长缓存（否则改版后老访客一年都拿旧版）
+# 规则位置必须在上面 *.js 之后：Cloudflare Pages 按顺序合并，后命中的覆盖先命中的
+/xfwl/demo/assets/gate/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+/demo/assets/gate/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+/xfwl/demo/admin/demo-auth.js
+  Cache-Control: public, max-age=0, must-revalidate
+/demo/admin/demo-auth.js
+  Cache-Control: public, max-age=0, must-revalidate
+/xfwl/demo/assets/gate/*.jpg
+  Cache-Control: public, max-age=0, must-revalidate
+/demo/assets/gate/*.jpg
+  Cache-Control: public, max-age=0, must-revalidate
+/xfwl/demo/admin/images/qrcode/*.jpg
+  Cache-Control: public, max-age=0, must-revalidate
+/demo/admin/images/qrcode/*.jpg
+  Cache-Control: public, max-age=0, must-revalidate
