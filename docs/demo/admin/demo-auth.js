@@ -5,6 +5,7 @@
  * 描述：演示站公众号口令门禁（一期固定口令版，纯前端实现，仅挡普通访客；二期可替换为 hub/demo-gate 公共 SDK 的 B1 服务端校验）
  * 说明：统一访问码 itxinfei 写在前端 JS 中，F12 可见，不具备真正保密性，禁止存放任何敏感信息。
  *      各站可用 <script data-demo-code="xxx"> 覆盖默认码；公众号关键词自动回复统一回 itxinfei。
+ *      维护：源文件为 xfwl-admin-ui-vue3/scripts/demo-gate/demo-auth.js，改完执行 scripts/demo-gate/apply.ps1 同步到 docs/demo/admin。
  */
 (function () {
   'use strict';
