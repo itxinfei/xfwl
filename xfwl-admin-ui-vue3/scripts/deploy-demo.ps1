@@ -105,9 +105,16 @@ if ($changed -eq 0) {
     if ($LASTEXITCODE -ne 0) { throw "推送到 Gitee 失败" }
     $remotes = git -C $RepoRoot remote
     if ($remotes -contains "github") {
-        # GitHub 推送必须绕开本地代理，否则大文件会被掐断
-        git -C $RepoRoot -c http.https://github.com.proxy= -c http.version=HTTP/1.1 push github master
-        if ($LASTEXITCODE -ne 0) { throw "推送到 GitHub 失败" }
+        # GitHub 推送必须绕开本地代理，否则大文件会被掐断；
+        # SSH 通道（22/443）偶发 Connection reset，重试到成功为止
+        $pushed = $false
+        for ($i = 1; $i -le 5; $i++) {
+            git -C $RepoRoot -c http.https://github.com.proxy= -c http.version=HTTP/1.1 push github master
+            if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
+            Write-Host "  GitHub 推送第 $i 次失败，6 秒后重试" -ForegroundColor Yellow
+            Start-Sleep -Seconds 6
+        }
+        if (-not $pushed) { throw "推送到 GitHub 失败" }
     } else {
         Write-Host "  未配置 github 远端，跳过（两站不会更新）" -ForegroundColor Yellow
     }
