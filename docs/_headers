@@ -11,6 +11,20 @@
   Referrer-Policy: strict-origin-when-cross-origin
 
 # 演示端静态资源（后台 + 各端 App，任意子目录）
+# 门禁脚本/二维码不带内容哈希，禁止长缓存
+# 规则优先级=书写顺序，先命中者生效；必须放在下面 *.js 长缓存规则之前
+/xfwl/demo/assets/gate/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+/demo/assets/gate/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+/xfwl/demo/admin/demo-auth.js
+  Cache-Control: public, max-age=0, must-revalidate
+/demo/admin/demo-auth.js
+  Cache-Control: public, max-age=0, must-revalidate
+/xfwl/demo/assets/gate/*.jpg
+  Cache-Control: public, max-age=0, must-revalidate
+/demo/assets/gate/*.jpg
+  Cache-Control: public, max-age=0, must-revalidate
 /xfwl/demo/*.js
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.js
