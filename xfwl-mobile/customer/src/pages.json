@@ -19,6 +19,12 @@
 			}
 		},
 		{
+			"path": "pages/common/agreement/index",
+			"style": {
+				"navigationBarTitleText": "协议与隐私"
+			}
+		},
+		{
 			"path": "pages/customer/mailing/list",
 			"style": {
 				"navigationBarTitleText": "我的运单",

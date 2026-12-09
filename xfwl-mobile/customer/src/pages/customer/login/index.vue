@@ -60,7 +60,12 @@
         需先同意《隐私政策》才能登录 · 点击重新阅读
       </view>
 
-      <view class="login-agree">登录即代表同意《用户协议》和《隐私政策》</view>
+      <view class="login-agree">
+        登录即代表同意
+        <text class="login-agree__link" @click="openAgreement('user')">《用户协议》</text>
+        和
+        <text class="login-agree__link" @click="openAgreement('privacy')">《隐私政策》</text>
+      </view>
     </view>
 
     <view class="login-footer">心飞物流</view>
@@ -92,9 +97,18 @@ const loginRules = {
 };
 
 // 记住账号（《70》§3.4.1）：成功登录后保留账号，下次自动回填
-const REMEMBER_KEY = 'xfwl_remember_account';
+// 三端同源 H5 演示站按端隔离 key，避免 localStorage 互相覆盖；旧共用 key 仅一次性迁移
+const REMEMBER_KEY = 'xfwl_remember_account_customer';
+const LEGACY_REMEMBER_KEY = 'xfwl_remember_account';
 const remember = ref(false);
-const savedAccount = uni.getStorageSync(REMEMBER_KEY);
+let savedAccount = uni.getStorageSync(REMEMBER_KEY);
+if (!savedAccount) {
+  const legacyAccount = uni.getStorageSync(LEGACY_REMEMBER_KEY);
+  if (legacyAccount) {
+    savedAccount = legacyAccount;
+    uni.setStorageSync(REMEMBER_KEY, legacyAccount);
+  }
+}
 if (savedAccount) {
   form.account = savedAccount;
   remember.value = true;
@@ -109,7 +123,7 @@ const showPrivacy = () => {
   if (privacyAgreed.value) return;
   uni.showModal({
     title: '隐私政策提示',
-    content: '为向您提供寄件、查件、轨迹等服务，我们需要收集您的手机号、地址、订单及位置信息（最小必要）。完整隐私政策见《用户协议》。拒绝授权将无法登录。',
+    content: '为向您提供寄件、查件、轨迹等服务，我们需要收集您的手机号、地址、订单及位置信息（最小必要）。完整政策见登录页《隐私政策》。拒绝授权将无法登录。',
     confirmText: '同意',
     cancelText: '暂不使用',
     success: (res) => {
@@ -124,6 +138,11 @@ const showPrivacy = () => {
       }
     }
   });
+};
+
+// 打开协议/隐私政策页（type=user 或 privacy）
+const openAgreement = (type) => {
+  uni.navigateTo({ url: `/pages/common/agreement/index?type=${type}` });
 };
 
 const handleLogin = async () => {
@@ -280,23 +299,31 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   padding: 0 var(--s-5);
   display: flex;
   align-items: center;
-  transition: background-color 150ms ease, box-shadow 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 .field:focus-within {
   background: var(--c-surface);
-  box-shadow: 0 0 0 2rpx var(--c-primary-light);
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 4rpx var(--c-primary-light);
 }
 .field-captcha {
   padding-right: var(--s-3);
 }
 .captcha-input {
   flex: 1;
+  min-width: 0;
 }
 .captcha-img {
   width: var(--sz-200);
   height: var(--sz-72);
   border-radius: var(--r-sm);
   flex-shrink: 0;
+  background: var(--c-surface);
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+.captcha-img:active {
+  opacity: 0.7;
 }
 .login-btn { margin-top: var(--s-8); }
 .login-error {
@@ -339,6 +366,9 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   text-align: center;
   color: var(--c-text-3);
   font-size: var(--f-tip);
+}
+.login-agree__link {
+  color: var(--c-primary);
 }
 .login-footer {
   position: relative;

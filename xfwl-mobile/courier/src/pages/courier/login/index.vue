@@ -22,17 +22,17 @@
       <u-form ref="formRef" :model="form" :rules="loginRules" errorType="none">
         <FormField prop="account" :borderBottom="false">
           <view class="field" id="field-account">
-            <u--input v-model="form.account" placeholder="请输入账号" clearable prefixIcon="account" />
+            <u--input v-model="form.account" placeholder="请输入账号" border="none" clearable prefixIcon="account" />
           </view>
         </FormField>
         <FormField prop="password" :borderBottom="false">
           <view class="field" id="field-password">
-            <u--input v-model="form.password" placeholder="请输入密码" type="password" clearable prefixIcon="lock" />
+            <u--input v-model="form.password" placeholder="请输入密码" type="password" border="none" clearable prefixIcon="lock" />
           </view>
         </FormField>
         <FormField prop="code" :borderBottom="false">
           <view class="field field-captcha" id="field-code">
-            <u--input v-model="form.code" placeholder="输入验证码" class="captcha-input" />
+            <u--input v-model="form.code" placeholder="输入验证码" border="none" class="captcha-input" />
             <image class="captcha-img" :src="captchaUrl" mode="aspectFill" @click="refreshCaptcha" />
           </view>
         </FormField>
@@ -51,12 +51,20 @@
         shape="circle"
         :text="loading ? '登录中…' : '登 录'"
         :loading="loading"
-        :disabled="loading"
+        :disabled="loading || !privacyAgreed"
         @click="onLogin"
       />
       <view v-if="loginError" class="login-error t-aux" role="alert">{{ loginError }}</view>
+      <view v-if="!privacyAgreed" class="privacy-tip t-tip" @click="showPrivacy">
+        需先同意《隐私政策》才能登录 · 点击重新阅读
+      </view>
 
-      <view class="login-agree">登录即代表同意《用户协议》和《隐私政策》</view>
+      <view class="login-agree">
+        登录即代表同意
+        <text class="login-agree__link" @click="openAgreement('user')">《用户协议》</text>
+        和
+        <text class="login-agree__link" @click="openAgreement('privacy')">《隐私政策》</text>
+      </view>
     </view>
 
     <view class="login-footer">心飞物流</view>
@@ -65,7 +73,7 @@
 
 <script setup lang="ts">
 // 登录页：复用 courier 端鉴权接口与用户 store，登录成功后跳快递员首页
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import FormField from '@/components/FormField.vue'
 import { firstValidateError, focusField } from '@/common/ui-form.js'
 import { loginApi, captchaSrc } from '@/common/api/courier'
@@ -85,10 +93,48 @@ const loginError = ref('')
 const userStore = useUserStore()
 const captchaUrl = ref('')
 
+// 隐私同意状态按端隔离（同源 H5 演示站不与客户/司机端互相污染）
+const PRIVACY_KEY = 'cst_privacy_agreed_courier'
+const privacyAgreed = ref(uni.getStorageSync(PRIVACY_KEY) === '1')
+
+const showPrivacy = () => {
+  if (privacyAgreed.value) return
+  uni.showModal({
+    title: '隐私政策提示',
+    content: '为向您提供取派任务、扫码签收、轨迹与异常上报等服务，我们需要收集您的账号、姓名、手机号、所属网点、位置及签收/异常照片等信息（最小必要）。完整政策见登录页《隐私政策》。拒绝授权将无法登录。',
+    confirmText: '同意',
+    cancelText: '暂不使用',
+    success: (res) => {
+      if (res.confirm) {
+        uni.setStorageSync(PRIVACY_KEY, '1')
+        privacyAgreed.value = true
+        loginError.value = ''
+      } else {
+        privacyAgreed.value = false
+        uni.showToast({ title: '未同意隐私政策，暂不能登录', icon: 'none' })
+      }
+    },
+  })
+}
+
+// 打开协议/隐私政策页（type=user 或 privacy）
+const openAgreement = (type: 'user' | 'privacy') => {
+  uni.navigateTo({ url: `/pages/common/agreement/index?type=${type}` })
+}
+
 // 记住账号（《70》§3.4.1）：成功登录后保留账号，下次自动回填
-const REMEMBER_KEY = 'xfwl_remember_account'
+// 三端同源 H5 演示站按端隔离 key，避免 localStorage 互相覆盖；旧共用 key 仅一次性迁移
+const REMEMBER_KEY = 'xfwl_remember_account_courier'
+const LEGACY_REMEMBER_KEY = 'xfwl_remember_account'
 const remember = ref(false)
-const savedAccount = uni.getStorageSync(REMEMBER_KEY)
+let savedAccount = uni.getStorageSync(REMEMBER_KEY)
+if (!savedAccount) {
+  const legacyAccount = uni.getStorageSync(LEGACY_REMEMBER_KEY)
+  if (legacyAccount) {
+    savedAccount = legacyAccount
+    uni.setStorageSync(REMEMBER_KEY, legacyAccount)
+  }
+}
 if (savedAccount) {
   form.account = savedAccount
   remember.value = true
@@ -99,9 +145,22 @@ function refreshCaptcha() {
   key.value = 'cap_' + Date.now() + '_' + Math.floor(Math.random() * 10000)
   captchaUrl.value = captchaSrc(key.value)
 }
-refreshCaptcha()
+
+onMounted(() => {
+  // 已登录直接进工作台（tabBar 页用 switchTab），避免登录页闪烁
+  if (userStore.isLogin) {
+    uni.switchTab({ url: '/pages/courier/home/index' })
+    return
+  }
+  if (!privacyAgreed.value) showPrivacy()
+  refreshCaptcha()
+})
 
 async function onLogin() {
+  if (!privacyAgreed.value) {
+    showPrivacy()
+    return
+  }
   try {
     await formRef.value?.validate()
   } catch (err: any) {
@@ -143,7 +202,9 @@ async function onLogin() {
     const msg = String((e && (e.message || e.msg)) || '')
     loginError.value = /验证码|captcha/i.test(msg)
       ? '验证码错误或已过期，请重新输入'
-      : '账号或密码不正确，请核对后重试'
+      : /网络|network|timeout|请求失败|请求超时/i.test(msg)
+        ? '网络异常，请检查连接后重试'
+        : '账号或密码不正确，请核对后重试'
     uni.showToast({ title: loginError.value, icon: 'none' })
     refreshCaptcha()
     form.code = ''
@@ -240,29 +301,43 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   padding: 0 var(--s-5);
   display: flex;
   align-items: center;
-  transition: background-color 150ms ease, box-shadow 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 .field:focus-within {
   background: var(--c-surface);
-  box-shadow: 0 0 0 2rpx var(--c-primary-light);
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 4rpx var(--c-primary-light);
 }
 .field-captcha {
   padding-right: var(--s-3);
 }
 .captcha-input {
   flex: 1;
+  min-width: 0;
 }
 .captcha-img {
   width: var(--sz-200);
   height: var(--sz-72);
   border-radius: var(--r-sm);
   flex-shrink: 0;
+  background: var(--c-surface);
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+.captcha-img:active {
+  opacity: 0.7;
 }
 .login-btn { margin-top: var(--s-8); }
 .login-error {
   margin-top: var(--s-3);
   color: var(--c-error);
   text-align: center;
+}
+.privacy-tip {
+  margin-top: var(--s-3);
+  color: var(--c-warning);
+  text-align: center;
+  text-decoration: underline;
 }
 .field-remember {
   margin-top: var(--s-5);
@@ -293,6 +368,9 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   text-align: center;
   color: var(--c-text-3);
   font-size: var(--f-tip);
+}
+.login-agree__link {
+  color: var(--c-primary);
 }
 .login-footer {
   position: relative;
