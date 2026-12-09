@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import com.itxinfei.xfwl.DTO.*;
 import com.itxinfei.xfwl.DTO.angency.AgencyScopeDto;
 import com.itxinfei.xfwl.DTO.user.CourierScopeDto;
+import com.itxinfei.xfwl.common.exception.XfException;
 import com.itxinfei.xfwl.common.geo.GeoClient;
 import com.itxinfei.xfwl.common.utils.DateUtils;
 import com.itxinfei.xfwl.common.utils.EntCoordSyncJob;
@@ -26,7 +27,8 @@ import com.itxinfei.xfwl.enums.transportorder.TransportOrderSchedulingStatus;
 import com.itxinfei.xfwl.enums.transportorder.TransportOrderStatus;
 import com.itxinfei.xfwl.event.OrderConfirmedEvent;
 import com.itxinfei.xfwl.feign.*;
-import com.itxinfei.xfwl.mq.EventPublisher;
+import com.itxinfei.xfwl.event.DomainEvent;
+import com.itxinfei.xfwl.mq.EventPublishCmd;
 import com.itxinfei.xfwl.feign.agency.AgencyScopeFeign;
 import com.itxinfei.xfwl.feign.common.GoodsTypeFeign;
 import com.itxinfei.xfwl.feign.user.CourierScopeFeign;
@@ -40,6 +42,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import java.math.BigDecimal;
@@ -85,11 +89,11 @@ public class MailingController {
     private final IMemberService memberService;
     private final AddressBookFeign addressBookFeign;
     private final CourierScopeFeign courierScopeFeign;
-    private final EventPublisher eventPublisher;
+    private final DispatchEventFeign dispatchEventFeign;
     private final MemberIdentityResolver memberIdentityResolver;
     private final GoodsTypeFeign goodsTypeFeign;
 
-    public MailingController(AgencyScopeFeign agencyScopeFeign, OrgFeign orgFeign, TransportTaskFeign transportTaskFeign, TransportOrderFeign transportOrderFeign, UserFeign userFeign, AreaFeign areaFeign, PickupDispatchTaskFeign pickupDispatchTaskFeign, OrderFeign orderFeign, PayFeign payFeign, CargoFeign cargoFeign, IMemberService memberService, AddressBookFeign addressBookFeign, CourierScopeFeign courierScopeFeign, EventPublisher eventPublisher, MemberIdentityResolver memberIdentityResolver, GoodsTypeFeign goodsTypeFeign) {
+    public MailingController(AgencyScopeFeign agencyScopeFeign, OrgFeign orgFeign, TransportTaskFeign transportTaskFeign, TransportOrderFeign transportOrderFeign, UserFeign userFeign, AreaFeign areaFeign, PickupDispatchTaskFeign pickupDispatchTaskFeign, OrderFeign orderFeign, PayFeign payFeign, CargoFeign cargoFeign, IMemberService memberService, AddressBookFeign addressBookFeign, CourierScopeFeign courierScopeFeign, DispatchEventFeign dispatchEventFeign, MemberIdentityResolver memberIdentityResolver, GoodsTypeFeign goodsTypeFeign) {
         this.agencyScopeFeign = agencyScopeFeign;
         this.orgFeign = orgFeign;
         this.transportTaskFeign = transportTaskFeign;
@@ -103,7 +107,7 @@ public class MailingController {
         this.memberService = memberService;
         this.addressBookFeign = addressBookFeign;
         this.courierScopeFeign = courierScopeFeign;
-        this.eventPublisher = eventPublisher;
+        this.dispatchEventFeign = dispatchEventFeign;
         this.memberIdentityResolver = memberIdentityResolver;
         this.goodsTypeFeign = goodsTypeFeign;
     }
@@ -153,7 +157,16 @@ public class MailingController {
         // 否则返回空 map，BFF 端 getOrDefault("amount","23") 恒落兜底价，预估价失去意义
         orderAddDto.setOrderCargoDto(buildOrderCargo(entity));
         Map map = orderFeign.getOrderMsg(orderAddDto);
-        orderAddDto.setAmount(new BigDecimal(map.getOrDefault("amount", "23").toString()));
+        // 算价失败必须显式报错：原先 getOrDefault("amount","23") 把任何异常吞成 23 元假价格，
+        // 用户会看到错误运费并据此下单（courier 端同类兜底已改为抛错，此处对齐）
+        Object amount = map == null ? null : map.get("amount");
+        if (amount == null) {
+            Object errorMsg = map == null ? null : map.get("errorMsg");
+            log.error("[运费试算] 算价失败: errorMsg={}", errorMsg);
+            throw new XfException(errorMsg != null && StringUtils.isNotBlank(errorMsg.toString())
+                    ? errorMsg.toString() : "运费试算失败，请稍后重试");
+        }
+        orderAddDto.setAmount(new BigDecimal(amount.toString()));
         //费用计算在订单服务中
 //        orderAddDto.setAmount(new BigDecimal("23"));
         return orderAddDto;
@@ -309,7 +322,7 @@ public class MailingController {
                 orderDTO.getSenderAddress(),
                 orderDTO.getReceiverAddress()
             );
-            eventPublisher.publishOrderConfirmed(event);
+            publishEvent(event);
             log.info("[事件发布] 订单确认事件发布成功: orderId={}", orderDTO.getId());
         } catch (Exception e) {
             log.error("[事件发布] 订单确认事件发布失败: orderId=" + orderDTO.getId(), e);
@@ -1369,6 +1382,51 @@ public class MailingController {
         } catch (Exception e) {
             log.warn("[签收凭证] 客户详情签收照片JSON解析失败，按无照片处理: {}", signPicturesJson, e);
             return null;
+        }
+    }
+
+    /**
+     * 发布领域事件（D13）：序列化为 payload 后交 xfwl-dispatch 待发箱投递。
+     *
+     * <p>原实现由本端 {@code EventPublisher} 直连 RabbitMQ，重试耗尽即静默丢失；
+     * 现改为 Feign 调 dispatch 内部端点「先落箱再投递」，broker 长时间不可达也不丢，
+     * 失败件可查可补发。发布失败不影响主流程（与改造前一致）。</p>
+     */
+    private void publishEvent(DomainEvent event) {
+        try {
+            // 租户先落到事件体：消费方按 payload 里的 tenantId 建租户上下文，
+            // 缺失时会按租户 0 处理导致回查订单落空（短信通知报“订单不存在”）
+            Long tenantId = null;
+            ServletRequestAttributes attributes =
+                    (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            if (attributes != null) {
+                String headerTenantId = attributes.getRequest().getHeader("tenantId");
+                if (StringUtils.isNotBlank(headerTenantId)) {
+                    try {
+                        tenantId = Long.parseLong(headerTenantId.trim());
+                    } catch (NumberFormatException ignored) {
+                        // 非法头值：交由服务端回落租户上下文
+                    }
+                }
+            }
+            if (tenantId != null) {
+                event.setTenantId(tenantId);
+            }
+            EventPublishCmd cmd = new EventPublishCmd();
+            cmd.setEventId(event.getEventId());
+            cmd.setEventType(event.getEventType());
+            cmd.setPayload(SIGN_JSON_MAPPER.writeValueAsString(event));
+            if (tenantId != null) {
+                cmd.setTenantId(tenantId);
+            }
+            Result result = dispatchEventFeign.publish(cmd);
+            if (result == null || !Integer.valueOf(0).equals(result.get("code"))) {
+                log.error("[事件发布] 发布请求未确认接收: eventType={}, eventId={}, result={}",
+                        event.getEventType(), event.getEventId(), result);
+            }
+        } catch (Exception e) {
+            log.error("[事件发布] 发布请求异常: eventType={}, eventId={}",
+                    event.getEventType(), event.getEventId(), e);
         }
     }
 }

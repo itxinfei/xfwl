@@ -21,7 +21,8 @@ import com.itxinfei.xfwl.enums.transportorder.TransportOrderStatus;
 import com.itxinfei.xfwl.event.OrderConfirmedEvent;
 import com.itxinfei.xfwl.event.OrderDeliveredEvent;
 import com.itxinfei.xfwl.event.PickupCompletedEvent;
-import com.itxinfei.xfwl.mq.EventPublisher;
+import com.itxinfei.xfwl.event.DomainEvent;
+import com.itxinfei.xfwl.mq.EventPublishCmd;
 import com.itxinfei.xfwl.DTO.ExceptionReportFeignDTO;
 import com.itxinfei.xfwl.feign.ExceptionReportFeign;
 import com.itxinfei.xfwl.feign.*;
@@ -39,6 +40,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
@@ -81,7 +84,7 @@ public class CourierController {
 
     private final AppCourierFeign appCourierFeign;
 
-    private final EventPublisher eventPublisher;
+    private final DispatchEventFeign dispatchEventFeign;
     private final ExceptionReportFeign exceptionReportFeign;
 
     /**
@@ -90,7 +93,7 @@ public class CourierController {
      */
     private final ObjectMapper jacksonJsonMapper;
 
-    public CourierController(AppCourierFeign appCourierFeign, MemberFeign memberFeign, OrgFeign orgFeign, TransportTaskFeign transportTaskFeign, TransportOrderFeign transportOrderFeign, GoodsTypeFeign goodsTypeFeign, PickupDispatchTaskFeign pickupDispatchTaskFeign, OrderFeign orderFeign, CargoFeign cargoFeign, AreaFeign areaFeign, EventPublisher eventPublisher, ExceptionReportFeign exceptionReportFeign,
+    public CourierController(AppCourierFeign appCourierFeign, MemberFeign memberFeign, OrgFeign orgFeign, TransportTaskFeign transportTaskFeign, TransportOrderFeign transportOrderFeign, GoodsTypeFeign goodsTypeFeign, PickupDispatchTaskFeign pickupDispatchTaskFeign, OrderFeign orderFeign, CargoFeign cargoFeign, AreaFeign areaFeign, DispatchEventFeign dispatchEventFeign, ExceptionReportFeign exceptionReportFeign,
                              @Qualifier("jacksonJsonMapper") ObjectMapper jacksonJsonMapper) {
         this.appCourierFeign = appCourierFeign;
         this.memberFeign = memberFeign;
@@ -102,7 +105,7 @@ public class CourierController {
         this.transportOrderFeign = transportOrderFeign;
         this.transportTaskFeign = transportTaskFeign;
         this.orgFeign = orgFeign;
-        this.eventPublisher = eventPublisher;
+        this.dispatchEventFeign = dispatchEventFeign;
         this.exceptionReportFeign = exceptionReportFeign;
         this.jacksonJsonMapper = jacksonJsonMapper;
     }
@@ -385,7 +388,7 @@ public class CourierController {
                 id,
                 null
             );
-            eventPublisher.publishPickupCompleted(event);
+            publishEvent(event);
             log.info("[事件发布] 揽收完成事件发布成功: orderId={}", pickupDispatchDetailDTO.getOrderNumber());
         } catch (Exception e) {
             log.error("[事件发布] 揽收完成事件发布失败: orderId=" + pickupDispatchDetailDTO.getOrderNumber(), e);
@@ -609,7 +612,7 @@ public class CourierController {
                 toIdString(pickupDispatchTaskDto.getId()),
                 RequestContext.getUserId()
             );
-            eventPublisher.publishOrderDelivered(event);
+            publishEvent(event);
             log.info("[事件发布] 订单交付事件发布成功: orderId={}, signed={}", orderId, state);
         } catch (Exception e) {
             log.error("[事件发布] 订单交付事件发布失败: orderId=" + orderId, e);
@@ -623,6 +626,50 @@ public class CourierController {
      * 签收照片 URL 列表序列化为 JSON 数组字符串落库；null/空列表返回 null（不写空串）。
      * 使用 Jackson3 全局 mapper（bean 名 jacksonJsonMapper），与 MQ 事件序列化同一实例。
      */
+    /**
+     * 发布领域事件（D13）：序列化为 payload 后交 xfwl-dispatch 待发箱投递。
+     *
+     * <p>原实现由本端 {@code EventPublisher} 直连 RabbitMQ，重试耗尽即静默丢失；
+     * 现改为 Feign 调 dispatch 内部端点「先落箱再投递」，broker 长时间不可达也不丢，
+     * 失败件可查可补发。发布失败不影响主流程（与改造前一致）。</p>
+     */
+    private void publishEvent(DomainEvent event) {
+        try {
+            // 租户先落到事件体：消费方按 payload 里的 tenantId 建租户上下文，
+            // 缺失时会按租户 0 处理导致回查订单落空
+            Long tenantId = null;
+            ServletRequestAttributes attributes =
+                    (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            if (attributes != null) {
+                String headerTenantId = attributes.getRequest().getHeader("tenantId");
+                if (StringUtils.isNotBlank(headerTenantId)) {
+                    try {
+                        tenantId = Long.parseLong(headerTenantId.trim());
+                    } catch (NumberFormatException ignored) {
+                        // 非法头值：交由服务端回落租户上下文
+                    }
+                }
+            }
+            if (tenantId != null) {
+                event.setTenantId(tenantId);
+            }
+            EventPublishCmd cmd = new EventPublishCmd();
+            cmd.setEventId(event.getEventId());
+            cmd.setEventType(event.getEventType());
+            cmd.setPayload(jacksonJsonMapper.writeValueAsString(event));
+            if (tenantId != null) {
+                cmd.setTenantId(tenantId);
+            }
+            Result result = dispatchEventFeign.publish(cmd);
+            if (result == null || !Integer.valueOf(0).equals(result.get("code"))) {
+                log.error("[事件发布] 发布请求未确认接收: eventType={}, eventId={}, result={}",
+                        event.getEventType(), event.getEventId(), result);
+            }
+        } catch (Exception e) {
+            log.error("[事件发布] 发布请求异常: eventType={}, eventId={}",
+                    event.getEventType(), event.getEventId(), e);
+        }
+    }
     private String serializeSignPictures(List<String> signPictures) {
         if (signPictures == null || signPictures.isEmpty()) {
             return null;

@@ -109,9 +109,20 @@ public class XfCompletableFuture {
             }
             List<TransportOrderDTO> result = api.findByOrderIds(taskPickupDispatchSet.stream().map(Long::valueOf).collect(Collectors.toList()));
             if (!CollectionUtils.isEmpty(result)) {
+                // 一单多运单（拆单/重派/历史补单）时按 orderId 建 Map 会抛 Duplicate key 把整页打成 500，
+                // 合并函数保留创建时间最新的一张（列表展示的当前运单），无时间的兜底取先到的一条
                 return result.stream()
                         .filter(dto -> dto.getOrderId() != null)
-                        .collect(Collectors.toMap(dto -> String.valueOf(dto.getOrderId()), transportOrderDTO -> transportOrderDTO));
+                        .collect(Collectors.toMap(dto -> String.valueOf(dto.getOrderId()), transportOrderDTO -> transportOrderDTO,
+                                (v1, v2) -> {
+                                    if (v1.getCreateTime() == null) {
+                                        return v2;
+                                    }
+                                    if (v2.getCreateTime() == null) {
+                                        return v1;
+                                    }
+                                    return v1.getCreateTime().isAfter(v2.getCreateTime()) ? v1 : v2;
+                                }));
             }
             return new HashMap<>();
         });

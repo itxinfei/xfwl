@@ -61,7 +61,7 @@ spring:
   rabbitmq:
     host: ${RABBITMQ_HOST:192.168.20.88}
     port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME:xinfei}
+    username: ${RABBITMQ_USERNAME:xf}
     password: ${RABBITMQ_PASSWORD:123456}
     virtual-host: ${RABBITMQ_VHOST:/}
   # Redis：BFF 需与网关/xfwl-auth/xfwl-netty 接同一个 db0，InternalAuthRequestInterceptor 才能
