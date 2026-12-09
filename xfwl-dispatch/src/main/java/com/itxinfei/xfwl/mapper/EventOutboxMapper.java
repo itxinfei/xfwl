@@ -1,0 +1,17 @@
+package com.itxinfei.xfwl.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.itxinfei.xfwl.entity.EventOutboxEntity;
+import org.apache.ibatis.annotations.Mapper;
+import org.springframework.stereotype.Component;
+
+/**
+ * 领域事件待发箱 Mapper（xfwl_event_outbox，D13）
+ *
+ * @author Claude Code
+ * @since 2026-12-09
+ */
+@Component
+@Mapper
+public interface EventOutboxMapper extends BaseMapper<EventOutboxEntity> {
+}

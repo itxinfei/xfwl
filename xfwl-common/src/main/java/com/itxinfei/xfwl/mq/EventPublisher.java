@@ -95,6 +95,26 @@ public class EventPublisher {
         }
         log.error("[事件发布] 事件发布最终失败（已重试{}次）: eventId={}", MAX_RETRY_COUNT, eventId);
     }
+    /**
+     * 单次发送原始事件负载（D13 outbox 专用发送原语）。
+     *
+     * <p>与 {@link #publish(DomainEvent)} 的区别：不做进程内 3 次重试——重试语义统一由
+     * xfwl-dispatch 的 outbox 补偿任务承担，避免「进程内重试 + 表重发」双口径；
+     * 返回是否成功，供调用方决定 outbox 状态流转。</p>
+     *
+     * @param routingKey 路由键（= eventType）
+     * @param payload    事件负载 JSON
+     * @return true=已交给 RabbitMQ；false=发送异常（broker 未收到）
+     */
+    public boolean sendRaw(String routingKey, String payload) {
+        try {
+            rabbitTemplate.convertAndSend(EXCHANGE_DOMAIN_EVENT, routingKey, payload);
+            return true;
+        } catch (Exception e) {
+            log.error("[事件发布] 原始负载发送失败: routingKey={}", routingKey, e);
+            return false;
+        }
+    }
 
     /**
      * 解析发布线程的租户ID：① 当前 HTTP 请求头 tenantId（网关登录后注入）；
