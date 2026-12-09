@@ -439,7 +439,7 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 # Tomcat 8080 (HTTP) + Netty 8192 (TCP); point the frontend proxy to http://localhost:8080
 ```
 
-> The monolith defaults to the DB and Redis on `192.168.20.130`. Override for local debugging with env vars: `MYSQL_HOST`, `REDIS_HOST`, `REDIS_PASSWORD`, `SERVER_PORT`.
+> The monolith defaults to the DB and Redis on `192.168.20.88`. Override for local debugging with env vars: `MYSQL_HOST`, `REDIS_HOST`, `REDIS_PASSWORD`, `SERVER_PORT`.
 
 ---
 
@@ -629,7 +629,7 @@ In-repo resources you can browse directly; internal design documents (requiremen
 ### 10.2 Key points
 
 - The data is in the image: MySQL / Redis / RabbitMQ business data, the Nacos configuration and each microservice's `.env` are all included, so nothing has to be loaded separately and nothing points at an external service.
-- The VM's internal IP is `192.168.20.130` (VMware NAT segment); accessible right after import. To change the IP/segment, see `docs/05-部署文档.md`.
+- The VM's internal IP is `192.168.20.88` (VMware NAT segment); accessible right after import. To change the IP/segment, see `docs/05-部署文档.md`.
 - Default accounts: `pdwl / 123456` (SSH), `MySQL root / 123456`; for the application admin login, see the `docs/` login notes or contact the author.
 
 ### 10.3 How to get it
