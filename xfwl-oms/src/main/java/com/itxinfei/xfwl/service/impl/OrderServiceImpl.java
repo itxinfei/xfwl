@@ -176,6 +176,13 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if (order.getSenderCountyId() != null) {
             lambdaQueryWrapper.eq(Order::getSenderCountyId, order.getSenderCountyId());
         }
+        // 村级快递（P1）：按乡镇/村精确筛选，可空不参与过滤
+        if (order.getSenderTownId() != null) {
+            lambdaQueryWrapper.eq(Order::getSenderTownId, order.getSenderTownId());
+        }
+        if (order.getSenderVillageId() != null) {
+            lambdaQueryWrapper.eq(Order::getSenderVillageId, order.getSenderVillageId());
+        }
         //收件人信息
         if (order.getReceiverName() != null && !order.getReceiverName().isEmpty()) {
             lambdaQueryWrapper.like(Order::getReceiverName, order.getReceiverName());
@@ -191,6 +198,13 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         }
         if (order.getReceiverCountyId() != null) {
             lambdaQueryWrapper.eq(Order::getReceiverCountyId, order.getReceiverCountyId());
+        }
+        // 村级快递（P1）：按乡镇/村精确筛选，可空不参与过滤
+        if (order.getReceiverTownId() != null) {
+            lambdaQueryWrapper.eq(Order::getReceiverTownId, order.getReceiverTownId());
+        }
+        if (order.getReceiverVillageId() != null) {
+            lambdaQueryWrapper.eq(Order::getReceiverVillageId, order.getReceiverVillageId());
         }
         //下单时间范围（create_time 范围过滤，仪表盘日期下钻用）
         if (order.getStartTime() != null) {

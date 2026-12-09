@@ -47,6 +47,25 @@
             />
           </el-select>
         </el-form-item>
+        <!-- 村级快递：按发件/收件地区筛选，选到区县即可，乡镇/村可选（复用创建区五级懒加载） -->
+        <el-form-item label="发件地区">
+          <el-cascader
+            v-model="senderQueryAreaPath"
+            :props="areaCascaderProps"
+            :show-all-levels="false"
+            placeholder="省 / 市 / 区县 / 乡镇 / 村"
+            clearable
+          />
+        </el-form-item>
+        <el-form-item label="收件地区">
+          <el-cascader
+            v-model="receiverQueryAreaPath"
+            :props="areaCascaderProps"
+            :show-all-levels="false"
+            placeholder="省 / 市 / 区县 / 乡镇 / 村"
+            clearable
+          />
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" :loading="loading" @click="handleSearch">查询</el-button>
           <el-button @click="handleReset">重置</el-button>
@@ -71,8 +90,8 @@
               <div v-if="scope.row.receiverPhone" class="page-text-sub">{{ scope.row.receiverPhone }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="收件地址" min-width="200" show-overflow-tooltip>
-            <template #default="scope">{{ scope.row.receiverAddress || "-" }}</template>
+          <el-table-column label="收件地址" min-width="220" show-overflow-tooltip>
+            <template #default="scope">{{ receiverFullAddress(scope.row) }}</template>
           </el-table-column>
           <el-table-column label="发件人" min-width="150">
             <template #default="scope">
@@ -602,6 +621,10 @@ const list = ref<OrderRecord[]>([]);
 const total = ref(0);
 const query = ref<OrderPageQuery>({ page: 1, pageSize: 10 });
 
+/** 查询区发件/收件地区级联路径（下标 3=乡镇、4=村；与创建区的 path 分开存） */
+const senderQueryAreaPath = ref<number[]>([]);
+const receiverQueryAreaPath = ref<number[]>([]);
+
 /** 仪表盘日期下钻：/order?date=2026-10-12，自动转为当天 00:00:00 ~ 23:59:59 时间范围 */
 const route = useRoute();
 const drillDate = ref<string>("");
@@ -645,7 +668,18 @@ async function loadList() {
   }
 }
 
+/** 查询区地区级联路径 → 查询 id（第 4/5 级为乡镇/村；未选到则不限） */
+function applyQueryAreaPath() {
+  const sender = senderQueryAreaPath.value;
+  const receiver = receiverQueryAreaPath.value;
+  query.value.senderTownId = sender[3] != null ? String(sender[3]) : undefined;
+  query.value.senderVillageId = sender[4] != null ? String(sender[4]) : undefined;
+  query.value.receiverTownId = receiver[3] != null ? String(receiver[3]) : undefined;
+  query.value.receiverVillageId = receiver[4] != null ? String(receiver[4]) : undefined;
+}
+
 function handleSearch() {
+  applyQueryAreaPath();
   query.value.page = 1;
   loadList();
 }
@@ -657,6 +691,8 @@ function handleSizeChange() {
 }
 
 function handleReset() {
+  senderQueryAreaPath.value = [];
+  receiverQueryAreaPath.value = [];
   query.value = { page: 1, pageSize: 10 };
   loadList();
 }
@@ -1017,6 +1053,18 @@ const cargoEditable = computed(() => {
 
 const joinArea = (...areas: ({ name?: string } | undefined)[]) =>
   areas.map((area) => area?.name).filter(Boolean).join(" / ") || "-";
+
+/** 完整收件地址 = 省市区县镇村 + 详细地址（与客户端口径一致，历史单缺村镇时为空串拼接） */
+const receiverFullAddress = (row: OrderRecord) =>
+  [
+    row.receiverProvince?.name,
+    row.receiverCity?.name,
+    row.receiverCounty?.name,
+    row.receiverTown?.name,
+    row.receiverVillage?.name,
+  ]
+    .filter(Boolean)
+    .join("") + (row.receiverAddress || "");
 const receiverArea = computed(() =>
   joinArea(
     detail.value?.receiverProvince,

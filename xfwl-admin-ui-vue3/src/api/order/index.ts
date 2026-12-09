@@ -135,6 +135,14 @@ export interface OrderPageQuery extends Partial<OrderRecord> {
   startTime?: string;
   /** 下单时间范围终点（create_time <= endTime，yyyy-MM-dd HH:mm:ss） */
   endTime?: string;
+  /** 发件乡镇 id（dict_area.id，level=3；可空，未选不传） */
+  senderTownId?: string;
+  /** 发件村 id（level=4；可空） */
+  senderVillageId?: string;
+  /** 收件乡镇 id（level=3；可空） */
+  receiverTownId?: string;
+  /** 收件村 id（level=4；可空） */
+  receiverVillageId?: string;
 }
 
 /** 货物明细（创建/试算必填，totalWeight>0 才能算价） */
