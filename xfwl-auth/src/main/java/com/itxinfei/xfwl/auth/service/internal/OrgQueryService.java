@@ -75,6 +75,22 @@ public class OrgQueryService {
     }
 
     /**
+     * 村级末端（VLG-02）：按归属村查自提点（orgType 可空，默认 5 PICKUP_POINT）。
+     * 独立端点避免改动 {@link #list} 签名影响既有 Feign 调用方。
+     */
+    @Cacheable(cacheNames = "orgList")
+    public List<OrgDTO> listByVillage(Integer orgType, Long villageId) {
+        int type = orgType == null ? 5 : orgType;
+        List<CoreOrg> orgs = orgMapper.selectList(Wrappers.<CoreOrg>lambdaQuery()
+                .eq(CoreOrg::getOrgType, type)
+                .eq(villageId != null, CoreOrg::getVillageId, villageId)
+                .orderByAsc(CoreOrg::getSortValue)
+                .orderByAsc(CoreOrg::getId));
+        Map<Long, String> managerNames = loadManagerNames(orgs);
+        return orgs.stream().map(o -> toDTO(o, managerNames)).collect(Collectors.toList());
+    }
+
+    /**
      * 组织树。parentId 为 null / 空串均表示从根开始（兼容不同调用方传参）。
      */
     public List<OrgTreeDTO> tree(String parentId, Boolean flag) {
@@ -183,5 +199,7 @@ public class OrgQueryService {
         dto.setProvinceId(org.getProvinceId() == null ? null : org.getProvinceId().longValue());
         dto.setCityId(org.getCityId() == null ? null : org.getCityId().longValue());
         dto.setCountyId(org.getCountyId() == null ? null : org.getCountyId().longValue());
+        // 归属村：实体 Integer、DTO Long，copyProperties 类型不一致会跳过，须手工转
+        dto.setVillageId(org.getVillageId() == null ? null : org.getVillageId().longValue());
     }
 }

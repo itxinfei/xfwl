@@ -54,6 +54,12 @@ public class OrgFeignFallback implements OrgFeign {
         return Collections.emptyList();
     }
 
+    @Override
+    public List<OrgDTO> listByVillage(Integer orgType, Long villageId) {
+        log.warn("远程调用 xfwl-auth 失败: OrgFeign.listByVillage({}, {}), 返回空列表", orgType, villageId);
+        return Collections.emptyList();
+    }
+
     private PageResponse<OrgDTO> emptyPage() {
         return PageResponse.<OrgDTO>builder()
                 .counts(0L)

@@ -118,6 +118,29 @@
             />
           </el-select>
         </el-form-item>
+        <!-- 自提点（VLG-02）：需归属到村，供客户端按村检索自提点 -->
+        <el-form-item v-if="form.orgType === 5" label="所属地区" prop="countyId">
+          <el-cascader
+            v-model="regionPath"
+            :props="regionCascaderProps"
+            placeholder="请选择省/市/区"
+            clearable
+            style="width: 100%"
+            @change="onRegionChange"
+          />
+        </el-form-item>
+        <el-form-item v-if="form.orgType === 5" label="归属村" prop="villageId">
+          <el-select
+            v-model="form.villageId"
+            :loading="villageLoading"
+            placeholder="请先选择区县，再选择村"
+            filterable
+            clearable
+            style="width: 100%"
+          >
+            <el-option v-for="v in villageOptions" :key="v.id" :value="v.id" :label="v.label" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="简称" prop="abbreviation">
           <el-input v-model="form.abbreviation" placeholder="请输入简称" />
         </el-form-item>
@@ -152,29 +175,32 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
+import { ref, computed, onMounted, watch } from "vue";
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules, type CascaderProps } from "element-plus";
 import { Refresh } from "@element-plus/icons-vue";
 import OrgAPI from "@/api/org";
 import type { OrgNode, OrgForm, OrgType } from "@/api/org";
+import AreaAPI, { type Area, type AreaLevel } from "@/api/area";
 import { CommonStatus } from "@/enums";
 
-/** 组织类型枚举（与后端 CoreOrg 注释口径一致） */
+/** 组织类型枚举（与后端 CoreOrg 注释口径一致；5=自提点 VLG-02） */
 const ORG_TYPE_OPTIONS: { value: OrgType; label: string }[] = [
   { value: 1, label: "分公司" },
   { value: 2, label: "一级转运中心" },
   { value: 3, label: "二级转运中心" },
   { value: 4, label: "网点" },
+  { value: 5, label: "自提点" },
 ];
 
 const orgTypeLabel = (type: OrgType) =>
   ORG_TYPE_OPTIONS.find((item) => item.value === type)?.label ?? "未知";
 
-const ORG_TAG_TYPE: Record<OrgType, "primary" | "success" | "warning" | "info"> = {
+const ORG_TAG_TYPE: Record<OrgType, "primary" | "success" | "warning" | "info" | "danger"> = {
   1: "primary",
   2: "success",
   3: "warning",
   4: "info",
+  5: "danger",
 };
 const orgTagType = (type: OrgType) => ORG_TAG_TYPE[type] ?? "info";
 
@@ -227,11 +253,104 @@ const emptyForm = (): OrgForm => ({
 });
 const form = ref<OrgForm>(emptyForm());
 
-const rules: FormRules = {
+// ===== 自提点归属村（VLG-02）=====
+/** 省/市/区懒加载级联（到区县为止） */
+const regionCascaderProps: CascaderProps = {
+  lazy: true,
+  lazyLoad: async (node, resolve) => {
+    try {
+      const children: Area[] = await AreaAPI.children(node.level === 0 ? undefined : Number(node.value));
+      resolve(children.map((a) => ({ value: a.id, label: a.name, leaf: node.level >= 2 })));
+    } catch {
+      resolve([]);
+    }
+  },
+};
+const regionPath = ref<number[]>([]);
+const villageOptions = ref<{ id: number; label: string }[]>([]);
+const villageLoading = ref(false);
+
+/** 区县下村列表：村级（level=4）挂在乡镇（level=3）下，一次拉两层后铺平，label 带乡镇前缀防重名 */
+async function loadVillageOptions(countyId?: number) {
+  villageOptions.value = [];
+  if (!countyId) return;
+  villageLoading.value = true;
+  try {
+    const towns = (await AreaAPI.children(countyId)) ?? [];
+    const lists = await Promise.all(towns.map((t) => AreaAPI.children(t.id).catch(() => [] as Area[])));
+    villageOptions.value = lists.flatMap((list, index) =>
+      list
+        .filter((a) => a.level === (4 as AreaLevel))
+        .map((a) => ({ id: a.id, label: `${towns[index]?.name ?? ""} ${a.name}` }))
+    );
+  } catch {
+    villageOptions.value = [];
+  } finally {
+    villageLoading.value = false;
+  }
+}
+
+function onRegionChange(path: number[]) {
+  const [provinceId, cityId, countyId] = path ?? [];
+  form.value.provinceId = provinceId;
+  form.value.cityId = cityId;
+  form.value.countyId = countyId;
+  // 区县变了，原选村作废
+  form.value.villageId = undefined;
+  void loadVillageOptions(countyId);
+}
+
+/** 编辑回显：只有 villageId 入库，需向上回溯出省/市/区以重建级联与村选项 */
+async function resolveRegionByVillage(villageId: number) {
+  const chain: Area[] = [];
+  let cur: Area | null = null;
+  try {
+    cur = await AreaAPI.detail(villageId);
+  } catch {
+    cur = null;
+  }
+  while (cur && chain.length < 8) {
+    chain.unshift(cur);
+    if (cur.level === 0 || cur.parentId == null) break;
+    try {
+      cur = await AreaAPI.detail(cur.parentId);
+    } catch {
+      break;
+    }
+  }
+  if (chain.length < 3) return;
+  regionPath.value = [chain[0].id, chain[1].id, chain[2].id];
+  form.value.provinceId = chain[0].id;
+  form.value.cityId = chain[1].id;
+  form.value.countyId = chain[2].id;
+  await loadVillageOptions(chain[2].id);
+}
+
+watch(
+  () => form.value.orgType,
+  (type) => {
+    if (type !== 5) {
+      regionPath.value = [];
+      villageOptions.value = [];
+      form.value.provinceId = undefined;
+      form.value.cityId = undefined;
+      form.value.countyId = undefined;
+      form.value.villageId = undefined;
+    }
+  }
+);
+
+const rules = computed<FormRules>(() => ({
   parentId: [{ required: true, message: "请选择上级组织", trigger: "change" }],
   name: [{ required: true, message: "请输入组织名称", trigger: "blur" }],
   orgType: [{ required: true, message: "请选择组织类型", trigger: "change" }],
-};
+  ...(form.value.orgType === 5
+    ? {
+        countyId: [{ required: true, message: "请选择所属地区（省/市/区）", trigger: "change" }],
+        villageId: [{ required: true, message: "请选择归属村", trigger: "change" }],
+      }
+    : {}),
+}));
 
 function openDialog(mode: DialogMode, row?: OrgNode) {
   dialog.value.mode = mode;
@@ -241,15 +360,24 @@ function openDialog(mode: DialogMode, row?: OrgNode) {
   } else if (mode === "child" && row) {
     dialog.value.title = `新增下级 - ${row.name}`;
     form.value = { ...emptyForm(), parentId: row.id, orgType: row.orgType };
+    if (row.countyId) {
+      regionPath.value = [row.provinceId, row.cityId, row.countyId].filter(Boolean) as number[];
+      void loadVillageOptions(row.countyId);
+    }
   } else if (mode === "edit" && row) {
     dialog.value.title = `编辑 - ${row.name}`;
     form.value = { ...emptyForm(), ...row };
+    if (row.orgType === 5 && row.villageId) {
+      void resolveRegionByVillage(row.villageId);
+    }
   }
   dialog.value.visible = true;
 }
 
 function resetForm() {
   form.value = emptyForm();
+  regionPath.value = [];
+  villageOptions.value = [];
   formRef.value?.clearValidate();
 }
 

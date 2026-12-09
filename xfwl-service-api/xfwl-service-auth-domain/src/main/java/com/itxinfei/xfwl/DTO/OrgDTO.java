@@ -52,4 +52,7 @@ public class OrgDTO {
 
     @Schema(description = "区行政区划ID")
     private Long countyId;
+
+    /** 归属村（dict_area.id，level=4；可空，仅自提点使用） */
+    private Long villageId;
 }

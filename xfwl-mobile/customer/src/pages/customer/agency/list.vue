@@ -6,8 +6,21 @@
       <u-search v-model="keyword" placeholder="搜索网点名称/地址" :showAction="false" bgColor="var(--c-surface)" @change="reloadDebounced" @clear="reload" />
     </view>
 
-    <!-- 定位排序（《70》§3.1①）：取当前位置→后端按距离升序 -->
-    <view class="loc-bar">
+    <!-- 网点/自提点切换（VLG-02）：两套数据源不同，不自同一列表混排 -->
+    <view class="tab-bar">
+      <text
+        v-for="t in TABS"
+        :key="t.key"
+        class="tab-item"
+        :class="{ 'tab-item--active': tab === t.key }"
+        @click="switchTab(t.key)"
+      >
+        {{ t.label }}
+      </text>
+    </view>
+
+    <!-- 定位排序（《70》§3.1①）：取当前位置→后端按距离升序；仅网点页支持，自提点按村检索无距离口径 -->
+    <view v-if="tab === 'agency'" class="loc-bar">
       <text class="loc-text">{{ locReady ? '已按距离由近到远排序' : '开启定位，优先展示附近网点' }}</text>
       <text class="loc-btn" @click="onLocate">{{ locReady ? '重新定位' : '开启定位' }}</text>
     </view>
@@ -17,7 +30,8 @@
       <view v-for="item in list" :key="item.id" class="card agency-card" hover-class="card-hover">
         <view class="agency-head">
           <text class="agency-name">{{ item.name || '-' }}</text>
-          <u-tag v-if="item.orgType === 1" text="营业网点" type="primary" :plain="true" size="mini" />
+          <u-tag v-if="item.orgType === 5" text="自提点" type="danger" :plain="true" size="mini" />
+          <u-tag v-else-if="item.orgType === 1" text="营业网点" type="primary" :plain="true" size="mini" />
           <u-tag v-else text="分拨/转运" type="info" :plain="true" size="mini" />
         </view>
         <view class="agency-row">
@@ -37,7 +51,7 @@
           <text class="nav-text">地图导航</text>
         </view>
       </view>
-      <u-loadmore :status="loadStatus" />
+      <u-loadmore v-if="tab === 'agency'" :status="loadStatus" />
     </view>
     </StatusBlock>
   </view>
@@ -47,11 +61,16 @@
 import { ref, computed } from 'vue';
 import StatusBlock from '../../../components/StatusBlock.vue';
 import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app';
-import { agencyPage } from '../../../common/api/index.js';
+import { agencyPage, agencyPickups } from '../../../common/api/index.js';
 import { maskName, maskPhone } from '../../../common/utils/mask.js';
 import { debounce } from '../../../common/request/safe.js';
 
 const keyword = ref('');
+const tab = ref('agency');
+const TABS = [
+  { key: 'agency', label: '营业网点' },
+  { key: 'pickup', label: '自提点' },
+];
 const list = ref([]);
 const loading = ref(false);
 const error = ref(false);
@@ -89,6 +108,12 @@ const onLocate = async () => {
   if (ok) reload();
 };
 
+const switchTab = (key) => {
+  if (tab.value === key) return;
+  tab.value = key;
+  reload();
+};
+
 const loadList = async (reset = false) => {
   if (loading.value) return;
   if (reset) {
@@ -98,6 +123,14 @@ const loadList = async (reset = false) => {
   loading.value = true;
   error.value = false;
   try {
+    // 自提点（VLG-02）：一次返回全部，无分页无距离排序（按村检索）
+    if (tab.value === 'pickup') {
+      const items = (await agencyPickups({ keyword: keyword.value })) || [];
+      list.value = reset ? items : list.value.concat(items);
+      total.value = items.length;
+      loadStatus.value = 'nomore';
+      return;
+    }
     const params = {
       keyword: keyword.value,
       page: pageNum.value,
@@ -147,6 +180,7 @@ onPullDownRefresh(async () => {
 });
 
 onReachBottom(() => {
+  if (tab.value !== 'agency') return;
   if (loadStatus.value === 'nomore' || loading.value) return;
   pageNum.value += 1;
   loadList(false);
@@ -162,6 +196,23 @@ onReachBottom(() => {
 <style lang="scss" scoped>
 .filter-bar {
   padding: var(--s-4) var(--s-6) 0;
+}
+.tab-bar {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-6) 0;
+}
+.tab-item {
+  padding: var(--s-1) var(--s-4);
+  font-size: var(--f-sub);
+  color: var(--c-text-2);
+  border-radius: var(--r-md);
+  background-color: var(--c-fill-1);
+}
+.tab-item--active {
+  color: var(--c-primary);
+  font-weight: 600;
+  background-color: var(--c-primary-light);
 }
 .loc-bar {
   display: flex;

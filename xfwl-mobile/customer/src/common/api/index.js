@@ -4,6 +4,9 @@ import { request } from '../request/index.js';
 /** 网点分页 GET /agency/page?page=&pagesize=&keyword=&cityId= */
 export const agencyPage = (params) => request({ url: '/web-customer/agency/page', data: params });
 
+/** 村级自提点列表 GET /agency/pickups?keyword=&villageId=（VLG-02，一次返回全部） */
+export const agencyPickups = (params) => request({ url: '/web-customer/agency/pickups', data: params });
+
 /** 物品类型全量 GET /goodsType/all */
 export const goodsTypeAll = () => request({ url: '/web-customer/goodsType/all' });
 

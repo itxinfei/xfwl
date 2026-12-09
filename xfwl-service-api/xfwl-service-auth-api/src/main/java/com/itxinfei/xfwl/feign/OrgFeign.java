@@ -68,4 +68,11 @@ public interface OrgFeign {
     @GetMapping("/internal/org/list-by-county")
     List<OrgDTO> listByCountyIds(@RequestParam("orgType") Integer orgType,
                                  @RequestParam("countyIds") List<Long> countyIds);
+
+    /**
+     * 村级末端（VLG-02）：按归属村查自提点（orgType 不传默认 5 PICKUP_POINT）。
+     */
+    @GetMapping("/internal/org/list-by-village")
+    List<OrgDTO> listByVillage(@RequestParam(value = "orgType", required = false) Integer orgType,
+                               @RequestParam(value = "villageId", required = false) Long villageId);
 }

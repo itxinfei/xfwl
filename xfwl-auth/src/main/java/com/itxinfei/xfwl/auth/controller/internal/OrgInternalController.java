@@ -43,6 +43,18 @@ public class OrgInternalController {
         return orgQueryService.list(orgType, ids, countyId, parentId, parentIds);
     }
 
+    /**
+     * 村级末端（VLG-02）：按归属村查自提点。
+     *
+     * @param orgType  组织类型，不传默认 5（PICKUP_POINT）
+     * @param villageId 归属村 id（dict_area.id，level=4）；不传则返回该类型全部
+     */
+    @GetMapping("/list-by-village")
+    public List<OrgDTO> listByVillage(@RequestParam(value = "orgType", required = false) Integer orgType,
+                                      @RequestParam(value = "villageId", required = false) Long villageId) {
+        return orgQueryService.listByVillage(orgType, villageId);
+    }
+
     @GetMapping("/tree")
     public List<OrgTreeDTO> tree(@RequestParam(value = "parentId", required = false) String parentId,
                                  @RequestParam(value = "flag", required = false) Boolean flag) {

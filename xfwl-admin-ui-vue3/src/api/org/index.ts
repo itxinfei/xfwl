@@ -3,8 +3,8 @@ import request from "@/utils/request";
 
 const ORG_BASE_URL = "/api/auth/org";
 
-/** 组织类型：1分公司 2一级转运中心 3二级转运中心 4网点 */
-export type OrgType = 1 | 2 | 3 | 4;
+/** 组织类型：1分公司 2一级转运中心 3二级转运中心 4网点 5自提点（VLG-02） */
+export type OrgType = 1 | 2 | 3 | 4 | 5;
 
 /** 组织节点（树形） */
 export interface OrgNode {
@@ -17,6 +17,8 @@ export interface OrgNode {
   provinceId?: number;
   cityId?: number;
   countyId?: number;
+  /** 归属村（dict_area.id，level=4；仅自提点使用） */
+  villageId?: number;
   address?: string;
   contractNumber?: string;
   managerId?: number;

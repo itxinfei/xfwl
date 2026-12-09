@@ -7,6 +7,7 @@ import com.itxinfei.xfwl.auth.entity.CoreOrg;
 import com.itxinfei.xfwl.auth.entity.AuthUser;
 import com.itxinfei.xfwl.auth.mapper.AuthUserMapper;
 import com.itxinfei.xfwl.auth.mapper.CoreOrgMapper;
+import com.itxinfei.xfwl.enums.org.OrgType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -56,6 +57,7 @@ public class OrgService {
      */
     @CacheEvict(cacheNames = {"org", "orgList"}, allEntries = true)
     public Long save(CoreOrg org) {
+        checkPickupPoint(org);
         org.setId(null);
         Long parentId = org.getParentId() == null ? 0L : org.getParentId();
         org.setParentId(parentId);
@@ -78,6 +80,8 @@ public class OrgService {
         if (exist == null) {
             throw new BizException("组织不存在");
         }
+        // VLG-02：自提点必须归属村（前端已拦，此处防绕过）
+        checkPickupPoint(org);
         // SYS-05：把机构从启用改为停用时做占用校验（有下级机构或启用账号则拒绝，
         // 提示先调岗/迁移；历史单据保留机构快照不迁移）。在途业务校验在业务域，此处不跨库。
         boolean disabling = org.getStatus() != null && org.getStatus() == 0
@@ -95,6 +99,23 @@ public class OrgService {
         org.setUpdateBy(StpUtil.getLoginIdAsLong());
         org.setUpdateTime(LocalDateTime.now());
         orgMapper.updateById(org);
+        // VLG-02：类型不再是自提点时，清掉可能残留的归属村（updateById 不更新 null，需显式 set）
+        if (!Integer.valueOf(OrgType.PICKUP_POINT.getType()).equals(org.getOrgType())
+                && org.getVillageId() == null) {
+            orgMapper.update(null, Wrappers.<CoreOrg>lambdaUpdate()
+                    .set(CoreOrg::getVillageId, null)
+                    .eq(CoreOrg::getId, org.getId()));
+        }
+    }
+
+    /**
+     * 自提点口径守卫：org_type=5 必须带归属村。
+     */
+    private void checkPickupPoint(CoreOrg org) {
+        if (Integer.valueOf(OrgType.PICKUP_POINT.getType()).equals(org.getOrgType())
+                && org.getVillageId() == null) {
+            throw new BizException("自提点必须选择归属村");
+        }
     }
 
     /**

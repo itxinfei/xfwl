@@ -8,6 +8,7 @@ import com.itxinfei.xfwl.DTO.OrgDTO;
 import com.itxinfei.xfwl.common.utils.PageQuery;
 import com.itxinfei.xfwl.common.utils.PageResponse;
 import com.itxinfei.xfwl.common.utils.Result;
+import com.itxinfei.xfwl.enums.org.OrgType;
 import com.itxinfei.xfwl.feign.AreaFeign;
 import com.itxinfei.xfwl.feign.OrgFeign;
 import com.itxinfei.xfwl.future.XfCompletableFuture;
@@ -94,6 +95,57 @@ public class AgencyController {
                 .pages(pageResult != null && pageResult.getPages() != null ? pageResult.getPages() : 0L)
                 .counts(pageResult != null && pageResult.getCounts() != null ? pageResult.getCounts() : 0L)
                 .build());
+    }
+
+    /**
+     * 村级自提点查询（VLG-02）。自提点复用 sys_org（org_type=5），归属村可空。
+     * keyword 在本地过滤（名称/地址包含），供客户端「自提点」页签复用同一搜索框。
+     */
+    @SneakyThrows
+    @Operation(summary = "村级自提点查询")
+    @GetMapping("pickups")
+    public Result pickups(String keyword, Long villageId) {
+        List<OrgDTO> records = orgFeign.listByVillage(OrgType.PICKUP_POINT.getType(), villageId);
+        if (records == null) {
+            records = Collections.emptyList();
+        }
+        String kw = keyword == null ? "" : keyword.trim();
+        if (!kw.isEmpty()) {
+            records = records.stream()
+                    .filter(item -> (item.getName() != null && item.getName().contains(kw))
+                            || (item.getAddress() != null && item.getAddress().contains(kw)))
+                    .collect(Collectors.toList());
+        }
+
+        Set<Long> areaSet = new HashSet<>();
+        records.forEach(item -> {
+            if (!ObjectUtils.isEmpty(item.getProvinceId())) areaSet.add(item.getProvinceId());
+            if (!ObjectUtils.isEmpty(item.getCityId())) areaSet.add(item.getCityId());
+            if (!ObjectUtils.isEmpty(item.getCountyId())) areaSet.add(item.getCountyId());
+            if (!ObjectUtils.isEmpty(item.getVillageId())) areaSet.add(item.getVillageId());
+        });
+        Map<Long, AreaDTO> areaMap = XfCompletableFuture.areaMapFuture(areaFeign, null, areaSet).get();
+
+        List<Map> items = records.stream().map(item -> {
+            Map newItem = writeOrgToMap(item);
+            String province = areaName(areaMap, item.getProvinceId());
+            String city = areaName(areaMap, item.getCityId());
+            String county = areaName(areaMap, item.getCountyId());
+            newItem.put("province", province);
+            newItem.put("city", city);
+            newItem.put("county", county);
+            newItem.put("fullAddress", province + city + county + newItem.get("address"));
+            return newItem;
+        }).collect(Collectors.toList());
+
+        return Result.ok().put("data", items);
+    }
+
+    private String areaName(Map<Long, AreaDTO> areaMap, Long areaId) {
+        if (areaId == null || areaMap == null || areaMap.get(areaId) == null) {
+            return "";
+        }
+        return areaMap.get(areaId).getName() == null ? "" : areaMap.get(areaId).getName();
     }
 
     /**
