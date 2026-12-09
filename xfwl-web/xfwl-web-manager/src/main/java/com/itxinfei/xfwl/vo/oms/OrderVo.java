@@ -43,6 +43,12 @@ public class OrderVo implements Serializable {
     @Schema(description = "收件人区县")
     private AreaSimpleVo receiverCounty;
 
+    @Schema(description = "收件人乡镇")
+    private AreaSimpleVo receiverTown;
+
+    @Schema(description = "收件人村")
+    private AreaSimpleVo receiverVillage;
+
     @Schema(description = "收件人详细地址")
     private String receiverAddress;
 
@@ -60,6 +66,12 @@ public class OrderVo implements Serializable {
 
     @Schema(description = "发件人区县")
     private AreaSimpleVo senderCounty;
+
+    @Schema(description = "发件人乡镇")
+    private AreaSimpleVo senderTown;
+
+    @Schema(description = "发件人村")
+    private AreaSimpleVo senderVillage;
 
     @Schema(description = "发件人详细地址")
     private String senderAddress;

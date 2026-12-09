@@ -63,6 +63,16 @@ public class AddressBook implements Serializable {
     private Integer countyId;
 
     /**
+     * 乡镇（dict_area.id，level=3；可空，历史数据为 NULL）
+     */
+    private Integer townId;
+
+    /**
+     * 村（dict_area.id，level=4；可空，历史数据为 NULL）
+     */
+    private Integer villageId;
+
+    /**
      * 详细地址
      */
     private String address;

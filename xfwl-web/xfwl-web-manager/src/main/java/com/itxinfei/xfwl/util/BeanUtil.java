@@ -206,6 +206,12 @@ public class BeanUtil {
         if (vo.getSenderCounty() != null) {
             dto.setSenderCountyId(vo.getSenderCounty().getId());
         }
+        if (vo.getSenderTown() != null) {
+            dto.setSenderTownId(vo.getSenderTown().getId());
+        }
+        if (vo.getSenderVillage() != null) {
+            dto.setSenderVillageId(vo.getSenderVillage().getId());
+        }
         if (vo.getReceiverProvince() != null) {
             dto.setReceiverProvinceId(vo.getReceiverProvince().getId());
         }
@@ -214,6 +220,12 @@ public class BeanUtil {
         }
         if (vo.getReceiverCounty() != null) {
             dto.setReceiverCountyId(vo.getReceiverCounty().getId());
+        }
+        if (vo.getReceiverTown() != null) {
+            dto.setReceiverTownId(vo.getReceiverTown().getId());
+        }
+        if (vo.getReceiverVillage() != null) {
+            dto.setReceiverVillageId(vo.getReceiverVillage().getId());
         }
         return dto;
     }
@@ -246,9 +258,13 @@ public class BeanUtil {
         vo.setSenderProvince(parseArea2Vo(lookupArea(dto.getSenderProvinceId(), areaFeign, areasById, single)));
         vo.setSenderCity(parseArea2Vo(lookupArea(dto.getSenderCityId(), areaFeign, areasById, single)));
         vo.setSenderCounty(parseArea2Vo(lookupArea(dto.getSenderCountyId(), areaFeign, areasById, single)));
+        vo.setSenderTown(parseArea2Vo(lookupArea(dto.getSenderTownId(), areaFeign, areasById, single)));
+        vo.setSenderVillage(parseArea2Vo(lookupArea(dto.getSenderVillageId(), areaFeign, areasById, single)));
         vo.setReceiverProvince(parseArea2Vo(lookupArea(dto.getReceiverProvinceId(), areaFeign, areasById, single)));
         vo.setReceiverCity(parseArea2Vo(lookupArea(dto.getReceiverCityId(), areaFeign, areasById, single)));
         vo.setReceiverCounty(parseArea2Vo(lookupArea(dto.getReceiverCountyId(), areaFeign, areasById, single)));
+        vo.setReceiverTown(parseArea2Vo(lookupArea(dto.getReceiverTownId(), areaFeign, areasById, single)));
+        vo.setReceiverVillage(parseArea2Vo(lookupArea(dto.getReceiverVillageId(), areaFeign, areasById, single)));
     }
 
     /** 区划查询：优先取批量预置，single 模式才远程单查 */
@@ -291,9 +307,10 @@ public class BeanUtil {
             return result;
         }
         List<Long> ids = orders.stream()
-                .flatMap(order -> Stream.of(order.getSenderProvinceId(), order.getSenderCityId(),
-                        order.getSenderCountyId(), order.getReceiverProvinceId(),
-                        order.getReceiverCityId(), order.getReceiverCountyId()))
+                    .flatMap(order -> Stream.of(order.getSenderProvinceId(), order.getSenderCityId(),
+                            order.getSenderCountyId(), order.getSenderTownId(), order.getSenderVillageId(),
+                            order.getReceiverProvinceId(), order.getReceiverCityId(),
+                            order.getReceiverCountyId(), order.getReceiverTownId(), order.getReceiverVillageId()))
                 .filter(StringUtils::isNotBlank)
                 .map(id -> {
                     try {

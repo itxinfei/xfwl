@@ -70,6 +70,16 @@ public class OrderDTO implements Serializable {
     private String receiverCountyId;
 
     /**
+     * 收件人乡镇id（dict_area.id，level=3；可空）
+     */
+    private String receiverTownId;
+
+    /**
+     * 收件人村id（dict_area.id，level=4；可空）
+     */
+    private String receiverVillageId;
+
+    /**
      * 收件人详细地址
      */
     @NotBlank(message = "收件人详细地址不能为空")
@@ -108,6 +118,16 @@ public class OrderDTO implements Serializable {
      * 发件人区县id
      */
     private String senderCountyId;
+
+    /**
+     * 发件人乡镇id（dict_area.id，level=3；可空）
+     */
+    private String senderTownId;
+
+    /**
+     * 发件人村id（dict_area.id，level=4；可空）
+     */
+    private String senderVillageId;
 
     /**
      * 发件人详细地址

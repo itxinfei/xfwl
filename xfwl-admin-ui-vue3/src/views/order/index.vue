@@ -388,7 +388,7 @@
               <el-cascader
                 v-model="senderAreaPath"
                 :props="areaCascaderProps"
-                placeholder="省 / 市 / 区县"
+                placeholder="省 / 市 / 区县 / 乡镇 / 村"
                 style="width: 100%"
               />
             </el-form-item>
@@ -417,7 +417,7 @@
               <el-cascader
                 v-model="receiverAreaPath"
                 :props="areaCascaderProps"
-                placeholder="省 / 市 / 区县"
+                placeholder="省 / 市 / 区县 / 乡镇 / 村"
                 style="width: 100%"
               />
             </el-form-item>
@@ -827,7 +827,8 @@ const areaCascaderProps: CascaderProps = {
   lazyLoad: async (node, resolve) => {
     try {
       const children: Area[] = await AreaAPI.children(node.level === 0 ? undefined : Number(node.value));
-      resolve(children.map((a) => ({ value: a.id, label: a.name, leaf: node.level >= 2 })));
+      // 末级到第 5 层（4=乡村）；只选到区县时允许直接确认，乡镇/村为可选项
+      resolve(children.map((a) => ({ value: a.id, label: a.name, leaf: node.level >= 4 })));
     } catch {
       resolve([]);
     }
@@ -898,12 +899,18 @@ function buildCreatePayload(): OrderCreateParams | null {
     senderProvinceId: String(senderAreaPath.value[0]),
     senderCityId: String(senderAreaPath.value[1]),
     senderCountyId: String(senderAreaPath.value[2]),
+    // 乡镇 / 村可空：只选到区县时不下传，避免把 undefined 写进订单
+    senderTownId: senderAreaPath.value[3] != null ? String(senderAreaPath.value[3]) : undefined,
+    senderVillageId: senderAreaPath.value[4] != null ? String(senderAreaPath.value[4]) : undefined,
     senderAddress: f.senderAddress,
     senderName: f.senderName,
     senderPhone: f.senderPhone,
     receiverProvinceId: String(receiverAreaPath.value[0]),
     receiverCityId: String(receiverAreaPath.value[1]),
     receiverCountyId: String(receiverAreaPath.value[2]),
+    // 乡镇 / 村可空：只选到区县时不下传
+    receiverTownId: receiverAreaPath.value[3] != null ? String(receiverAreaPath.value[3]) : undefined,
+    receiverVillageId: receiverAreaPath.value[4] != null ? String(receiverAreaPath.value[4]) : undefined,
     receiverAddress: f.receiverAddress,
     receiverName: f.receiverName,
     receiverPhone: f.receiverPhone,
@@ -1011,10 +1018,22 @@ const cargoEditable = computed(() => {
 const joinArea = (...areas: ({ name?: string } | undefined)[]) =>
   areas.map((area) => area?.name).filter(Boolean).join(" / ") || "-";
 const receiverArea = computed(() =>
-  joinArea(detail.value?.receiverProvince, detail.value?.receiverCity, detail.value?.receiverCounty)
+  joinArea(
+    detail.value?.receiverProvince,
+    detail.value?.receiverCity,
+    detail.value?.receiverCounty,
+    detail.value?.receiverTown,
+    detail.value?.receiverVillage
+  )
 );
 const senderArea = computed(() =>
-  joinArea(detail.value?.senderProvince, detail.value?.senderCity, detail.value?.senderCounty)
+  joinArea(
+    detail.value?.senderProvince,
+    detail.value?.senderCity,
+    detail.value?.senderCounty,
+    detail.value?.senderTown,
+    detail.value?.senderVillage
+  )
 );
 
 /** 取派件任务状态/分配状态文案 */

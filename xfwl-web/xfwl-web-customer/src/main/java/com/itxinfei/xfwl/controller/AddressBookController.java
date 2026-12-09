@@ -72,9 +72,12 @@ public class AddressBookController {
         PageResponse<AddressBookDTO> result = addressBookFeign.page(page, pageSize, memberId, keyword);
         List<AddressBookDTO> items = Rx.items(result);
         Set<Long> areaSet = new HashSet<>();
-        areaSet.addAll(items.stream().map(item -> item.getProvinceId()).collect(Collectors.toSet()));
-        areaSet.addAll(items.stream().map(item -> item.getCityId()).collect(Collectors.toSet()));
-        areaSet.addAll(items.stream().map(item -> item.getCountyId()).collect(Collectors.toSet()));
+        areaSet.addAll(items.stream().map(AddressBookDTO::getProvinceId).collect(Collectors.toSet()));
+        areaSet.addAll(items.stream().map(AddressBookDTO::getCityId).collect(Collectors.toSet()));
+        areaSet.addAll(items.stream().map(AddressBookDTO::getCountyId).collect(Collectors.toSet()));
+        // 村级快递（P0）：地址簿已存乡镇/村 id，一并批量取区划名用于展示
+        areaSet.addAll(items.stream().map(AddressBookDTO::getTownId).collect(Collectors.toSet()));
+        areaSet.addAll(items.stream().map(AddressBookDTO::getVillageId).collect(Collectors.toSet()));
         CompletableFuture<Map<Long, AreaDTO>> areaMapFuture = XfCompletableFuture.areaMapFuture(areaFeign, null, areaSet);
         Map<Long, AreaDTO> areaMap = areaMapFuture.get();
 
@@ -83,7 +86,10 @@ public class AddressBookController {
             addressBookDTO.setProvince(areaMap.containsKey(addressBookDTO.getProvinceId()) ? areaMap.get(addressBookDTO.getProvinceId()).getName() : "");
             addressBookDTO.setCity(areaMap.containsKey(addressBookDTO.getCityId()) ? areaMap.get(addressBookDTO.getCityId()).getName() : "");
             addressBookDTO.setCounty(areaMap.containsKey(addressBookDTO.getCountyId()) ? areaMap.get(addressBookDTO.getCountyId()).getName() : "");
-            addressBookDTO.setFullAddress(addressBookDTO.getProvince() + addressBookDTO.getCity() + addressBookDTO.getCounty() + addressBookDTO.getAddress());
+            addressBookDTO.setTown(areaMap.containsKey(addressBookDTO.getTownId()) ? areaMap.get(addressBookDTO.getTownId()).getName() : "");
+            addressBookDTO.setVillage(areaMap.containsKey(addressBookDTO.getVillageId()) ? areaMap.get(addressBookDTO.getVillageId()).getName() : "");
+            addressBookDTO.setFullAddress(addressBookDTO.getProvince() + addressBookDTO.getCity() + addressBookDTO.getCounty()
+                    + addressBookDTO.getTown() + addressBookDTO.getVillage() + addressBookDTO.getAddress());
             return addressBookDTO;
         }).collect(Collectors.toList());
 
@@ -156,6 +162,8 @@ public class AddressBookController {
         areaSet.add(addressBook.getProvinceId());
         areaSet.add(addressBook.getCityId());
         areaSet.add(addressBook.getCountyId());
+        areaSet.add(addressBook.getTownId());
+        areaSet.add(addressBook.getVillageId());
         CompletableFuture<Map<Long, AreaDTO>> areaMapFuture = XfCompletableFuture.areaMapFuture(areaFeign, null, areaSet);
         Map<Long, AreaDTO> areaMap = areaMapFuture.get();
 
@@ -163,7 +171,10 @@ public class AddressBookController {
         addressBook.setProvince(areaMap.containsKey(addressBook.getProvinceId()) ? areaMap.get(addressBook.getProvinceId()).getName() : "");
         addressBook.setCity(areaMap.containsKey(addressBook.getCityId()) ? areaMap.get(addressBook.getCityId()).getName() : "");
         addressBook.setCounty(areaMap.containsKey(addressBook.getCountyId()) ? areaMap.get(addressBook.getCountyId()).getName() : "");
-        addressBook.setFullAddress(addressBook.getProvince() + addressBook.getCity() + addressBook.getCounty() + addressBook.getAddress());
+        addressBook.setTown(areaMap.containsKey(addressBook.getTownId()) ? areaMap.get(addressBook.getTownId()).getName() : "");
+        addressBook.setVillage(areaMap.containsKey(addressBook.getVillageId()) ? areaMap.get(addressBook.getVillageId()).getName() : "");
+        addressBook.setFullAddress(addressBook.getProvince() + addressBook.getCity() + addressBook.getCounty()
+                + addressBook.getTown() + addressBook.getVillage() + addressBook.getAddress());
 
         return Result.ok().put("data",addressBook);
 

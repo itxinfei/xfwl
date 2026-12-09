@@ -128,6 +128,9 @@ public class MailingController {
         if (sendAddress.getProvinceId() != null) orderAddDto.setSenderProvinceId(sendAddress.getProvinceId().toString());
         if (sendAddress.getCityId() != null) orderAddDto.setSenderCityId(sendAddress.getCityId().toString());
         if (sendAddress.getCountyId() != null) orderAddDto.setSenderCountyId(sendAddress.getCountyId().toString());
+        // 村级快递（P0）：地址簿已带乡镇/村，同步透传；历史地址无此值则不设（可空）
+        if (sendAddress.getTownId() != null) orderAddDto.setSenderTownId(sendAddress.getTownId().toString());
+        if (sendAddress.getVillageId() != null) orderAddDto.setSenderVillageId(sendAddress.getVillageId().toString());
         orderAddDto.setSenderAddress(sendAddress.getAddress());
         orderAddDto.setSenderAddressId(entity.getSendAddress());
 
@@ -136,6 +139,8 @@ public class MailingController {
         if (receiptAddress.getProvinceId() != null) orderAddDto.setReceiverProvinceId(receiptAddress.getProvinceId().toString());
         if (receiptAddress.getCityId() != null) orderAddDto.setReceiverCityId(receiptAddress.getCityId().toString());
         if (receiptAddress.getCountyId() != null) orderAddDto.setReceiverCountyId(receiptAddress.getCountyId().toString());
+        if (receiptAddress.getTownId() != null) orderAddDto.setReceiverTownId(receiptAddress.getTownId().toString());
+        if (receiptAddress.getVillageId() != null) orderAddDto.setReceiverVillageId(receiptAddress.getVillageId().toString());
         orderAddDto.setReceiverAddress(receiptAddress.getAddress());
         orderAddDto.setReceiverAddressId(entity.getReceiptAddress());
 
@@ -1012,9 +1017,14 @@ public class MailingController {
             addressSet.addAll(items.stream().filter(item -> item.getReceiverProvinceId() != null).map(item -> Long.valueOf(item.getReceiverProvinceId())).collect(Collectors.toSet()));
             addressSet.addAll(items.stream().filter(item -> item.getReceiverCityId() != null).map(item -> Long.valueOf(item.getReceiverCityId())).collect(Collectors.toSet()));
             addressSet.addAll(items.stream().filter(item -> item.getReceiverCountyId() != null).map(item -> Long.valueOf(item.getReceiverCountyId())).collect(Collectors.toSet()));
+            // 村级快递（P0）：订单已存收发乡镇/村 id，一并批量取区划名用于完整地址展示
+            addressSet.addAll(items.stream().filter(item -> item.getReceiverTownId() != null).map(item -> Long.valueOf(item.getReceiverTownId())).collect(Collectors.toSet()));
+            addressSet.addAll(items.stream().filter(item -> item.getReceiverVillageId() != null).map(item -> Long.valueOf(item.getReceiverVillageId())).collect(Collectors.toSet()));
             addressSet.addAll(items.stream().filter(item -> item.getSenderProvinceId() != null).map(item -> Long.valueOf(item.getSenderProvinceId())).collect(Collectors.toSet()));
             addressSet.addAll(items.stream().filter(item -> item.getSenderCityId() != null).map(item -> Long.valueOf(item.getSenderCityId())).collect(Collectors.toSet()));
             addressSet.addAll(items.stream().filter(item -> item.getSenderCountyId() != null).map(item -> Long.valueOf(item.getSenderCountyId())).collect(Collectors.toSet()));
+            addressSet.addAll(items.stream().filter(item -> item.getSenderTownId() != null).map(item -> Long.valueOf(item.getSenderTownId())).collect(Collectors.toSet()));
+            addressSet.addAll(items.stream().filter(item -> item.getSenderVillageId() != null).map(item -> Long.valueOf(item.getSenderVillageId())).collect(Collectors.toSet()));
             CompletableFuture<Map<Long, AreaDTO>> areaMapFuture = XfCompletableFuture.areaMapFuture(areaFeign, null, addressSet);
 
             // 物品详细  数量

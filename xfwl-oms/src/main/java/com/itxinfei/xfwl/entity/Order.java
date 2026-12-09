@@ -80,6 +80,16 @@ public class Order implements Serializable {
     private Integer senderCountyId;
 
     /**
+     * 寄件乡镇（dict_area.id，level=3；可空）
+     */
+    private Integer senderTownId;
+
+    /**
+     * 寄件村（dict_area.id，level=4；可空）
+     */
+    private Integer senderVillageId;
+
+    /**
      * 寄件详细地址
      */
     private String senderAddress;
@@ -113,6 +123,16 @@ public class Order implements Serializable {
      * 收件区县ID
      */
     private Integer receiverCountyId;
+
+    /**
+     * 收件乡镇（dict_area.id，level=3；可空）
+     */
+    private Integer receiverTownId;
+
+    /**
+     * 收件村（dict_area.id，level=4；可空）
+     */
+    private Integer receiverVillageId;
 
     /**
      * 收件详细地址

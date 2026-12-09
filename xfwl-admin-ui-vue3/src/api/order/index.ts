@@ -89,12 +89,20 @@ export interface OrderRecord {
   receiverProvince?: AreaSimple;
   receiverCity?: AreaSimple;
   receiverCounty?: AreaSimple;
+  /** 收件乡镇（可空，未选不返回） */
+  receiverTown?: AreaSimple;
+  /** 收件村（可空，未选不返回） */
+  receiverVillage?: AreaSimple;
   receiverAddress?: string;
   receiverName?: string;
   receiverPhone?: string;
   senderProvince?: AreaSimple;
   senderCity?: AreaSimple;
   senderCounty?: AreaSimple;
+  /** 寄件乡镇（可空，未选不返回） */
+  senderTown?: AreaSimple;
+  /** 寄件村（可空，未选不返回） */
+  senderVillage?: AreaSimple;
   senderAddress?: string;
   senderName?: string;
   senderPhone?: string;
@@ -150,12 +158,20 @@ export interface OrderCreateParams {
   senderProvinceId?: string;
   senderCityId?: string;
   senderCountyId?: string;
+  /** 寄件乡镇 id（可空） */
+  senderTownId?: string;
+  /** 寄件村 id（可空） */
+  senderVillageId?: string;
   senderAddress: string;
   senderName: string;
   senderPhone: string;
   receiverProvinceId?: string;
   receiverCityId?: string;
   receiverCountyId?: string;
+  /** 收件乡镇 id（可空） */
+  receiverTownId?: string;
+  /** 收件村 id（可空） */
+  receiverVillageId?: string;
   receiverAddress: string;
   receiverName: string;
   receiverPhone: string;

@@ -59,6 +59,16 @@ public class AddressBookDTO implements Serializable {
     @Schema(description = "区ID")
     private Long countyId;
     /**
+     * 乡镇id（dict_area.id，level=3；可空）
+     */
+    @Schema(description = "乡镇ID")
+    private Long townId;
+    /**
+     * 村id（dict_area.id，level=4；可空）
+     */
+    @Schema(description = "村ID")
+    private Long villageId;
+    /**
      * 详细地址
      */
     @Schema(description = "详细地址")
@@ -96,6 +106,16 @@ public class AddressBookDTO implements Serializable {
      */
     @Schema(description = "区")
     private String county;
+    /**
+     * 乡镇名（聚合层回填，可空）
+     */
+    @Schema(description = "乡镇")
+    private String town;
+    /**
+     * 村名（聚合层回填，可空）
+     */
+    @Schema(description = "村")
+    private String village;
     /**
      * 全地址
      */

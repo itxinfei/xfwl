@@ -12,7 +12,7 @@
         </u-form-item>
         <u-form-item label="所在地区" prop="area" borderBottom>
           <view class="area-picker" @click="showAreaPicker = true">
-            <text class="area-text">{{ areaText || '选择省 / 市 / 区' }}</text>
+            <text class="area-text">{{ areaText || '省 / 市 / 区县（可再选乡镇、村）' }}</text>
             <u-icon name="arrow-down" color="var(--c-text-3)" size="18" />
           </view>
         </u-form-item>
@@ -35,8 +35,8 @@
     </ActionBar>
     <!-- 底部留白由 .page 的 padding-bottom: calc(var(--fixed-bottom-h) + var(--s-6)) 统一承载 -->
 
-    <!-- 省市区级联 -->
-    <u-picker :show="showAreaPicker" :columns="areaColumns" :loading="areaLoading" @confirm="onAreaConfirm" @cancel="showAreaPicker = false" />
+    <!-- 省市区县乡村级联：后两级按需懒加载，选到区县即可保存（乡村可选） -->
+    <u-picker :show="showAreaPicker" :columns="areaColumns" :loading="areaLoading" @confirm="onAreaConfirm" @change="onAreaChange" @cancel="showAreaPicker = false" />
   </view>
 </template>
 
@@ -59,6 +59,8 @@ const form = reactive({
   provinceId: '',
   cityId: '',
   countyId: '',
+  townId: '',
+  villageId: '',
   address: '',
   companyName: '',
   isDefault: 0,
@@ -73,58 +75,84 @@ const rules = {
   address: [{ required: true, message: '请输入详细地址', type: 'string' }],
 };
 
-// 级联数据：省 / 市 / 区
+// 级联数据：省 / 市 / 区县 / 乡镇 / 村（后两级按需懒加载，乡村可空）
 const provinces = ref([]);
 const cities = ref([]);
 const counties = ref([]);
+const towns = ref([]);
+const villages = ref([]);
 const areaText = ref('');
 
-const areaColumns = computed(() => [provinces.value.map((p) => p.name), cities.value.map((c) => c.name), counties.value.map((c) => c.name)]);
+// 与 picker 列一一对应的表单字段名，下标即列号
+const AREA_KEYS = ['provinceId', 'cityId', 'countyId', 'townId', 'villageId'];
+const AREA_LEVELS = [provinces, cities, counties, towns, villages];
+
+const areaColumns = computed(() => AREA_LEVELS.map((level) => level.value.map((item) => item.name)));
 
 const loadArea = async (parentId) => {
   const data = await areaSimple(parentId);
   return data || [];
 };
 
-const refreshCities = async (provinceId) => {
-  cities.value = await loadArea(provinceId);
-  form.cityId = '';
-  form.countyId = '';
-  counties.value = [];
-  return cities.value;
+// 记录每列当前数据所属的父 id，picker 重复滚动不重复请求
+const loadedParent = {};
+
+// 清空 fromCol 及以下的列数据与已选 id
+const resetLevelsFrom = (fromCol) => {
+  for (let i = fromCol; i < AREA_LEVELS.length; i++) {
+    AREA_LEVELS[i].value = [];
+    form[AREA_KEYS[i]] = '';
+  }
+  for (let i = Math.max(0, fromCol - 1); i < AREA_LEVELS.length; i++) {
+    loadedParent[i] = null;
+  }
 };
 
-const refreshCounties = async (cityId) => {
-  counties.value = await loadArea(cityId);
-  form.countyId = '';
-  return counties.value;
+// uview-plus u-picker 没有 columnchange，用 change 事件做下一级懒加载
+const onAreaChange = async (e) => {
+  const col = e.columnIndex;
+  if (col == null || col >= AREA_LEVELS.length - 1) return;
+  const node = AREA_LEVELS[col].value[(e.indexs || [])[col]];
+  if (!node) return;
+  if (loadedParent[col] === String(node.id)) return;
+  loadedParent[col] = String(node.id);
+  const children = await loadArea(node.id);
+  if (col === 0) {
+    cities.value = children;
+    resetLevelsFrom(1);
+  } else if (col === 1) {
+    counties.value = children;
+    resetLevelsFrom(2);
+  } else if (col === 2) {
+    towns.value = children;
+    resetLevelsFrom(3);
+  } else if (col === 3) {
+    villages.value = children;
+  }
 };
 
-const onAreaConfirm = async (e) => {
-  const values = e.value || [];
-  const idx = e.indexs || [];
+// 确认时按各列选中项回填：取不到的级别视为未选（清空其及其后级的残留值）
+const onAreaConfirm = (e) => {
   showAreaPicker.value = false;
-  if (values.length < 3) return;
-  const pName = values[0];
-  const cName = values[1];
-  const ctName = values[2];
-  const p = provinces.value.find((x) => x.name === pName);
-  if (p) {
-    form.provinceId = p.id;
-    areaText.value = pName;
-    const cs = await refreshCities(p.id);
-    const c = cs.find((x) => x.name === cName);
-    if (c) {
-      form.cityId = c.id;
-      areaText.value = `${pName} ${cName}`;
-      const cts = await refreshCounties(c.id);
-      const ct = cts.find((x) => x.name === ctName);
-      if (ct) {
-        form.countyId = ct.id;
-        areaText.value = `${pName} ${cName} ${ctName}`;
-      }
+  const idxs = e.indexs || [];
+  if (!idxs.length) return;
+  let end = 0;
+  for (let i = 0; i < AREA_LEVELS.length; i++) {
+    const node = AREA_LEVELS[i].value[idxs[i]];
+    if (node) {
+      form[AREA_KEYS[i]] = node.id;
+      end = i + 1;
     }
   }
+  for (let i = end; i < AREA_KEYS.length; i++) {
+    form[AREA_KEYS[i]] = '';
+  }
+  const names = [];
+  for (let i = 0; i < end; i++) {
+    const node = AREA_LEVELS[i].value[idxs[i]];
+    if (node) names.push(node.name);
+  }
+  areaText.value = names.join(' ');
 };
 
 const loadDetail = async (editId) => {
@@ -135,23 +163,42 @@ const loadDetail = async (editId) => {
     form.provinceId = data.provinceId || '';
     form.cityId = data.cityId || '';
     form.countyId = data.countyId || '';
+    form.townId = data.townId || '';
+    form.villageId = data.villageId || '';
     form.address = data.address || '';
     form.companyName = data.companyName || '';
     form.isDefault = data.isDefault === 1 ? 1 : 0;
-    // 回显地区名
-    if (form.provinceId) {
+    // 回显地区名（用局部变量取详情值，避免逐级加载覆盖已选 id）
+    const dProvince = data.provinceId;
+    const dCity = data.cityId;
+    const dCounty = data.countyId;
+    const dTown = data.townId;
+    const dVillage = data.villageId;
+    if (dProvince) {
       provinces.value = await loadArea(0);
-      const p = provinces.value.find((x) => String(x.id) === String(form.provinceId));
+      const p = provinces.value.find((x) => String(x.id) === String(dProvince));
       if (p) {
         areaText.value = p.name;
-        cities.value = await refreshCities(p.id);
-        const c = cities.value.find((x) => String(x.id) === String(form.cityId));
+        cities.value = await loadArea(p.id);
+        const c = cities.value.find((x) => String(x.id) === String(dCity));
         if (c) {
           areaText.value = `${p.name} ${c.name}`;
-          counties.value = await refreshCounties(c.id);
-          const ct = counties.value.find((x) => String(x.id) === String(form.countyId));
+          counties.value = await loadArea(c.id);
+          const ct = counties.value.find((x) => String(x.id) === String(dCounty));
           if (ct) {
             areaText.value = `${p.name} ${c.name} ${ct.name}`;
+            towns.value = await loadArea(ct.id);
+            const t = towns.value.find((x) => String(x.id) === String(dTown));
+            if (t) {
+              form.townId = t.id;
+              areaText.value = `${p.name} ${c.name} ${ct.name} ${t.name}`;
+              villages.value = await loadArea(t.id);
+              const v = villages.value.find((x) => String(x.id) === String(dVillage));
+              if (v) {
+                form.villageId = v.id;
+                areaText.value = `${p.name} ${c.name} ${ct.name} ${t.name} ${v.name}`;
+              }
+            }
           }
         }
       }

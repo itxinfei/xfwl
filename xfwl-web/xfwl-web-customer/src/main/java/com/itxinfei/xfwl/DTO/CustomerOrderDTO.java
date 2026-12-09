@@ -41,6 +41,16 @@ public class CustomerOrderDTO extends OrderDTO {
     private String receiverCounty;
 
     /**
+     * 收件人乡镇（可空）
+     */
+    private String receiverTown;
+
+    /**
+     * 收件人村（可空）
+     */
+    private String receiverVillage;
+
+    /**
      * 收件人详细全地址
      */
     private String receiverFullAddress;
@@ -59,6 +69,16 @@ public class CustomerOrderDTO extends OrderDTO {
      * 发件人区县
      */
     private String senderCounty;
+
+    /**
+     * 发件人乡镇（可空）
+     */
+    private String senderTown;
+
+    /**
+     * 发件人村（可空）
+     */
+    private String senderVillage;
 
     /**
      * 发件人详细全地址
@@ -101,12 +121,17 @@ public class CustomerOrderDTO extends OrderDTO {
         this.receiverProvince = areaMap.get(parseLong(this.getReceiverProvinceId())) != null ? areaMap.get(parseLong(this.getReceiverProvinceId())).getName() : "";
         this.receiverCity = areaMap.get(parseLong(this.getReceiverCityId())) != null ? areaMap.get(parseLong(this.getReceiverCityId())).getName() : "";
         this.receiverCounty = areaMap.get(parseLong(this.getReceiverCountyId())) != null ? areaMap.get(parseLong(this.getReceiverCountyId())).getName() : "";
-        this.receiverFullAddress = this.receiverProvince + this.receiverCity + this.receiverCounty + this.getReceiverAddress();
+        // 村级快递（P0）：乡镇/村为可空，未选时置空串，不影响拼接口径
+        this.receiverTown = areaMap.get(parseLong(this.getReceiverTownId())) != null ? areaMap.get(parseLong(this.getReceiverTownId())).getName() : "";
+        this.receiverVillage = areaMap.get(parseLong(this.getReceiverVillageId())) != null ? areaMap.get(parseLong(this.getReceiverVillageId())).getName() : "";
+        this.receiverFullAddress = this.receiverProvince + this.receiverCity + this.receiverCounty + this.receiverTown + this.receiverVillage + this.getReceiverAddress();
 
         this.senderProvince = areaMap.get(parseLong(this.getSenderProvinceId())) != null ? areaMap.get(parseLong(this.getSenderProvinceId())).getName() : "";
         this.senderCity = areaMap.get(parseLong(this.getSenderCityId())) != null ? areaMap.get(parseLong(this.getSenderCityId())).getName() : "";
         this.senderCounty = areaMap.get(parseLong(this.getSenderCountyId())) != null ? areaMap.get(parseLong(this.getSenderCountyId())).getName() : "";
-        this.senderFullAddress = this.senderProvince + this.senderCity + this.senderCounty + this.getSenderAddress();
+        this.senderTown = areaMap.get(parseLong(this.getSenderTownId())) != null ? areaMap.get(parseLong(this.getSenderTownId())).getName() : "";
+        this.senderVillage = areaMap.get(parseLong(this.getSenderVillageId())) != null ? areaMap.get(parseLong(this.getSenderVillageId())).getName() : "";
+        this.senderFullAddress = this.senderProvince + this.senderCity + this.senderCounty + this.senderTown + this.senderVillage + this.getSenderAddress();
 
         this.actualDispathedTime = taskPickupDispatchDTOPushMap.get(this.getId()) != null ? taskPickupDispatchDTOPushMap.get(this.getId()).getActualEndTime() : null;
         this.cancelTime = taskPickupDispatchDTOPullMap.get(this.getId()) != null ? taskPickupDispatchDTOPullMap.get(this.getId()).getCancelTime() : null;
