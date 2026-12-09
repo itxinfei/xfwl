@@ -233,7 +233,7 @@ public class CourierController {
         }
         TaskPickupDispatchDTO pickupDispatchTaskDTO = pickupDispatchTaskFeign.findById(Long.valueOf(id));
         if (pickupDispatchTaskDTO == null || pickupDispatchTaskDTO.getOrderId() == null) {
-            return Result.error("取派件任务不存在");
+            return Result.error(400, "取派件任务不存在");
         }
         // 归属校验：取派任务必须属于当前登录快递员，防止越权查看他人任务详情
         Result deny = OwnershipAssert.checkEquals(toIdString(pickupDispatchTaskDTO.getCourierId()), RequestContext.getUserId(), "无权查看他人任务");
@@ -304,7 +304,7 @@ public class CourierController {
             orderEditDTO.setPaymentMethod(pickupDispatchDetailDTO.getPaymentMethod());
         }
         OrderDTO orderUpdateResult = orderFeign.updateById(orderEditDTO.getId(), orderEditDTO);
-        if (orderUpdateResult == null) {
+        if (orderUpdateResult == null || orderUpdateResult.getId() == null) {
             log.error("揽收失败：订单状态更新未生效 orderId={}", orderEditDTO.getId());
             throw new XfException("订单状态更新失败", 500);
         }
@@ -337,7 +337,7 @@ public class CourierController {
         taskPickupDispatchDTO.setStatus(PickupDispatchTaskStatus.CONFIRM.getCode());
         taskPickupDispatchDTO.setActualStartTime(LocalDateTime.now());
         TaskPickupDispatchDTO taskUpdateResult = pickupDispatchTaskFeign.updateById(Long.valueOf(id), taskPickupDispatchDTO);
-        if (taskUpdateResult == null) {
+        if (taskUpdateResult == null || taskUpdateResult.getId() == null) {
             log.error("揽收失败：取派件任务更新未生效 taskId={}", id);
             throw new XfException("取派件任务更新失败", 500);
         }
@@ -367,7 +367,7 @@ public class CourierController {
             transportOrderUpdate.setId(transportOrderDTO.getId());
             transportOrderUpdate.setStatus(TransportOrderStatus.LOADED.getCode()); // 2-已装车
             TransportOrderDTO tranOrderUpdateResult = transportOrderFeign.updateById(transportOrderDTO.getId(), transportOrderUpdate);
-            if (tranOrderUpdateResult == null) {
+            if (tranOrderUpdateResult == null || tranOrderUpdateResult.getId() == null) {
                 log.error("揽收失败：运单状态更新未生效 transportOrderId={}", transportOrderDTO.getId());
                 throw new XfException("运单状态更新失败", 500);
             }
@@ -412,7 +412,7 @@ public class CourierController {
         OrderDTO orderEditDTO = new OrderDTO();
         orderEditDTO.setStatus(OrderStatus.OUTLETS_WAREHOUSE.getCode());
         OrderDTO orderUpdateResult = orderFeign.updateById(String.valueOf(transportOrderDto.getOrderId()), orderEditDTO);
-        if (orderUpdateResult == null) {
+        if (orderUpdateResult == null || orderUpdateResult.getId() == null) {
             log.error("交件失败：订单状态更新未生效 orderId={}", transportOrderDto.getOrderId());
             return Result.error(500, "订单状态更新失败");
         }
@@ -428,7 +428,7 @@ public class CourierController {
         pickupDispatchTaskDtoUpdate.setActualEndTime(LocalDateTime.now());
         pickupDispatchTaskDtoUpdate.setConfirmTime(LocalDateTime.now());
         TaskPickupDispatchDTO taskUpdateResult = pickupDispatchTaskFeign.updateById(pickupDispatchTaskDto.getId(), pickupDispatchTaskDtoUpdate);
-        if (taskUpdateResult == null) {
+        if (taskUpdateResult == null || taskUpdateResult.getId() == null) {
             log.error("交件失败：取件任务更新未生效 taskId={}", pickupDispatchTaskDto.getId());
             return Result.error(500, "取件任务更新失败");
         }
@@ -458,7 +458,7 @@ public class CourierController {
         OrderDTO orderDTOUpdate = new OrderDTO();
         orderDTOUpdate.setStatus(OrderStatus.DISPATCHING.getCode());
         OrderDTO orderUpdateResult = orderFeign.updateById(orderDto.getId(), orderDTOUpdate);
-        if (orderUpdateResult == null) {
+        if (orderUpdateResult == null || orderUpdateResult.getId() == null) {
             log.error("接件失败：订单状态更新未生效 orderId={}", orderId);
             return Result.error(500, "订单状态更新失败");
         }
@@ -472,7 +472,7 @@ public class CourierController {
         pickupDispatchTaskDtoUpdate.setStatus(PickupDispatchTaskStatus.CONFIRM.getCode());
         pickupDispatchTaskDtoUpdate.setActualStartTime(LocalDateTime.now());
         TaskPickupDispatchDTO taskUpdateResult = pickupDispatchTaskFeign.updateById(pickupDispatchTaskDto.getId(), pickupDispatchTaskDtoUpdate);
-        if (taskUpdateResult == null) {
+        if (taskUpdateResult == null || taskUpdateResult.getId() == null) {
             log.error("接件失败：派件任务更新未生效 taskId={}", pickupDispatchTaskDto.getId());
             return Result.error(500, "派件任务更新失败");
         }
@@ -558,15 +558,23 @@ public class CourierController {
         TransportOrderDTO transportOrderDtoUpdate = new TransportOrderDTO();
         transportOrderDtoUpdate.setStatus(state ? TransportOrderStatus.RECEIVED.getCode() : TransportOrderStatus.REJECTED.getCode());
         TransportOrderDTO tranOrderUpdateResult = transportOrderFeign.updateById(transportOrderDto.getId(), transportOrderDtoUpdate);
-        if (tranOrderUpdateResult == null) {
+        if (tranOrderUpdateResult == null || tranOrderUpdateResult.getId() == null) {
             log.error("妥投失败：运单状态更新未生效 transportOrderId={}", transportOrderDto.getId());
             return Result.error(500, "运单状态更新失败");
         }
         log.info("妥投 获取运单信息：{} ,{}", transportOrderDto.getId(), transportOrderDtoUpdate);
+        // 签收/拒收前置流转：订单可能停在 网点出库(7) 或 待派送(8)，状态机只允许 7→8→9→10，
+        // 此处先补「派送中(9)」中间态，不做跨级写入（拒收同样先进入派送中再判拒收）
+        Result preAdvance = advanceToDispatching(orderDto, orderId);
+        if (preAdvance != null) {
+            return preAdvance;
+        }
         OrderDTO orderDTOUpdate = new OrderDTO();
         orderDTOUpdate.setStatus(state ? OrderStatus.RECEIVED.getCode() : OrderStatus.REJECTION.getCode());
         OrderDTO orderUpdateResult = orderFeign.updateById(orderDto.getId(), orderDTOUpdate);
-        if (orderUpdateResult == null) {
+        // Feign 会把 OMS 的业务错误体（{code:500,...}）反序列化成空 DTO 而不是抛异常，
+        // 必须按 id 判空，否则状态机拦截会被当成成功（2026-12-09 签收实测：订单停在 7）
+        if (orderUpdateResult == null || orderUpdateResult.getId() == null) {
             log.error("妥投失败：订单状态更新未生效 orderId={}", orderId);
             return Result.error(500, "订单状态更新失败");
         }
@@ -584,7 +592,7 @@ public class CourierController {
             pickupDispatchTaskDtoUpdate.setSignRemark(StringUtils.trimToNull(body.getSignRemark()));
         }
         TaskPickupDispatchDTO taskUpdateResult = pickupDispatchTaskFeign.updateById(pickupDispatchTaskDto.getId(), pickupDispatchTaskDtoUpdate);
-        if (taskUpdateResult == null) {
+        if (taskUpdateResult == null || taskUpdateResult.getId() == null) {
             log.error("妥投失败：派件任务更新未生效 taskId={}", pickupDispatchTaskDto.getId());
             return Result.error(500, "派件任务更新失败");
         }
@@ -620,6 +628,43 @@ public class CourierController {
             return null;
         }
         return jacksonJsonMapper.writeValueAsString(signPictures);
+    }
+
+    /**
+     * 签收/拒收前补齐「派送中(9)」中间态。
+     *
+     * <p>订单状态机只允许 网点出库(7)/待派送(8) → 派送中(9) → 已签收(10)/拒收(11)。
+     * 快递员在网点直接签收或拒收时订单可能仍停在 7 或 8，此处先推进到 9，再写终态，
+     * 避免 7/8 跨级写入被状态机拦截；已在 9 及之后的状态原样放过（幂等）。</p>
+     *
+     * @return null 表示推进完成或无需推进；非 null 为需要直接返回前端的错误
+     */
+    private Result advanceToDispatching(OrderDTO orderDto, String orderId) {
+        Integer current = orderDto.getStatus();
+        if (current == null) {
+            return null;
+        }
+        // 状态机对 7→9 与 8→9 都放行（OUTLETS_EX_WAREHOUSE 允许跳过 TO_BE_DISPATCHED），一次写入即可
+        if (OrderStatus.OUTLETS_EX_WAREHOUSE.getCode().equals(current)
+                || OrderStatus.TO_BE_DISPATCHED.getCode().equals(current)) {
+            return updateOrderStatus(orderId, OrderStatus.DISPATCHING.getCode(), "派送中");
+        }
+        return null;
+    }
+
+    /**
+     * 单步推进订单状态，失败时返回可直出的错误（Feign 错误体反序列化为空 DTO 也算失败）。
+     */
+    private Result updateOrderStatus(String orderId, Integer status, String stage) {
+        OrderDTO update = new OrderDTO();
+        update.setStatus(status);
+        OrderDTO result = orderFeign.updateById(orderId, update);
+        if (result == null || result.getId() == null) {
+            log.error("妥投前置流转失败：订单状态推进到「{}」未生效 orderId={}", stage, orderId);
+            return Result.error(500, "订单状态推进到「" + stage + "」失败");
+        }
+        log.info("妥投前置流转 订单状态推进：{} -> {} ({})", orderId, status, stage);
+        return null;
     }
 
     /**
@@ -809,20 +854,37 @@ public class CourierController {
     }
 
 
-    private OrderDTO buildOrderAndPrice(MailingSaveDTO entity) {
-
-        OrderDTO orderAddDto = orderFeign.findById(entity.getOrderNumber());
-
-        orderAddDto.setPaymentMethod(entity.getPayMethod());
-        orderAddDto.setPaymentStatus(1); // 默认未付款
-
-        orderAddDto.setOrderType(orderAddDto.getReceiverCityId().equals(orderAddDto.getSenderCityId()) ? OrderType.INCITY.getCode() : OrderType.OUTCITY.getCode());
-        // 总价由订单服务(orderFeign.getOrderMsg)按距离+重量实时计算
-        OrderCargoDto cargoDto = buildOrderCargo(entity);
-        orderAddDto.setOrderCargoDto(cargoDto);
-        Map map = orderFeign.getOrderMsg(orderAddDto);
-        orderAddDto.setAmount(new BigDecimal(map.getOrDefault("amount", "20").toString()));
-        return orderAddDto;
+    /**
+     * 按订单真实地址 + 本次填写的货物信息预估运费。
+     *
+     * <p><b>不要把整单 DTO 回传给 orderMsg</b>：courier 侧序列化会把 LocalDateTime 写成
+     * 「yyyy-MM-dd HH:mm:ss」，OMS 的 Jackson 按严格 ISO 解析直接 400 JSON parse error，
+     * 结果 map 为空、金额被兜底成 20（2026-12-09 实测 totalPrice 恒返 20.00）。
+     * 这里只用算价必需字段重建入参，并把「无 amount / 带 errorMsg」当失败上抛，不给假价格。</p>
+     */
+    private BigDecimal calculateTotalPrice(MailingSaveDTO entity) {
+        OrderDTO source = orderFeign.findById(entity.getOrderNumber());
+        if (source == null || source.getId() == null) {
+            throw new XfException("订单不存在：" + entity.getOrderNumber(), 400);
+        }
+        // 算价只依赖收发地址与货物重量，其余字段（时间、状态等）一律不传，避免格式不兼容
+        OrderDTO priceQuery = new OrderDTO();
+        priceQuery.setId(source.getId());
+        priceQuery.setSenderAddress(source.getSenderAddress());
+        priceQuery.setReceiverAddress(source.getReceiverAddress());
+        priceQuery.setSenderProvinceId(source.getSenderProvinceId());
+        priceQuery.setSenderCityId(source.getSenderCityId());
+        priceQuery.setSenderCountyId(source.getSenderCountyId());
+        priceQuery.setReceiverProvinceId(source.getReceiverProvinceId());
+        priceQuery.setReceiverCityId(source.getReceiverCityId());
+        priceQuery.setReceiverCountyId(source.getReceiverCountyId());
+        priceQuery.setOrderCargoDto(buildOrderCargo(entity));
+        Map map = orderFeign.getOrderMsg(priceQuery);
+        if (map == null || map.get("amount") == null || map.containsKey("errorMsg")) {
+            log.error("预估总价失败 orderNumber={}, map={}", entity.getOrderNumber(), map);
+            throw new XfException("运费试算失败，请检查收发地址", 500);
+        }
+        return new BigDecimal(map.get("amount").toString());
     }
 
     private OrderCargoDto buildOrderCargo(MailingSaveDTO entity) {
@@ -837,17 +899,13 @@ public class CourierController {
 
     /**
      * 预估总价
-     *
-     * @param entity
-     * @return
      */
     @Operation(summary = "预估总价")
     @PostMapping("totalPrice")
     @ResponseBody
     public Result totalPrice(@RequestBody MailingSaveDTO entity) {
         log.info("计算预估总价：{}", entity);
-        OrderDTO orderAddDto = buildOrderAndPrice(entity);
-        return Result.ok().put("amount", orderAddDto.getAmount());
+        return Result.ok().put("amount", calculateTotalPrice(entity));
     }
 
     /**
