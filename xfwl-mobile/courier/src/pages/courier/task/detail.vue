@@ -70,7 +70,14 @@
 
   <!-- 操作按钮（按状态显示：未完成时可操作） -->
   <ActionBar v-if="canOperate">
-    <u-button type="primary" text="去签收" shape="circle" @click="goSign"></u-button>
+    <u-button v-if="!isSelfPick" type="primary" text="去签收" shape="circle" @click="goSign"></u-button>
+    <u-button
+      v-if="isSelfPick && !detail.pickupArriveTime"
+      type="success"
+      text="入自提点"
+      shape="circle"
+      @click="handlePickupArrive"
+    ></u-button>
     <u-button type="success" text="入库" shape="circle" @click="goWarehousing"></u-button>
     <u-button type="warning" text="交接" shape="circle" @click="goHandover"></u-button>
     <u-button type="info" text="核验" shape="circle" @click="goVerify"></u-button>
@@ -82,7 +89,7 @@
 // 任务详情：接 id，调 taskDetail + taskRoute，展示收寄件人 / 货物 / 路由，按状态显示操作按钮
 import { ref, computed } from 'vue'
 import ActionBar from '@/components/ActionBar.vue'
-import { taskDetail, taskRoute } from '@/common/api/courier'
+import { taskDetail, taskRoute, pickupArrive } from '@/common/api/courier'
 import { taskStatusView, taskTypeView } from '@/common/constants'
 import { maskName, maskPhone } from '@/common/utils/desensitive'
 import { onLoad } from '@dcloudio/uni-app'
@@ -104,6 +111,8 @@ const hasGoods = computed(
 const canOperate = computed(
   () => detail.value && detail.value.status !== 4 && detail.value.status !== 5
 )
+// 自提点自取件（VLG-03）：主操作为「入自提点」，不走上门签收
+const isSelfPick = computed(() => detail.value && detail.value.deliveryMode === 2)
 
 function statusView(s?: number) {
   return taskStatusView(s)
@@ -144,6 +153,26 @@ function goSign() {
 function goWarehousing() {
   uni.navigateTo({
     url: '/pages/courier/task/warehousing?tranOrderId=' + (detail.value?.tranOrderId || id.value),
+  })
+}
+
+// 入自提点（VLG-03）：确认后调 BFF 编排端点，成功后刷新详情隐藏入口
+function handlePickupArrive() {
+  const d = detail.value
+  if (!d) return
+  uni.showModal({
+    title: '入自提点',
+    content: '确认该包裹已送达自提点并交接入库吗？',
+    success: async (res) => {
+      if (!res.confirm) return
+      try {
+        await pickupArrive(d.tranOrderId || id.value, d.pickupOrgId || '')
+        uni.showToast({ title: '已入自提点', icon: 'success' })
+        loadDetail()
+      } catch (e) {
+        uni.showToast({ title: '操作失败，请重试', icon: 'none' })
+      }
+    },
   })
 }
 function goHandover() {

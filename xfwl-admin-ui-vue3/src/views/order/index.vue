@@ -206,6 +206,7 @@
             <el-descriptions-item label="下单时间">{{ detail.createTime || "-" }}</el-descriptions-item>
             <el-descriptions-item label="付款方式">{{ paymentMethodLabel(detail.paymentMethod) }}</el-descriptions-item>
             <el-descriptions-item label="投递方式">{{ deliveryModeLabel(detail.deliveryMode) }}</el-descriptions-item>
+            <el-descriptions-item v-if="detail.deliveryMode === OrderDeliveryMode.PICKUP_POINT_SELF_PICK" label="自提点">{{ detail.pickupOrgId || "-" }}</el-descriptions-item>
             <el-descriptions-item label="付款状态">{{ paymentStatusLabel(detail.paymentStatus) }}</el-descriptions-item>
             <el-descriptions-item label="金额(元)">{{ formatAmount(detail.amount) }}</el-descriptions-item>
             <el-descriptions-item label="距离(公里)">{{ formatNumber(detail.distance) }}</el-descriptions-item>
@@ -526,6 +527,24 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item v-if="createForm.deliveryMode === OrderDeliveryMode.PICKUP_POINT_SELF_PICK" label="自提点" required>
+              <el-select
+                v-model="createForm.pickupOrgId"
+                filterable
+                clearable
+                placeholder="请选择收件村下的自提点"
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="o in pickupPointOptions"
+                  :key="o.id"
+                  :value="String(o.id)"
+                  :label="o.name"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
 
         <el-alert v-if="createPriceHint" :title="createPriceHint" :type="createPriceType" show-icon :closable="false" class="order-create__price" />
@@ -542,7 +561,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { CascaderProps } from "element-plus";
@@ -557,6 +576,7 @@ import {
   type OrderCargo,
 } from "@/api/order";
 import AreaAPI, { type Area } from "@/api/area";
+import OrgAPI, { type OrgNode } from "@/api/org";
 import CommonSimpleAPI, { type GoodsTypeSimple } from "@/api/common-simple";
 import CargoPanel from "./components/CargoPanel.vue";
 import OrderFeePanel from "./components/OrderFeePanel.vue";
@@ -589,6 +609,25 @@ const DELIVERY_MODE_OPTIONS = [
   { value: OrderDeliveryMode.DOOR_DELIVERY, label: ORDER_DELIVERY_MODE_LABELS[OrderDeliveryMode.DOOR_DELIVERY] },
   { value: OrderDeliveryMode.PICKUP_POINT_SELF_PICK, label: ORDER_DELIVERY_MODE_LABELS[OrderDeliveryMode.PICKUP_POINT_SELF_PICK] },
 ];
+
+/** 自提点候选（VLG-03）：组织树中 org_type=5，按收件村过滤；树只在首屏拉一次 */
+const orgTree = ref<OrgNode[]>([]);
+const pickupPointOptions = computed(() => {
+  const villageId = receiverAreaPath.value[4];
+  if (villageId == null) return [];
+  return orgTree.value.filter(
+    (o) => o.orgType === 5 && o.villageId != null && String(o.villageId) === String(villageId)
+  );
+});
+
+async function loadOrgTree() {
+  if (orgTree.value.length > 0) return;
+  try {
+    orgTree.value = (await OrgAPI.getTree()) ?? [];
+  } catch {
+    orgTree.value = [];
+  }
+}
 
 /** 订单状态选项（搜索下拉 + 标签） */
 const ORDER_STATUS_OPTIONS: { value: OrderStatus; label: string; type: TagType }[] = [
@@ -876,6 +915,7 @@ const createForm = ref<OrderCreateParams>({
   pickupType: 2,
   paymentMethod: 1,
   deliveryMode: OrderDeliveryMode.DOOR_DELIVERY,
+  pickupOrgId: "",
   senderName: "",
   senderPhone: "",
   senderAddress: "",
@@ -899,10 +939,21 @@ const areaCascaderProps: CascaderProps = {
   },
 };
 
+/** 切换投递方式时清掉已选自提点，避免送上门带脏值 */
+watch(
+  () => createForm.value.deliveryMode,
+  (mode) => {
+    if (mode !== OrderDeliveryMode.PICKUP_POINT_SELF_PICK) {
+      createForm.value.pickupOrgId = "";
+    }
+  }
+);
+
 function openCreate() {
   createVisible.value = true;
   createPriceHint.value = "";
   createAmount.value = "";
+  void loadOrgTree();
   if (goodsTypeOptions.value.length === 0) {
     CommonSimpleAPI.goodsTypeOptions()
       .then((list) => {
@@ -919,6 +970,7 @@ function resetCreateForm() {
     pickupType: 2,
     paymentMethod: 1,
     deliveryMode: OrderDeliveryMode.DOOR_DELIVERY,
+    pickupOrgId: "",
     senderName: "",
     senderPhone: "",
     senderAddress: "",
@@ -954,6 +1006,8 @@ function buildCreatePayload(): OrderCreateParams | null {
   if (!f.receiverAddress) missing.push("收件详细地址");
   if (!f.orderCargoDto.goodsTypeId) missing.push("货物类型");
   if (!f.orderCargoDto.totalWeight || f.orderCargoDto.totalWeight <= 0) missing.push("货物重量");
+  const selfPick = (f.deliveryMode ?? OrderDeliveryMode.DOOR_DELIVERY) === OrderDeliveryMode.PICKUP_POINT_SELF_PICK;
+  if (selfPick && !f.pickupOrgId) missing.push("自提点");
   if (missing.length > 0) {
     ElMessage.warning(`请填写：${missing.join("、")}`);
     return null;
@@ -962,6 +1016,8 @@ function buildCreatePayload(): OrderCreateParams | null {
     pickupType: f.pickupType,
     paymentMethod: f.paymentMethod,
     deliveryMode: f.deliveryMode ?? OrderDeliveryMode.DOOR_DELIVERY,
+    // 自提点仅自取方式下传，送上门不下传（避免脏值）
+    pickupOrgId: selfPick ? f.pickupOrgId : undefined,
     senderProvinceId: String(senderAreaPath.value[0]),
     senderCityId: String(senderAreaPath.value[1]),
     senderCountyId: String(senderAreaPath.value[2]),

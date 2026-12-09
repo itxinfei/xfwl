@@ -134,6 +134,16 @@ export function delivered(tranOrderId: string, status: string, data?: DeliveredB
 export function warehousing(tranOrderId: string) {
   return put(BASE_URL + '/courier/warehousing/' + tranOrderId)
 }
+// 入自提点（VLG-03）：自提点自取件送达自提点后标记；pickupOrgId 为后端 @RequestParam，须拼在 URL query 上
+export function pickupArrive(tranOrderId: string, pickupOrgId: string) {
+  return put(
+    BASE_URL +
+      '/courier/pickup-arrive/' +
+      tranOrderId +
+      '?pickupOrgId=' +
+      encodeURIComponent(pickupOrgId || '')
+  )
+}
 // 交接
 export function handover(tranOrderId: string) {
   return put(BASE_URL + '/courier/handover/' + tranOrderId)

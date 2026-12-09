@@ -171,6 +171,31 @@ public class OrderDTO implements Serializable {
     private Integer deliveryMode;
 
     /**
+     * 自提点组织ID（sys_org.id，org_type=5 PICKUP_POINT）；仅 delivery_mode=2 使用，可空
+     */
+    private String pickupOrgId;
+
+    /**
+     * 入自提点时间（VLG-03）；非空即「待自取」派生档依据
+     */
+    private LocalDateTime pickupArriveTime;
+
+    /**
+     * 入自提点操作员ID（sys_user.id，VLG-03）
+     */
+    private String pickupOperatorId;
+
+    /**
+     * 自取核销时间（VLG-03）；非空即已自取签收
+     */
+    private LocalDateTime pickupVerifyTime;
+
+    /**
+     * 自取核销人ID（sys_user.id，VLG-03）
+     */
+    private String pickupVerifierId;
+
+    /**
      * 付款状态,1.未付2已付
      */
     private Integer paymentStatus;

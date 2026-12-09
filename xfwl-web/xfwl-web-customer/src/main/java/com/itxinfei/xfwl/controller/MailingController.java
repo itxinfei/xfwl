@@ -7,6 +7,7 @@ import com.itxinfei.xfwl.DTO.*;
 import com.itxinfei.xfwl.DTO.angency.AgencyScopeDto;
 import com.itxinfei.xfwl.DTO.user.CourierScopeDto;
 import com.itxinfei.xfwl.common.exception.XfException;
+import com.itxinfei.xfwl.common.context.RequestContext;
 import com.itxinfei.xfwl.common.geo.GeoClient;
 import com.itxinfei.xfwl.common.utils.DateUtils;
 import com.itxinfei.xfwl.common.utils.EntCoordSyncJob;
@@ -17,15 +18,18 @@ import com.itxinfei.xfwl.component.MemberIdentityResolver;
 import com.itxinfei.xfwl.util.Rx;
 import com.itxinfei.xfwl.DTO.MemberDTO;
 import com.itxinfei.xfwl.DTO.base.GoodsTypeDto;
+import com.itxinfei.xfwl.enums.OrderDeliveryMode;
 import com.itxinfei.xfwl.enums.OrderPaymentStatus;
 import com.itxinfei.xfwl.enums.OrderStatus;
 import com.itxinfei.xfwl.enums.OrderType;
+import com.itxinfei.xfwl.enums.org.OrgType;
 import com.itxinfei.xfwl.enums.pickuptask.PickupDispatchTaskAssignedStatus;
 import com.itxinfei.xfwl.enums.pickuptask.PickupDispatchTaskStatus;
 import com.itxinfei.xfwl.enums.pickuptask.PickupDispatchTaskType;
 import com.itxinfei.xfwl.enums.transportorder.TransportOrderSchedulingStatus;
 import com.itxinfei.xfwl.enums.transportorder.TransportOrderStatus;
 import com.itxinfei.xfwl.event.OrderConfirmedEvent;
+import com.itxinfei.xfwl.event.OrderDeliveredEvent;
 import com.itxinfei.xfwl.feign.*;
 import com.itxinfei.xfwl.event.DomainEvent;
 import com.itxinfei.xfwl.mq.EventPublishCmd;
@@ -154,6 +158,8 @@ public class MailingController {
         orderAddDto.setPaymentMethod(entity.getPayMethod());
         // 村级末端（VLG-01）：投递方式可选，未传由服务端按「送上门」处理（列可空）
         if (entity.getDeliveryMode() != null) orderAddDto.setDeliveryMode(entity.getDeliveryMode());
+        // 村级末端（VLG-03）：自提点自取必须指定自提点，且该组织须为 PICKUP_POINT(5)
+        validateAndFillPickupOrg(orderAddDto, entity);
         orderAddDto.setPaymentStatus(1); // 默认未付款
 
         orderAddDto.setOrderType(orderAddDto.getReceiverCityId().equals(orderAddDto.getSenderCityId()) ? OrderType.INCITY.getCode() : OrderType.OUTCITY.getCode());
@@ -175,6 +181,30 @@ public class MailingController {
         //费用计算在订单服务中
 //        orderAddDto.setAmount(new BigDecimal("23"));
         return orderAddDto;
+    }
+
+    /**
+     * 自提点口径校验（VLG-03）：投递方式=自提点自取时必须指定自提点，且该组织必须是 PICKUP_POINT(5)。
+     * 送上门/未选不写 pickup_org_id，避免历史单脏值。
+     */
+    private void validateAndFillPickupOrg(OrderDTO orderAddDto, MailingSaveDTO entity) {
+        boolean selfPick = OrderDeliveryMode.PICKUP_POINT_SELF_PICK.getCode().equals(entity.getDeliveryMode());
+        if (!selfPick) {
+            return;
+        }
+        if (StringUtils.isBlank(entity.getPickupOrgId())) {
+            throw new XfException("请选择自提点");
+        }
+        OrgDTO pickupOrg;
+        try {
+            pickupOrg = orgFeign.get(Long.valueOf(entity.getPickupOrgId().trim()));
+        } catch (NumberFormatException e) {
+            throw new XfException("自提点参数非法");
+        }
+        if (pickupOrg == null || !Integer.valueOf(OrgType.PICKUP_POINT.getType()).equals(pickupOrg.getOrgType())) {
+            throw new XfException("所选自提点不存在或不是自提点类型");
+        }
+        orderAddDto.setPickupOrgId(entity.getPickupOrgId().trim());
     }
 
     private OrderCargoDto buildOrderCargo(MailingSaveDTO entity) {
@@ -367,6 +397,45 @@ public class MailingController {
 
         pickupDispatchTaskFeign.save(pickupDispatchTaskDTO);
         return Result.ok().put("amount", orderDTO.getAmount());
+    }
+
+    /**
+     * 确认已取件（VLG-03 批3）：客户在自提点确认取件，自提件核销为已签收。
+     *
+     * <p>归属校验（Q3=登录账号确认）：订单必须归属当前登录会员，禁止越权核销他人订单；
+     * 包裹是否已入库、状态是否可核销由 oms 内部端点校验。核销成功发订单交付事件（触发结算/通知）。</p>
+     */
+    @Operation(summary = "确认已取件（自提点自取核销）")
+    @PutMapping("/{id}/pickup/verify")
+    public Result pickupVerify(@PathVariable("id") String id) {
+        log.info("自取核销 id:{}", id);
+        String memberId = memberIdentityResolver.requireCurrentMemberId();
+        OrderDTO order = orderFeign.findById(id);
+        if (order == null) {
+            return Result.error(400, "订单不存在");
+        }
+        // 归属校验（deny-by-default）：只允许订单归属会员本人核销，防止越权核销他人订单
+        if (order.getMemberId() == null || !memberId.equals(String.valueOf(order.getMemberId()))) {
+            log.warn("[自取] 越权核销被拒绝: id={}, memberId={}, orderMemberId={}", id, memberId, order.getMemberId());
+            return Result.error(403, "无权操作他人订单");
+        }
+        Result verifyResult = orderFeign.verifyPickupArrive(id,
+                Collections.singletonMap("verifierId", RequestContext.getUserId()));
+        if (verifyResult == null || !"0".equals(String.valueOf(verifyResult.get("code")))) {
+            log.error("自取核销失败: id={}, result={}", id, verifyResult);
+            return verifyResult != null ? verifyResult : Result.error(500, "自取核销失败");
+        }
+        // 交付事件（signed=true）：与快递员妥投同事件，触发结算/通知下游；发布失败不影响主流程
+        try {
+            OrderDeliveredEvent event = new OrderDeliveredEvent(
+                id, null, true, "自提点自取", null, RequestContext.getUserId()
+            );
+            publishEvent(event);
+            log.info("[事件发布] 自取交付事件发布成功: orderId={}", id);
+        } catch (Exception e) {
+            log.error("[事件发布] 自取交付事件发布失败: orderId=" + id, e);
+        }
+        return Result.ok();
     }
 
     private Result getReceiveAgencyId(OrderDTO orderDTO) {
@@ -1123,6 +1192,12 @@ public class MailingController {
         }
         builder.id(orderDTO.getId());
         builder.status(orderDTO.getStatus());
+        // 待自取派生档（VLG-03）：自提件入库后订单仍停 9，展示档在此派生
+        if (OrderDeliveryMode.PICKUP_POINT_SELF_PICK.getCode().equals(orderDTO.getDeliveryMode())
+                && orderDTO.getPickupArriveTime() != null
+                && OrderStatus.DISPATCHING.getCode().equals(orderDTO.getStatus())) {
+            builder.customerStatus("待自取");
+        }
         //快递员信息
         TaskPickupDispatchDTO queryDTO = new TaskPickupDispatchDTO();
         queryDTO.setOrderId(Long.valueOf(id));

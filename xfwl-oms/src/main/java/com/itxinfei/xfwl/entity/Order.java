@@ -160,6 +160,31 @@ public class Order implements Serializable {
     private Integer deliveryMode;
 
     /**
+     * 自提点组织ID（sys_org.id，org_type=5 PICKUP_POINT）；仅 delivery_mode=2 使用，可空
+     */
+    private Long pickupOrgId;
+
+    /**
+     * 入自提点时间（VLG-03）：delivery_mode=2 且快递员已入库时写入；「待自取」派生档依据
+     */
+    private LocalDateTime pickupArriveTime;
+
+    /**
+     * 入自提点操作员ID（sys_user.id，VLG-03）
+     */
+    private String pickupOperatorId;
+
+    /**
+     * 自取核销时间（VLG-03）：客户在自提点确认取件后写入，同时订单 9→10
+     */
+    private LocalDateTime pickupVerifyTime;
+
+    /**
+     * 自取核销人ID（sys_user.id，VLG-03）
+     */
+    private String pickupVerifierId;
+
+    /**
      * 付款状态，1未付 2已付
      */
     private Integer paymentStatus;

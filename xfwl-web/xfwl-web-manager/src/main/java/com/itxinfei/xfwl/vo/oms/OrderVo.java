@@ -88,6 +88,9 @@ public class OrderVo implements Serializable {
     @Schema(description = "投递方式,1.送上门2.自提点自取;不传默认送上门")
     private Integer deliveryMode;
 
+    @Schema(description = "自提点组织ID,自提点自取时必填")
+    private String pickupOrgId;
+
     @Schema(description = "付款状态,1.未付2已付")
     private Integer paymentStatus;
 

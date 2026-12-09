@@ -65,4 +65,9 @@ public class CustomerOrderDetailDTO {
      * 头像
      */
     private String avatar;
+
+    /**
+     * 客户端展示档（VLG-03）：派生档标签「待自取」，口径同 CustomerOrderDTO#customerStatus
+     */
+    private String customerStatus;
 }

@@ -12,7 +12,7 @@
     >
       <!-- 状态条 -->
       <view class="status-hero">
-        <u-tag :text="statusInfo(detail.status).label" :type="statusInfo(detail.status).type" :plain="false" size="large" />
+        <u-tag :text="displayStatus(detail).label" :type="displayStatus(detail).type" :plain="false" size="large" />
         <view class="status-time">{{ fmtTime(detail.planPickUpTime || detail.actualDispathedTime) }}</view>
       </view>
 
@@ -81,6 +81,7 @@
 
       <!-- 底部操作 -->
       <view class="action-bar detail-actions">
+        <u-button v-if="canPickup" type="primary" shape="circle" text="确认已取件" class="action-btn" @click="handlePickup" />
         <u-button v-if="canPay" type="primary" shape="circle" text="去支付" class="action-btn" @click="handlePay" />
         <u-button v-if="canCancel" type="error" shape="circle" plain text="取消订单" class="action-btn" @click="handleCancel" />
         <u-button type="primary" shape="circle" plain text="查看实时轨迹" class="action-btn" @click="goTrack" />
@@ -94,8 +95,8 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
-import { detail as fetchDetail, route as fetchRoute, pay, cancel } from '../../../common/api/mailing.js';
-import { statusInfo, fmtTime } from '../../../common/utils/order.js';
+import { detail as fetchDetail, route as fetchRoute, pay, cancel, pickupVerify } from '../../../common/api/mailing.js';
+import { displayStatus, fmtTime } from '../../../common/utils/order.js';
 import { maskName, maskPhone } from '../../../common/utils/mask.js';
 import { requestSafe, RequestState } from '../../../common/request/safe.js';
 import StatusBlock from '../../../components/StatusBlock.vue';
@@ -110,6 +111,8 @@ const errorMsg = ref('');
 // 仅"待取件(1)"可取消、可支付（《07》§一紧凑码）
 const canCancel = computed(() => detail.value && detail.value.status === 1);
 const canPay = computed(() => detail.value && detail.value.status === 1);
+// 待自取（VLG-03）：后端派生档，展示档为「待自取」时可确认已取件
+const canPickup = computed(() => detail.value && detail.value.customerStatus === '待自取');
 
 // 三态出口：加载中 / 失败（带诊断文案与重试）/ 不存在（无重试意义）/ 正常
 const detailState = computed(() =>
@@ -178,6 +181,24 @@ const handleCancel = async () => {
         loadRoute();
       } catch (e) {
         uni.showToast({ title: "运单操作失败，请重试", icon: "none" })
+      }
+    },
+  });
+};
+
+const handlePickup = () => {
+  uni.showModal({
+    title: '确认已取件',
+    content: '请确认您已在自提点取到包裹，确认后订单记为已签收。',
+    success: async (res) => {
+      if (!res.confirm) return;
+      try {
+        await pickupVerify(id.value);
+        uni.showToast({ title: '已确认取件', icon: 'success' });
+        loadDetail();
+        loadRoute();
+      } catch (e) {
+        uni.showToast({ title: "核销失败，请稍后重试", icon: "none" })
       }
     },
   });

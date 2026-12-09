@@ -16,8 +16,12 @@ public enum PickupDispatchTaskSignStatus implements BaseStatusEnum<Integer, Stri
     /**
      * 拒收
      */
-    REJECTION(2, "拒收");
+    REJECTION(2, "拒收"),
 
+    /**
+     * 已入自提点（VLG-03）：包裹存入自提点待客户自取；订单状态不推进，待自取核销后才算签收
+     */
+    PICKUP_ARRIVED(3, "已入自提点");
 
     PickupDispatchTaskSignStatus(Integer code, String value) {
 

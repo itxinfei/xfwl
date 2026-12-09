@@ -61,6 +61,27 @@
             </view>
           </view>
         </u-form-item>
+        <!-- 村级末端（VLG-01/VLG-03）：投递方式可选；选自提点自取需选自提点（VLG-02 档案） -->
+        <u-form-item :borderBottom="false">
+          <view class="form-row">
+            <text class="form-label t-body">投递方式</text>
+            <u-radio-group v-model="form.deliveryMode" activeColor="var(--c-primary)" shape="circle">
+              <u-radio :name="1" label="送上门" />
+              <u-radio :name="2" label="自提点自取" />
+            </u-radio-group>
+          </view>
+        </u-form-item>
+        <u-form-item v-if="form.deliveryMode === 2" :borderBottom="false">
+          <view id="field-pickupOrgId" class="form-row" @click="openPickupPicker">
+            <text class="form-label t-body">自提点</text>
+            <view class="time-picker">
+              <text class="time-value t-body" :class="{ 't-tip': !form.pickupOrgId }">
+                {{ pickupOrgName || (recvVillageId ? '选择自提点' : '请先选择带村居的收件地址') }}
+              </text>
+              <u-icon name="arrow-down" color="var(--c-text-3)" size="18" />
+            </view>
+          </view>
+        </u-form-item>
       </view>
 
       <!-- 货物信息 -->
@@ -128,6 +149,13 @@
     <!-- 取件时间段 / 物品类型 -->
     <u-picker :show="showTimePicker" :columns="timeColumns" @confirm="onTimeConfirm" @cancel="showTimePicker = false" />
     <u-picker :show="showGoodsPicker" :columns="goodsColumns" @confirm="onGoodsConfirm" @cancel="showGoodsPicker = false" />
+    <!-- 自提点选择（VLG-03）：按收件村拉取 -->
+    <u-picker
+      :show="showPickupPicker"
+      :columns="pickupColumns"
+      @confirm="onPickupConfirm"
+      @cancel="showPickupPicker = false"
+    />
 
     <!-- 地址内联选择弹层 -->
     <u-popup :show="showAddrPicker" mode="bottom" :round="16" :closeable="true" @close="showAddrPicker = false">
@@ -156,7 +184,7 @@ import { ref, reactive, computed, watch } from 'vue';
 import ActionBar from '../../../components/ActionBar.vue';
 import { onShow, onLoad, onUnload } from '@dcloudio/uni-app';
 import { totalPrice, createOrder } from '../../../common/api/mailing.js';
-import { goodsTypeAll } from '../../../common/api/index.js';
+import { goodsTypeAll, agencyPickups } from '../../../common/api/index.js';
 import { page as addressPage } from '../../../common/api/address.js';
 import { maskName, maskPhone } from '../../../common/utils/mask.js';
 import { firstValidateError, focusField } from '../../../common/ui-form.js';
@@ -183,6 +211,11 @@ const addrOptions = ref([]);
 const addrLoading = ref(false);
 const addrError = ref('');
 
+// 自提点选择（VLG-03）
+const showPickupPicker = ref(false);
+const pickupPoints = ref([]);
+const pickupLoading = ref(false);
+
 // 再来一单
 const againHint = ref(null);
 const againNeedPick = ref(false);
@@ -192,6 +225,8 @@ const form = reactive({
   receiptAddress: '',
   pickUpTime: '',
   pickupType: 2, // 1网点自寄 2上门取件
+  deliveryMode: 1, // 1送上门 2自提点自取（VLG-03，对应 oms delivery_mode）
+  pickupOrgId: '',
   payMethod: 1, // 1预结 2到付
   goodsType: '',
   goodsName: '',
@@ -222,6 +257,44 @@ const timeColumns = computed(() => {
   return [hours.slice(0, hours.length - 1), hours.slice(1)];
 });
 const goodsColumns = computed(() => [goodsTypes.value.map((g) => g.name || g.id || '未知类型')]);
+
+// 自提点（VLG-03）：只列所选收件地址归属村的自提点
+const recvVillageId = computed(() => recvAddr.value && recvAddr.value.villageId ? recvAddr.value.villageId : null);
+const pickupOrgName = computed(() => {
+  const p = pickupPoints.value.find((o) => String(o.id) === String(form.pickupOrgId));
+  return p ? p.name || '' : '';
+});
+const pickupColumns = computed(() => [
+  pickupPoints.value.map((o) => ({ label: `${o.name}（${o.fullAddress || o.address || ''}）`, value: String(o.id) })),
+]);
+
+const loadPickupPoints = async (villageId) => {
+  pickupLoading.value = true;
+  try {
+    const data = await agencyPickups({ villageId });
+    pickupPoints.value = Array.isArray(data) ? data : ((data && data.items) || []);
+  } catch (e) {
+    pickupPoints.value = [];
+    uni.showToast({ title: '自提点加载失败，请重试', icon: 'none' });
+  } finally {
+    pickupLoading.value = false;
+  }
+};
+const openPickupPicker = () => {
+  if (!recvVillageId.value) {
+    uni.showToast({ title: '请先选择带村居的收件地址', icon: 'none' });
+    return;
+  }
+  if (!pickupPoints.value.length && !pickupLoading.value) {
+    loadPickupPoints(recvVillageId.value);
+  }
+  showPickupPicker.value = true;
+};
+const onPickupConfirm = (e) => {
+  const value = Array.isArray(e.value) ? e.value[0] : e.value;
+  form.pickupOrgId = value == null ? '' : String(value);
+  showPickupPicker.value = false;
+};
 
 // 300ms 防抖统一走 shared/request/safe.js，不再各页自写一份
 let priceSeq = 0;
@@ -256,6 +329,20 @@ watch(
   ],
   () => scheduleCalc()
 );
+
+// 投递方式切回送上门：清空自提点选择
+watch(
+  () => form.deliveryMode,
+  (v) => {
+    if (v !== 2) form.pickupOrgId = '';
+  }
+);
+// 收件地址变更导致村变化：清空已选自提点并按新村重载
+watch(recvVillageId, (villageId, old) => {
+  if (!villageId || villageId === old) return;
+  form.pickupOrgId = '';
+  if (form.deliveryMode === 2) loadPickupPoints(villageId);
+});
 
 const onTimeConfirm = (e) => {
   const values = e.value || [];
@@ -349,6 +436,12 @@ const handleSubmit = async () => {
   if (!Number.isFinite(weight) || weight <= 0) {
     uni.showToast({ title: '重量需为大于 0 的数字', icon: 'none' });
     focusField('goodsWeight');
+    return;
+  }
+  // 自提点自取必须选自提点（VLG-03）
+  if (form.deliveryMode === 2 && !String(form.pickupOrgId || '').trim()) {
+    uni.showToast({ title: '请选择自提点', icon: 'none' });
+    focusField('pickupOrgId');
     return;
   }
   submitting.value = true;

@@ -8,6 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @Data
@@ -92,6 +93,24 @@ public class PickupDispatchDetailDTO implements Serializable {
     @Schema(description = "身份证号是否验证  1 已验证 其他未验证")
     private int idCardNoVerify;
 
+    /**
+     * 投递方式：1送上门 2自提点自取（VLG-03）
+     */
+    @Schema(description = "投递方式：1送上门 2自提点自取")
+    private Integer deliveryMode;
+
+    /**
+     * 自提点组织ID（delivery_mode=2 时有值，供「入自提点」入口回传校验）
+     */
+    @Schema(description = "自提点组织ID")
+    private String pickupOrgId;
+
+    /**
+     * 入自提点时间（已入自提点后下发，入口按钮据此隐藏）
+     */
+    @Schema(description = "入自提点时间")
+    private LocalDateTime pickupArriveTime;
+
     public PickupDispatchDetailDTO(TaskPickupDispatchDTO pickupDispatchTaskDTO, OrderDTO orderInfoDTO, OrderCargoDto orderCargoDto, GoodsTypeDto goodsType, Map<Long, AreaDTO> areaMap, TransportOrderDTO transportOrder, MemberDTO member) {
         this.id = String.valueOf(pickupDispatchTaskDTO.getId());
         this.amount = orderInfoDTO.getAmount() == null ? "0.00" : orderInfoDTO.getAmount().toString();
@@ -105,6 +124,10 @@ public class PickupDispatchDetailDTO implements Serializable {
         this.quantity = orderCargoDto.getQuantity();
         this.paymentMethod = orderInfoDTO.getPaymentMethod();
         this.idCardNoVerify = member != null ? member.getIdCardNoVerify() : 0;
+        // VLG-03：自提点自取件下发投递方式与自提点ID，供快递员端「入自提点」入口判定与回传
+        this.deliveryMode = orderInfoDTO.getDeliveryMode();
+        this.pickupOrgId = orderInfoDTO.getPickupOrgId();
+        this.pickupArriveTime = orderInfoDTO.getPickupArriveTime();
 
         StringBuffer senderAddress = new StringBuffer();
         senderAddress.append(areaMap.containsKey(parseLong(orderInfoDTO.getSenderProvinceId())) ? areaMap.get(parseLong(orderInfoDTO.getSenderProvinceId())).getName() : "");

@@ -110,6 +110,8 @@ export interface OrderRecord {
   paymentMethod?: number;
   /** 投递方式：1送上门 2自提点自取（可空，未传=1；《07》§2.5） */
   deliveryMode?: number;
+  /** 自提点组织ID（deliveryMode=2 时有值） */
+  pickupOrgId?: string;
   /** 付款状态：1未付 2已付 */
   paymentStatus?: number;
   amount?: number;
@@ -167,6 +169,8 @@ export interface OrderCreateParams {
   paymentMethod: number;
   /** 投递方式：1送上门 2自提点自取（不传默认送上门） */
   deliveryMode?: number;
+  /** 自提点组织ID（sys_org.id，org_type=5；deliveryMode=2 时必填） */
+  pickupOrgId?: string;
   senderProvinceId?: string;
   senderCityId?: string;
   senderCountyId?: string;

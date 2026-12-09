@@ -11,6 +11,7 @@ import com.itxinfei.xfwl.common.utils.PageQuery;
 import com.itxinfei.xfwl.common.utils.PageResponse;
 import com.itxinfei.xfwl.common.utils.Result;
 import com.itxinfei.xfwl.enums.MemberIdCardVerifyStatus;
+import com.itxinfei.xfwl.enums.OrderDeliveryMode;
 import com.itxinfei.xfwl.enums.OrderStatus;
 import com.itxinfei.xfwl.enums.OrderType;
 import com.itxinfei.xfwl.enums.pickuptask.PickupDispatchTaskSignStatus;
@@ -622,6 +623,81 @@ public class CourierController {
             // 事件发布失败不影响主流程
         }
 
+        return Result.ok();
+    }
+
+    /**
+     * 入自提点（VLG-03 批2）：快递员把自提件存入指定自提点。
+     *
+     * <p>与「妥投」分开：不复用 deliver 三连写（那会把订单直接推到已签收），
+     * 而自提件入库后订单仍停 9（派送中），仅打「已入自提点」标记，待客户自取核销才 9→10。
+     * 编排＝oms 内部标记（orderFeign.markPickupArrive）＋派件任务置 COMPLETED + sign_status=3。</p>
+     *
+     * <p>守卫：运单/订单存在；delivery_mode=2；订单 pickup_org_id 与传入一致（防篡改）；
+     * 任务属于当前快递员且未 COMPLETED/CANCELLED（幂等与终态守卫）。</p>
+     */
+    @SneakyThrows
+    @Operation(summary = "入自提点（VLG-03 批2）")
+    @Parameters({
+            @Parameter(name = "tranOrderId", description = "运单号", required = true, example = ""),
+            @Parameter(name = "pickupOrgId", description = "自提点组织ID（sys_org.id，org_type=5）", required = true, example = "")
+    })
+    @ResponseBody
+    @PutMapping("pickup-arrive/{tranOrderId}")
+    public Result pickupArrive(@PathVariable("tranOrderId") String tranOrderId,
+                               @RequestParam("pickupOrgId") String pickupOrgId) {
+        log.info("入自提点 运单号：{}，自提点：{}", tranOrderId, pickupOrgId);
+        if (StringUtils.isBlank(pickupOrgId)) {
+            return Result.error(400, "自提点不能为空");
+        }
+        TransportOrderDTO transportOrderDto = transportOrderFeign.findById(Long.valueOf(tranOrderId));
+        if (ObjectUtils.isEmpty(transportOrderDto)) {
+            return Result.error(400, "运单号未找到");
+        }
+        String orderId = String.valueOf(transportOrderDto.getOrderId());
+        OrderDTO orderDto = orderFeign.findById(orderId);
+        if (ObjectUtils.isEmpty(orderDto)) {
+            return Result.error(400, "订单不存在");
+        }
+        // 仅自提点自取件可入库；且入库自提点必须与下单所选一致（防把件存到别的点）
+        if (!OrderDeliveryMode.PICKUP_POINT_SELF_PICK.getCode().equals(orderDto.getDeliveryMode())) {
+            return Result.error(400, "该订单不是自提点自取，不能入自提点");
+        }
+        if (!StringUtils.equals(StringUtils.trimToNull(orderDto.getPickupOrgId()), StringUtils.trimToNull(pickupOrgId))) {
+            return Result.error(400, "入库自提点与下单所选不一致");
+        }
+        TaskPickupDispatchDTO taskDto = pickupDispatchTaskFeign.findByOrderId(Long.valueOf(orderId), PickupDispatchTaskType.DISPATCH.getCode());
+        if (ObjectUtils.isEmpty(taskDto)) {
+            return Result.error(400, "派送任务不存在");
+        }
+        Result deny = OwnershipAssert.checkEquals(toIdString(taskDto.getCourierId()), RequestContext.getUserId(), "无权操作他人派送任务");
+        if (deny != null) {
+            return deny;
+        }
+        if (PickupDispatchTaskStatus.COMPLETED.getCode().equals(taskDto.getStatus())) {
+            return Result.error(400, "任务已完成，请勿重复入库");
+        }
+        if (PickupDispatchTaskStatus.CANCELLED.getCode().equals(taskDto.getStatus())) {
+            return Result.error(400, "任务已取消，无法入自提点");
+        }
+        // ① oms：写入库标记（状态不推进）
+        Result arriveResult = orderFeign.markPickupArrive(orderId, Collections.singletonMap("operatorId", RequestContext.getUserId()));
+        if (arriveResult == null || !"0".equals(String.valueOf(arriveResult.get("code")))) {
+            log.error("入自提点失败：oms 标记未生效 orderId={}, result={}", orderId, arriveResult);
+            return Result.error(500, "入自提点失败");
+        }
+        // ② work：派件任务置完成 + 「已入自提点」签收状态（不发交付事件，待客户自取）
+        TaskPickupDispatchDTO taskUpdate = new TaskPickupDispatchDTO();
+        taskUpdate.setStatus(PickupDispatchTaskStatus.COMPLETED.getCode());
+        taskUpdate.setSignStatus(PickupDispatchTaskSignStatus.PICKUP_ARRIVED.getCode());
+        taskUpdate.setActualEndTime(LocalDateTime.now());
+        taskUpdate.setConfirmTime(LocalDateTime.now());
+        TaskPickupDispatchDTO taskUpdateResult = pickupDispatchTaskFeign.updateById(taskDto.getId(), taskUpdate);
+        if (taskUpdateResult == null || taskUpdateResult.getId() == null) {
+            log.error("入自提点失败：派件任务更新未生效 taskId={}", taskDto.getId());
+            return Result.error(500, "派件任务更新失败");
+        }
+        log.info("入自提点成功 orderId={}, taskId={}, pickupOrgId={}", orderId, taskDto.getId(), pickupOrgId);
         return Result.ok();
     }
 

@@ -8,8 +8,12 @@ import com.itxinfei.xfwl.DTO.OrderLocationDto;
 import com.itxinfei.xfwl.DTO.TaskPickupDispatchDTO;
 import com.itxinfei.xfwl.DTO.TransportOrderDTO;
 import com.itxinfei.xfwl.DTO.AreaDTO;
+import com.itxinfei.xfwl.DTO.OrgDTO;
+import com.itxinfei.xfwl.common.exception.XfException;
 import com.itxinfei.xfwl.common.utils.PageResponse;
 import com.itxinfei.xfwl.common.utils.Result;
+import com.itxinfei.xfwl.enums.OrderDeliveryMode;
+import com.itxinfei.xfwl.enums.org.OrgType;
 import com.itxinfei.xfwl.enums.pickuptask.PickupDispatchTaskStatus;
 import com.itxinfei.xfwl.enums.pickuptask.PickupDispatchTaskType;
 import com.itxinfei.xfwl.feign.AreaFeign;
@@ -77,6 +81,21 @@ public class OrderController {
     @PostMapping("/create")
     @SaCheckPermission("order:create")
     public OrderDTO create(@RequestBody OrderDTO dto) {
+        // VLG-03：自提点自取必须指定自提点，且组织须为 PICKUP_POINT(5)（oms 侧只做非空守卫，类型校验在此）
+        if (OrderDeliveryMode.PICKUP_POINT_SELF_PICK.getCode().equals(dto.getDeliveryMode())) {
+            if (StringUtils.isBlank(dto.getPickupOrgId())) {
+                throw new XfException("请选择自提点", 400);
+            }
+            OrgDTO pickupOrg;
+            try {
+                pickupOrg = orgFeign.get(Long.valueOf(dto.getPickupOrgId().trim()));
+            } catch (NumberFormatException e) {
+                throw new XfException("自提点参数非法", 400);
+            }
+            if (pickupOrg == null || !Integer.valueOf(OrgType.PICKUP_POINT.getType()).equals(pickupOrg.getOrgType())) {
+                throw new XfException("所选自提点不存在或不是自提点类型", 400);
+            }
+        }
         // 失败（货物缺失/地址哨兵）时远端返回 null，由全局响应壳处理
         return orderFeign.save(dto);
     }

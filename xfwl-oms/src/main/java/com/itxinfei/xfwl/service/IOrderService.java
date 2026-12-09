@@ -60,4 +60,22 @@ public interface IOrderService extends IService<Order> {
      * @return 是否成功；订单不存在或当前状态不允许取消返回 false
      */
     boolean cancel(Long id, String reason);
+
+    /**
+     * 入自提点标记（VLG-03 批2）：校验自提件与状态后写 pickup_arrive_time / pickup_operator_id。
+     * 订单状态不推进；幂等。详见 OrderServiceImpl#markPickupArrive。
+     *
+     * @param orderId    订单id（String 遗留口径）
+     * @param operatorId 操作员ID（sys_user.id）
+     */
+    void markPickupArrive(String orderId, String operatorId);
+
+    /**
+     * 自取核销（VLG-03 批3）：已入库的自提件由客户确认取件，订单 9→10，写 pickup_verify_time / pickup_verifier_id。
+     * 复用状态机校验与签收后结算；已签收则幂等返回。详见 OrderServiceImpl#verifyPickupArrive。
+     *
+     * @param orderId    订单id（String 遗留口径）
+     * @param verifierId 核销人ID（sys_user.id）
+     */
+    void verifyPickupArrive(String orderId, String verifierId);
 }

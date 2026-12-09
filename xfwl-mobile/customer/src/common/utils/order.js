@@ -19,6 +19,15 @@ export const ORDER_STATUS_MAP = {
 
 export const statusInfo = (status) => ORDER_STATUS_MAP[status] || { label: '未知', type: 'info' };
 
+/**
+ * 展示档（VLG-03）：后端下发的 customerStatus（如「待自取」）优先于订单状态。
+ * 派生口径由后端计算（delivery_mode=2 且已入库且仍停 9），前端不做区间硬编码。
+ */
+export const displayStatus = (item) =>
+  item && item.customerStatus
+    ? { label: item.customerStatus, type: 'warning' }
+    : statusInfo(item && item.status);
+
 /** 付款方式 1预结 2到付 */
 export const payMethodLabel = (m) => (m === 1 ? '预结' : m === 2 ? '到付' : '-');
 /** 付款状态 1未付 2已付 */

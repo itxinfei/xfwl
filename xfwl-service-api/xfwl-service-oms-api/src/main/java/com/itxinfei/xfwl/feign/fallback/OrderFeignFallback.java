@@ -56,6 +56,18 @@ public class OrderFeignFallback implements OrderFeign {
     }
 
     @Override
+    public Result markPickupArrive(String id, Map<String, String> body) {
+        log.warn("远程调用 xfwl-oms 失败: markPickupArrive({}), 返回error", id);
+        return Result.error(500, "入自提点服务不可用");
+    }
+
+    @Override
+    public Result verifyPickupArrive(String id, Map<String, String> body) {
+        log.warn("远程调用 xfwl-oms 失败: verifyPickupArrive({}), 返回error", id);
+        return Result.error(500, "自取核销服务不可用");
+    }
+
+    @Override
     public PageResponse<OrderDTO> findByPage(OrderDTO orderDTO) {
         log.warn("远程调用 xfwl-oms 失败: findByPage({}), 返回空分页", orderDTO);
         PageResponse<OrderDTO> result = new PageResponse<>();

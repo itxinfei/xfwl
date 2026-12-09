@@ -34,7 +34,7 @@
       <view v-for="item in list" :key="item.id" class="card order-card card-press" hover-class="card-hover" @click="goDetail(item.id)">
         <view class="order-head">
           <view class="order-no">单号 {{ item.id }}</view>
-          <u-tag :text="statusInfo(item.status).label" :type="statusInfo(item.status).type" :plain="false" />
+          <u-tag :text="displayStatus(item).label" :type="displayStatus(item).type" :plain="false" />
         </view>
         <view class="order-route">
           <view class="route-item">
@@ -67,7 +67,7 @@
 import { ref, computed } from 'vue';
 import { onShow, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app';
 import { page, statusFilters } from '../../../common/api/mailing.js';
-import { statusInfo, payMethodLabel, fmtTime } from '../../../common/utils/order.js';
+import { payMethodLabel, fmtTime, displayStatus } from '../../../common/utils/order.js';
 import { useUserStore } from '../../../stores/user.js';
 import { debounce, createInFlight, requestSafe, RequestState, pageParams, pagePayload } from '../../../common/request/safe.js';
 import StatusBlock from '../../../components/StatusBlock.vue';

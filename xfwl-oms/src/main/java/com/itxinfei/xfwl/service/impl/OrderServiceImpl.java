@@ -13,6 +13,7 @@ import com.itxinfei.xfwl.common.utils.IdConverter;
 import com.itxinfei.xfwl.entity.Order;
 import com.itxinfei.xfwl.entity.fact.AddressCheckResult;
 import com.itxinfei.xfwl.entity.fact.AddressRule;
+import com.itxinfei.xfwl.enums.OrderDeliveryMode;
 import com.itxinfei.xfwl.enums.OrderPaymentStatus;
 import com.itxinfei.xfwl.enums.OrderPickupType;
 import com.itxinfei.xfwl.enums.OrderStatus;
@@ -25,6 +26,7 @@ import org.kie.api.runtime.KieSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -138,6 +140,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         // 主键走 MyBatis-Plus ASSIGN_ID（雪花），save 时自动赋值，无需手工生成
         order.setCreateTime(LocalDateTime.now());
         order.setPaymentStatus(OrderPaymentStatus.UNPAID.getStatus());
+        checkPickupOrg(order);
         if (OrderPickupType.NO_PICKUP.getCode() == order.getPickupType()) {
             order.setStatus(OrderStatus.OUTLETS_SINCE_SENT.getCode());
         } else {
@@ -145,6 +148,93 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         }
         save(order);
         return order;
+    }
+
+    /**
+     * 自提点口径校验（VLG-03）：delivery_mode=2 必须指定自提点；非自提一律清空 pickup_org_id。
+     * oms 不查组织表（不引 auth 依赖），组织类型校验在 BFF 下单入口完成。
+     */
+    private void checkPickupOrg(Order order) {
+        boolean selfPick = OrderDeliveryMode.PICKUP_POINT_SELF_PICK.getCode().equals(order.getDeliveryMode());
+        if (selfPick && order.getPickupOrgId() == null) {
+            throw new XfException("自提点自取订单必须指定自提点");
+        }
+        if (!selfPick) {
+            order.setPickupOrgId(null);
+        }
+    }
+
+    /**
+     * 入自提点标记（VLG-03 批2）：仅 delivery_mode=2 且状态∈{待派送(8), 派送中(9)} 可入库。
+     *
+     * <p>订单状态不推进（保持 9/8），只写 pickup_arrive_time / pickup_operator_id；
+     * 派件任务的 COMPLETED + sign_status=3 由 courier BFF 编排（oms 不跨模块写 work）。
+     * 幂等：已有入库时间直接返回成功，重复入库不报错、不覆盖原操作员。</p>
+     */
+    @Override
+    public void markPickupArrive(String orderId, String operatorId) {
+        Order order = getById(Long.valueOf(orderId));
+        if (order == null) {
+            throw new XfException("订单不存在");
+        }
+        boolean selfPick = OrderDeliveryMode.PICKUP_POINT_SELF_PICK.getCode().equals(order.getDeliveryMode());
+        if (!selfPick || order.getPickupOrgId() == null) {
+            throw new XfException("仅自提点自取订单可入自提点");
+        }
+        Integer status = order.getStatus();
+        if (!OrderStatus.TO_BE_DISPATCHED.getCode().equals(status)
+                && !OrderStatus.DISPATCHING.getCode().equals(status)) {
+            throw new XfException("当前订单状态不可入自提点");
+        }
+        if (order.getPickupArriveTime() != null) {
+            return;
+        }
+        // 直接按列更新：不走 updateById，避免把「状态未变」的普通字段更新误交状态机校验
+        lambdaUpdate()
+                .set(Order::getPickupArriveTime, LocalDateTime.now())
+                .set(Order::getPickupOperatorId, operatorId)
+                .eq(Order::getId, order.getId())
+                .update();
+    }
+
+    /**
+     * 自取核销（VLG-03 批3）：已入库的自提件由客户确认取件。
+     *
+     * <p>订单 9→10：走 {@link #updateById(Order)}，复用状态机矩阵校验并触发签收后结算；
+     * 随后写 pickup_verify_time / pickup_verifier_id 留痕。已签收幂等返回。</p>
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void verifyPickupArrive(String orderId, String verifierId) {
+        Order order = getById(Long.valueOf(orderId));
+        if (order == null) {
+            throw new XfException("订单不存在");
+        }
+        boolean selfPick = OrderDeliveryMode.PICKUP_POINT_SELF_PICK.getCode().equals(order.getDeliveryMode());
+        if (!selfPick || order.getPickupOrgId() == null) {
+            throw new XfException("仅自提点自取订单可核销");
+        }
+        if (order.getPickupArriveTime() == null) {
+            throw new XfException("包裹尚未入自提点，不能核销");
+        }
+        Integer status = order.getStatus();
+        if (OrderStatus.RECEIVED.getCode().equals(status)) {
+            return; // 幂等：已核销过
+        }
+        if (!OrderStatus.DISPATCHING.getCode().equals(status)) {
+            throw new XfException("当前订单状态不可核销");
+        }
+        // 状态推进 9→10（状态机校验 + 签收后结算在 updateById 内完成）
+        Order statusUpdate = new Order();
+        statusUpdate.setId(order.getId());
+        statusUpdate.setStatus(OrderStatus.RECEIVED.getCode());
+        updateById(statusUpdate);
+        // 核销留痕
+        lambdaUpdate()
+                .set(Order::getPickupVerifyTime, LocalDateTime.now())
+                .set(Order::getPickupVerifierId, verifierId)
+                .eq(Order::getId, order.getId())
+                .update();
     }
 
     @Override

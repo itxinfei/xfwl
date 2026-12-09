@@ -1,6 +1,8 @@
 package com.itxinfei.xfwl.DTO;
 
 import com.itxinfei.xfwl.common.utils.DatePatterns;
+import com.itxinfei.xfwl.enums.OrderDeliveryMode;
+import com.itxinfei.xfwl.enums.OrderStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -116,6 +118,12 @@ public class CustomerOrderDTO extends OrderDTO {
      */
     private RouteDTO routeDTO;
 
+    /**
+     * 客户端展示档（VLG-03）：派生档标签，如「待自取」。非空时前端优先于 order status 显示。
+     * 口径《07》§〇之二：delivery_mode=2 且已入自提点、订单仍停派送中(9)。
+     */
+    private String customerStatus;
+
     public CustomerOrderDTO(OrderDTO orderDTO, Map<Long, AreaDTO> areaMap, Map<String, OrderCargoDto> cargoMap, Map<String, TransportOrderDTO> transportOrderMap, Map<String, TaskPickupDispatchDTO> taskPickupDispatchDTOPullMap, Map<String, TaskPickupDispatchDTO> taskPickupDispatchDTOPushMap) {
         BeanUtils.copyProperties(orderDTO, this);
         this.receiverProvince = areaMap.get(parseLong(this.getReceiverProvinceId())) != null ? areaMap.get(parseLong(this.getReceiverProvinceId())).getName() : "";
@@ -155,6 +163,12 @@ public class CustomerOrderDTO extends OrderDTO {
         }
         if (this.getActualDispathedTime() != null) {
             commonTimeStr = "签收时间：" + this.getActualDispathedTime().format(COMMON_TIME_FORMATTER);
+        }
+        // 待自取派生档（VLG-03）：自提件入库后订单不推状态，展示档在此派生，禁前端区间硬编码
+        if (OrderDeliveryMode.PICKUP_POINT_SELF_PICK.getCode().equals(this.getDeliveryMode())
+                && this.getPickupArriveTime() != null
+                && OrderStatus.DISPATCHING.getCode().equals(this.getStatus())) {
+            this.customerStatus = "待自取";
         }
     }
 

@@ -68,6 +68,26 @@ public interface OrderFeign {
                    @RequestParam(value = "reasonEnum", required = false) String reasonEnum);
 
     /**
+     * 入自提点标记（内部端点，courier BFF 专用；VLG-03 批2）
+     *
+     * @param id  订单id
+     * @param body 含 operatorId（sys_user.id）
+     * @return 处理结果（code=0 成功）
+     */
+    @PutMapping("/internal/{id}/pickup/arrive")
+    Result markPickupArrive(@PathVariable(name = "id") String id, @RequestBody Map<String, String> body);
+
+    /**
+     * 自取核销（内部端点，customer BFF 专用；VLG-03 批3）
+     *
+     * @param id  订单id
+     * @param body 含 verifierId（sys_user.id）
+     * @return 处理结果（code=0 成功）
+     */
+    @PutMapping("/internal/{id}/pickup/verify")
+    Result verifyPickupArrive(@PathVariable(name = "id") String id, @RequestBody Map<String, String> body);
+
+    /**
      * 订单取消（专用端点，原因必填，状态矩阵由 xfwl-oms 校验）
      *
      * @param id        订单id
