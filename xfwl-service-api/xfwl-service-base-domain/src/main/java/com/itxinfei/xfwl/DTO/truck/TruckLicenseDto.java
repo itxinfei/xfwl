@@ -69,6 +69,14 @@ public class TruckLicenseDto implements Serializable {
      * 道路运输证号
      */
     private String transportCertificateNumber;
+
+    /**
+     * 道路运输证有效期至（CMP-01/02 权威到期日，T0 新增）
+     */
+    @JsonFormat(
+            pattern = "yyyy-MM-dd"
+    )
+    private LocalDate transportCertificateValidUntil;
     /**
      * 图片信息
      */

@@ -109,6 +109,12 @@
 			<groupId>cn.dev33</groupId>
 			<artifactId>sa-token-redis-jackson</artifactId>
 		</dependency>
+		<!-- XXL-Job 执行器（CMP 证照到期提醒扫描；版本与服务器 admin 3.5.0、xfwl-dispatch 对齐） -->
+		<dependency>
+			<groupId>com.xuxueli</groupId>
+			<artifactId>xxl-job-core</artifactId>
+			<version>3.5.0</version>
+		</dependency>
 	</dependencies>
 
 	<build>

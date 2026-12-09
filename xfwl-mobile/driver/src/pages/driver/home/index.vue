@@ -52,6 +52,19 @@
       <u-button size="mini" :plain="true" text="重试" @click="loadCount" />
     </view>
 
+    <!-- 证照到期提醒（CMP-01）：只列本人未处理项；无预警不占版面 -->
+    <view v-if="licenseState === 'ok' && licenseList.length > 0" class="card warn-card">
+      <text class="warn-title t-body">证照到期提醒</text>
+      <view v-for="item in licenseList" :key="item.id" class="warn-row">
+        <text class="warn-name t-body">{{ item.licenseType }}</text>
+        <text class="warn-due" :class="dueClass(item)">{{ dueText(item) }}</text>
+      </view>
+    </view>
+    <view v-else-if="licenseState === 'fail'" class="fail-line">
+      <text class="t-aux">{{ licenseError }}</text>
+      <u-button size="mini" :plain="true" text="重试" @click="loadLicense" />
+    </view>
+
     <!-- 单手主操作：屏幕下 1/3，热区不小于主按钮标尺，与 courier/customer 结构不同 -->
     <view class="main-cta-wrap">
       <text class="cta-hint t-aux">当前最优先</text>
@@ -85,6 +98,8 @@ import {
   cargoHistory,
   locationPush,
   userProfile,
+  licenseReminderMy,
+  type LicenseReminderItem,
 } from '@/common/api/driver'
 import { getOfflineQueue, removeOfflineItem } from '@/common/utils/offline'
 import { useUserStore } from '@/common/store/user'
@@ -104,6 +119,41 @@ const doneCount = ref(0)
 const countState = ref<'loading' | 'ok' | 'fail'>('loading')
 const truckId = ref('')
 const errorMsg = ref('')
+
+// ============ 证照到期提醒：只影响提示卡，失败/为空都不阻塞主任务流 ============
+const licenseState = ref<'loading' | 'ok' | 'fail'>('loading')
+const licenseList = ref<LicenseReminderItem[]>([])
+const licenseError = ref('证照提醒暂不可用')
+
+function dueText(item: LicenseReminderItem): string {
+  const days = Number(item.remainingDays)
+  if (!Number.isFinite(days)) return item.dueDate || '到期日未知'
+  if (days < 0) return `已过期 ${Math.abs(days)} 天`
+  if (days === 0) return '今天到期'
+  return `${days} 天后到期`
+}
+
+function dueClass(item: LicenseReminderItem): string {
+  const days = Number(item.remainingDays)
+  // 已过期用错误色，其余按档位：7 天内橙色，更远仅文字弱化
+  if (Number.isFinite(days) && days <= 0) return 'is-expired'
+  if (Number.isFinite(days) && days <= 7) return 'is-soon'
+  return ''
+}
+
+async function loadLicense() {
+  licenseState.value = 'loading'
+  try {
+    const res = await licenseReminderMy()
+    licenseList.value = Array.isArray(res) ? res : []
+    licenseState.value = 'ok'
+  } catch (e: any) {
+    licenseList.value = []
+    licenseError.value = e?.message ? `证照提醒加载失败：${e.message}` : '证照提醒暂不可用'
+    licenseState.value = 'fail'
+    uni.showToast({ title: licenseError.value, icon: 'none' })
+  }
+}
 
 // ============ 定位上报：状态条 + 离线队列 ============
 const reporting = ref(false)
@@ -311,6 +361,7 @@ async function loadTruck() {
 onShow(() => {
   loadCount()
   loadTruck()
+  loadLicense()
   refreshQueue()
 })
 onUnmounted(() => {
@@ -373,6 +424,22 @@ onUnmounted(() => {
   justify-content: space-between;
   padding: 0 var(--s-2) var(--s-4);
 }
+.warn-card {
+  display: flex;
+  flex-direction: column;
+}
+.warn-title { font-weight: var(--fw-semibold); color: var(--c-text-1); }
+.warn-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.warn-name { color: var(--c-text-2); }
+.warn-due { color: var(--c-text-3); font-size: var(--f-aux); flex-shrink: 0; }
+.warn-due.is-soon { color: var(--c-warning); }
+.warn-due.is-expired { color: var(--c-error); }
 .main-cta-wrap {
   margin-top: var(--s-9);
   display: flex;

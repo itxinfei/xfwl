@@ -4,14 +4,18 @@ import com.itxinfei.xfwl.common.loadplan.model.LoadVehicleCandidate;
 import com.itxinfei.xfwl.common.utils.Result;
 import com.itxinfei.xfwl.DTO.UserDTO;
 import com.itxinfei.xfwl.DTO.truck.TruckDto;
+import com.itxinfei.xfwl.DTO.truck.TruckLicenseDto;
 import com.itxinfei.xfwl.DTO.truck.TruckTypeDto;
+import com.itxinfei.xfwl.DTO.user.TruckDriverLicenseDto;
 import com.itxinfei.xfwl.DTO.transportline.TransportTripsDto;
 import com.itxinfei.xfwl.DTO.transportline.TransportTripsTruckDriverDto;
 import com.itxinfei.xfwl.feign.LoadPlanFeign;
 import com.itxinfei.xfwl.feign.UserFeign;
 import com.itxinfei.xfwl.feign.transportline.TransportTripsFeign;
 import com.itxinfei.xfwl.feign.truck.TruckFeign;
+import com.itxinfei.xfwl.feign.truck.TruckLicenseFeign;
 import com.itxinfei.xfwl.feign.truck.TruckTypeFeign;
+import com.itxinfei.xfwl.feign.user.DriverFeign;
 import com.itxinfei.xfwl.utils.IdConvert;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -65,6 +69,12 @@ public class LoadCandidateAssembler {
 
     @Autowired
     private LoadPlanFeign loadPlanFeign;
+
+    @Autowired
+    private TruckLicenseFeign truckLicenseFeign;
+
+    @Autowired
+    private DriverFeign driverFeign;
 
     /**
      * 装配某线路在当前时间的全部可用车辆候选
@@ -166,6 +176,10 @@ public class LoadCandidateAssembler {
         Set<Long> occupiedTruckIds = queryOccupiedTruckIds(new ArrayList<>(truckIdSet));
         Set<String> onlineTruckIds = gpsOnlineFilter.onlineTruckIds(truckIdSet);
 
+        // 6.1) 批量查证照权威到期日（CMP-02 过期禁派；查不到不拦截，避免历史缺失把候选全打挂）
+        Map<String, TruckLicenseDto> truckLicenseMap = queryTruckLicenses(truckIdSet);
+        Map<String, TruckDriverLicenseDto> driverLicenseMap = queryDriverLicenses(driverIdSet);
+
         // 7) 组装候选
         List<LoadVehicleCandidate> candidates = new ArrayList<>();
         for (Map.Entry<String, List<TransportTripsTruckDriverDto>> entry : bindingsByTrips.entrySet()) {
@@ -186,6 +200,10 @@ public class LoadCandidateAssembler {
                 BigDecimal allowableVolume = truck.getAllowableVolume() != null && truck.getAllowableVolume().signum() > 0
                         ? truck.getAllowableVolume() : (type == null ? null : type.getAllowableVolume());
 
+                TruckLicenseDto vehicleLicense = truckLicenseMap.get(binding.getTruckId().trim());
+                TruckDriverLicenseDto driverLicense =
+                        driverLicenseMap.get(IdConvert.toStr(driverId));
+
                 candidates.add(LoadVehicleCandidate.builder()
                         .tripsId(IdConvert.toLong(tripsId))
                         .truckId(truckId)
@@ -202,11 +220,56 @@ public class LoadCandidateAssembler {
                         .onlineStatus(onlineTruckIds.contains(binding.getTruckId().trim()) ? 1 : 0)
                         .driverStatus(Boolean.TRUE.equals(driverStatusMap.get(driverId)) ? 1 : 0)
                         .occupied(occupiedTruckIds.contains(truckId))
+                        .validityPeriod(vehicleLicense == null ? null : vehicleLicense.getValidityPeriod())
+                        .expirationDate(vehicleLicense == null ? null : vehicleLicense.getExpirationDate())
+                        .mandatoryScrap(vehicleLicense == null ? null : vehicleLicense.getMandatoryScrap())
+                        .transportCertificateValidUntil(vehicleLicense == null
+                                ? null : vehicleLicense.getTransportCertificateValidUntil())
+                        .licenseValidUntil(driverLicense == null ? null : driverLicense.getLicenseValidUntil())
+                        .qualificationValidUntil(driverLicense == null
+                                ? null : driverLicense.getQualificationValidUntil())
                         .build());
             }
         }
         log.info("[C8] 线路[{}]候选车辆装配完成：{} 台（含占用/离线标记）", transportLineId, candidates.size());
         return candidates;
+    }
+
+    /**
+     * 批量查车辆行驶证权威到期日（CMP-02）；异常/空结果降级为空 Map，本轮不做过期禁派。
+     */
+    private Map<String, TruckLicenseDto> queryTruckLicenses(Set<String> truckIdSet) {
+        try {
+            List<TruckLicenseDto> list = truckLicenseFeign.listByTruckIds(new ArrayList<>(truckIdSet));
+            if (CollectionUtils.isEmpty(list)) {
+                return Collections.emptyMap();
+            }
+            return list.stream()
+                    .filter(d -> d != null && StringUtils.isNotBlank(d.getTruckId()))
+                    .collect(Collectors.toMap(TruckLicenseDto::getTruckId, d -> d, (a, b) -> a));
+        } catch (Exception e) {
+            log.warn("[C8] 行驶证查询失败，本次不做过期禁派: {}", e.getMessage());
+            return Collections.emptyMap();
+        }
+    }
+
+    /**
+     * 批量查司机驾驶证权威到期日（CMP-02）；异常/空结果降级为空 Map，本轮不做过期禁派。
+     */
+    private Map<String, TruckDriverLicenseDto> queryDriverLicenses(Set<Long> driverIdSet) {
+        try {
+            List<String> ids = driverIdSet.stream().map(IdConvert::toStr).collect(Collectors.toList());
+            List<TruckDriverLicenseDto> list = driverFeign.listDriverLicense(ids);
+            if (CollectionUtils.isEmpty(list)) {
+                return Collections.emptyMap();
+            }
+            return list.stream()
+                    .filter(d -> d != null && StringUtils.isNotBlank(d.getUserId()))
+                    .collect(Collectors.toMap(TruckDriverLicenseDto::getUserId, d -> d, (a, b) -> a));
+        } catch (Exception e) {
+            log.warn("[C8] 驾驶证查询失败，本次不做过期禁派: {}", e.getMessage());
+            return Collections.emptyMap();
+        }
     }
 
     /**

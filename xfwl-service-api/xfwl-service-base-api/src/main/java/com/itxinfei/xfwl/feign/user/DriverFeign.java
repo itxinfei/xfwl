@@ -60,6 +60,15 @@ public interface DriverFeign {
     TruckDriverLicenseDto findOneDriverLicense(@PathVariable(name = "id") String id);
 
     /**
+     * 按司机ID批量获取驾驶证（CMP-02 配载禁派装配用）
+     *
+     * @param userIds 司机 base_truck_driver.id 列表
+     * @return 驾驶证列表
+     */
+    @GetMapping("sys/driver/driverLicense/list")
+    List<TruckDriverLicenseDto> listDriverLicense(@RequestParam(name = "userIds") List<String> userIds);
+
+    /**
      * 统计司机数量
      *
      * @param fleetId 车队id

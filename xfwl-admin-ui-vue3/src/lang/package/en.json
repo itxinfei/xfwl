@@ -54,7 +54,40 @@
     "login": "Sign In",
     "captchaCode": "Verify Code",
     "captchaPlaceholder": "Please enter verify code",
-    "slogan": "Faster and Safer", "scene": {"waybill": "Waybill No.", "origin": "Beijing Hub", "dest": "Shanghai Qingpu", "status": "Line-haul Transit", "pickup": "Picked up", "lineHaul": "Line-haul", "delivering": "Out for delivery", "signed": "Signed", "inTransit": "In transit", "onTime": "On-time rate", "signedToday": "Delivered today"},
+    "slogan": "Faster and Safer",
+    "brandName": "Xinfei Logistics",
+    "sceneTitle": "Logistics Transport Collaboration Platform",
+    "sceneDesc": "Order dispatch, in-transit tracking and freight settlement in one back office",
+    "routes": {
+      "title": "Top 5 Routes by Volume (Last 7 Days)",
+      "byTask": "By transport tasks",
+      "r1": "Wuhan → Changsha",
+      "r2": "Wuhan → Zhengzhou",
+      "r3": "Wuhan → Nanchang",
+      "r4": "Wuhan → Nanjing",
+      "r5": "Wuhan → Chengdu"
+    },
+    "tasks": {
+      "title": "Transport Task Status",
+      "today": "New today",
+      "total": "Total tasks",
+      "pending": "Pending 6-10%",
+      "running": "In progress 9-15%",
+      "done": "Completed 42-70%",
+      "canceled": "Canceled 2-3%",
+      "abnormal": "Abnormal 1-2%"
+    },
+    "cap": {
+      "waybill": "Waybill",
+      "tracking": "In-transit",
+      "settlement": "Settlement"
+    },
+    "feature": {
+      "waybill": "Waybill entry and dispatch with full status visibility",
+      "tracking": "Live route tracking and node updates with timely alerts",
+      "settlement": "Freight reconciliation and settlement with auto summaries"
+    },
+    "terms": "By signing in you agree to the Terms of Service and the Privacy Policy",
     "copyright": "© 2020-2026 Xinfei Logistics Group",
     "footer": "Copyright © 2020-2026 Xinfei TMS",
     "demoHint": "Demo account: admin / 123456 (tap to autofill, demo only)",
@@ -84,7 +117,8 @@
     "quickFill": "Quick fill",
     "adminResetTip": "Please ask your system administrator to reset your password",
     "adminResetPath": "Administrator path: System Management → Users → select user → Reset password",
-    "resetDone": "Account noted. Please contact your system administrator to reset the password"
+    "resetDone": "Please contact your system administrator to reset your password",
+    "resetDoneUser": "Self-service reset is not available for account \"{username}\". Please ask your administrator to reset it under System Management → Users → select user → Reset password."
   },
   "navbar": {
     "dashboard": "Dashboard",

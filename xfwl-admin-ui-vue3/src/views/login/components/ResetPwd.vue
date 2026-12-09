@@ -79,8 +79,10 @@ const submit = async () => {
   if (!valid) {
     return;
   }
+  const username = model.value.username.trim();
   try {
-    await ElMessageBox.alert(t("login.adminResetPath"), t("login.resetDone"), {
+    // 平台未开通自助重置：弹窗回显用户输入的账号，明确引导联系管理员，不谎称"已记录"
+    await ElMessageBox.alert(t("login.resetDoneUser", { username }), t("login.resetDone"), {
       confirmButtonText: t("login.backToLogin"),
       type: "info",
     });

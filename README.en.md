@@ -411,7 +411,7 @@ Business tables all live in **one MySQL database** (`xinfei_tms`), prefixed by b
 
 ### 7.1 Environment &amp; Stack
 
-- **Backend**: JDK 25 + Spring Boot 4.0.10 + Spring Cloud 2025.1.1 (Spring Cloud Alibaba 2025.1.0.0), Nacos registry/config, OpenFeign, Spring Cloud Gateway auth, Sa-Token multi-tenant auth, XXL-Job, Drools.
+- **Backend**: JDK 25 + Spring Boot 4.0.10 + Spring Cloud 2025.1.5 (Spring Cloud Alibaba 2025.1.0.0), Nacos registry/config, OpenFeign, Spring Cloud Gateway auth, Sa-Token multi-tenant auth, XXL-Job, Drools.
 - **Frontend**: Admin `xfwl-admin-ui-vue3` (Vue 3 + Vite + Element Plus + Pinia + ECharts); Mobile uni-app (Vue 3 / Vite + uview-plus) for 3 apps.
 - **Storage &amp; middleware**: MySQL (single-db-by-domain), Redis cache, RabbitMQ, Druid; RustFS &amp; ES are planned (see §6.4).
 - **Support**: unified auth center (Sa-Token multi-tenant + captcha), gateway anti-direct-access, Netty tracking ingestion.
@@ -578,7 +578,7 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 <tr>
 <td align="center" width="50%">
   <img src="docs/screenshots/ops-mysql.png" alt="MySQL database"/>
-  <br/><sub><b>MySQL 8.4.13</b> · direct query · xinfei_tms all 71 tables (InnoDB)</sub>
+  <br/><sub><b>MySQL 8.4.13</b> · direct query · xinfei_tms all 86 tables (InnoDB)</sub>
 </td>
 <td align="center" width="50%">
   <img src="docs/screenshots/ops-redis.png" alt="Redis keys"/>

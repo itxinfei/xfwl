@@ -138,6 +138,23 @@ export function userProfile() {
   return get(BASE_URL + '/user/profile')
 }
 
+// ============ 证照到期提醒（CMP-01，仅返回本人未处理项）============
+// 字段与 base 侧 LicenseReminderDto 对齐：licenseType/dueDate/level/remainingDays/...
+export interface LicenseReminderItem {
+  id: string
+  sourceType: number
+  licenseType: string
+  ownerId: string
+  dueDate: string
+  level: number
+  status: number
+  remainingDays: number
+}
+export function licenseReminderMy(): Promise<LicenseReminderItem[]> {
+  // ownerId 由后端从登录态取，前端不传；返回 data 为数组（空数组也算正常）
+  return get(BASE_URL + '/license-reminder/my')
+}
+
 // ============ 异常上报（三要素：exceptionType + attachmentIds(>=1) + remark）============
 // reporterId 由 token 取，前端不传；transportTaskId 可选
 export function exceptionReport(data: {

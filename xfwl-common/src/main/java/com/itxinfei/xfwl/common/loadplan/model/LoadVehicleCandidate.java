@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -96,4 +97,24 @@ public class LoadVehicleCandidate {
      * 是否存在未完成任务/本批次已被预留
      */
     private Boolean occupied;
+
+    // ---- 证照权威到期日（CMP-02 过期禁派；由装配侧从证照表批量填充，缺失视为未登记不拦截） ----
+
+    /** 行驶证有效期至 */
+    private LocalDate validityPeriod;
+
+    /** 检验有效期 */
+    private LocalDate expirationDate;
+
+    /** 强制报废日期 */
+    private LocalDate mandatoryScrap;
+
+    /** 道路运输证有效期至 */
+    private LocalDate transportCertificateValidUntil;
+
+    /** 驾驶证有效期至 */
+    private LocalDate licenseValidUntil;
+
+    /** 从业资格证有效期至 */
+    private LocalDate qualificationValidUntil;
 }

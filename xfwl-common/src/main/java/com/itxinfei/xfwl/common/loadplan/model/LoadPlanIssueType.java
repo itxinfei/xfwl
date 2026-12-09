@@ -51,6 +51,11 @@ public enum LoadPlanIssueType {
     TRUCK_OCCUPIED("更换车辆或调整发车时间"),
 
     /**
+     * 证照已过期（行驶证/检验/强制报废/道路运输证/驾驶证/从业资格证任一过期，CMP-02）
+     */
+    LICENSE_EXPIRED("证件过期，禁止派单"),
+
+    /**
      * 车次未绑定车辆/司机
      */
     NO_TRIP_BINDING("维护车次资源"),

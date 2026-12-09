@@ -19,6 +19,8 @@ public class XfTruckDriverLicense {
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
+    /** 租户ID */
+    private Long tenantId;
 
     /** 司机 base_truck_driver.id */
     private Long driverId;
@@ -29,8 +31,11 @@ public class XfTruckDriverLicense {
     /** 初次领证日期 */
     private LocalDate initialCertificateDate;
 
-    /** 有效期限 */
+    /** 有效期限（旧文本字段，仅展示，不参与天数计算） */
     private String validPeriod;
+
+    /** 驾驶证有效期至（权威字段，扫描/禁派以此为准） */
+    private LocalDate licenseValidUntil;
 
     /** 驾驶证号 */
     private String licenseNumber;
@@ -43,6 +48,9 @@ public class XfTruckDriverLicense {
 
     /** 从业资格证 */
     private String qualificationCertificate;
+
+    /** 从业资格证有效期至（权威字段） */
+    private LocalDate qualificationValidUntil;
 
     /** 入场证 */
     private String passCertificate;

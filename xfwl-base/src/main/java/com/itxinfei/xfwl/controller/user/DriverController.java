@@ -106,6 +106,20 @@ public class DriverController {
     }
 
     /**
+     * 按司机ID批量获取驾驶证（CMP-02 配载禁派装配用）
+     *
+     * @param userIds 司机 base_truck_driver.id 列表
+     * @return 驾驶证列表
+     */
+    @GetMapping("/driverLicense/list")
+    public List<TruckDriverLicenseDto> listDriverLicense(
+            @RequestParam(name = "userIds") List<String> userIds) {
+        return truckDriverLicenseService.listByDriverIds(IdConverter.toLongList(userIds)).stream()
+                .map(this::toLicenseDto)
+                .toList();
+    }
+
+    /**
      * 统计司机数量
      *
      * @param fleetId 车队id

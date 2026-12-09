@@ -11,7 +11,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * TruckLicenseController
@@ -50,6 +53,19 @@ public class TruckLicenseController {
             return new TruckLicenseDto();
         }
         return toDto(xfTruckLicense);
+    }
+
+    /**
+     * 按车辆ID批量获取行驶证（CMP-02 配载禁派装配用）
+     *
+     * @param truckIds 车辆id列表
+     * @return 行驶证列表
+     */
+    @GetMapping("/list")
+    public List<TruckLicenseDto> listByTruckIds(@RequestParam(name = "truckIds") List<String> truckIds) {
+        return truckLicenseService.listByTruckIds(IdConverter.toLongList(truckIds)).stream()
+                .map(this::toDto)
+                .toList();
     }
 
     /**

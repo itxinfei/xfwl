@@ -20,6 +20,8 @@ public class XfTruckLicense {
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
+    /** 租户ID */
+    private Long tenantId;
 
     /** 车辆 base_truck.id */
     private Long truckId;
@@ -50,6 +52,9 @@ public class XfTruckLicense {
 
     /** 道路运输证号 */
     private String transportCertificateNumber;
+
+    /** 道路运输证有效期至（权威字段，扫描/禁派以此为准） */
+    private LocalDate transportCertificateValidUntil;
 
     /** 图片 */
     private String picture;

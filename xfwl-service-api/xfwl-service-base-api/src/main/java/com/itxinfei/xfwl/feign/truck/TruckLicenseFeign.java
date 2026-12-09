@@ -2,6 +2,8 @@ package com.itxinfei.xfwl.feign.truck;
 
 import com.itxinfei.xfwl.DTO.truck.TruckLicenseDto;
 import org.springframework.cloud.openfeign.FeignClient;
+
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Hidden;
 
@@ -26,4 +28,13 @@ public interface TruckLicenseFeign {
      */
     @GetMapping("base/truck/license/{id}")
     TruckLicenseDto fineById(@PathVariable(name = "id") String id);
+
+    /**
+     * 按车辆ID批量获取行驶证（CMP-02 配载禁派装配用）
+     *
+     * @param truckIds 车辆id列表
+     * @return 行驶证列表
+     */
+    @GetMapping("base/truck/license/list")
+    List<TruckLicenseDto> listByTruckIds(@RequestParam(name = "truckIds") List<String> truckIds);
 }

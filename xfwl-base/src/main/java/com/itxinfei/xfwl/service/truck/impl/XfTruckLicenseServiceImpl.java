@@ -1,5 +1,6 @@
 package com.itxinfei.xfwl.service.truck.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfwl.entity.truck.XfTruck;
 import com.itxinfei.xfwl.entity.truck.XfTruckLicense;
@@ -8,6 +9,9 @@ import com.itxinfei.xfwl.service.truck.IPdTruckLicenseService;
 import com.itxinfei.xfwl.service.truck.IPdTruckService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 车辆行驶证 服务实现类
@@ -35,5 +39,14 @@ public class XfTruckLicenseServiceImpl extends ServiceImpl<XfTruckLicenseMapper,
             baseMapper.updateById(xfTruckLicense);
         }
         return xfTruckLicense;
+    }
+
+    @Override
+    public List<XfTruckLicense> listByTruckIds(List<Long> truckIds) {
+        if (truckIds == null || truckIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return list(new LambdaQueryWrapper<XfTruckLicense>()
+                .in(XfTruckLicense::getTruckId, truckIds));
     }
 }

@@ -18,7 +18,40 @@
     "login": "登 录",
     "captchaCode": "验证码",
     "captchaPlaceholder": "请输入验证码",
-    "slogan": "心飞物流 速达天下", "scene": {"waybill": "运单号", "origin": "北京分拨中心", "dest": "上海青浦仓", "status": "干线运输中", "pickup": "已揽收", "lineHaul": "干线运输", "delivering": "派送中", "signed": "已签收", "inTransit": "在途运单", "onTime": "时效达成", "signedToday": "今日签收"},
+    "slogan": "心飞物流 速达天下",
+    "brandName": "心飞物流",
+    "sceneTitle": "物流运输协同管理平台",
+    "sceneDesc": "运单派车、在途跟踪、运费结算在同一套后台内流转",
+    "routes": {
+      "title": "近 7 日线路运量 Top5",
+      "byTask": "按运输任务量",
+      "r1": "武汉 → 长沙",
+      "r2": "武汉 → 郑州",
+      "r3": "武汉 → 南昌",
+      "r4": "武汉 → 南京",
+      "r5": "武汉 → 成都"
+    },
+    "tasks": {
+      "title": "运输任务状态",
+      "today": "今日新增",
+      "total": "任务总数",
+      "pending": "待执行 6-10%",
+      "running": "执行中 9-15%",
+      "done": "已完成 42-70%",
+      "canceled": "已取消 2-3%",
+      "abnormal": "异常 1-2%"
+    },
+    "cap": {
+      "waybill": "运单管理",
+      "tracking": "在途跟踪",
+      "settlement": "财务结算"
+    },
+    "feature": {
+      "waybill": "运单录入与派车调度，状态全程可查",
+      "tracking": "在途轨迹与节点回传，异常及时预警",
+      "settlement": "运费对账与结算，数据自动汇总"
+    },
+    "terms": "登录即表示同意《服务条款》与《隐私政策》",
     "copyright": "© 2020-2026 心飞物流集团",
     "footer": "Copyright © 2020-2026 心飞物流TMS",
     "demoHint": "演示账号 admin，密码 123456（点击自动填充，仅用于演示）",
@@ -48,7 +81,8 @@
     "quickFill": "快速填写",
     "adminResetTip": "请联系系统管理员为您重置密码",
     "adminResetPath": "管理员操作路径：系统管理 → 用户管理 → 选中用户 → 重置密码",
-    "resetDone": "已记录您的账号，请联系系统管理员重置密码"
+    "resetDone": "请联系系统管理员重置密码",
+    "resetDoneUser": "账号「{username}」暂未开通自助重置，请联系系统管理员在「系统管理 → 用户管理 → 选中用户 → 重置密码」中处理。"
   },
   "navbar": {
     "dashboard": "首页",

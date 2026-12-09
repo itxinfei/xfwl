@@ -7,6 +7,9 @@ import com.itxinfei.xfwl.mapper.user.XfTruckDriverLicenseMapper;
 import com.itxinfei.xfwl.service.user.IPdTruckDriverLicenseService;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.List;
+
 /**
  * 司机驾驶证 服务实现类
  */
@@ -33,5 +36,14 @@ public class XfTruckDriverLicenseServiceImpl
         }
         return getOne(new LambdaQueryWrapper<XfTruckDriverLicense>()
                 .eq(XfTruckDriverLicense::getDriverId, driverId));
+    }
+
+    @Override
+    public List<XfTruckDriverLicense> listByDriverIds(List<Long> driverIds) {
+        if (driverIds == null || driverIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return list(new LambdaQueryWrapper<XfTruckDriverLicense>()
+                .in(XfTruckDriverLicense::getDriverId, driverIds));
     }
 }

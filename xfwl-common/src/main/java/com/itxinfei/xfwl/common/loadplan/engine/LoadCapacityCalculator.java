@@ -7,8 +7,11 @@ import com.itxinfei.xfwl.common.loadplan.model.LoadVehicleCandidate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * 容量与装载率计算（《77》§5.2 / §5.5）
@@ -72,6 +75,9 @@ public final class LoadCapacityCalculator {
         if (Boolean.TRUE.equals(vehicle.getOccupied())) {
             return Optional.of(LoadPlanIssueType.TRUCK_OCCUPIED);
         }
+        if (isAnyLicenseExpired(vehicle, now.toLocalDate())) {
+            return Optional.of(LoadPlanIssueType.LICENSE_EXPIRED);
+        }
         if (vehicle.getDepartureTime() == null) {
             return Optional.of(LoadPlanIssueType.NO_TRIP_BINDING);
         }
@@ -80,6 +86,39 @@ public final class LoadCapacityCalculator {
             return Optional.of(LoadPlanIssueType.DEPARTURE_TOO_SOON);
         }
         return Optional.empty();
+    }
+
+    /**
+     * 证照是否已过期：任一权威到期日早于今日即为过期（CMP-02 禁派口径）。
+     *
+     * <p>未登记（null）的证照不参与判定，避免历史数据缺失把全部车辆误判为禁派。</p>
+     *
+     * @param vehicle 候选车辆
+     * @param today   基准日期（由调用方传入）
+     * @return 存在已过期证照返回 true
+     */
+    public static boolean isAnyLicenseExpired(LoadVehicleCandidate vehicle, LocalDate today) {
+        if (today == null) {
+            return false;
+        }
+        return earliestLicenseDue(vehicle)
+                .filter(due -> due.isBefore(today))
+                .isPresent();
+    }
+
+    /**
+     * 取所有已登记证照中最早的到期日。
+     */
+    private static Optional<LocalDate> earliestLicenseDue(LoadVehicleCandidate vehicle) {
+        return Stream.of(
+                        vehicle.getValidityPeriod(),
+                        vehicle.getExpirationDate(),
+                        vehicle.getMandatoryScrap(),
+                        vehicle.getTransportCertificateValidUntil(),
+                        vehicle.getLicenseValidUntil(),
+                        vehicle.getQualificationValidUntil())
+                .filter(Objects::nonNull)
+                .min(LocalDate::compareTo);
     }
 
     /**

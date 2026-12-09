@@ -35,9 +35,25 @@ public class TruckDriverLicenseDto implements Serializable {
     private LocalDate initialCertificateDate;
 
     /**
-     * 有效期限
+     * 有效期限（旧文本字段，仅展示）
      */
     private String validPeriod;
+
+    /**
+     * 驾驶证有效期至（CMP-01/02 权威到期日，T0 新增）
+     */
+    @JsonFormat(
+            pattern = "yyyy-MM-dd"
+    )
+    private LocalDate licenseValidUntil;
+
+    /**
+     * 从业资格证有效期至（CMP-01/02 权威到期日，T0 新增）
+     */
+    @JsonFormat(
+            pattern = "yyyy-MM-dd"
+    )
+    private LocalDate qualificationValidUntil;
 
     /**
      * 驾驶证号

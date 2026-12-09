@@ -244,11 +244,7 @@ function injectDemoResetButton(): void {
       return;
     }
     btn.style.display = "";
-    btn.style.cssText = [
-      "position:fixed",
-      "left:16px",
-      "bottom:16px",
-      "z-index:3001",
+    const base = [
       "padding:6px 12px",
       "border-radius:999px",
       "border:1px solid rgba(15,23,42,0.16)",
@@ -258,10 +254,24 @@ function injectDemoResetButton(): void {
       "line-height:18px",
       "cursor:pointer",
       "box-shadow:0 2px 10px rgba(15,23,42,0.12)",
+    ];
+    if (window.innerWidth <= 640) {
+      // 后台管理端以桌面为目标，小屏仅兜底；该演示辅助按钮在小屏隐藏，
+      // 避免 fixed 悬浮压住登录页版权/表单，也避免 static 被 body flex 挤到卡片右侧
+      btn.style.display = "none";
+      return;
+    }
+    btn.style.cssText = [
+      "position:fixed",
+      "left:16px",
+      "bottom:16px",
+      "z-index:3001",
+      ...base,
     ].join(";");
   };
   applySkin();
   window.addEventListener("hashchange", applySkin);
+  window.addEventListener("resize", applySkin);
   btn.addEventListener("click", () => {
     ElMessageBox.confirm("将清空本机保存的所有演示改动，恢复到样例数据。", "重置演示数据", {
       confirmButtonText: "重置",

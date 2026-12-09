@@ -6,213 +6,195 @@
     </div>
 
     <main class="login-layout">
-      <section class="lp-brand">
-        <div class="lp-brand__head">
-          <img :src="logoFull" class="lp-brand__logo" alt="心飞物流" />
-          <p class="lp-brand__slogan">{{ t("login.tagline") }}</p>
-        </div>
+      <!-- ============================================================
+           左栏 · 夜航面板
+           分段：品牌锁定 → 产品定位 → 演示业务数据（仅 demo 构建）→ 能力条 → 版权。
+           生产构建不展示无来源的经营数字，避免把静态示意数据误当真实业绩。
+           ============================================================ -->
+      <aside class="lp-scene">
+        <svg
+          class="lp-scene__tex"
+          viewBox="0 0 780 900"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <pattern id="lpSceneDots" width="28" height="28" patternUnits="userSpaceOnUse">
+              <circle class="lp-scene__dot" cx="1.5" cy="1.5" r="1.3" />
+            </pattern>
+          </defs>
+          <rect class="lp-scene__dots" width="780" height="900" fill="url(#lpSceneDots)" />
+        </svg>
 
-        <!-- 干线网络：物流后台最直观的业务语言，图形说话，不靠文案 -->
-        <div class="lp-net">
-          <svg class="lp-net__svg" viewBox="0 0 520 330" role="img" aria-label="全国干线网络">
-            <g class="lp-net__links">
-              <path d="M168 54 L96 132" />
-              <path d="M168 54 L206 158" />
-              <path d="M96 132 L72 232" />
-              <path d="M96 132 L206 158" />
-              <path d="M72 232 L256 268" />
-              <path d="M206 158 L400 122" />
-              <path d="M206 158 L352 196" />
-              <path d="M400 122 L352 196" />
-              <path d="M256 268 L352 196" />
-              <path d="M256 268 L306 292" />
-            </g>
-            <!-- 主干线：北京 → 上海 -->
-            <path class="lp-net__main" d="M168 54 L400 122" />
-            <path class="lp-net__flow" d="M168 54 L400 122" />
-            <g class="lp-net__nodes">
-              <circle cx="168" cy="54" r="5" />
-              <circle cx="96" cy="132" r="4" />
-              <circle cx="72" cy="232" r="4" />
-              <circle cx="206" cy="158" r="4" />
-              <circle cx="352" cy="196" r="4" />
-              <circle cx="256" cy="268" r="4" />
-              <circle cx="306" cy="292" r="4" />
-              <circle class="is-end" cx="400" cy="122" r="5" />
-            </g>
-            <g class="lp-net__labels">
-              <text x="168" y="38">北京</text>
-              <text x="96" y="116">西安</text>
-              <text x="72" y="256">成都</text>
-              <text x="206" y="182">武汉</text>
-              <text x="400" y="106" text-anchor="end">上海</text>
-              <text x="352" y="220" text-anchor="end">杭州</text>
-              <text x="256" y="292" text-anchor="end">广州</text>
-              <text x="306" y="316" text-anchor="end">深圳</text>
-            </g>
-          </svg>
-        </div>
-
-        <!-- 当前运单 -->
-        <div class="lp-waybill">
-          <div class="lp-waybill__head">
-            <span class="lp-waybill__no">
-              {{ t("login.scene.waybill") }}
-              <b>XFY2026101600327</b>
-            </span>
-            <span class="lp-waybill__status">
-              <i></i>
-              {{ t("login.scene.status") }}
+        <div class="lp-scene__inner">
+          <div class="lp-scene__lockup">
+            <img :src="logoMark" class="lp-scene__mark" alt="" />
+            <span class="lp-scene__names">
+              <span class="lp-scene__name">{{ t("login.brandName") }}</span>
+              <span class="lp-scene__en">XINFEI LOGISTICS</span>
             </span>
           </div>
-          <div class="lp-waybill__route">
-            <span>{{ t("login.scene.origin") }}</span>
-            <span class="lp-waybill__line"><i class="lp-waybill__fill"></i></span>
-            <span>{{ t("login.scene.dest") }}</span>
-          </div>
-          <ol class="lp-waybill__steps">
-            <li class="is-done">{{ t("login.scene.pickup") }}</li>
-            <li class="is-done">{{ t("login.scene.lineHaul") }}</li>
-            <li>{{ t("login.scene.delivering") }}</li>
-            <li>{{ t("login.scene.signed") }}</li>
-          </ol>
-        </div>
 
-        <!-- 运营指标 -->
-        <ul class="lp-stats">
-          <li>
-            <span>{{ t("login.scene.inTransit") }}</span>
-            <b>1,284</b>
-          </li>
-          <li>
-            <span>{{ t("login.scene.onTime") }}</span>
-            <b>98.6%</b>
-          </li>
-          <li>
-            <span>{{ t("login.scene.signedToday") }}</span>
-            <b>3,462</b>
-          </li>
-        </ul>
-      </section>
+          <div class="lp-scene__head">
+            <h1 class="lp-scene__title">{{ t("login.sceneTitle") }}</h1>
+            <p class="lp-scene__desc">{{ t("login.sceneDesc") }}</p>
+          </div>
+
+          <ul class="lp-features">
+            <li class="lp-feature">
+              <span class="lp-feature__icon">
+                <el-icon :size="20"><Document /></el-icon>
+              </span>
+              <div class="lp-feature__text">
+                <h2 class="lp-feature__title">{{ t("login.cap.waybill") }}</h2>
+                <p class="lp-feature__desc">{{ t("login.feature.waybill") }}</p>
+              </div>
+            </li>
+            <li class="lp-feature">
+              <span class="lp-feature__icon">
+                <el-icon :size="20"><Position /></el-icon>
+              </span>
+              <div class="lp-feature__text">
+                <h2 class="lp-feature__title">{{ t("login.cap.tracking") }}</h2>
+                <p class="lp-feature__desc">{{ t("login.feature.tracking") }}</p>
+              </div>
+            </li>
+            <li class="lp-feature">
+              <span class="lp-feature__icon">
+                <el-icon :size="20"><Wallet /></el-icon>
+              </span>
+              <div class="lp-feature__text">
+                <h2 class="lp-feature__title">{{ t("login.cap.settlement") }}</h2>
+                <p class="lp-feature__desc">{{ t("login.feature.settlement") }}</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </aside>
 
       <section class="login-form-zone">
-        <div class="login-card">
-          <div class="login-card__inner">
-            <transition name="fade-slide" mode="out-in">
-              <div v-if="component === 'login'" key="login" class="login-card__form">
-                <h1 class="login-card__title">{{ t("login.title") }}</h1>
+        <div class="login-form-zone__body">
+          <div class="login-card">
+            <div class="login-card__inner">
+              <transition name="fade-slide" mode="out-in">
+                <div v-if="component === 'login'" key="login" class="login-card__form">
+                  <h1 class="login-card__title">{{ t("login.title") }}</h1>
 
-                <el-form
-                  ref="loginFormRef"
-                  :model="loginFormData"
-                  :rules="loginRules"
-                  size="large"
-                  label-position="top"
-                  :validate-on-rule-change="false"
-                >
-                  <el-form-item prop="username" :label="t('login.username')">
-                    <el-input
-                      v-model.trim="loginFormData.username"
-                      :placeholder="t('login.usernamePlaceholder')"
-                      :aria-label="t('login.usernamePlaceholder')"
-                      :prefix-icon="UserIcon"
-                      autocomplete="username"
-                    />
-                  </el-form-item>
-
-                  <el-tooltip
-                    :visible="isCapsLock"
-                    :content="t('login.capsLock')"
-                    placement="right"
+                  <el-form
+                    ref="loginFormRef"
+                    :model="loginFormData"
+                    :rules="loginRules"
+                    size="large"
+                    label-position="top"
+                    :validate-on-rule-change="false"
                   >
-                    <el-form-item prop="password" :label="t('login.password')">
+                    <el-form-item prop="username" :label="t('login.username')">
                       <el-input
-                        v-model.trim="loginFormData.password"
-                        :placeholder="t('login.passwordPlaceholder')"
-                        :aria-label="t('login.passwordPlaceholder')"
-                        type="password"
-                        show-password
-                        autocomplete="current-password"
-                        :prefix-icon="LockIcon"
-                        @keyup="checkCapsLock"
-                        @keyup.enter="handleLoginSubmit"
+                        v-model.trim="loginFormData.username"
+                        :placeholder="t('login.usernamePlaceholder')"
+                        :aria-label="t('login.usernamePlaceholder')"
+                        :prefix-icon="UserIcon"
+                        autocomplete="username"
                       />
                     </el-form-item>
-                  </el-tooltip>
 
-                  <el-form-item prop="captchaCode" :label="t('login.captchaCode')">
-                    <div class="login-card__captcha-row">
-                      <el-input
-                        v-model.trim="loginFormData.captchaCode"
-                        :placeholder="t('login.captchaPlaceholder')"
-                        :aria-label="t('login.captchaPlaceholder')"
-                        class="login-card__captcha-input"
-                        autocomplete="off"
-                        @keyup.enter="handleLoginSubmit"
-                      />
-                      <div
-                        class="login-card__captcha"
-                        role="button"
-                        tabindex="0"
-                        :aria-label="t('login.captchaCode')"
-                        @click="getCaptcha"
-                        @keydown.enter.prevent="getCaptcha"
-                      >
-                        <el-icon v-if="codeLoading" class="is-loading" :size="16">
-                          <Loading />
-                        </el-icon>
-                        <img v-else-if="captchaBase64" :src="captchaBase64" alt="验证码" />
-                        <el-icon v-else :size="16"><Refresh /></el-icon>
+                    <el-tooltip
+                      :visible="isCapsLock"
+                      :content="t('login.capsLock')"
+                      placement="right"
+                    >
+                      <el-form-item prop="password" :label="t('login.password')">
+                        <el-input
+                          v-model.trim="loginFormData.password"
+                          :placeholder="t('login.passwordPlaceholder')"
+                          :aria-label="t('login.passwordPlaceholder')"
+                          type="password"
+                          show-password
+                          autocomplete="current-password"
+                          @keyup="checkCapsLock"
+                          @keyup.enter="handleLoginSubmit"
+                        />
+                      </el-form-item>
+                    </el-tooltip>
+
+                    <el-form-item prop="captchaCode" :label="t('login.captchaCode')">
+                      <div class="login-card__captcha-row">
+                        <el-input
+                          v-model.trim="loginFormData.captchaCode"
+                          :placeholder="t('login.captchaPlaceholder')"
+                          :aria-label="t('login.captchaPlaceholder')"
+                          class="login-card__captcha-input"
+                          autocomplete="off"
+                          @keyup.enter="handleLoginSubmit"
+                        />
+                        <div
+                          class="login-card__captcha"
+                          role="button"
+                          tabindex="0"
+                          :aria-label="t('login.captchaCode')"
+                          @click="getCaptcha"
+                          @keydown.enter.prevent="getCaptcha"
+                        >
+                          <el-icon v-if="codeLoading" class="is-loading" :size="16">
+                            <Loading />
+                          </el-icon>
+                          <img v-else-if="captchaBase64" :src="captchaBase64" alt="验证码" />
+                          <el-icon v-else :size="16"><Refresh /></el-icon>
+                        </div>
                       </div>
+                    </el-form-item>
+
+                    <div class="login-card__options">
+                      <el-checkbox v-model="loginFormData.rememberMe">
+                        {{ t("login.rememberMe") }}
+                      </el-checkbox>
+                      <button
+                        type="button"
+                        class="login-card__forget"
+                        @click="component = 'resetPwd'"
+                      >
+                        {{ t("login.forgetPassword") }}
+                      </button>
                     </div>
-                  </el-form-item>
 
-                  <div class="login-card__options">
-                    <el-checkbox v-model="loginFormData.rememberMe">
-                      {{ t("login.rememberMe") }}
-                    </el-checkbox>
-                    <button
-                      type="button"
-                      class="login-card__forget"
-                      @click="component = 'resetPwd'"
-                    >
-                      {{ t("login.forgetPassword") }}
-                    </button>
-                  </div>
-
-                  <el-button
-                    :loading="loading"
-                    type="primary"
-                    size="large"
-                    class="login-card__submit"
-                    @click="handleLoginSubmit"
-                  >
-                    {{ t("login.login") }}
-                  </el-button>
-
-                  <div class="login-card__demo">
                     <el-button
-                      text
-                      size="small"
-                      class="login-card__demo-btn"
-                      @click="fillDemoAccount"
+                      :loading="loading"
+                      type="primary"
+                      size="large"
+                      class="login-card__submit"
+                      @click="handleLoginSubmit"
                     >
-                      {{ t("login.demoLogin") }}
+                      {{ t("login.login") }}
                     </el-button>
-                  </div>
-                </el-form>
-              </div>
 
-              <ResetPwd
-                v-else
-                key="resetPwd"
-                class="login-card__form"
-                @update:model-value="component = $event"
-              />
-            </transition>
+                    <div v-if="isDemo" class="login-card__demo">
+                      <el-button
+                        text
+                        size="small"
+                        class="login-card__demo-btn"
+                        @click="fillDemoAccount"
+                      >
+                        {{ t("login.demoLogin") }}
+                      </el-button>
+                    </div>
+                  </el-form>
+                </div>
+
+                <ResetPwd
+                  v-else
+                  key="resetPwd"
+                  class="login-card__form"
+                  @update:model-value="component = $event"
+                />
+              </transition>
+            </div>
           </div>
         </div>
-        <p class="login-footer">{{ t("login.footer") }}</p>
+
+        <div class="login-form-zone__foot">
+          <p class="login-terms">{{ t("login.terms") }}</p>
+          <p class="login-footer">{{ t("login.footer") }}</p>
+        </div>
       </section>
     </main>
   </div>
@@ -221,15 +203,16 @@
 <script setup lang="ts">
 defineOptions({ name: "LoginPage", inheritAttrs: false });
 
-import { Lock, Loading, Refresh, User } from "@element-plus/icons-vue";
+import { Document, Loading, Position, Refresh, User, Wallet } from "@element-plus/icons-vue";
 import type { FormInstance } from "element-plus";
 import AuthAPI from "@/api/auth";
 import type { LoginRequest } from "@/api/auth";
 import router from "@/router";
 import { useUserStore } from "@/stores";
 import { AuthStorage } from "@/utils/auth";
+import { DEMO_ACCOUNT, isDemo } from "@/demo";
 import ResetPwd from "./components/ResetPwd.vue";
-import logoFull from "@/assets/images/logo-full.png";
+import logoMark from "@/assets/images/logo-mark.png";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
@@ -244,11 +227,11 @@ const captchaBase64 = ref<string>();
 const codeLoading = ref(false);
 
 const UserIcon = markRaw(User);
-const LockIcon = markRaw(Lock);
 
+// 仅演示构建预填演示账号；生产构建留空，避免默认弱口令被直接带入登录表单
 const loginFormData = ref<LoginRequest>({
-  username: "admin",
-  password: "123456",
+  username: isDemo ? DEMO_ACCOUNT.username : "",
+  password: isDemo ? DEMO_ACCOUNT.password : "",
   captchaId: "",
   captchaCode: "",
   rememberMe: AuthStorage.getRememberMe(),
@@ -265,13 +248,12 @@ const loginRules = computed(() => ({
   ],
 }));
 
-// 四端统一演示账号 admin/123456（演示模式下任意账号密码均可登录，此组合仅用于预填）
 /**
- * 一键填充演示账号
+ * 一键填充演示账号（仅演示构建展示入口）
  */
 function fillDemoAccount(): void {
-  loginFormData.value.username = "admin";
-  loginFormData.value.password = "123456";
+  loginFormData.value.username = DEMO_ACCOUNT.username;
+  loginFormData.value.password = DEMO_ACCOUNT.password;
 }
 
 /**
@@ -285,6 +267,10 @@ function getCaptcha() {
       captchaBase64.value = d.captchaBase64;
       // 验证码一律由访客看图手输：换了新图就清空上一次的输入，避免拿旧值蒙对
       loginFormData.value.captchaCode = "";
+    })
+    .catch(() => {
+      // 错误提示已由请求拦截器统一弹出；这里只复位图片，避免 unhandled rejection
+      captchaBase64.value = undefined;
     })
     .finally(() => (codeLoading.value = false));
 }
@@ -303,14 +289,29 @@ async function handleLoginSubmit() {
   try {
     await userStore.login(loginFormData.value).then(
       async () => {
-        const redirectPath = (route.query.redirect as string) || "/";
-        await router.push(decodeURIComponent(redirectPath));
+        await router.push(resolveSafeRedirect(route.query.redirect));
       },
       () => getCaptcha()
     );
   } finally {
     loading.value = false;
   }
+}
+
+/**
+ * 登录后回跳地址只允许站内绝对路径：拒绝协议相对地址（//host）与外部 URL，
+ * 解码失败或非法时回退首页，避免开放重定向。
+ */
+function resolveSafeRedirect(raw: unknown): string {
+  if (typeof raw !== "string" || !raw) return "/";
+  let path = raw;
+  try {
+    path = decodeURIComponent(raw);
+  } catch {
+    return "/";
+  }
+  if (!path.startsWith("/") || path.startsWith("//")) return "/";
+  return path;
 }
 
 /**
@@ -327,13 +328,28 @@ onMounted(() => getCaptcha());
 
 <style lang="scss" scoped>
 /* ============================================================
- * 登录页 · B端规范版
+ * 登录页 · 夜航面板版（B 端规范 + 企业级物流入口页）
  * 规则：b-end-design-system —— 页面默认平 / 单一强调色 / 4px 网格 /
  *       字号 ≤4 档 / 标签置顶 / 按钮 6 态 / 禁止营销文案
  * 数值：全部走 src/tokens.css 变量（禁裸值，npm run ui:check 守卫）
- * 明暗：全部走 --el-* 语义变量，Element 暗色主题自动接管
+ * 明暗：右栏走 --el-* 语义变量，Element 暗色主题自动接管；
+ *       左栏固定夜航深蓝，明暗两套主题下都成立。
+ * 动效：入场错峰淡入 / 运量条生长 / 干线流动 / 节点脉冲，
+ *       统一走 tokens 的 --ease-out，并给 prefers-reduced-motion 留降级口。
  * ============================================================ */
 .login-page {
+  /* 输入类控件圆角：按设计系统规范取 4px。
+     只在本页局部生效，不动全站 --el-border-radius-base（那是 Element 控件基准）。 */
+  --lp-radius-input: 4px;
+
+  /* 登录左栏深色品牌面板专用色阶：中性深墨底（映射 DESIGN.md 中性色板），
+     品牌红只用于浅底图标块，不在深底上堆高饱和红；不进全局 token 口径 */
+  --lp-night-bg: #161a21;
+  --lp-night-line: rgba(255, 255, 255, 0.08);
+  --lp-night-ink: #ffffff;
+  --lp-night-ink-2: rgba(255, 255, 255, 0.62);
+  --lp-night-ink-3: rgba(255, 255, 255, 0.45);
+
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -352,273 +368,186 @@ onMounted(() => getCaptcha());
 }
 
 .login-layout {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: stretch;
 }
 
 /* ============================================================
-   左栏 · 品牌 + 干线网络 + 当前运单 + 运营指标
-   物流后台登录页的通行做法：左右分栏，左栏讲业务场景，
-   靠图形和数据说话，不堆营销文案。
+   左栏 · 夜航面板
    ============================================================ */
-.lp-brand {
-  flex: 0 0 46%;
+.lp-scene {
+  position: relative;
+  flex: 0 0 54%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--space-6);
-  padding: var(--space-10) var(--space-8);
-  background: var(--el-bg-color);
-  border-right: 1px solid var(--el-border-color);
+  overflow: hidden;
+  padding: var(--space-10);
+  color: var(--lp-night-ink);
+  background: var(--lp-night-bg);
 }
 
-.lp-brand__head {
+/* ---- 背景纹理：静态点阵，纯装饰不承载业务含义，无流动动画 ---- */
+.lp-scene__tex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.lp-scene__dot {
+  fill: var(--lp-night-line);
+}
+
+/* ---- 内容组：在左栏水平+垂直居中（§7.7），内部文字左对齐；空间不足时回落顶部 ---- */
+.lp-scene__inner {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin: auto;
+}
+
+/* ---- 段 1 · 品牌锁定 ---- */
+.lp-scene__lockup {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  animation: lp-fade-up 0.5s var(--ease-out) both;
 }
 
-.lp-brand__logo {
+.lp-scene__mark {
   height: 36px;
   width: auto;
   display: block;
 }
 
-/* 暗色下 logo 原图是深字，压深底会看不清：给一块白底承载，保持品牌红原色
-   （不用反相滤镜——反相会把品牌红偏成粉色，品牌标识失真） */
-.dark .lp-brand__logo {
-  background: var(--surface-card);
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-2);
-}
-
-.lp-brand__slogan {
-  margin: 0;
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--el-border-color);
-  font-size: var(--font-body);
-  line-height: 20px;
-  color: var(--el-text-color-secondary);
-  letter-spacing: 0.06em;
-}
-
-/* ---- 干线网络 ---- */
-.lp-net {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.lp-net__svg {
-  width: 100%;
-  max-width: 520px;
-  height: auto;
-}
-
-.lp-net__links path {
-  fill: none;
-  stroke: var(--el-border-color);
-  stroke-width: 1.5;
-}
-
-.lp-net__main {
-  fill: none;
-  stroke: var(--brand);
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: 0.28;
-}
-
-.lp-net__flow {
-  fill: none;
-  stroke: var(--brand);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 8 14;
-  animation: lp-flow 1.6s linear infinite;
-}
-
-@keyframes lp-flow {
-  to {
-    stroke-dashoffset: -22;
-  }
-}
-
-.lp-net__nodes circle {
-  fill: var(--el-bg-color);
-  stroke: var(--el-border-color);
-  stroke-width: 2;
-}
-
-.lp-net__nodes circle:first-child,
-.lp-net__nodes circle.is-end {
-  stroke: var(--brand);
-}
-
-.lp-net__labels text {
-  fill: var(--el-text-color-placeholder);
-  font-size: var(--font-tip);
-  text-anchor: middle;
-}
-
-/* ---- 当前运单 ---- */
-.lp-waybill {
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--el-border-color);
-  border-radius: var(--radius-md);
-  background: var(--el-bg-color);
-}
-
-.lp-waybill__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.lp-waybill__no {
-  font-size: var(--font-tip);
-  line-height: 16px;
-  color: var(--el-text-color-secondary);
-}
-
-.lp-waybill__no b {
-  margin-left: var(--space-2);
-  font-family: var(--font-num);
-  font-size: var(--font-body);
-  font-weight: 500;
-  color: var(--el-text-color-primary);
-  letter-spacing: 0.5px;
-}
-
-.lp-waybill__status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-round);
-  background: var(--el-fill-color-light);
-  font-size: var(--font-tip);
-  line-height: 16px;
-  color: var(--brand);
-}
-
-.lp-waybill__status i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--brand);
-}
-
-.lp-waybill__route {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--font-body);
-  line-height: 20px;
-  color: var(--el-text-color-primary);
-}
-
-.lp-waybill__line {
-  position: relative;
-  flex: 1;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--el-border-color);
-}
-
-.lp-waybill__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 58%;
-  border-radius: inherit;
-  background: var(--brand);
-}
-
-.lp-waybill__steps {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lp-waybill__steps li {
-  position: relative;
-  padding-left: var(--space-3);
-  font-size: var(--font-tip);
-  line-height: 16px;
-  color: var(--el-text-color-placeholder);
-}
-
-.lp-waybill__steps li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--el-border-color);
-}
-
-.lp-waybill__steps li.is-done {
-  color: var(--el-text-color-secondary);
-}
-
-.lp-waybill__steps li.is-done::before {
-  background: var(--brand);
-}
-
-/* ---- 运营指标 ---- */
-.lp-stats {
-  display: flex;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lp-stats li {
-  flex: 1;
+.lp-scene__names {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--el-border-color);
-  border-radius: var(--radius-md);
-  background: var(--el-bg-color);
 }
 
-.lp-stats span {
+.lp-scene__name {
+  font-size: var(--font-body);
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--lp-night-ink);
+}
+
+.lp-scene__en {
   font-size: var(--font-tip);
   line-height: 16px;
-  color: var(--el-text-color-secondary);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lp-night-ink-3);
 }
 
-.lp-stats b {
-  font-family: var(--font-num);
+/* ---- 段 2 · 产品定位 ---- */
+.lp-scene__head {
+  margin-top: var(--space-9);
+  animation: lp-fade-up 0.55s var(--ease-out) 0.08s both;
+}
+
+.lp-scene__title {
+  margin: 0;
   font-size: var(--font-hero);
-  line-height: 32px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--lp-night-ink);
+}
+
+.lp-scene__desc {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-body);
+  line-height: 1.6;
+  color: var(--lp-night-ink-2);
+}
+
+/* ---- 段 3 · 核心能力（真实功能，非经营数据） ---- */
+.lp-features {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: var(--space-9) 0 0;
+  padding: 0;
+  list-style: none;
+  animation: lp-fade-up 0.55s var(--ease-out) 0.16s both;
+}
+
+.lp-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.lp-feature__icon {
+  flex: 0 0 var(--space-9);
+  width: var(--space-9);
+  height: var(--space-9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+.lp-feature__text {
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+
+.lp-feature__title {
+  margin: 0;
+  font-size: var(--font-sub);
+  line-height: 22px;
   font-weight: 600;
-  color: var(--el-text-color-primary);
-  font-variant-numeric: tabular-nums;
+  color: var(--lp-night-ink);
+}
+
+.lp-feature__desc {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-aux);
+  line-height: 1.6;
+  color: var(--lp-night-ink-2);
 }
 
 /* ============================================================
    右栏 · 表单
    ============================================================ */
 .login-form-zone {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  padding: var(--space-10) var(--space-8);
+  /* 上下对称 padding，保证卡片 margin:auto 居中时中心与栏中心重合（§7.7） */
+  padding: var(--space-8);
+}
+
+/* 卡片在右栏剩余空间内垂直居中：上下 auto 均分，空间不足时回落顶部不被裁切 */
+.login-form-zone__body {
+  width: 100%;
+  max-width: 400px;
+  margin: auto 0;
+  animation: lp-fade-up 0.55s var(--ease-out) 0.12s both;
+}
+
+/* 版权贴底：桌面端脱离流绝对定位，不挤占卡片居中空间；移动端在媒体查询里回到正常流 */
+.login-form-zone__foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-8);
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 /* 卡片：纯平，不挂阴影，只用微边框切分层级 */
@@ -757,6 +686,12 @@ onMounted(() => getCaptcha());
   width: 100%;
   font-weight: 500;
   /* 圆角沿用 Element 默认 6px（= 规范 radius-md「标准按钮」档），高于输入框 4px 保留层级差 */
+  transition: transform 0.12s var(--ease-out);
+}
+
+/* 按压即时反馈（Apple 设计原则：pointer-down 即响应），仅缩放不破坏布局 */
+.login-card__submit:active {
+  transform: scale(0.98);
 }
 
 /* ---- 演示入口：幽灵按钮，低频操作不抢视觉 ---- */
@@ -781,11 +716,43 @@ onMounted(() => getCaptcha());
   outline-offset: 2px;
 }
 
-.login-footer {
+.login-terms {
+  margin: 0 0 var(--space-2);
   font-size: var(--font-tip);
   line-height: 16px;
-  color: var(--el-text-color-placeholder);
-  text-align: center;
+  color: var(--el-text-color-secondary);
+}
+
+.login-footer {
+  margin: 0;
+  font-size: var(--font-tip);
+  line-height: 16px;
+  /* 暗色底上 placeholder 色对比不足，版权改用 secondary 语义色保证可读 */
+  color: var(--el-text-color-secondary);
+}
+
+/* ============================================================
+   动效
+   ============================================================ */
+@keyframes lp-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 系统开了「减弱动态效果」就只保留静态画面 */
+@media (prefers-reduced-motion: reduce) {
+  .lp-scene__lockup,
+  .lp-scene__head,
+  .lp-features,
+  .login-form-zone__body {
+    animation: none;
+  }
 }
 
 /* ---- 视图切换过渡 ---- */
@@ -808,52 +775,58 @@ onMounted(() => getCaptcha());
 
 /* ---- 响应式 ---- */
 @media (max-width: 1200px) {
-  .lp-brand {
-    flex: 0 0 42%;
+  .lp-scene {
+    flex: 0 0 46%;
     padding: var(--space-8) var(--space-6);
   }
 }
 
 @media (max-width: 1024px) {
-  .lp-brand {
-    flex: 0 0 40%;
-  }
-
-  .lp-net {
-    display: none;
+  .lp-scene {
+    flex: 0 0 42%;
   }
 }
 
-/* ---- 移动端 ---- */
+/* ---- 移动端：品牌条 + 表单优先，特性列表收起 ---- */
 @media (max-width: 640px) {
+  /* 切换器回到正常流：上方是页面底色，深浅主题下都看得清 */
+  .login-toolbar {
+    position: static;
+    justify-content: flex-end;
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
   .login-layout {
     flex-direction: column;
   }
 
-  .lp-brand {
+  .lp-scene {
     flex: 0 0 auto;
     padding: var(--space-6) var(--space-5);
-    border-right: 0;
-    border-bottom: 1px solid var(--el-border-color);
   }
 
-  .lp-brand__head {
-    justify-content: center;
-  }
-
-  /* 移动端顶栏只留 logo，标语让位给主题/语言切换 */
-  .lp-brand__slogan {
+  .lp-scene__tex {
     display: none;
   }
 
-  .lp-net,
-  .lp-waybill,
-  .lp-stats {
+  .lp-scene__inner {
+    margin: 0;
+  }
+
+  .lp-scene__head {
+    margin-top: var(--space-5);
+  }
+
+  .lp-features {
     display: none;
   }
 
   .login-form-zone {
-    padding: var(--space-6) var(--space-4);
+    padding: var(--space-6) var(--space-4) var(--space-8);
+  }
+
+  .login-form-zone__body {
+    margin: var(--space-6) 0 0;
   }
 
   .login-card {
@@ -861,9 +834,11 @@ onMounted(() => getCaptcha());
     border-radius: var(--radius-md);
   }
 
-  /* 给左下角「重置演示数据」胶囊按钮让位，避免版权文字被压住 */
-  .login-footer {
-    padding-bottom: var(--space-10);
+  /* 移动端版权回到正常流，避免 absolute 与滚动内容重叠；底部加大让位给 fixed 重置按钮 */
+  .login-form-zone__foot {
+    position: static;
+    margin-top: var(--space-6);
+    padding-bottom: calc(var(--space-10) + var(--space-2));
   }
 }
 </style>

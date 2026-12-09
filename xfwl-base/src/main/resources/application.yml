@@ -108,3 +108,22 @@ mybatis-plus:
       # 逻辑删除口径 = 建表注释 '0未删 1已删'（docs/mysql/重构v2/*.sql）
       logic-delete-value: 1
       logic-not-delete-value: 0
+
+# XXL-Job 执行器（CMP 证照到期提醒扫描；口径对齐 xfwl-dispatch）
+xxl:
+  job:
+    admin:
+      # 调度中心 3.5.0：端口 8086，context path 为 /（带 /xxl-job-admin 前缀会 404）
+      addresses: ${XXL_JOB_ADMIN:http://192.168.20.88:8086}
+    # 3.5.0 起 AccessToken 为执行器维度，须与 xxl_job_group.access_token 一致
+    accessToken: ${XXL_JOB_ACCESS_TOKEN:xfwl_job_token_2026}
+    executor:
+      appname: xinfei-base
+      port: ${XXL_JOB_EXECUTOR_PORT:9998}
+      logpath: ${user.home}/logs/xxl-job/xfwl-base
+      logretentiondays: 7
+
+# CMP 合规：证照到期提醒阈值（距到期天数），逗号分隔；禁硬编码
+xfwl:
+  license-reminder:
+    threshold-days: 30,15,7

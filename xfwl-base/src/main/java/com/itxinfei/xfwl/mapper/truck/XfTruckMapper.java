@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.itxinfei.xfwl.entity.truck.XfTruck;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 车辆信息表 Mapper 接口
@@ -45,4 +47,16 @@ public interface XfTruckMapper extends BaseMapper<XfTruck> {
             "WHERE status = 1 AND online_status = 1 AND deleted = 0 " +
             "AND (last_heartbeat_time IS NULL OR last_heartbeat_time < #{threshold})")
     int markOfflineByHeartbeat(@Param("threshold") LocalDateTime threshold);
+
+    /**
+     * 批量取车辆 id → 车牌号（证照提醒扫描跨租户用）。
+     *
+     * <p>扫描 Job 需按租户上下文逐条处理，无法用单条 SQL 带条件批量查，
+     * 故关闭租户插件、一次取回全部未删除车辆，调用方自行按 tenant_id 分组。</p>
+     *
+     * @return 未删除车辆（仅 id / licensePlate / tenantId 有值）
+     */
+    @InterceptorIgnore(tenantLine = "true")
+    @Select("SELECT id, tenant_id, license_plate FROM base_truck WHERE deleted = 0")
+    List<XfTruck> selectIdAndPlateAll();
 }

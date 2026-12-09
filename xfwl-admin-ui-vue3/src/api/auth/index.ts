@@ -52,9 +52,13 @@ const AuthAPI = {
     
     // 响应拦截器对 arraybuffer 直接返回整个 response，从 data 里取二进制数据
     const data = (response as any).data || response;
+    // 后端异常时可能返回 JSON 错误体（非 ArrayBuffer），此处显式失败，避免把错误文本当图片转成乱码 base64
+    if (!(data instanceof ArrayBuffer) || data.byteLength === 0) {
+      throw new Error("验证码响应格式错误");
+    }
     const base64 = btoa(
-      new Uint8Array(data as ArrayBuffer).reduce(
-        (data, byte) => data + String.fromCharCode(byte),
+      new Uint8Array(data).reduce(
+        (acc, byte) => acc + String.fromCharCode(byte),
         ""
       )
     );
