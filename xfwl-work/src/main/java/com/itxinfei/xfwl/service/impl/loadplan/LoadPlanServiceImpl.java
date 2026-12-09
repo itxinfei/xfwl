@@ -744,7 +744,8 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
         for (WorkLoadPlanOrder po : listOrdersEntity(id)) {
             TransportOrder to = transportOrderMapper.selectById(po.getTransportOrderId());
             if (to == null) {
-                throw new XfException("运单不存在: " + po.getTransportOrderId());
+                // 与同方法其余前置校验一致按 400 返回（单参构造会落到默认 500，语义错误）
+                throw new XfException("运单不存在: " + po.getTransportOrderId(), 400);
             }
             if (!TransportOrderStatus.LOADED.getCode().equals(to.getStatus())) {
                 TransportOrderDTO updateDto = new TransportOrderDTO();
