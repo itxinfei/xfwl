@@ -17,10 +17,12 @@ import com.itxinfei.xfwl.DTO.OrderDTO;
 import com.itxinfei.xfwl.DTO.OrgDTO;
 import com.itxinfei.xfwl.DTO.UserDTO;
 import com.itxinfei.xfwl.DTO.truck.TruckDto;
+import com.itxinfei.xfwl.DTO.truck.TruckLicenseDto;
 import com.itxinfei.xfwl.DTO.truck.TruckTypeDto;
 import com.itxinfei.xfwl.DTO.transportline.TransportLineDto;
 import com.itxinfei.xfwl.DTO.transportline.TransportTripsDto;
 import com.itxinfei.xfwl.DTO.transportline.TransportTripsTruckDriverDto;
+import com.itxinfei.xfwl.DTO.user.TruckDriverLicenseDto;
 import com.itxinfei.xfwl.feign.LoadPlanFeign;
 import com.itxinfei.xfwl.feign.NettyTraceFeign;
 import com.itxinfei.xfwl.feign.OrderFeign;
@@ -29,7 +31,9 @@ import com.itxinfei.xfwl.feign.UserFeign;
 import com.itxinfei.xfwl.feign.transportline.TransportLineFeign;
 import com.itxinfei.xfwl.feign.transportline.TransportTripsFeign;
 import com.itxinfei.xfwl.feign.truck.TruckFeign;
+import com.itxinfei.xfwl.feign.truck.TruckLicenseFeign;
 import com.itxinfei.xfwl.feign.truck.TruckTypeFeign;
+import com.itxinfei.xfwl.feign.user.DriverFeign;
 import com.itxinfei.xfwl.util.Rx;
 import com.itxinfei.xfwl.vo.dispatch.LoadPlanListVO;
 import com.itxinfei.xfwl.vo.dispatch.LoadPlanPreviewForm;
@@ -82,6 +86,10 @@ public class LoadPlanPreviewService {
     private TruckFeign truckFeign;
     @Autowired
     private TruckTypeFeign truckTypeFeign;
+    @Autowired
+    private TruckLicenseFeign truckLicenseFeign;
+    @Autowired
+    private DriverFeign driverFeign;
     @Autowired
     private UserFeign userFeign;
     @Autowired
@@ -586,6 +594,10 @@ public class LoadPlanPreviewService {
         Set<Long> occupiedTruckIds = queryOccupiedTruckIds(new ArrayList<>(truckIdSet));
         Set<String> onlineTruckIds = onlineTruckIds(truckIdSet);
 
+        // CMP-02 过期禁派：批量取车辆/司机证照权威到期日（读失败降级为空，不拦截本轮预览）
+        Map<String, TruckLicenseDto> truckLicenseMap = queryTruckLicenses(truckIdSet);
+        Map<String, TruckDriverLicenseDto> driverLicenseMap = queryDriverLicenses(driverIdSet);
+
         List<CandidateView> views = new ArrayList<>();
         for (Map.Entry<String, List<TransportTripsTruckDriverDto>> entry : bindingsByTrips.entrySet()) {
             String tripsId = entry.getKey();
@@ -601,6 +613,9 @@ public class LoadPlanPreviewService {
                         type == null ? null : type.getAllowableLoad());
                 BigDecimal allowableVolume = firstPositive(truck.getAllowableVolume(),
                         type == null ? null : type.getAllowableVolume());
+                TruckLicenseDto vehicleLicense = truckLicenseMap.get(binding.getTruckId().trim());
+                TruckDriverLicenseDto driverLicense =
+                        driverLicenseMap.get(String.valueOf(driverId));
 
                 LoadVehicleCandidate candidate = LoadVehicleCandidate.builder()
                         .tripsId(toLong(tripsId))
@@ -618,12 +633,57 @@ public class LoadPlanPreviewService {
                         .onlineStatus(onlineTruckIds.contains(binding.getTruckId().trim()) ? 1 : 0)
                         .driverStatus(Boolean.TRUE.equals(driverStatusMap.get(driverId)) ? 1 : 0)
                         .occupied(occupiedTruckIds.contains(truckId))
+                        .validityPeriod(vehicleLicense == null ? null : vehicleLicense.getValidityPeriod())
+                        .expirationDate(vehicleLicense == null ? null : vehicleLicense.getExpirationDate())
+                        .mandatoryScrap(vehicleLicense == null ? null : vehicleLicense.getMandatoryScrap())
+                        .transportCertificateValidUntil(vehicleLicense == null
+                                ? null : vehicleLicense.getTransportCertificateValidUntil())
+                        .licenseValidUntil(driverLicense == null ? null : driverLicense.getLicenseValidUntil())
+                        .qualificationValidUntil(driverLicense == null
+                                ? null : driverLicense.getQualificationValidUntil())
                         .build();
                 views.add(new CandidateView(candidate, truck.getLicensePlate(),
                         type == null ? null : type.getName(), driverNameMap.get(driverId)));
             }
         }
         return views;
+    }
+
+    /**
+     * 批量查车辆行驶证权威到期日（CMP-02）；异常/空结果降级为空 Map，本轮不做过期禁派。
+     */
+    private Map<String, TruckLicenseDto> queryTruckLicenses(Set<String> truckIdSet) {
+        try {
+            List<TruckLicenseDto> list = truckLicenseFeign.listByTruckIds(new ArrayList<>(truckIdSet));
+            if (CollectionUtils.isEmpty(list)) {
+                return Collections.emptyMap();
+            }
+            return list.stream()
+                    .filter(d -> d != null && StringUtils.isNotBlank(d.getTruckId()))
+                    .collect(Collectors.toMap(TruckLicenseDto::getTruckId, d -> d, (a, b) -> a));
+        } catch (Exception e) {
+            log.warn("[C8] 行驶证查询失败，本次不做过期禁派: {}", e.getMessage());
+            return Collections.emptyMap();
+        }
+    }
+
+    /**
+     * 批量查司机驾驶证权威到期日（CMP-02）；异常/空结果降级为空 Map，本轮不做过期禁派。
+     */
+    private Map<String, TruckDriverLicenseDto> queryDriverLicenses(Set<Long> driverIdSet) {
+        try {
+            List<String> ids = driverIdSet.stream().map(String::valueOf).collect(Collectors.toList());
+            List<TruckDriverLicenseDto> list = driverFeign.listDriverLicense(ids);
+            if (CollectionUtils.isEmpty(list)) {
+                return Collections.emptyMap();
+            }
+            return list.stream()
+                    .filter(d -> d != null && StringUtils.isNotBlank(d.getUserId()))
+                    .collect(Collectors.toMap(TruckDriverLicenseDto::getUserId, d -> d, (a, b) -> a));
+        } catch (Exception e) {
+            log.warn("[C8] 驾驶证查询失败，本次不做过期禁派: {}", e.getMessage());
+            return Collections.emptyMap();
+        }
     }
 
     private LoadPlanPreviewVO.Bin toBin(LoadPlanBin bin, List<CandidateView> candidates, Map<String, OrderDTO> orderMap) {

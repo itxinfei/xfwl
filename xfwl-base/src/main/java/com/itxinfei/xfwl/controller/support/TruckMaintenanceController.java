@@ -77,7 +77,8 @@ public class TruckMaintenanceController {
     @PostMapping("")
     public TruckMaintenanceDto save(@RequestBody TruckMaintenanceDto dto) {
         XfTruckMaintenance record = toEntity(dto);
-        return toDto(truckMaintenanceService.saveRecord(record));
+        XfTruckMaintenance saved = truckMaintenanceService.saveRecord(record);
+        return toDto(saved, loadPlate(saved.getTruckId()));
     }
 
     /**
@@ -89,7 +90,7 @@ public class TruckMaintenanceController {
         XfTruckMaintenance record = toEntity(dto);
         record.setId(IdConverter.toLong(id));
         truckMaintenanceService.updateRecord(record);
-        return toDto(record);
+        return toDto(record, loadPlate(record.getTruckId()));
     }
 
     /**
@@ -123,6 +124,17 @@ public class TruckMaintenanceController {
         return truckMapper.selectBatchIds(truckIds).stream()
                 .filter(truck -> truck.getId() != null && truck.getLicensePlate() != null)
                 .collect(Collectors.toMap(XfTruck::getId, XfTruck::getLicensePlate, (a, b) -> a));
+    }
+
+    /**
+     * 单个车辆的车牌号（写接口回显用；查不到返回 null）。
+     */
+    private String loadPlate(Long truckId) {
+        if (truckId == null) {
+            return null;
+        }
+        XfTruck truck = truckMapper.selectById(truckId);
+        return truck == null ? null : truck.getLicensePlate();
     }
 
     private TruckMaintenanceDto toDto(XfTruckMaintenance entity) {
