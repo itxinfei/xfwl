@@ -12,7 +12,8 @@ import java.time.LocalDateTime;
 /**
  * 证照到期提醒（CMP-01，见《07》§11.9 /《81-CMP 合规实施任务卡》）。
  *
- * <p>唯一键 uk_tenant_source_level(tenant_id, source_type, license_id, level) 防同一证照同一档位重复提醒。</p>
+ * <p>唯一键 uk_tenant_source_type_level(tenant_id, source_type, license_type, license_id, level)
+ * 防「同证照 + 同类型 + 同档位」重复提醒；缺 license_type 会让同记录的不同证照类型互相顶替（2026-12-09 修复）。</p>
  */
 @Data
 @TableName("base_license_reminder")

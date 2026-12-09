@@ -189,40 +189,47 @@ public class XfLicenseReminderServiceImpl extends ServiceImpl<XfLicenseReminderM
         }
         long remainingDays = LicenseDueCalculator.remainingDays(dueDate, today);
         int level = LicenseDueCalculator.levelOf(remainingDays, thresholds);
-        if (level == LicenseDueCalculator.NO_REMINDER) {
-            return;
-        }
+        // 不提前 return：即使新到期日已超出阈值（NO_REMINDER），也要先把同键旧提醒置已处理，
+        // 否则换证到更远日期时旧提醒会一直挂着（2026-12-09 E2E 实测）
         upsert(sourceType, licenseType, licenseId, ownerId, dueDate, level, ownerName);
     }
 
     /**
-     * 按 (source_type, license_id, level) 幂等落库：
+     * 按 (source_type, license_type, license_id, level) 幂等同步：
      * <ul>
-     *   <li>无记录 → 新建（已提醒）；</li>
-     *   <li>有记录且到期日已变（换证）→ 旧记录关闭留痕，按新到期日重建；</li>
-     *   <li>有记录且未处理 → 刷新提醒时间；</li>
-     *   <li>有记录且已处理且到期日未变 → 跳过（避免重复打扰）。</li>
+     *   <li>有记录且到期日已变（换证）→ 旧记录置已处理留痕；新值超阈值则不再新建；</li>
+     *   <li>无记录且命中档位 → 新建（已提醒）；</li>
+     *   <li>有记录且同到期日、未处理 → 刷新提醒时间；</li>
+     *   <li>其余 → 跳过（避免重复打扰）。</li>
      * </ul>
      */
     private void upsert(int sourceType, String licenseType, Long licenseId, Long ownerId,
                         LocalDate dueDate, int level, String ownerName) {
         LambdaQueryWrapper<XfLicenseReminder> wrapper = new LambdaQueryWrapper<>();
+        // 必须带 license_type：同一证照记录下 行驶证/检验有效期 等同档位类型是不同提醒，
+        // 漏掉会被误判为同一条（2026-12-09 E2E 实测丢失，唯一键已同步补 type）
+        // 不按 level 过滤：同一证照类型同时只应有一条当前提醒；换证后档位可能变化
+        // （如 7→NO_REMINDER），带 level 查会漏掉旧记录导致关不掉（2026-12-09 E2E 实测）
         wrapper.eq(XfLicenseReminder::getSourceType, sourceType)
+                .eq(XfLicenseReminder::getLicenseType, licenseType)
                 .eq(XfLicenseReminder::getLicenseId, licenseId)
-                .eq(XfLicenseReminder::getLevel, level)
+                .orderByDesc(XfLicenseReminder::getId)
                 .last("LIMIT 1");
         XfLicenseReminder existing = getOne(wrapper);
         LocalDateTime now = LocalDateTime.now();
 
-        if (existing == null) {
-            saveReminder(sourceType, licenseType, licenseId, ownerId, dueDate, level, ownerName, now);
-            return;
-        }
-        if (!dueDate.equals(existing.getDueDate())) {
+        boolean changed = existing != null && !dueDate.equals(existing.getDueDate());
+        if (changed) {
             existing.setStatus(LicenseReminderStatus.HANDLED);
             existing.setHandleTime(now);
             existing.setHandleRemark("换证后到期日变更，系统自动关闭");
             updateById(existing);
+        }
+        if (level == LicenseDueCalculator.NO_REMINDER) {
+            // 新日期已超阈值：仅关闭旧提醒，不再新建
+            return;
+        }
+        if (existing == null || changed) {
             saveReminder(sourceType, licenseType, licenseId, ownerId, dueDate, level, ownerName, now);
             return;
         }
