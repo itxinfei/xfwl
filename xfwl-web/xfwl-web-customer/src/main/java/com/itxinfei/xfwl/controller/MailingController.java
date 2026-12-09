@@ -29,6 +29,7 @@ import com.itxinfei.xfwl.event.OrderConfirmedEvent;
 import com.itxinfei.xfwl.feign.*;
 import com.itxinfei.xfwl.event.DomainEvent;
 import com.itxinfei.xfwl.mq.EventPublishCmd;
+import com.itxinfei.xfwl.mq.EventPublishGateway;
 import com.itxinfei.xfwl.feign.agency.AgencyScopeFeign;
 import com.itxinfei.xfwl.feign.common.GoodsTypeFeign;
 import com.itxinfei.xfwl.feign.user.CourierScopeFeign;
@@ -90,10 +91,11 @@ public class MailingController {
     private final AddressBookFeign addressBookFeign;
     private final CourierScopeFeign courierScopeFeign;
     private final DispatchEventFeign dispatchEventFeign;
+    private final EventPublishGateway eventPublishGateway;
     private final MemberIdentityResolver memberIdentityResolver;
     private final GoodsTypeFeign goodsTypeFeign;
 
-    public MailingController(AgencyScopeFeign agencyScopeFeign, OrgFeign orgFeign, TransportTaskFeign transportTaskFeign, TransportOrderFeign transportOrderFeign, UserFeign userFeign, AreaFeign areaFeign, PickupDispatchTaskFeign pickupDispatchTaskFeign, OrderFeign orderFeign, PayFeign payFeign, CargoFeign cargoFeign, IMemberService memberService, AddressBookFeign addressBookFeign, CourierScopeFeign courierScopeFeign, DispatchEventFeign dispatchEventFeign, MemberIdentityResolver memberIdentityResolver, GoodsTypeFeign goodsTypeFeign) {
+    public MailingController(AgencyScopeFeign agencyScopeFeign, OrgFeign orgFeign, TransportTaskFeign transportTaskFeign, TransportOrderFeign transportOrderFeign, UserFeign userFeign, AreaFeign areaFeign, PickupDispatchTaskFeign pickupDispatchTaskFeign, OrderFeign orderFeign, PayFeign payFeign, CargoFeign cargoFeign, IMemberService memberService, AddressBookFeign addressBookFeign, CourierScopeFeign courierScopeFeign, DispatchEventFeign dispatchEventFeign, EventPublishGateway eventPublishGateway, MemberIdentityResolver memberIdentityResolver, GoodsTypeFeign goodsTypeFeign) {
         this.agencyScopeFeign = agencyScopeFeign;
         this.orgFeign = orgFeign;
         this.transportTaskFeign = transportTaskFeign;
@@ -108,6 +110,7 @@ public class MailingController {
         this.addressBookFeign = addressBookFeign;
         this.courierScopeFeign = courierScopeFeign;
         this.dispatchEventFeign = dispatchEventFeign;
+        this.eventPublishGateway = eventPublishGateway;
         this.memberIdentityResolver = memberIdentityResolver;
         this.goodsTypeFeign = goodsTypeFeign;
     }
@@ -1392,7 +1395,8 @@ public class MailingController {
      *
      * <p>原实现由本端 {@code EventPublisher} 直连 RabbitMQ，重试耗尽即静默丢失；
      * 现改为 Feign 调 dispatch 内部端点「先落箱再投递」，broker 长时间不可达也不丢，
-     * 失败件可查可补发。发布失败不影响主流程（与改造前一致）。</p>
+     * 失败件可查可补发。dispatch 连续不可达时由 {@link EventPublishGateway} 降级直发 MQ
+     * （日志打 [降级直发]），仍失败才可能丢。发布失败不影响主流程（与改造前一致）。</p>
      */
     private void publishEvent(DomainEvent event) {
         try {
@@ -1421,10 +1425,10 @@ public class MailingController {
             if (tenantId != null) {
                 cmd.setTenantId(tenantId);
             }
-            Result result = dispatchEventFeign.publish(cmd);
-            if (result == null || !Integer.valueOf(0).equals(result.get("code"))) {
-                log.error("[事件发布] 发布请求未确认接收: eventType={}, eventId={}, result={}",
-                        event.getEventType(), event.getEventId(), result);
+            boolean accepted = eventPublishGateway.publishViaDispatch(cmd, dispatchEventFeign::publish);
+            if (!accepted) {
+                log.error("[事件发布] 未确认接收（含降级结果）: eventType={}, eventId={}",
+                        event.getEventType(), event.getEventId());
             }
         } catch (Exception e) {
             log.error("[事件发布] 发布请求异常: eventType={}, eventId={}",
