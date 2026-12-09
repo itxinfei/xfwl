@@ -7,12 +7,18 @@
 
     <main class="login-layout">
       <!-- ============================================================
-           左栏 · 品牌面板（对标成熟 TMS 登录页：网格底纹 + 物流主视觉 + 品牌 + 能力）
-           分段：品牌锁定 → 物流主视觉 → 产品定位 → 核心能力三卡。
-           主视觉为内联 SVG（随明暗主题着色、无外链）；只放真实功能，不堆经营数字。
-           桌面三列、窄屏单列、移动端仅保留品牌条与标题。
+           左栏 · 品牌面板（满铺快递物流实景 + 深色遮罩 + 品牌/定位/能力叠加）
+           背景图 object-fit:cover 填满整栏；内容组居中叠加，桌面三列、窄屏单列、移动端仅保留品牌条与标题。
            ============================================================ -->
       <aside class="lp-scene">
+        <img
+          class="lp-scene__bg"
+          :src="loginHero"
+          alt=""
+          aria-hidden="true"
+        />
+        <div class="lp-scene__overlay" aria-hidden="true"></div>
+
         <div class="lp-scene__inner">
           <div class="lp-scene__lockup">
             <img :src="logoMark" class="lp-scene__mark" alt="" />
@@ -20,15 +26,6 @@
               <span class="lp-scene__name">{{ t("login.brandName") }}</span>
               <span class="lp-scene__en">XINFEI LOGISTICS</span>
             </span>
-          </div>
-
-          <!-- 物流主题主视觉：本地生成的企业级 TMS 场景插画（货车/集装箱/航线/定位） -->
-          <div class="lp-scene__hero">
-            <img
-              :src="loginHero"
-              class="lp-scene__hero-img"
-              alt="心飞物流运输协同场景：货车、集装箱与在途航线"
-            />
           </div>
 
           <div class="lp-scene__head">
@@ -363,7 +360,7 @@ onMounted(() => getCaptcha());
 }
 
 /* ============================================================
-   左栏 · 品牌面板（浅色明亮，随明暗主题切换）
+   左栏 · 品牌面板（满铺快递物流实景 + 深色遮罩，内容叠加）
    ============================================================ */
 .lp-scene {
   position: relative;
@@ -372,32 +369,34 @@ onMounted(() => getCaptcha());
   flex-direction: column;
   overflow: hidden;
   padding: var(--space-10);
+  /* 图片加载前/失败时的底色兜底，随明暗主题；右缘分隔线让满铺图与表单区边界干净 */
   background: var(--el-bg-color);
   border-right: 1px solid var(--el-border-color);
 }
 
-/* ---- 物流主视觉：本地插画，宽度自适应、高度按比例，不写死高度；桌面放大居中 ---- */
-.lp-scene__hero {
-  position: relative;
+/* ---- 满铺背景图：cover 填满整栏，不写死高度 ---- */
+.lp-scene__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   width: 100%;
-  max-width: 760px;
-  margin: var(--space-6) auto 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
-.lp-scene__hero-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--el-border-color-lighter);
-  background: var(--el-fill-color-light);
-  box-shadow: var(--shadow-card);
+/* ---- 深色遮罩：压暗照片保证白色文字对比（token 收口，见 tokens.css） ---- */
+.lp-scene__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--login-scene-overlay);
 }
 
-/* ---- 内容组：在左栏水平+垂直居中（§7.7）；桌面内部整体居中对称，空间不足回落顶部 ---- */
+/* ---- 内容组：在左栏水平+垂直居中（§7.7），叠加于背景之上；桌面内部整体居中对称 ---- */
 .lp-scene__inner {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -407,67 +406,75 @@ onMounted(() => getCaptcha());
   text-align: center;
 }
 
-/* ---- 段 1 · 品牌锁定 ---- */
+/* ---- 段 1 · 品牌锁定（桌面品牌锚点：logo 80 + 品牌名 32/700，层级高于主标题） ---- */
 .lp-scene__lockup {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-5);
   width: 100%;
   animation: lp-fade-up 0.5s var(--ease-out) both;
 }
 
 .lp-scene__mark {
-  height: 36px;
+  height: var(--login-mark-size);
   width: auto;
   display: block;
+  border-radius: var(--radius-md);
+  box-shadow: var(--login-mark-shadow);
 }
 
 .lp-scene__names {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-3);
 }
 
 .lp-scene__name {
-  font-size: var(--font-body);
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--el-text-color-primary);
+  font-size: var(--login-brand-name-size);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--login-scene-title);
+  text-shadow: var(--login-scene-text-shadow);
 }
 
 .lp-scene__en {
-  font-size: var(--font-tip);
-  line-height: 16px;
-  letter-spacing: 0.22em;
+  font-size: var(--login-brand-en-size);
+  line-height: 1.4;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--el-text-color-secondary);
+  color: var(--login-scene-en);
+  opacity: 0.9;
+  text-shadow: var(--login-scene-text-shadow);
 }
 
 /* ---- 段 2 · 产品定位 ---- */
 .lp-scene__head {
   width: 100%;
-  margin-top: var(--space-7);
+  margin-top: var(--space-9);
   text-align: center;
   animation: lp-fade-up 0.55s var(--ease-out) 0.08s both;
 }
 
 .lp-scene__title {
   margin: 0;
-  font-size: var(--font-hero);
+  font-size: var(--font-display);
   line-height: 1.25;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--el-text-color-primary);
+  letter-spacing: -0.01em;
+  color: var(--login-scene-title);
+  text-shadow: var(--login-scene-text-shadow);
 }
 
 .lp-scene__desc {
-  max-width: 560px;
-  margin: var(--space-3) auto 0;
-  font-size: var(--font-body);
-  line-height: 1.6;
-  color: var(--el-text-color-regular);
+  max-width: 600px;
+  margin: var(--space-4) auto 0;
+  font-size: var(--font-sub);
+  line-height: 1.7;
+  text-wrap: balance;
+  color: var(--login-scene-sub);
+  text-shadow: var(--login-scene-text-shadow);
 }
 
 /* ---- 段 3 · 核心能力（真实功能，非经营数据）：桌面三列等宽卡片，居中对称 ---- */
@@ -486,24 +493,26 @@ onMounted(() => getCaptcha());
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-5);
+  padding: var(--space-6);
   text-align: center;
+  border: 1px solid var(--login-feature-border);
   border-radius: var(--radius-md);
-  background: var(--el-fill-color-light);
+  background: var(--login-feature-bg);
+  box-shadow: var(--login-feature-shadow);
 }
 
 .lp-feature__icon {
-  flex: 0 0 var(--space-9);
-  width: var(--space-9);
-  height: var(--space-9);
+  flex: 0 0 var(--space-10);
+  width: var(--space-10);
+  height: var(--space-10);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
-  background: var(--brand-tint);
-  color: var(--brand);
+  background: var(--brand);
+  color: var(--text-inverse);
 }
 
 .lp-feature__text {
@@ -515,14 +524,15 @@ onMounted(() => getCaptcha());
   font-size: var(--font-sub);
   line-height: 22px;
   font-weight: 600;
-  color: var(--el-text-color-primary);
+  color: var(--login-feature-title);
 }
 
 .lp-feature__desc {
   margin: var(--space-1) 0 0;
   font-size: var(--font-aux);
   line-height: 1.6;
-  color: var(--el-text-color-secondary);
+  text-wrap: balance;
+  color: var(--login-feature-desc);
 }
 
 /* ============================================================
@@ -782,6 +792,40 @@ onMounted(() => getCaptcha());
 }
 
 /* ---- 响应式 ---- */
+/* 中窄桌面（≤1500，覆盖 1440/1366/1280）：标题保持居中，特性卡回退单列横向行（卡内左对齐），列表限宽居中，避免窄卡描述折行孤字 */
+@media (max-width: 1500px) {
+  .lp-features {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    max-width: 580px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .lp-feature {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    text-align: left;
+  }
+
+  /* 中窄桌面：logo 与特性图标收敛，避免挤占横向卡空间 */
+  .lp-scene__mark {
+    height: var(--login-mark-size-md);
+  }
+
+  .lp-scene__name {
+    font-size: var(--login-brand-name-size-md);
+  }
+
+  .lp-feature__icon {
+    flex: 0 0 var(--space-9);
+    width: var(--space-9);
+    height: var(--space-9);
+  }
+}
+
 @media (max-width: 1200px) {
   .lp-scene {
     flex: 0 0 46%;
@@ -793,53 +837,20 @@ onMounted(() => getCaptcha());
   .lp-scene {
     flex: 0 0 42%;
   }
-
-  /* 窄桌面/平板：居中版式回退为左对齐，三列卡回退为单列横向行，避免挤压 */
-  .lp-scene__inner {
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .lp-scene__lockup {
-    justify-content: flex-start;
-  }
-
-  .lp-scene__head {
-    text-align: left;
-  }
-
-  .lp-scene__desc {
-    margin-left: 0;
-    margin-right: 0;
-  }
-
-  .lp-features {
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
-  }
-
-  .lp-feature {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    text-align: left;
-  }
 }
 
-/* 矮屏（笔记本 768/800 高）：收紧主视觉与间距，不缩字号（§7.7） */
+/* 矮屏（笔记本 768/800 高）：收紧标题与特性间距，不缩字号（§7.7） */
 @media (max-height: 840px) and (min-width: 641px) {
-  .lp-scene__hero {
-    max-width: 400px;
-    margin-top: var(--space-5);
-  }
-
   .lp-scene__head {
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
   }
 
   .lp-features {
     margin-top: var(--space-6);
+  }
+
+  .lp-feature {
+    padding: var(--space-4);
   }
 }
 
@@ -859,16 +870,53 @@ onMounted(() => getCaptcha());
   .lp-scene {
     flex: 0 0 auto;
     padding: var(--space-6) var(--space-5);
-    border-right: 0;
-    border-bottom: 1px solid var(--el-border-color);
+  }
+
+  /* 移动端品牌条较矮，背景聚焦中下部的卡车与快递员主体 */
+  .lp-scene__bg {
+    object-position: center 62%;
   }
 
   .lp-scene__inner {
     margin: 0;
+    align-items: flex-start;
+    text-align: left;
   }
 
-  .lp-scene__hero {
-    display: none;
+  .lp-scene__lockup {
+    justify-content: flex-start;
+    gap: var(--space-3);
+  }
+
+  .lp-scene__mark {
+    height: var(--login-mark-size-sm);
+  }
+
+  .lp-scene__name {
+    font-size: var(--font-hero);
+  }
+
+  .lp-scene__en {
+    font-size: var(--font-tip);
+  }
+
+  .lp-scene__names {
+    gap: var(--space-1);
+  }
+
+  .lp-scene__head {
+    text-align: left;
+  }
+
+  .lp-scene__title {
+    font-size: var(--font-hero);
+  }
+
+  .lp-scene__desc {
+    margin-left: 0;
+    margin-right: 0;
+    font-size: var(--font-body);
+    max-width: none;
   }
 
   .lp-scene__head {
