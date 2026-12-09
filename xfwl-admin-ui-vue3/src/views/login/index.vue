@@ -7,25 +7,12 @@
 
     <main class="login-layout">
       <!-- ============================================================
-           左栏 · 夜航面板
-           分段：品牌锁定 → 产品定位 → 演示业务数据（仅 demo 构建）→ 能力条 → 版权。
-           生产构建不展示无来源的经营数字，避免把静态示意数据误当真实业绩。
+           左栏 · 品牌面板（对标成熟 TMS 登录页：网格底纹 + 物流主视觉 + 品牌 + 能力）
+           分段：品牌锁定 → 物流主视觉 → 产品定位 → 核心能力三卡。
+           主视觉为内联 SVG（随明暗主题着色、无外链）；只放真实功能，不堆经营数字。
+           桌面三列、窄屏单列、移动端仅保留品牌条与标题。
            ============================================================ -->
       <aside class="lp-scene">
-        <svg
-          class="lp-scene__tex"
-          viewBox="0 0 780 900"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern id="lpSceneDots" width="28" height="28" patternUnits="userSpaceOnUse">
-              <circle class="lp-scene__dot" cx="1.5" cy="1.5" r="1.3" />
-            </pattern>
-          </defs>
-          <rect class="lp-scene__dots" width="780" height="900" fill="url(#lpSceneDots)" />
-        </svg>
-
         <div class="lp-scene__inner">
           <div class="lp-scene__lockup">
             <img :src="logoMark" class="lp-scene__mark" alt="" />
@@ -33,6 +20,15 @@
               <span class="lp-scene__name">{{ t("login.brandName") }}</span>
               <span class="lp-scene__en">XINFEI LOGISTICS</span>
             </span>
+          </div>
+
+          <!-- 物流主题主视觉：本地生成的企业级 TMS 场景插画（货车/集装箱/航线/定位） -->
+          <div class="lp-scene__hero">
+            <img
+              :src="loginHero"
+              class="lp-scene__hero-img"
+              alt="心飞物流运输协同场景：货车、集装箱与在途航线"
+            />
           </div>
 
           <div class="lp-scene__head">
@@ -213,6 +209,7 @@ import { AuthStorage } from "@/utils/auth";
 import { DEMO_ACCOUNT, isDemo } from "@/demo";
 import ResetPwd from "./components/ResetPwd.vue";
 import logoMark from "@/assets/images/logo-mark.png";
+import loginHero from "@/assets/images/login-hero.png";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
@@ -328,27 +325,18 @@ onMounted(() => getCaptcha());
 
 <style lang="scss" scoped>
 /* ============================================================
- * 登录页 · 夜航面板版（B 端规范 + 企业级物流入口页）
+ * 登录页 · 品牌面板版（B 端规范 + 企业级物流入口页）
  * 规则：b-end-design-system —— 页面默认平 / 单一强调色 / 4px 网格 /
  *       字号 ≤4 档 / 标签置顶 / 按钮 6 态 / 禁止营销文案
  * 数值：全部走 src/tokens.css 变量（禁裸值，npm run ui:check 守卫）
- * 明暗：右栏走 --el-* 语义变量，Element 暗色主题自动接管；
- *       左栏固定夜航深蓝，明暗两套主题下都成立。
- * 动效：入场错峰淡入 / 运量条生长 / 干线流动 / 节点脉冲，
- *       统一走 tokens 的 --ease-out，并给 prefers-reduced-motion 留降级口。
+ * 明暗：左右栏统一走 --el-* 语义变量，Element 暗色主题自动接管；
+ *       品牌红仅用于 logo 与特性图标块等小面积强调。
+ * 动效：入场错峰淡入，统一走 tokens 的 --ease-out，并给 prefers-reduced-motion 留降级口。
  * ============================================================ */
 .login-page {
   /* 输入类控件圆角：按设计系统规范取 4px。
      只在本页局部生效，不动全站 --el-border-radius-base（那是 Element 控件基准）。 */
   --lp-radius-input: 4px;
-
-  /* 登录左栏深色品牌面板专用色阶：中性深墨底（映射 DESIGN.md 中性色板），
-     品牌红只用于浅底图标块，不在深底上堆高饱和红；不进全局 token 口径 */
-  --lp-night-bg: #161a21;
-  --lp-night-line: rgba(255, 255, 255, 0.08);
-  --lp-night-ink: #ffffff;
-  --lp-night-ink-2: rgba(255, 255, 255, 0.62);
-  --lp-night-ink-3: rgba(255, 255, 255, 0.45);
 
   min-height: 100vh;
   display: flex;
@@ -375,7 +363,7 @@ onMounted(() => getCaptcha());
 }
 
 /* ============================================================
-   左栏 · 夜航面板
+   左栏 · 品牌面板（浅色明亮，随明暗主题切换）
    ============================================================ */
 .lp-scene {
   position: relative;
@@ -384,37 +372,48 @@ onMounted(() => getCaptcha());
   flex-direction: column;
   overflow: hidden;
   padding: var(--space-10);
-  color: var(--lp-night-ink);
-  background: var(--lp-night-bg);
+  background: var(--el-bg-color);
+  border-right: 1px solid var(--el-border-color);
 }
 
-/* ---- 背景纹理：静态点阵，纯装饰不承载业务含义，无流动动画 ---- */
-.lp-scene__tex {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.16;
-  pointer-events: none;
-}
-
-.lp-scene__dot {
-  fill: var(--lp-night-line);
-}
-
-/* ---- 内容组：在左栏水平+垂直居中（§7.7），内部文字左对齐；空间不足时回落顶部 ---- */
-.lp-scene__inner {
+/* ---- 物流主视觉：本地插画，宽度自适应、高度按比例，不写死高度；桌面放大居中 ---- */
+.lp-scene__hero {
   position: relative;
   width: 100%;
-  max-width: 460px;
+  max-width: 760px;
+  margin: var(--space-6) auto 0;
+}
+
+.lp-scene__hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--el-border-color-lighter);
+  background: var(--el-fill-color-light);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---- 内容组：在左栏水平+垂直居中（§7.7）；桌面内部整体居中对称，空间不足回落顶部 ---- */
+.lp-scene__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 880px;
   margin: auto;
+  text-align: center;
 }
 
 /* ---- 段 1 · 品牌锁定 ---- */
 .lp-scene__lockup {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
+  width: 100%;
   animation: lp-fade-up 0.5s var(--ease-out) both;
 }
 
@@ -435,7 +434,7 @@ onMounted(() => getCaptcha());
   line-height: 20px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--lp-night-ink);
+  color: var(--el-text-color-primary);
 }
 
 .lp-scene__en {
@@ -443,12 +442,14 @@ onMounted(() => getCaptcha());
   line-height: 16px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--lp-night-ink-3);
+  color: var(--el-text-color-secondary);
 }
 
 /* ---- 段 2 · 产品定位 ---- */
 .lp-scene__head {
-  margin-top: var(--space-9);
+  width: 100%;
+  margin-top: var(--space-7);
+  text-align: center;
   animation: lp-fade-up 0.55s var(--ease-out) 0.08s both;
 }
 
@@ -458,22 +459,24 @@ onMounted(() => getCaptcha());
   line-height: 1.25;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--lp-night-ink);
+  color: var(--el-text-color-primary);
 }
 
 .lp-scene__desc {
-  margin: var(--space-3) 0 0;
+  max-width: 560px;
+  margin: var(--space-3) auto 0;
   font-size: var(--font-body);
   line-height: 1.6;
-  color: var(--lp-night-ink-2);
+  color: var(--el-text-color-regular);
 }
 
-/* ---- 段 3 · 核心能力（真实功能，非经营数据） ---- */
+/* ---- 段 3 · 核心能力（真实功能，非经营数据）：桌面三列等宽卡片，居中对称 ---- */
 .lp-features {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  margin: var(--space-9) 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+  margin: var(--space-8) 0 0;
   padding: 0;
   list-style: none;
   animation: lp-fade-up 0.55s var(--ease-out) 0.16s both;
@@ -481,8 +484,14 @@ onMounted(() => getCaptcha());
 
 .lp-feature {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  text-align: center;
+  border-radius: var(--radius-md);
+  background: var(--el-fill-color-light);
 }
 
 .lp-feature__icon {
@@ -492,14 +501,13 @@ onMounted(() => getCaptcha());
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--brand-tint);
   color: var(--brand);
 }
 
 .lp-feature__text {
   min-width: 0;
-  padding-top: var(--space-1);
 }
 
 .lp-feature__title {
@@ -507,14 +515,14 @@ onMounted(() => getCaptcha());
   font-size: var(--font-sub);
   line-height: 22px;
   font-weight: 600;
-  color: var(--lp-night-ink);
+  color: var(--el-text-color-primary);
 }
 
 .lp-feature__desc {
   margin: var(--space-1) 0 0;
   font-size: var(--font-aux);
   line-height: 1.6;
-  color: var(--lp-night-ink-2);
+  color: var(--el-text-color-secondary);
 }
 
 /* ============================================================
@@ -785,9 +793,57 @@ onMounted(() => getCaptcha());
   .lp-scene {
     flex: 0 0 42%;
   }
+
+  /* 窄桌面/平板：居中版式回退为左对齐，三列卡回退为单列横向行，避免挤压 */
+  .lp-scene__inner {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .lp-scene__lockup {
+    justify-content: flex-start;
+  }
+
+  .lp-scene__head {
+    text-align: left;
+  }
+
+  .lp-scene__desc {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .lp-features {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .lp-feature {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    text-align: left;
+  }
 }
 
-/* ---- 移动端：品牌条 + 表单优先，特性列表收起 ---- */
+/* 矮屏（笔记本 768/800 高）：收紧主视觉与间距，不缩字号（§7.7） */
+@media (max-height: 840px) and (min-width: 641px) {
+  .lp-scene__hero {
+    max-width: 400px;
+    margin-top: var(--space-5);
+  }
+
+  .lp-scene__head {
+    margin-top: var(--space-4);
+  }
+
+  .lp-features {
+    margin-top: var(--space-6);
+  }
+}
+
+/* ---- 移动端：品牌条 + 表单优先，主视觉与特性收起 ---- */
 @media (max-width: 640px) {
   /* 切换器回到正常流：上方是页面底色，深浅主题下都看得清 */
   .login-toolbar {
@@ -803,14 +859,16 @@ onMounted(() => getCaptcha());
   .lp-scene {
     flex: 0 0 auto;
     padding: var(--space-6) var(--space-5);
-  }
-
-  .lp-scene__tex {
-    display: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--el-border-color);
   }
 
   .lp-scene__inner {
     margin: 0;
+  }
+
+  .lp-scene__hero {
+    display: none;
   }
 
   .lp-scene__head {
