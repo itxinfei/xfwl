@@ -2,9 +2,7 @@
   <view class="page login-page">
     <!-- 品牌区：mark + 端名 + slogan（中性浅底，品牌色克制） -->
     <view class="login-brand">
-      <view class="login-mark">
-        <image class="login-mark-icon" src="/static/logo-mark.png" mode="aspectFit" />
-      </view>
+      <image class="login-mark" src="/static/logo-app.png" mode="aspectFit" />
       <view class="login-end">心飞物流</view>
       <view class="login-slogan">心飞物流，让货运更简单</view>
     </view>
@@ -234,19 +232,11 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   align-items: center;
 }
 .login-mark {
-  width: var(--sz-120);
-  height: var(--sz-120);
+  width: var(--sz-140);
+  height: var(--sz-140);
   border-radius: var(--r-lg);
-  background: var(--c-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   box-shadow: 0 var(--s-5) var(--s-10) rgba(204, 0, 41, 0.24);
   animation: mark-in var(--dur-slow, 420ms) var(--ease-spring, cubic-bezier(.34,1.4,.5,1)) both;
-}
-.login-mark-icon {
-  width: var(--sz-72);
-  height: var(--sz-72);
 }
 @keyframes mark-in {
   from { opacity: 0; transform: scale(.7) rotate(-6deg); }
