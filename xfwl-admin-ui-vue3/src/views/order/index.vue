@@ -205,6 +205,7 @@
             </el-descriptions-item>
             <el-descriptions-item label="下单时间">{{ detail.createTime || "-" }}</el-descriptions-item>
             <el-descriptions-item label="付款方式">{{ paymentMethodLabel(detail.paymentMethod) }}</el-descriptions-item>
+            <el-descriptions-item label="投递方式">{{ deliveryModeLabel(detail.deliveryMode) }}</el-descriptions-item>
             <el-descriptions-item label="付款状态">{{ paymentStatusLabel(detail.paymentStatus) }}</el-descriptions-item>
             <el-descriptions-item label="金额(元)">{{ formatAmount(detail.amount) }}</el-descriptions-item>
             <el-descriptions-item label="距离(公里)">{{ formatNumber(detail.distance) }}</el-descriptions-item>
@@ -510,6 +511,23 @@
           </el-col>
         </el-row>
 
+        <!-- 村级末端（VLG-01）：投递方式默认送上门；选自提点自取需先在基础数据建自提点档案（VLG-02） -->
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <el-form-item label="投递方式" required>
+              <el-radio-group v-model="createForm.deliveryMode">
+                <el-radio
+                  v-for="item in DELIVERY_MODE_OPTIONS"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <el-alert v-if="createPriceHint" :title="createPriceHint" :type="createPriceType" show-icon :closable="false" class="order-create__price" />
       </el-form>
       <template #footer>
@@ -552,6 +570,8 @@ import {
   ORDER_PAYMENT_STATUS_LABELS,
   OrderPickupType,
   ORDER_PICKUP_TYPE_LABELS,
+  OrderDeliveryMode,
+  ORDER_DELIVERY_MODE_LABELS,
 } from "@/enums";
 import { formatNumber, formatAmount } from "@/utils/format";
 
@@ -563,6 +583,11 @@ const ORDER_TYPE_OPTIONS = [
 const PAYMENT_METHOD_OPTIONS = [
   { value: OrderPaymentMethod.PRE_PAY, label: ORDER_PAYMENT_METHOD_LABELS[OrderPaymentMethod.PRE_PAY] },
   { value: OrderPaymentMethod.END_PAY, label: ORDER_PAYMENT_METHOD_LABELS[OrderPaymentMethod.END_PAY] },
+];
+/** 投递方式选项（《07》§2.5；下单可选，默认送上门） */
+const DELIVERY_MODE_OPTIONS = [
+  { value: OrderDeliveryMode.DOOR_DELIVERY, label: ORDER_DELIVERY_MODE_LABELS[OrderDeliveryMode.DOOR_DELIVERY] },
+  { value: OrderDeliveryMode.PICKUP_POINT_SELF_PICK, label: ORDER_DELIVERY_MODE_LABELS[OrderDeliveryMode.PICKUP_POINT_SELF_PICK] },
 ];
 
 /** 订单状态选项（搜索下拉 + 标签） */
@@ -593,6 +618,8 @@ const pickupTypeLabel = (type?: number) =>
   (type != null ? ORDER_PICKUP_TYPE_LABELS[type as OrderPickupType] : undefined) ?? "-";
 const paymentMethodLabel = (type?: number) =>
   (type != null ? ORDER_PAYMENT_METHOD_LABELS[type as OrderPaymentMethod] : undefined) ?? "-";
+const deliveryModeLabel = (type?: number) =>
+  (type != null ? ORDER_DELIVERY_MODE_LABELS[type as OrderDeliveryMode] : undefined) ?? "送上门";
 const paymentStatusLabel = (type?: number) =>
   (type != null ? ORDER_PAYMENT_STATUS_LABELS[type as OrderPaymentStatus] : undefined) ?? "-";
 const transportStatusLabel = (type?: number) =>
@@ -848,6 +875,7 @@ const emptyCargo = (): OrderCargo => ({
 const createForm = ref<OrderCreateParams>({
   pickupType: 2,
   paymentMethod: 1,
+  deliveryMode: OrderDeliveryMode.DOOR_DELIVERY,
   senderName: "",
   senderPhone: "",
   senderAddress: "",
@@ -890,6 +918,7 @@ function resetCreateForm() {
   createForm.value = {
     pickupType: 2,
     paymentMethod: 1,
+    deliveryMode: OrderDeliveryMode.DOOR_DELIVERY,
     senderName: "",
     senderPhone: "",
     senderAddress: "",
@@ -932,6 +961,7 @@ function buildCreatePayload(): OrderCreateParams | null {
   return {
     pickupType: f.pickupType,
     paymentMethod: f.paymentMethod,
+    deliveryMode: f.deliveryMode ?? OrderDeliveryMode.DOOR_DELIVERY,
     senderProvinceId: String(senderAreaPath.value[0]),
     senderCityId: String(senderAreaPath.value[1]),
     senderCountyId: String(senderAreaPath.value[2]),

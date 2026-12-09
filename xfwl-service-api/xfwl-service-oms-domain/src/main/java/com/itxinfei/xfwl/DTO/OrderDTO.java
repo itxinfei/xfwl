@@ -166,6 +166,11 @@ public class OrderDTO implements Serializable {
     private Integer paymentMethod;
 
     /**
+     * 投递方式,1.送上门 2.自提点自取（《07》§2.5 OrderDeliveryMode；可空，NULL 视为 1）
+     */
+    private Integer deliveryMode;
+
+    /**
      * 付款状态,1.未付2已付
      */
     private Integer paymentStatus;

@@ -43,6 +43,16 @@ export enum OrderPickupType {
   PICKUP = 2,
 }
 
+/**
+ * 投递方式（《07》§2.5 OrderDeliveryMode；禁新增第 3 值）
+ */
+export enum OrderDeliveryMode {
+  /** 送上门（默认） */
+  DOOR_DELIVERY = 1,
+  /** 自提点自取 */
+  PICKUP_POINT_SELF_PICK = 2,
+}
+
 /** 订单类型中文 */
 export const ORDER_TYPE_LABELS: Record<OrderType, string> = {
   [OrderType.INCITY]: "同城",
@@ -66,4 +76,10 @@ export const ORDER_PAYMENT_STATUS_LABELS: Record<OrderPaymentStatus, string> = {
 export const ORDER_PICKUP_TYPE_LABELS: Record<OrderPickupType, string> = {
   [OrderPickupType.NO_PICKUP]: "网点自寄",
   [OrderPickupType.PICKUP]: "上门取件",
+};
+
+/** 投递方式中文 */
+export const ORDER_DELIVERY_MODE_LABELS: Record<OrderDeliveryMode, string> = {
+  [OrderDeliveryMode.DOOR_DELIVERY]: "送上门",
+  [OrderDeliveryMode.PICKUP_POINT_SELF_PICK]: "自提点自取",
 };

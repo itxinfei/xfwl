@@ -155,6 +155,11 @@ public class Order implements Serializable {
     private Integer paymentMethod;
 
     /**
+     * 投递方式，1送上门 2自提点自取（《07》§2.5 OrderDeliveryMode；可空，NULL 视为 1）
+     */
+    private Integer deliveryMode;
+
+    /**
      * 付款状态，1未付 2已付
      */
     private Integer paymentStatus;

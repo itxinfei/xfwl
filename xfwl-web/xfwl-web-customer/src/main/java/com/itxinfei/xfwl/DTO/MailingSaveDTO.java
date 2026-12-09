@@ -16,6 +16,8 @@ public class MailingSaveDTO {
     private Integer pickupType;
     @Schema(description = "付款方式,1.预结2到付")
     private Integer payMethod;
+    @Schema(description = "投递方式,1.送上门2.自提点自取;不传默认送上门")
+    private Integer deliveryMode;
     @Schema(description = "物品类型")
     private String goodsType;
     @Schema(description = "物品名称")

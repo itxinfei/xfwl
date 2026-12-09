@@ -108,6 +108,8 @@ export interface OrderRecord {
   senderPhone?: string;
   /** 付款方式：1预结 2到付 */
   paymentMethod?: number;
+  /** 投递方式：1送上门 2自提点自取（可空，未传=1；《07》§2.5） */
+  deliveryMode?: number;
   /** 付款状态：1未付 2已付 */
   paymentStatus?: number;
   amount?: number;
@@ -163,6 +165,8 @@ export interface OrderCargo {
 export interface OrderCreateParams {
   pickupType: number;
   paymentMethod: number;
+  /** 投递方式：1送上门 2自提点自取（不传默认送上门） */
+  deliveryMode?: number;
   senderProvinceId?: string;
   senderCityId?: string;
   senderCountyId?: string;

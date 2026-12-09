@@ -149,6 +149,8 @@ public class MailingController {
         orderAddDto.setReceiverAddressId(entity.getReceiptAddress());
 
         orderAddDto.setPaymentMethod(entity.getPayMethod());
+        // 村级末端（VLG-01）：投递方式可选，未传由服务端按「送上门」处理（列可空）
+        if (entity.getDeliveryMode() != null) orderAddDto.setDeliveryMode(entity.getDeliveryMode());
         orderAddDto.setPaymentStatus(1); // 默认未付款
 
         orderAddDto.setOrderType(orderAddDto.getReceiverCityId().equals(orderAddDto.getSenderCityId()) ? OrderType.INCITY.getCode() : OrderType.OUTCITY.getCode());
