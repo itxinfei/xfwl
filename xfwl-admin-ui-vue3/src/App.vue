@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { useRoute } from "vue-router";
-import { useAppStore, useSettingsStore, useLicenseStore } from "@/stores";
+import { useAppStore, useSettingsStore, useLicenseStore, useSiteStore } from "@/stores";
 import { appConfig } from "@/settings";
 import { ThemeMode, ComponentSize } from "@/enums";
 import { AuthStorage } from "@/utils/auth";
@@ -21,6 +21,8 @@ import { useVersionCheck } from "@/composables/useVersionCheck";
 
 const appStore = useAppStore();
 const settingsStore = useSettingsStore();
+// 系统标题取「站点设置」的品牌标题，未配置时回落构建期 VITE_APP_TITLE
+const siteStore = useSiteStore();
 
 const locale = computed(() => appStore.locale);
 const size = computed(() => appStore.size as ComponentSize);
@@ -36,7 +38,7 @@ if (AuthStorage.getAccessToken()) {
 // 正常试用期不显示；已激活则回落到用户水印设置
 const watermarkContent = computed(() => {
   if (!licenseStore.activated && licenseStore.purchaseTipVisible) return "心飞TMS · 体验版";
-  return settingsStore.showWatermark ? appConfig.name : "";
+  return settingsStore.showWatermark ? siteStore.brand.title : "";
 });
 
 // 浏览器标签标题：「译名 · 应用名」；meta.title 为菜单原文，route.<原文> 命中语言包则翻译，
@@ -49,10 +51,11 @@ const translatedTitle = computed(() => {
   const key = `route.${raw}`;
   return te(key) ? t(key) : raw;
 });
+const brandTitle = computed(() => siteStore.brand.title || appConfig.title);
 watchEffect(() => {
   document.title = translatedTitle.value
-    ? `${translatedTitle.value} · ${appConfig.title}`
-    : appConfig.title;
+    ? `${translatedTitle.value} · ${brandTitle.value}`
+    : brandTitle.value;
 });
 
 // 明亮/暗黑主题水印字体颜色适配

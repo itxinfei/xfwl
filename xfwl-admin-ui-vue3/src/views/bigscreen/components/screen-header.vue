@@ -6,7 +6,7 @@
         星期{{ weekText }}<i class="bs-header__ampm">{{ ampmText }}</i>
       </div>
     </div>
-    <h1 class="bs-header__title">心飞物流TMS 运营监控中心</h1>
+    <h1 class="bs-header__title">{{ siteStore.brand.bigscreenTitle }}</h1>
     <div class="bs-header__side bs-header__side--right">
       <div class="bs-header__weather">
         <!-- 内联天气图标，避免依赖图标包 -->
@@ -28,8 +28,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { parseTime } from "../utils/time";
+import { useSiteStore } from "@/stores/site";
 
 defineOptions({ name: "ScreenHeader" });
+
+// 大屏标题取后台「站点设置」，未配置回落内置默认文案
+const siteStore = useSiteStore();
 
 const dateText = ref("");
 const weekText = ref("");

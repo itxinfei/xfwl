@@ -2,8 +2,8 @@
   <div class="layout-logo">
     <transition enter-active-class="animate__animated animate__fadeInLeft">
       <router-link :key="+collapse" class="wh-full flex-center" to="/">
-        <img v-if="!collapse" :src="logoFull" class="layout-logo__full" alt="心飞物流" />
-        <img v-else :src="logoMark" class="layout-logo__mark" alt="心飞物流" />
+        <img v-if="!collapse" :src="logoSrc" class="layout-logo__full" :alt="siteStore.brand.name" />
+        <img v-else :src="logoMarkSrc" class="layout-logo__mark" :alt="siteStore.brand.name" />
       </router-link>
     </transition>
   </div>
@@ -12,6 +12,7 @@
 <script lang="ts" setup>
 import logoMark from "@/assets/images/logo-mark.png";
 import logoFull from "@/assets/images/logo-full.png";
+import { useSiteStore } from "@/stores/site";
 
 defineProps({
   collapse: {
@@ -19,6 +20,12 @@ defineProps({
     required: true,
   },
 });
+
+// logo 优先用后台「站点设置」上传的图片（sys_config site.brand.logoFull/logoMark），
+// 未配置时回落打包内置资源，保证换品牌不需要改代码重新构建
+const siteStore = useSiteStore();
+const logoSrc = computed(() => siteStore.brand.logoFull || logoFull);
+const logoMarkSrc = computed(() => siteStore.brand.logoMark || logoMark);
 </script>
 
 <style lang="scss" scoped>

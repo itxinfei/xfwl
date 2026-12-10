@@ -9,6 +9,7 @@ import com.itxinfei.xfwl.auth.entity.SysOperationLog;
 import com.itxinfei.xfwl.auth.service.AuthLoginService;
 import com.itxinfei.xfwl.auth.service.CaptchaService;
 import com.itxinfei.xfwl.auth.service.v1.LogService;
+import com.itxinfei.xfwl.auth.service.v1.SiteSettingService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 /**
  * 匿名访问入口：验证码、登录、登出。
  */
@@ -34,6 +37,18 @@ public class AnonController {
     private final CaptchaService captchaService;
     private final AuthLoginService loginService;
     private final LogService logService;
+    private final SiteSettingService siteSettingService;
+
+    /**
+     * 站点品牌配置（匿名）：登录页在未登录状态也要显示系统名与 logo。
+     *
+     * <p>只返回 {@code sys_config} 里启用的 {@code site.brand.*} 白名单项，未配置的键不出现，
+     * 前端回落内置默认值；本接口异常不应阻断登录页渲染。</p>
+     */
+    @GetMapping("/site-profile")
+    public R<Map<String, String>> siteProfile() {
+        return R.success(siteSettingService.getPublicProfile());
+    }
 
     /**
      * 图形（算术）验证码

@@ -15,6 +15,7 @@ export * from "./dict";
 export * from "./license";
 export * from "./permission";
 export * from "./settings";
+export * from "./site";
 export * from "./tags-view";
 export * from "./tenant";
 export * from "./user";

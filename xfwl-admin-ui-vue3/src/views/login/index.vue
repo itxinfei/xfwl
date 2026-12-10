@@ -21,15 +21,15 @@
 
         <div class="lp-scene__inner">
           <div class="lp-scene__lockup">
-            <img :src="logoMark" class="lp-scene__mark" alt="" />
+            <img :src="logoMarkSrc" class="lp-scene__mark" alt="" />
             <span class="lp-scene__names">
-              <span class="lp-scene__name">{{ t("login.brandName") }}</span>
-              <span class="lp-scene__en">XINFEI LOGISTICS</span>
+              <span class="lp-scene__name">{{ siteStore.brand.name }}</span>
+              <span class="lp-scene__en">{{ siteStore.brand.nameEn }}</span>
             </span>
           </div>
 
           <div class="lp-scene__head">
-            <h1 class="lp-scene__title">{{ t("login.sceneTitle") }}</h1>
+            <h1 class="lp-scene__title">{{ siteStore.brand.sceneTitle }}</h1>
             <p class="lp-scene__desc">{{ t("login.sceneDesc") }}</p>
           </div>
 
@@ -186,7 +186,7 @@
 
         <div class="login-form-zone__foot">
           <p class="login-terms">{{ t("login.terms") }}</p>
-          <p class="login-footer">{{ t("login.footer") }}</p>
+          <p class="login-footer">{{ siteStore.brand.footer }}</p>
         </div>
       </section>
     </main>
@@ -201,7 +201,7 @@ import type { FormInstance } from "element-plus";
 import AuthAPI from "@/api/auth";
 import type { LoginRequest } from "@/api/auth";
 import router from "@/router";
-import { useUserStore } from "@/stores";
+import { useUserStore, useSiteStore } from "@/stores";
 import { AuthStorage } from "@/utils/auth";
 import { DEMO_ACCOUNT, isDemo } from "@/demo";
 import ResetPwd from "./components/ResetPwd.vue";
@@ -211,6 +211,9 @@ import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
 const userStore = useUserStore();
+// 品牌名/英文名/场景标题/页脚版权/logo 全部取后台「站点设置」，未配置时回落内置默认
+const siteStore = useSiteStore();
+const logoMarkSrc = computed(() => siteStore.brand.logoMark || logoMark);
 const route = useRoute();
 const component = ref<"login" | "resetPwd">("login");
 
