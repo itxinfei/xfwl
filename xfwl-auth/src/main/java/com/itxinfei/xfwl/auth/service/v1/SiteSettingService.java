@@ -40,6 +40,12 @@ public class SiteSettingService {
     /** 可配置键 → 中文名（顺序即后台表单展示顺序，也是参数表里的 config_name） */
     private static final Map<String, String> KEY_NAMES = buildKeyNames();
 
+    /**
+     * 运行期功能开关键：由「参数配置」页维护（本服务只读不写，避免站点设置页越权），
+     * 随品牌信息一起由匿名接口下发，前端启动即生效、无需重新构建。
+     */
+    private static final List<String> FEATURE_KEYS = List.of("feature.ai-enabled", "feature.tenant-enabled");
+
     private final SysConfigMapper configMapper;
 
     private static Map<String, String> buildKeyNames() {
@@ -81,12 +87,15 @@ public class SiteSettingService {
 
     /**
      * 匿名读取：只返回启用且非空的项；未配置的键不出现，由前端回落默认值。
+     * 除品牌键外，附带下发功能开关（{@code feature.*}），前端一次请求即可判定各模块是否展示。
      */
     public Map<String, String> getPublicProfile() {
+        List<String> keys = new java.util.ArrayList<>(KEY_NAMES.keySet());
+        keys.addAll(FEATURE_KEYS);
         List<SysConfig> rows = configMapper.selectList(Wrappers.<SysConfig>lambdaQuery()
                 .eq(SysConfig::getTenantId, PLATFORM_TENANT_ID)
                 .eq(SysConfig::getStatus, 1)
-                .in(SysConfig::getConfigKey, KEY_NAMES.keySet()));
+                .in(SysConfig::getConfigKey, keys));
         Map<String, String> result = new LinkedHashMap<>();
         for (SysConfig row : rows) {
             boolean sensitive = row.getIsSensitive() != null && row.getIsSensitive() == 1;

@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { reactive, ref } from "vue";
 import SiteAPI, { type SiteProfile } from "@/api/system/site";
+import { appConfig } from "@/settings";
 import { useSettingsStore } from "./settings";
 
 /**
@@ -73,6 +74,51 @@ export const DEFAULT_SITE_BRAND: SiteBrand = {
   favicon: "",
 };
 
+/**
+ * 运行期功能开关（FEATURE-01）
+ *
+ * 原先来自构建期环境变量 `VITE_AI_ENABLED` / `VITE_TENANT_ENABLED`，改一次要重新构建；
+ * 现改为读 `sys_config` 的 `feature.*`（后台「参数配置」维护），随匿名站点配置一起下发。
+ * 库里没有该键时回落构建期默认值，行为与改造前一致。
+ */
+export interface SiteFeatures {
+  /** AI 能力入口（代码生成 AI 推断、表单设计 AI 生成、审批 AI 摘要） */
+  aiEnabled: boolean;
+  /** 多租户（租户切换、登录页企业编码、菜单租户范围） */
+  tenantEnabled: boolean;
+}
+
+/** 功能开关键（后端 `feature.*`） */
+const FEATURE_KEYS: Record<keyof SiteFeatures, string> = {
+  aiEnabled: "feature.ai-enabled",
+  tenantEnabled: "feature.tenant-enabled",
+};
+
+/** 构建期默认值（.env 的 VITE_AI_ENABLED / VITE_TENANT_ENABLED） */
+export const DEFAULT_SITE_FEATURES: SiteFeatures = {
+  aiEnabled: appConfig.aiEnabled,
+  tenantEnabled: appConfig.tenantEnabled,
+};
+
+/** "true/1/on/yes" 视为开，"false/0/off/no" 视为关，其余（含空串）返回 null 表示不覆盖 */
+function parseSwitch(value: unknown): boolean | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim().toLowerCase();
+  if (["true", "1", "on", "yes"].includes(text)) return true;
+  if (["false", "0", "off", "no"].includes(text)) return false;
+  return null;
+}
+
+/** 键值表 → 功能开关（缺项或值非法时保留当前值） */
+export function toFeatures(profile: SiteProfile, current: SiteFeatures): SiteFeatures {
+  const next = { ...current };
+  (Object.keys(FEATURE_KEYS) as Array<keyof SiteFeatures>).forEach((field) => {
+    const parsed = parseSwitch(profile[FEATURE_KEYS[field]]);
+    if (parsed !== null) next[field] = parsed;
+  });
+  return next;
+}
+
 /** 键值表 → 品牌对象（缺失或空串回落默认值） */
 export function toBrand(profile: SiteProfile): SiteBrand {
   const next = { ...DEFAULT_SITE_BRAND };
@@ -123,12 +169,16 @@ export const useSiteStore = defineStore("site", () => {
   /** 当前生效的品牌信息（响应式，组件直接使用） */
   const brand = reactive<SiteBrand>({ ...DEFAULT_SITE_BRAND });
 
+  /** 当前生效的功能开关（响应式，组件用 features.aiEnabled 判定入口是否展示） */
+  const features = reactive<SiteFeatures>({ ...DEFAULT_SITE_FEATURES });
+
   /** 是否已从后端拉取过（无论成功与否） */
   const loaded = ref(false);
 
-  /** 用键值表覆盖品牌信息 */
+  /** 用键值表覆盖品牌信息与功能开关 */
   function apply(profile: SiteProfile): void {
     Object.assign(brand, toBrand(profile));
+    Object.assign(features, toFeatures(profile, features));
     applyFavicon(brand.favicon);
     applyThemePrimary(brand.themePrimary);
   }
@@ -136,6 +186,7 @@ export const useSiteStore = defineStore("site", () => {
   /** 恢复内置默认值 */
   function reset(): void {
     Object.assign(brand, DEFAULT_SITE_BRAND);
+    Object.assign(features, DEFAULT_SITE_FEATURES);
   }
 
   /**
@@ -152,7 +203,7 @@ export const useSiteStore = defineStore("site", () => {
     }
   }
 
-  return { brand, loaded, load, apply, reset };
+  return { brand, features, loaded, load, apply, reset };
 });
 
 /** setup 之外的调用入口（main.ts 启动时、非组件上下文） */

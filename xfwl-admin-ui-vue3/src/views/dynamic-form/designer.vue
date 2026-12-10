@@ -8,7 +8,7 @@
         <span class="designer-toolbar__title">{{ title }}</span>
       </div>
       <div class="designer-toolbar__right">
-        <el-button v-if="appConfig.aiEnabled" @click="aiDialogVisible = true">
+        <el-button v-if="siteStore.features.aiEnabled" @click="aiDialogVisible = true">
           <template #icon><MagicStick /></template>
           AI 生成
         </el-button>
@@ -48,7 +48,9 @@ import FcDesigner from "@form-create/designer";
 
 import FormAPI from "@/api/form";
 import router from "@/router";
-import { appConfig } from "@/settings";
+import { useSiteStore } from "@/stores/site";
+
+const siteStore = useSiteStore();
 
 defineOptions({
   name: "FormDesigner",

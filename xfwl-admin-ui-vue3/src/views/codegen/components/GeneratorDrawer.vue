@@ -20,7 +20,7 @@
 
     <!-- AI 入口与结果合成一条：空闲时是入口，填充后是改动摘要与撤销；前端开关关闭时整体隐藏 -->
     <div
-      v-if="currentStep !== STEP.PREVIEW && appConfig.aiEnabled"
+      v-if="currentStep !== STEP.PREVIEW && siteStore.features.aiEnabled"
       class="ai-bar"
       :class="{ 'is-filled': !!aiDiff }"
     >
@@ -193,11 +193,13 @@
 
 <script setup lang="ts">
 import GeneratorAPI from "@/api/codegen";
-import { appConfig } from "@/settings";
+import { useSiteStore } from "@/stores/site";
 import { useGenConfig } from "../composables/useGenConfig";
 import { useCodePreview } from "../composables/useCodePreview";
 import { useLocalWrite } from "../composables/useLocalWrite";
 import { useAiFillDiff, type AiChangeRow } from "../composables/useAiFillDiff";
+
+const siteStore = useSiteStore();
 
 const STEP = { BASIC_CONFIG: 0, FIELD_CONFIG: 1, PREVIEW: 2 } as const;
 const STEPS = [

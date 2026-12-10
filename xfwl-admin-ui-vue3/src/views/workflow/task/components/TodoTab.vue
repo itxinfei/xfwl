@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="params" :inline="true">
+      <el-form ref="queryFormRef" :model="params" :inline="true" @submit.prevent>
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="params.keywords"
@@ -92,7 +92,7 @@
         </el-descriptions>
 
         <!-- AI 摘要：按需生成，未开启 AI 时入口不显示；生成失败不影响审批 -->
-        <div v-if="appConfig.aiEnabled" class="todo-approve__ai">
+        <div v-if="siteStore.features.aiEnabled" class="todo-approve__ai">
           <div class="todo-approve__ai-header">
             <span>AI 摘要</span>
             <el-button link type="primary" :loading="aiLoading" @click="handleAiSummary">
@@ -126,7 +126,7 @@
           </el-tab-pane>
         </el-tabs>
 
-        <el-form label-width="80px">
+        <el-form label-width="80px" @submit.prevent>
           <el-form-item label="审批意见">
             <el-input v-model="comment" type="textarea" :rows="2" placeholder="请输入审批意见" />
           </el-form-item>
@@ -186,10 +186,12 @@ import type {
   WorkflowTaskQueryParams,
 } from "@/api/workflow";
 import { usePageTable } from "@/composables";
-import { appConfig } from "@/settings";
+import { useSiteStore } from "@/stores/site";
 import ApprovalTimeline from "../../components/ApprovalTimeline.vue";
 import FormDetail from "../../components/FormDetail.vue";
 import ProcessStages from "../../components/ProcessStages.vue";
+
+const siteStore = useSiteStore();
 
 defineOptions({
   name: "WorkflowTodoTab",
