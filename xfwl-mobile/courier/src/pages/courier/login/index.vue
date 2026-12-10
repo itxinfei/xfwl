@@ -31,7 +31,15 @@
         <FormField prop="code" :borderBottom="false">
           <view class="field field-captcha" id="field-code">
             <u--input v-model="form.code" placeholder="输入验证码" border="none" class="captcha-input" />
-            <image class="captcha-img" :src="captchaUrl" mode="aspectFill" @click="refreshCaptcha" />
+            <view class="captcha-click" role="button" aria-label="验证码图片，点击刷新" @click="refreshCaptcha">
+              <image
+                class="captcha-img"
+                :src="captchaUrl"
+                mode="aspectFill"
+                @error="onCaptchaError"
+                @load="captchaErrorCount = 0"
+              />
+            </view>
           </view>
         </FormField>
       </u-form>
@@ -50,6 +58,7 @@
         :text="loading ? '登录中…' : '登 录'"
         :loading="loading"
         :disabled="loading || !privacyAgreed"
+        :customStyle="loginBtnStyle"
         @click="onLogin"
       />
       <view v-if="loginError" class="login-error t-aux" role="alert">{{ loginError }}</view>
@@ -90,6 +99,8 @@ const loading = ref(false)
 const loginError = ref('')
 const userStore = useUserStore()
 const captchaUrl = ref('')
+// 主按钮统一 50px（var(--s-13)），满足移动端触控 ≥44px，与客户端一致
+const loginBtnStyle = { height: 'var(--s-13)' }
 
 // 隐私同意状态按端隔离（同源 H5 演示站不与客户/司机端互相污染）
 const PRIVACY_KEY = 'cst_privacy_agreed_courier'
@@ -142,6 +153,17 @@ if (savedAccount) {
 function refreshCaptcha() {
   key.value = 'cap_' + Date.now() + '_' + Math.floor(Math.random() * 10000)
   captchaUrl.value = captchaSrc(key.value)
+}
+
+// 验证码图片加载失败兜底：最多自动重试 2 次，避免坏链死循环；仍失败则提示手动点击
+const captchaErrorCount = ref(0)
+function onCaptchaError() {
+  if (captchaErrorCount.value < 2) {
+    captchaErrorCount.value += 1
+    refreshCaptcha()
+    return
+  }
+  uni.showToast({ title: '验证码加载失败，请点击图片重试', icon: 'none' })
 }
 
 onMounted(() => {
@@ -224,6 +246,11 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   position: relative;
   min-height: 100vh;
   background: var(--c-bg);
+  display: flex;
+  flex-direction: column;
+  // 登录页无固定底栏，覆盖全局 .page 为底栏预留的 padding-bottom，避免底部空洞
+  padding-bottom: 0;
+  box-sizing: border-box;
 }
 .login-brand {
   position: relative;
@@ -305,16 +332,24 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   flex: 1;
   min-width: 0;
 }
+.captcha-click {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding-block: var(--s-2);
+  padding-inline: var(--s-1);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
 .captcha-img {
   width: var(--sz-200);
   height: var(--sz-72);
   border-radius: var(--r-sm);
   flex-shrink: 0;
   background: var(--c-surface);
-  cursor: pointer;
   transition: opacity 150ms ease;
 }
-.captcha-img:active {
+.captcha-click:active .captcha-img {
   opacity: 0.7;
 }
 .login-btn { margin-top: var(--s-8); }
@@ -365,8 +400,9 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
 .login-footer {
   position: relative;
   z-index: 1;
-  margin-top: var(--s-9);
-  padding-bottom: var(--s-10);
+  margin-top: auto;
+  padding-top: var(--s-9);
+  padding-bottom: calc(var(--s-10) + env(safe-area-inset-bottom));
   text-align: center;
   color: var(--c-text-3);
   font-size: var(--f-tip);
