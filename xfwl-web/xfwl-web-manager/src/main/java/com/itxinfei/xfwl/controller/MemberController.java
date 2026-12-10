@@ -6,6 +6,7 @@ import com.itxinfei.xfwl.DTO.MemberDTO;
 import com.itxinfei.xfwl.common.utils.PageResponse;
 import com.itxinfei.xfwl.common.utils.Result;
 import com.itxinfei.xfwl.feign.MemberFeign;
+import com.itxinfei.xfwl.common.utils.SensitiveMasker;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,13 +31,29 @@ public class MemberController {
                                         @RequestParam(name = "pageSize") Integer pageSize,
                                         @RequestParam(name = "phone", required = false) String phone,
                                         @RequestParam(name = "status", required = false) Integer status) {
-        return memberFeign.page(page, pageSize, phone, status);
+        PageResponse<MemberDTO> resp = memberFeign.page(page, pageSize, phone, status);
+        // CMP-01③：身份证号展示脱敏；明文经 /{id}/plaintext 授权获取
+        if (resp != null && resp.getItems() != null) {
+            resp.getItems().forEach(m -> m.setIdCardNo(SensitiveMasker.maskCertNo(m.getIdCardNo())));
+        }
+        return resp;
     }
 
     @Operation(summary = "会员详情")
     @GetMapping("/detail/{id}")
     @SaCheckPermission("member:detail")
     public MemberDTO detail(@PathVariable(name = "id") String id) {
+        MemberDTO dto = memberFeign.detail(id);
+        if (dto != null) {
+            dto.setIdCardNo(SensitiveMasker.maskCertNo(dto.getIdCardNo()));
+        }
+        return dto;
+    }
+
+    @Operation(summary = "查看身份证号明文（敏感操作，独立权限+审计）")
+    @GetMapping("/{id}/plaintext")
+    @SaCheckPermission("member:reveal")
+    public MemberDTO plaintext(@PathVariable(name = "id") String id) {
         return memberFeign.detail(id);
     }
 
@@ -51,6 +68,11 @@ public class MemberController {
     @PutMapping("/{id}")
     @SaCheckPermission("member:update")
     public Result update(@PathVariable(name = "id") String id, @RequestBody MemberDTO entity) {
+        // 编辑页身份证号若仍为脱敏形态（未查看明文直接保存）→ 用库中现值回填，避免把打码串写回
+        if (SensitiveMasker.isMasked(entity.getIdCardNo())) {
+            MemberDTO db = memberFeign.detail(id);
+            entity.setIdCardNo(db == null ? null : db.getIdCardNo());
+        }
         return memberFeign.update(id, entity);
     }
 

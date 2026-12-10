@@ -29,6 +29,7 @@
 
 <script setup lang="ts">
 import { useElementHover } from "@vueuse/core";
+import DOMPurify from "dompurify";
 
 /**
  * 关闭公告时触发
@@ -84,7 +85,12 @@ const shouldScroll = computed(() => {
 });
 
 // 打字机模式下显示当前已打出的文本，否则显示完整文本；内容支持 HTML，注意 XSS 风险
-const sanitizedContent = computed(() => (props.typewriter ? currentText.value : props.text));
+/**
+ * 渲染内容（XSS 净化后）：公告正文由后台发布，属不可信 HTML，必须经 DOMPurify 白名单过滤再 v-html
+ */
+const sanitizedContent = computed(() =>
+  DOMPurify.sanitize(props.typewriter ? currentText.value : (props.text ?? "")),
+);
 
 // 动画时长、播放状态与方向通过 CSS 变量传给样式
 const scrollStyle = computed(() => ({

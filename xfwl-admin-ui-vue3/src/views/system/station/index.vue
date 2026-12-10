@@ -268,7 +268,7 @@ async function submitForm() {
 async function handleDelete(row: Station) {
   await ElMessageBox.confirm(`确定删除岗位「${row.name}」吗？`, "删除确认", {
     type: "warning",
-    confirmButtonText: "确定删除",
+    confirmButtonText: "删除",
     cancelButtonText: "取消",
   });
   await StationAPI.remove(row.id);

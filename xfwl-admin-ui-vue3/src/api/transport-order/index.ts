@@ -27,7 +27,7 @@ export enum TransportOrderStatus {
 export enum SchedulingStatus {
   /** 待调度 */
   PENDING = 1,
-  /** 未匹配线路 */
+  /** 未匹配到线路 */
   NO_LINE = 2,
   /** 已调度 */
   SCHEDULED = 3,

@@ -46,10 +46,18 @@ export function usePageTable<T, Q extends BaseQueryParams = BaseQueryParams>(
     fetchData();
   }
 
-  /**
+    /**
    * 恢复初始查询参数
-   * 保持响应式引用不变，不触发查询
-   */ function resetParams(): void {
+   * 保持响应式引用不变，不触发查询。
+   * 先删掉 initialParams 之外的键：组织树等组件会把 deptId 之类运行时字段直接挂到
+   * params 上，只 Object.assign 会残留旧筛选（2026-12-10 用户页重置不清 deptId）。
+   */
+  function resetParams(): void {
+    Object.keys(params).forEach((key) => {
+      if (!(key in initialParams)) {
+        delete (params as Record<string, unknown>)[key];
+      }
+    });
     Object.assign(params, initialParams);
   }
 

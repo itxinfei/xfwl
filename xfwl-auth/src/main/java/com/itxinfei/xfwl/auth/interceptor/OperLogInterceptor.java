@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.itxinfei.xfwl.auth.common.ClientIps;
 import com.itxinfei.xfwl.auth.entity.SysOperationLog;
 import com.itxinfei.xfwl.auth.service.v1.LogService;
+import com.itxinfei.xfwl.common.utils.SensitiveMasker;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -24,16 +25,16 @@ import java.util.Map;
  * 故本拦截器在 SaTokenConfigure 中按 /** 注册（排除 /anno、/internal、/actuator），
  * 这里不得再以前缀 /api/v1/ 判定（2026-10-22 修复：旧写法导致系统管理写操作零审计）。</p>
  *
- * <p>导出（GET /logs/export）虽是 GET 也需留痕，由 path 白名单单独放行。
- * 落库异常绝不打断业务请求。</p>
+ * <p>导出（GET /logs/export）与敏感配置明文查看（GET /sys-config/{id}/plaintext）虽是 GET 也需留痕，
+ * 由 URI 判定单独放行；其余 GET 不入审计。落库异常绝不打断业务请求。</p>
+ *
+ * <p>URI 落库前经 {@link SensitiveMasker} 脱敏：强制下线 DELETE /online/{token}
+ * 等路径型 token 不得明文进审计表（2026-12-10 f5 修复）。</p>
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class OperLogInterceptor implements HandlerInterceptor {
-
-    /** GET 白名单：虽非写方法但属关键审计动作（URI 为网关剥前缀后的服务内路径） */
-    private static final String[] GET_AUDIT_PATHS = {"/logs/export"};
 
     private static final Map<String, String> ACTION_BY_METHOD =
             Map.of("POST", "新增", "PUT", "修改", "DELETE", "删除");
@@ -55,9 +56,24 @@ public class OperLogInterceptor implements HandlerInterceptor {
         try {
             String method = request.getMethod();
             String uri = request.getRequestURI();
-            boolean audited = "GET".equalsIgnoreCase(method)
-                    ? startsWithAny(uri, GET_AUDIT_PATHS)
-                    : ACTION_BY_METHOD.containsKey(method.toUpperCase());
+            // GET 仅关键动作入审计：导出 /logs/export、敏感配置明文查看 /sys-config/{id}/plaintext
+            boolean audited;
+            String actionType;
+            if ("GET".equalsIgnoreCase(method)) {
+                if (uri.startsWith("/logs/export")) {
+                    audited = true;
+                    actionType = "导出";
+                } else if (uri.matches("/sys-config/\\d+/plaintext")) {
+                    audited = true;
+                    actionType = "查看明文";
+                } else {
+                    audited = false;
+                    actionType = null;
+                }
+            } else {
+                audited = ACTION_BY_METHOD.containsKey(method.toUpperCase());
+                actionType = ACTION_BY_METHOD.get(method.toUpperCase());
+            }
             // 注册层已排除 /anno、/internal、/actuator；此处不再做 /api/v1 前缀判断
             // （网关已剥前缀，服务内 URI 为 /users、/org 等，加前缀判断会导致审计全部漏记）
             if (!audited) {
@@ -68,9 +84,9 @@ public class OperLogInterceptor implements HandlerInterceptor {
             SysOperationLog row = new SysOperationLog();
             row.setLogType(SysOperationLog.TYPE_OPER);
             row.setModule(moduleOf(uri));
-            row.setActionType(ACTION_BY_METHOD.getOrDefault(method.toUpperCase(), "导出"));
+            row.setActionType(actionType);
             row.setTitle(row.getModule() + "·" + row.getActionType());
-            row.setRequestUri(uri);
+            row.setRequestUri(SensitiveMasker.mask(uri));
             row.setRequestMethod(method.toUpperCase());
             row.setIp(ClientIps.resolve(request));
             fillUserAgent(row, request.getHeader("User-Agent"));
@@ -138,15 +154,6 @@ public class OperLogInterceptor implements HandlerInterceptor {
     private String moduleOf(String uri) {
         String[] parts = uri.split("/");
         return parts.length > 1 ? parts[1] : uri;
-    }
-
-    private boolean startsWithAny(String uri, String[] prefixes) {
-        for (String p : prefixes) {
-            if (uri.startsWith(p)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private String truncate(String s) {

@@ -90,7 +90,10 @@
             </template>
           </el-table-column>
           <template #empty>
-            <el-empty description="暂无数据" :image-size="60" />
+            <el-empty v-if="loadError" description="加载失败">
+              <el-button type="primary" @click="loadList">重试</el-button>
+            </el-empty>
+            <el-empty v-else description="暂无运单" :image-size="60" />
           </template>
         </el-table>
       </div>
@@ -113,7 +116,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -258,7 +261,7 @@ const statusTagType = (status?: number): TagType =>
 
 /** 调度状态仅展示，不作为查询条件（后端 TransportOrderQueryDTO 不支持） */
 const schedulingStatusLabel = (status?: number) =>
-  ({ [SchedulingStatus.PENDING]: "待调度", [SchedulingStatus.NO_LINE]: "未匹配线路", [SchedulingStatus.SCHEDULED]: "已调度" } as Record<number, string>)[
+  ({ [SchedulingStatus.PENDING]: "待调度", [SchedulingStatus.NO_LINE]: "未匹配到线路", [SchedulingStatus.SCHEDULED]: "已调度" } as Record<number, string>)[
     status ?? -1
   ] ?? "-";
 const schedulingTagType = (status?: number): TagType =>
@@ -268,7 +271,7 @@ const schedulingTagType = (status?: number): TagType =>
 const pickupTaskStatusLabel = (status?: number) =>
   ({ 1: "待执行", 2: "进行中", 3: "待确认", 4: "已完成", 5: "已取消" } as Record<number, string>)[status ?? -1] ?? "-";
 const assignedStatusLabel = (status?: number) =>
-  ({ 1: "未分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
+  ({ 1: "待分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
 
 /** 运输任务状态文案（运输信息表） */
 const taskStatusLabel = (status?: number) =>
@@ -305,15 +308,25 @@ function buildPayload(): TransportOrderPageQuery {
 
 /** 查询与列表状态 */
 const loading = ref(false);
+const loadError = ref(false);
 const list = ref<TransportOrderRecord[]>([]);
 const total = ref(0);
 
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
+
 async function loadList() {
   loading.value = true;
+  loadError.value = false;
   try {
     const res = await TransportOrderAPI.page(buildPayload());
     list.value = res?.items ?? [];
     total.value = res?.counts ?? 0;
+  } catch {
+    loadError.value = true;
   } finally {
     loading.value = false;
   }

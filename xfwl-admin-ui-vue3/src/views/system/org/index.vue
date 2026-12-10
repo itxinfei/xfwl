@@ -403,7 +403,7 @@ async function handleDelete(row: OrgNode) {
   await ElMessageBox.confirm(
     `确定删除组织「${row.name}」吗？存在下级组织时将无法删除。`,
     "删除确认",
-    { type: "warning", confirmButtonText: "确定删除", cancelButtonText: "取消" }
+    { type: "warning", confirmButtonText: "删除", cancelButtonText: "取消" }
   );
   await OrgAPI.remove(row.id);
   ElMessage.success("删除成功");

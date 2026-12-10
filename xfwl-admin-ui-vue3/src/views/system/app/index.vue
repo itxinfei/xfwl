@@ -433,7 +433,7 @@ async function handleDelete(id?: string): Promise<void> {
 
   try {
     await ElMessageBox.confirm("确认删除已选中的数据项?", "警告", {
-      confirmButtonText: "确定",
+      confirmButtonText: "删除",
       cancelButtonText: "取消",
       type: "warning",
     });

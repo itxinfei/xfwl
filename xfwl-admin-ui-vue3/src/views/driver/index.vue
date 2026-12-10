@@ -1,8 +1,9 @@
 <template>
   <div class="page-container">
     <el-card class="page-content" shadow="never">
-      <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline @submit.prevent>
+      <!-- 查询条件 + 操作 -->
+      <div class="page-toolbar">
+      <el-form :model="query" inline @submit.prevent>
         <el-form-item label="姓名" prop="name">
           <el-input v-model="query.name" placeholder="司机姓名" clearable @keyup.enter="handleSearch" />
         </el-form-item>
@@ -24,6 +25,10 @@
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
+        <div class="page-toolbar__right">
+          <el-button v-hasPerm="['driver:create']" type="primary" @click="openCreate">新增司机</el-button>
+        </div>
+      </div>
 
       <div class="page-table-wrapper">
         <el-table v-loading="loading" :data="list" class="page-table" border>
@@ -58,16 +63,25 @@
             <template #default="scope">{{ scope.row.transportLine?.name || scope.row.truckTransportLine?.name || "-" }}</template>
           </el-table-column>
           <el-table-column prop="age" label="年龄" min-width="80" align="center" />
-          <el-table-column label="操作" fixed="right" width="140" align="center">
+          <el-table-column label="操作" fixed="right" width="200" align="center">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openDetail(scope.row as DriverRecord)">详情</el-button>
-              <el-button
-                v-hasPerm="['driver:update']"
-                type="primary"
-                link
-                size="small"
-                @click="openEdit(scope.row as DriverRecord)"
-              >编辑</el-button>
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="openDetail(scope.row as DriverRecord)">详情</el-button>
+                <el-button
+                  v-hasPerm="['driver:update']"
+                  type="primary"
+                  link
+                  size="small"
+                  @click="openEdit(scope.row as DriverRecord)"
+                >编辑</el-button>
+                <el-button
+                  v-hasPerm="['driver:delete']"
+                  type="danger"
+                  link
+                  size="small"
+                  @click="handleDelete(scope.row as DriverRecord)"
+                >删除</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -81,7 +95,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -122,6 +136,19 @@
             <el-descriptions-item label="入场证信息" :span="2">{{ license?.passCertificate || "-" }}</el-descriptions-item>
           </el-descriptions>
 
+          <div class="driver-detail__block">
+            <el-button
+              v-if="!licenseRevealed"
+              v-hasPerm="['driverLicense:reveal']"
+              link
+              type="primary"
+              @click="handleRevealLicense"
+            >
+              查看证件明文
+            </el-button>
+            <span v-else class="page-text-sub">证件号已显示明文</span>
+          </div>
+
           <div v-if="license?.picture" class="driver-detail__block">
             <div class="driver-detail__title">证件图片</div>
             <el-image :src="license.picture" class="driver-detail__image" fit="contain" :preview-src-list="[license.picture]" />
@@ -129,6 +156,39 @@
         </template>
       </div>
     </el-drawer>
+
+    <!-- 新增司机（账号 + 档案一并建） -->
+    <el-dialog v-model="createVisible" title="新增司机" width="560px" :close-on-click-modal="false">
+      <el-alert
+        type="info"
+        :closable="false"
+        show-icon
+        title="创建后登录账号默认密码为 123456，请在「用户管理」分配“司机”角色与重置密码。"
+      />
+      <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="90px" class="mt-4" @submit.prevent>
+        <el-form-item label="登录账号" prop="account">
+          <el-input v-model="createForm.account" placeholder="司机端登录账号" maxlength="30" clearable />
+        </el-form-item>
+        <el-form-item label="司机姓名" prop="name">
+          <el-input v-model="createForm.name" placeholder="与证件一致的姓名" maxlength="20" clearable />
+        </el-form-item>
+        <el-form-item label="手机号" prop="mobile">
+          <el-input v-model="createForm.mobile" placeholder="选填" maxlength="11" clearable />
+        </el-form-item>
+        <el-form-item label="所属车队" prop="fleetId">
+          <el-select v-model="createForm.fleetId" placeholder="请选择车队" clearable filterable class="w-full">
+            <el-option v-for="item in fleetOptions" :key="item.id" :value="item.id" :label="item.name" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="年龄" prop="age">
+          <el-input-number v-model="createForm.age" :min="18" :max="65" controls-position="right" class="w-full" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="createVisible = false">取消</el-button>
+        <el-button type="primary" :loading="createSubmitting" @click="handleCreate">保存</el-button>
+      </template>
+    </el-dialog>
 
     <!-- 编辑司机档案（年龄/车队 + 驾驶证） -->
     <el-dialog v-model="editVisible" title="编辑司机档案" width="640px" :close-on-click-modal="false">
@@ -194,7 +254,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { FormInstance, ElMessage } from "element-plus";
+import { FormInstance, ElMessage, ElMessageBox } from "element-plus";
 import DriverAPI from "@/api/driver";
 import CommonSimpleAPI from "@/api/common-simple";
 import type { DriverRecord, DriverLicenseRecord, DriverPageQuery } from "@/api/driver";
@@ -220,6 +280,12 @@ function buildParams(): DriverPageQuery {
     }
   });
   return params;
+}
+
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
 }
 
 async function loadList() {
@@ -251,12 +317,27 @@ const detailVisible = ref(false);
 const detailLoading = ref(false);
 const detail = ref<DriverRecord>();
 const license = ref<DriverLicenseRecord>();
+/** 证件明文查看状态（仅本次会话内显示，刷新/重开详情即回落脱敏） */
+const licenseRevealed = ref(false);
+
+async function handleRevealLicense() {
+  const userId = detail.value?.userId;
+  if (!userId) return;
+  const plain = await DriverAPI.getLicensePlaintext(userId);
+  license.value = {
+    ...(license.value ?? {}),
+    licenseNumber: plain.licenseNumber,
+    qualificationCertificate: plain.qualificationCertificate,
+  };
+  licenseRevealed.value = true;
+}
 
 async function openDetail(row: DriverRecord) {
   detailVisible.value = true;
   detailLoading.value = true;
   detail.value = undefined;
   license.value = undefined;
+  licenseRevealed.value = false;
   try {
     const [detailRes, licenseRes] = await Promise.all([
       DriverAPI.getDetail(row.userId),
@@ -331,6 +412,9 @@ async function openEdit(row: DriverRecord) {
       passCertificate: licenseRes?.passCertificate,
       picture: licenseRes?.picture,
     };
+  } catch {
+    // 详情/证照拉取失败时关闭弹窗，避免留下可提交空白的表单（对齐其余档案页“失败关窗”口径）
+    editVisible.value = false;
   } finally {
     editLoading.value = false;
   }
@@ -366,6 +450,86 @@ async function handleSaveEdit() {
   } finally {
     editSubmitting.value = false;
   }
+}
+
+/** 新增司机（后端一并建登录账号 + 档案） */
+interface DriverCreateForm {
+  account: string;
+  name: string;
+  mobile?: string;
+  fleetId?: string;
+  age?: number;
+}
+
+const createVisible = ref(false);
+const createSubmitting = ref(false);
+const createFormRef = ref<FormInstance>();
+const createForm = ref<DriverCreateForm>({ account: "", name: "" });
+
+const createRules = {
+  account: [{ required: true, message: "请输入登录账号", trigger: "blur" }],
+  name: [{ required: true, message: "请输入司机姓名", trigger: "blur" }],
+  // 手机号选填；填了就必须是 11 位手机号
+  mobile: [
+    {
+      pattern: /^1[3-9]\d{9}$/,
+      message: "请输入正确的 11 位手机号",
+      trigger: "blur",
+    },
+  ],
+};
+
+function resetCreateForm() {
+  createFormRef.value?.resetFields();
+  createForm.value = { account: "", name: "" };
+}
+
+function openCreate() {
+  resetCreateForm();
+  createVisible.value = true;
+}
+
+async function handleCreate() {
+  const valid = await createFormRef.value?.validate().catch(() => false);
+  if (!valid) return;
+  createSubmitting.value = true;
+  try {
+    const { account, name, mobile, fleetId, age } = createForm.value;
+    await DriverAPI.create({
+      account: account.trim(),
+      name: name.trim(),
+      // 空串不提交，避免后端按“已填”处理
+      mobile: mobile?.trim() || undefined,
+      fleetId: fleetId || undefined,
+      age: age ?? undefined,
+    });
+    ElMessage.success("新增成功");
+    createVisible.value = false;
+    // 司机列表按账号 id 倒序，新建的账号回第 1 页即可见
+    query.value.page = 1;
+    loadList();
+  } finally {
+    createSubmitting.value = false;
+  }
+}
+
+async function handleDelete(row: DriverRecord) {
+  try {
+    await ElMessageBox.confirm(
+      `确认删除司机「${row.name}」？删除后其档案与登录账号将一并停用，已被车次安排的司机无法删除。`,
+      "删除确认",
+      { type: "warning", confirmButtonText: "删除", cancelButtonText: "取消" },
+    );
+  } catch {
+    return; // 用户取消
+  }
+  await DriverAPI.remove(row.userId);
+  ElMessage.success("删除成功");
+  // 删掉的是当前页最后一条时回到上一页，避免停在空白页
+  if (list.value.length === 1 && query.value.page > 1) {
+    query.value.page -= 1;
+  }
+  loadList();
 }
 </script>
 

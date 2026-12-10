@@ -73,6 +73,14 @@ const MemberAPI = {
     });
   },
 
+  /** 查看身份证号明文（敏感操作，需 member:reveal；独立权限+审计） */
+  getPlaintext(id: string) {
+    return request<unknown, MemberRecord>({
+      url: `${MEMBER_BASE_URL}/${id}/plaintext`,
+      method: "get",
+    });
+  },
+
   /** 新增会员（后端默认置为正常状态，手机号重复返 400） */
   save(data: MemberRecord) {
     return request<unknown, void>({

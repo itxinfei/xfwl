@@ -37,6 +37,13 @@ public class InvoiceController {
         return invoiceFeign.apply(billId, type, taxNo, mailAddress);
     }
 
+    @Operation(summary = "提交申请（1待申请→2已申请）")
+    @PostMapping("/{id}/submit")
+    @SaCheckPermission("finance:invoice:submit")
+    public Result submit(@PathVariable("id") Long id) {
+        return invoiceFeign.submit(id);
+    }
+
     @Operation(summary = "开具（自编发票号）")
     @PostMapping("/{id}/issue")
     @SaCheckPermission("finance:invoice:issue")

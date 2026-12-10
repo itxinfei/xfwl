@@ -25,6 +25,9 @@ public interface PriceAgreementFeign {
     @PostMapping("/{id}/disable")
     Result disable(@PathVariable("id") Long id);
 
+    @PostMapping("/{id}/enable")
+    Result enable(@PathVariable("id") Long id);
+
     @GetMapping("/page")
     Result page(@RequestParam(value = "page", required = false) Integer page,
                 @RequestParam(value = "pageSize", required = false) Integer pageSize,

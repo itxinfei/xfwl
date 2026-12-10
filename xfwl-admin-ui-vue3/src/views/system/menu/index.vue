@@ -509,6 +509,7 @@ import {
   Refresh,
 } from "@element-plus/icons-vue";
 
+import IconSelect from "@/components/IconSelect/index.vue";
 import MenuAPI from "@/api/system/menu";
 import type { MenuForm, MenuItem, MenuQueryParams } from "@/api/system/menu";
 import type { OptionItem } from "@/api/common";
@@ -1305,7 +1306,7 @@ async function handleDelete(menuId: string): Promise<void> {
 
   try {
     await ElMessageBox.confirm(`确认删除「${menu.name}」${childTip}？`, "删除确认", {
-      confirmButtonText: "确定",
+      confirmButtonText: "删除",
       cancelButtonText: "取消",
       type: "warning",
     });

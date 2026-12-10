@@ -131,7 +131,10 @@
             </template>
           </el-table-column>
           <template #empty>
-            <el-empty description="暂无配载方案" :image-size="60" />
+            <el-empty v-if="loadError" description="加载失败">
+              <el-button type="primary" @click="loadList">重试</el-button>
+            </el-empty>
+            <el-empty v-else description="暂无配载方案" :image-size="60" />
           </template>
         </el-table>
       </div>
@@ -144,7 +147,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -326,6 +329,7 @@ const query = ref<LoadPlanQuery>({ page: 1, pageSize: 10 });
 const list = ref<LoadPlan[]>([]);
 const total = ref(0);
 const loading = ref(false);
+const loadError = ref(false);
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -353,13 +357,21 @@ const orgText = (name?: string, id?: string) => name || id || "-";
 /** LocalDateTime 序列化形如 2026-11-27T10:00:00，展示去掉 T */
 const formatTime = (value?: string) => (value ? value.replace("T", " ").slice(0, 19) : "-");
 
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
+
 async function loadList() {
   loading.value = true;
+  loadError.value = false;
   try {
     const res = await LoadPlanAPI.page(query.value);
     list.value = res?.items ?? [];
     total.value = res?.counts ?? 0;
   } catch {
+    loadError.value = true;
     list.value = [];
     total.value = 0;
   } finally {

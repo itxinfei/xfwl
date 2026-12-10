@@ -399,7 +399,7 @@ function closeDialog(): void {
  */
 async function handleDelete(id: string): Promise<void> {
   await ElMessageBox.confirm("确认删除该项参数配置？删除后不可恢复", "警告", {
-    confirmButtonText: "确定",
+    confirmButtonText: "删除",
     cancelButtonText: "取消",
     type: "warning",
   });

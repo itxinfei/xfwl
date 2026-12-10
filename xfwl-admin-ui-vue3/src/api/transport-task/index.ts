@@ -21,7 +21,7 @@ export enum TransportTaskStatus {
 
 /** 任务分配状态 */
 export enum AssignedStatus {
-  /** 未分配 */
+  /** 待分配 */
   UNASSIGNED = 1,
   /** 已分配 */
   ASSIGNED = 2,

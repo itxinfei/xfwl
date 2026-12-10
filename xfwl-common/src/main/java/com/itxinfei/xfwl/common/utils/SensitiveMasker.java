@@ -9,6 +9,8 @@ import java.util.regex.Pattern;
  * 再输出。覆盖口径（《69》E2）：password / captcha / code / token 键值对、
  * 11 位手机号（1[3-9] 开头）、18 位身份证号。</p>
  *
+ * <p>另提供 {@link #maskCertNo(String)}：证件号/单号展示脱敏（CMP-01③/CMP-03④）。</p>
+ *
  * <p>非 Spring 组件，纯静态工具，无状态。</p>
  */
 public final class SensitiveMasker {
@@ -28,13 +30,20 @@ public final class SensitiveMasker {
     private static final Pattern ID_CARD = Pattern.compile(
             "(?<![0-9Xx])(\\d{6})\\d{8}(\\d{3}[0-9Xx])(?![0-9Xx])");
 
+    /** URL 路径中的敏感动作末段（如 /online/<token> 强制下线），整段打码 */
+    private static final Pattern PATH_TOKEN = Pattern.compile(
+            "(?i)(/online/)([A-Za-z0-9_\\-\\.]{8,})");
+
+    /** 证件号脱敏圆点占位符（与 ConfigCrypto.mask 同形，避免同类信息出现两种视觉口径） */
+    private static final String DOT = "•";
+
     private SensitiveMasker() {
     }
 
     /**
      * 对文本做统一脱敏：键值对敏感键 → ***；手机号 → 138****1234；身份证 → 110101********1234。
      *
-     * @param text 原始文本（如 query 串、请求头值），null 原样返回
+     * @param text 原始文本（如 query 串、请求头值、URI 路径），null 原样返回
      * @return 脱敏后的文本
      */
     public static String mask(String text) {
@@ -45,6 +54,32 @@ public final class SensitiveMasker {
         out = KV_CODE.matcher(out).replaceAll("$1$2***$2");
         out = MOBILE.matcher(out).replaceAll("$1****$2");
         out = ID_CARD.matcher(out).replaceAll("$1********$2");
+        out = PATH_TOKEN.matcher(out).replaceAll("$1***");
         return out;
+    }
+
+    /**
+     * 证件号/单号展示脱敏：长度 ≤4 全部遮掩；其余保留后 4 位，前面统一圆点
+     * （对齐 sys_config ConfigCrypto.mask 口径）。CMP-01③/CMP-03④：证件号属敏感信息，展示须脱敏。
+     *
+     * @param value 原值；null 保持 null（不转空串，避免保存链路把它当“已清空”）
+     * @return 脱敏后的值
+     */
+    public static String maskCertNo(String value) {
+        if (value == null || value.isEmpty()) {
+            return value;
+        }
+        if (value.length() <= 4) {
+            return DOT.repeat(8);
+        }
+        return DOT.repeat(8) + value.substring(value.length() - 4);
+    }
+
+    /**
+     * 是否为脱敏形态（含圆点占位符）。用于保存入参识别：用户未查看明文直接提交时，
+     * 服务端据此跳过该字段更新，避免把打码串写回库。
+     */
+    public static boolean isMasked(String value) {
+        return value != null && value.contains(DOT);
     }
 }

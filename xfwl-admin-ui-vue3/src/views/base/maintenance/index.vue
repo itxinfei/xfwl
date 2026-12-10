@@ -105,7 +105,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -217,6 +217,12 @@ async function searchTrucks(keyword: string) {
   } finally {
     truckLoading.value = false;
   }
+}
+
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.page = 1;
+  loadList();
 }
 
 async function loadList() {

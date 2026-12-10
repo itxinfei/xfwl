@@ -50,6 +50,12 @@
             <template #default="scope">{{ scope.row.operator || "-" }}</template>
           </el-table-column>
           <el-table-column prop="operateTime" label="操作时间" width="170" />
+          <template #empty>
+            <el-empty v-if="loadError" description="加载失败">
+              <el-button type="primary" @click="loadList">重试</el-button>
+            </el-empty>
+            <el-empty v-else description="暂无决策日志" :image-size="60" />
+          </template>
         </el-table>
       </div>
 
@@ -61,7 +67,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -132,11 +138,19 @@ const query = ref<{ page: number; pageSize: number; businessType?: DecisionType;
 });
 
 const loading = ref(false);
+const loadError = ref(false);
 const list = ref<DecisionLogRecord[]>([]);
 const total = ref(0);
 
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
+
 async function loadList() {
   loading.value = true;
+  loadError.value = false;
   try {
     const res = await DecisionLogAPI.page({
       page: query.value.page,
@@ -146,6 +160,8 @@ async function loadList() {
     });
     list.value = res?.records ?? [];
     total.value = res?.total ?? 0;
+  } catch {
+    loadError.value = true;
   } finally {
     loading.value = false;
   }

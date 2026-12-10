@@ -26,6 +26,15 @@ public interface IInvoiceService extends IService<Invoice> {
     Invoice apply(Long billId, Integer type, String taxNo, String mailAddress, Long operatorId);
 
     /**
+     * 提交申请（1待申请→2已申请）。
+     *
+     * <p>2026-12-10 补：补齐《21》状态机「1→2」缺环，修复「已申请」永远不可达。</p>
+     *
+     * @return 更新后的发票；发票不存在或状态非待申请返回 null
+     */
+    Invoice submit(Long id, Long operatorId);
+
+    /**
      * 开具（1/2→3）：自编发票号 TEST-+时间戳，置 invoice_time。
      *
      * @return 更新后的发票；状态不合法返回 null

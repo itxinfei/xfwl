@@ -294,6 +294,8 @@ async function handleSubmit(): Promise<void> {
   loading.value = true;
   try {
     const id = formData.id;
+    // closeDialog() 会 resetForm 清空 dictCode，先留底用于刷新后定位选中项
+    const submittedDictCode = formData.dictCode;
     if (id) {
       await DictAPI.update(id, formData);
       ElMessage.success("修改成功");
@@ -302,7 +304,7 @@ async function handleSubmit(): Promise<void> {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    fetchTypes(formData.dictCode);
+    fetchTypes(submittedDictCode);
   } finally {
     loading.value = false;
   }
@@ -318,7 +320,7 @@ async function handleDelete(id?: string): Promise<void> {
 
   try {
     await ElMessageBox.confirm("确认删除该字典及其字典数据吗?", "警告", {
-      confirmButtonText: "确定",
+      confirmButtonText: "删除",
       cancelButtonText: "取消",
       type: "warning",
     });

@@ -112,7 +112,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -225,6 +225,12 @@ function statusTagType(status: number): "warning" | "primary" | "success" {
   if (status === ReminderStatus.HANDLED) return "success";
   if (status === ReminderStatus.REMINDED) return "primary";
   return "warning";
+}
+
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.page = 1;
+  loadList();
 }
 
 async function loadList() {

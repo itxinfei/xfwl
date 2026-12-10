@@ -9,6 +9,7 @@ const BASE_URL = "/api/manager/price-agreement";
  * 经网关 /api/manager 前缀访问 xfwl-web-manager（薄转发 xfwl-oms）：
  * - POST /price-agreement          新增/修改
  * - POST /price-agreement/{id}/disable 停用
+ * - POST /price-agreement/{id}/enable  启用
  * - GET  /price-agreement/page     分页（memberId/status 过滤）
  *
  * 计费口径：Drools 之前按 客户+重量段+业务日期 命中协议价，未命中走默认规则。
@@ -72,6 +73,11 @@ const PriceAgreementAPI = {
   /** 停用 */
   disable(id: string) {
     return request<unknown, unknown>({ url: `${BASE_URL}/${id}/disable`, method: "post" });
+  },
+
+  /** 启用 */
+  enable(id: string) {
+    return request<unknown, unknown>({ url: `${BASE_URL}/${id}/enable`, method: "post" });
   },
 
   /** 分页查询 */

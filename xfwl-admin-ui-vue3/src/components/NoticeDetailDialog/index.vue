@@ -17,12 +17,14 @@
       </div>
     </template>
 
-    <div v-if="detail?.content" class="notice-dialog__content" v-html="detail.content" />
+    <div v-if="detail?.content" class="notice-dialog__content" v-html="sanitizedContent" />
     <el-empty v-else :image-size="60" description="暂无内容" />
   </el-dialog>
 </template>
 
 <script setup lang="ts">
+import DOMPurify from "dompurify";
+
 import type { NoticeDetail } from "@/api/system/notice";
 
 defineOptions({
@@ -32,10 +34,13 @@ defineOptions({
 /**
  * 通知详情弹窗
  */
-defineProps<{
+const props = defineProps<{
   /** 通知详情数据 */
   detail?: NoticeDetail | null;
 }>();
+
+/** 公告正文（XSS 净化后再 v-html，f5 安全项） */
+const sanitizedContent = computed(() => DOMPurify.sanitize(props.detail?.content ?? ""));
 
 /**
  * 弹窗显示状态

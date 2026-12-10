@@ -27,6 +27,15 @@ export interface DriverRecord {
   workStatus?: string;
 }
 
+/** 新增司机入参（姓名/账号必填，车队与年龄选填） */
+export interface DriverCreatePayload {
+  account: string;
+  name: string;
+  mobile?: string;
+  fleetId?: string;
+  age?: number;
+}
+
 /** 司机驾驶证信息 */
 export interface DriverLicenseRecord {
   userId?: string;
@@ -74,6 +83,13 @@ const DriverAPI = {
       method: "get",
     });
   },
+  /** 查看驾驶证/从业资格证号明文（敏感操作，需 driverLicense:reveal；独立权限+审计） */
+  getLicensePlaintext(userId: string) {
+    return request<unknown, DriverLicenseRecord>({
+      url: `${DRIVER_LICENSE_BASE_URL}/${userId}/plaintext`,
+      method: "get",
+    });
+  },
   /**
    * 更新司机档案（BFF 仅支持年龄与所属车队；姓名/手机号属用户账号域）
    */
@@ -92,6 +108,25 @@ const DriverAPI = {
       url: `${DRIVER_LICENSE_BASE_URL}`,
       method: "post",
       data,
+    });
+  },
+  /**
+   * 新增司机（建登录账号 + 档案，岗位=司机；初始密码由后端统一默认）
+   */
+  create(data: DriverCreatePayload) {
+    return request<unknown, DriverRecord>({
+      url: `${DRIVER_BASE_URL}`,
+      method: "post",
+      data,
+    });
+  },
+  /**
+   * 删除司机（档案逻辑删 + 账号软删；被车次安排引用时后端拒绝）
+   */
+  remove(id: string) {
+    return request<unknown, void>({
+      url: `${DRIVER_BASE_URL}/${id}`,
+      method: "delete",
     });
   },
 };

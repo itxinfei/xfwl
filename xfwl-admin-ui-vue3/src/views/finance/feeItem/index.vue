@@ -119,7 +119,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -216,6 +216,12 @@ const loadError = ref(false);
 const list = ref<FeeItemRecord[]>([]);
 const total = ref(0);
 
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
+
 async function loadList() {
   loading.value = true;
   loadError.value = false;
@@ -251,9 +257,10 @@ function money(value: number | null | undefined): string {
 }
 
 function calcValue(row: FeeItemRecord): string {
-  if (row.calcType === FeeCalcType.FIXED) return `${row.fixedAmount ?? 0} 元`;
+  if (row.calcType === FeeCalcType.FIXED) return `${money(row.fixedAmount)} 元`;
   if (row.calcType === FeeCalcType.RATIO) {
-    const pct = row.ratio != null ? Number(row.ratio) * 100 : 0;
+    // 先乘 10000 再取整，避免 0.1*100=10.000000000000002 的浮点尾差（2026-12-10 修复）
+    const pct = row.ratio != null ? Math.round(Number(row.ratio) * 10000) / 100 : 0;
     return `${pct}% / 运费`;
   }
   return "-";
@@ -344,7 +351,9 @@ const formRef = ref<FormInstance>();
 const form = reactive<Partial<FeeItemRecord>>({});
 
 /** 比例展示（预览用） */
-const ratioPct = computed(() => (form.ratio != null ? `${Number(form.ratio) * 100}%` : "-"));
+const ratioPct = computed(() =>
+  form.ratio != null ? `${Math.round(Number(form.ratio) * 10000) / 100}%` : "-",
+);
 
 const rules: FormRules = {
   feeCode: [{ required: true, message: "请选择费用项编码", trigger: "change" }],

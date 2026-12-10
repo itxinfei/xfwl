@@ -60,9 +60,16 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" width="180" align="center">
+          <el-table-column label="操作" fixed="right" width="230" align="center">
             <template #default="scope">
               <el-button type="primary" link size="small" @click="openEdit(scope.row as MemberRecord)">编辑</el-button>
+              <el-button
+                v-hasPerm="'member:reveal'"
+                link
+                size="small"
+                @click="handleRevealIdCard(scope.row as MemberRecord)"
+                >明文</el-button
+              >
               <el-button
                 v-if="scope.row.status === MemberStatus.ENABLED"
                 type="danger"
@@ -93,7 +100,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -174,6 +181,12 @@ function buildParams(): MemberPageQuery {
   return params;
 }
 
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
+
 async function loadList() {
   loading.value = true;
   loadError.value = false;
@@ -225,6 +238,13 @@ function openCreate() {
   editingId.value = undefined;
   Object.assign(form, createDefaultForm());
   formVisible.value = true;
+}
+
+/** 查看身份证明文（敏感操作，后端独立权限+审计） */
+async function handleRevealIdCard(row: MemberRecord) {
+  if (!row.id) return;
+  const plain = await MemberAPI.getPlaintext(row.id);
+  await ElMessageBox.alert(`身份证号：${plain.idCardNo || "-"}`, "证件明文", { confirmButtonText: "关闭" });
 }
 
 async function openEdit(row: MemberRecord) {

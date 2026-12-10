@@ -1,6 +1,8 @@
 package com.itxinfei.xfwl.feign.fallback;
 
+import com.itxinfei.xfwl.DTO.UserCreateDto;
 import com.itxinfei.xfwl.DTO.UserDTO;
+import com.itxinfei.xfwl.common.exception.XfException;
 import com.itxinfei.xfwl.common.utils.PageResponse;
 import com.itxinfei.xfwl.feign.UserFeign;
 import lombok.extern.slf4j.Slf4j;
@@ -39,5 +41,23 @@ public class UserFeignFallback implements UserFeign {
                 .page(0)
                 .items(Collections.emptyList())
                 .build();
+    }
+
+    /**
+     * 建号是写操作：熔断降级时不允许静默“成功”，直接抛错让上游提示失败
+     */
+    @Override
+    public Long create(UserCreateDto dto) {
+        log.warn("远程调用 xfwl-auth 失败: UserFeign.create({}), 拒绝伪装成功", dto);
+        throw new XfException("账号服务不可用，新建司机失败，请稍后重试");
+    }
+
+    /**
+     * 删号是写操作：降级时同样抛错，避免出现“界面删了、账号还在”的假成功
+     */
+    @Override
+    public void delete(String ids) {
+        log.warn("远程调用 xfwl-auth 失败: UserFeign.delete({}), 拒绝伪装成功", ids);
+        throw new XfException("账号服务不可用，删除司机失败，请稍后重试");
     }
 }

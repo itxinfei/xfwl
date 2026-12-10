@@ -1,6 +1,7 @@
 package com.itxinfei.xfwl.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfwl.entity.PriceAgreement;
@@ -78,6 +79,26 @@ public class PriceAgreementServiceImpl extends ServiceImpl<PriceAgreementMapper,
         db.setUpdateTime(LocalDateTime.now());
         updateById(db);
         return true;
+    }
+
+    @Override
+    public boolean enable(Long id, Long operator) {
+        PriceAgreement db = getById(id);
+        if (db == null || db.getStatus() != null && db.getStatus() == PriceAgreement.STATUS_ENABLED) {
+            return false;
+        }
+        // 条件更新（CAS）：仅当库中仍是停用态才置生效，避免并发/重复提交互相覆盖
+        LambdaUpdateWrapper<PriceAgreement> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PriceAgreement::getId, id)
+                .eq(PriceAgreement::getStatus, PriceAgreement.STATUS_DISABLED)
+                .set(PriceAgreement::getStatus, PriceAgreement.STATUS_ENABLED)
+                .set(PriceAgreement::getUpdateBy, operator)
+                .set(PriceAgreement::getUpdateTime, LocalDateTime.now());
+        boolean ok = update(wrapper);
+        if (ok) {
+            log.info("[价格协议] 启用 id={} 操作人={}", id, operator);
+        }
+        return ok;
     }
 
     @Override

@@ -112,6 +112,15 @@
               >
                 停用
               </el-button>
+              <el-button
+                v-else
+                v-hasPerm="'finance:price-agreement:enable'"
+                link
+                type="success"
+                @click="handleEnable(scope.row as PriceAgreementRecord)"
+              >
+                启用
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -125,7 +134,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -153,8 +162,8 @@
       </el-form>
 
       <div class="gen-section-title">② 适用范围</div>
-      <el-form :model="form" label-width="90px" @submit.prevent>
-        <el-form-item label="重量段(kg)">
+      <el-form :model="form" :rules="rules" label-width="90px" @submit.prevent>
+        <el-form-item label="重量段(kg)" prop="weightMin">
           <el-input-number v-model="form.weightMin" :min="0" :precision="2" placeholder="下限" controls-position="right" style="width: 150px" />
           <span class="range-separator">~</span>
           <el-input-number v-model="form.weightMax" :min="0" :precision="2" placeholder="上限(空=不封顶)" controls-position="right" style="width: 180px" />
@@ -221,6 +230,12 @@ const loading = ref(false);
 const loadError = ref(false);
 const list = ref<PriceAgreementRecord[]>([]);
 const total = ref(0);
+
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
 
 async function loadList() {
   loading.value = true;
@@ -368,6 +383,27 @@ const rules: FormRules = {
   price: [{ required: true, message: "单价不能为空", trigger: "blur" }],
   discount: [{ required: true, message: "折扣不能为空", trigger: "blur" }],
   effectiveFrom: [{ required: true, message: "生效日期不能为空", trigger: "change" }],
+  // 重量段非必填，但填了就必须下限 ≤ 上限（两框共用同一校验，任一改动都重校）
+  weightMin: [
+    {
+      validator: (_rule: unknown, _value: unknown, callback: (error?: Error) => void) => {
+        const min = Number(form.weightMin);
+        const max = Number(form.weightMax);
+        if (
+          form.weightMin != null &&
+          form.weightMax != null &&
+          Number.isFinite(min) &&
+          Number.isFinite(max) &&
+          min > max
+        ) {
+          callback(new Error("重量下限不能大于上限"));
+        } else {
+          callback();
+        }
+      },
+      trigger: "blur",
+    },
+  ],
 };
 
 function openForm(row?: PriceAgreementRecord) {
@@ -378,7 +414,8 @@ function openForm(row?: PriceAgreementRecord) {
 }
 
 async function handleSave() {
-  await formRef.value?.validate().catch(() => Promise.reject(new Error("validate")));
+  const valid = await formRef.value?.validate().catch(() => false);
+  if (!valid) return;
   saving.value = true;
   try {
     await PriceAgreementAPI.save({ ...form });
@@ -399,6 +436,18 @@ async function handleDisable(row: PriceAgreementRecord) {
   );
   await PriceAgreementAPI.disable(row.id);
   ElMessage.success("已停用");
+  loadList();
+  loadStats();
+}
+
+async function handleEnable(row: PriceAgreementRecord) {
+  await ElMessageBox.confirm(
+    `确认启用客户 ${row.memberId} 的价格协议？启用后计费将按协议价执行。`,
+    "启用确认",
+    { type: "warning", confirmButtonText: "确认启用", cancelButtonText: "取消" },
+  );
+  await PriceAgreementAPI.enable(row.id);
+  ElMessage.success("已启用");
   loadList();
   loadStats();
 }

@@ -66,6 +66,17 @@ public class PriceAgreementController {
         return ok ? Result.ok() : Result.error(400, "停用失败：协议不存在或已停用");
     }
 
+    @Operation(summary = "启用协议")
+    @PostMapping("/{id}/enable")
+    public Result enable(@PathVariable("id") Long id) {
+        Result deny = denyIfNoIdentity();
+        if (deny != null) {
+            return deny;
+        }
+        boolean ok = priceAgreementService.enable(id, currentOperator());
+        return ok ? Result.ok() : Result.error(400, "启用失败：协议不存在或已生效");
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("/page")
     public Result page(@RequestParam(value = "page", required = false) Integer page,

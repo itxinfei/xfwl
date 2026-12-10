@@ -56,7 +56,7 @@ public class TaskPickupDispatch implements Serializable {
     private Long courierId;
 
     /**
-     * 分配状态：1未分配 2已分配 3待人工分配
+     * 分配状态：1待分配 2已分配 3待人工分配（对齐 TransportTaskAssignedStatus）
      */
     private Integer assignedStatus;
 

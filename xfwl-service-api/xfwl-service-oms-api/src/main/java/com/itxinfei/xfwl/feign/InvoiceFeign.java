@@ -22,6 +22,9 @@ public interface InvoiceFeign {
                  @RequestParam(value = "taxNo", required = false) String taxNo,
                  @RequestParam(value = "mailAddress", required = false) String mailAddress);
 
+    @PostMapping("/{id}/submit")
+    Result submit(@PathVariable("id") Long id);
+
     @PostMapping("/{id}/issue")
     Result issue(@PathVariable("id") Long id);
 

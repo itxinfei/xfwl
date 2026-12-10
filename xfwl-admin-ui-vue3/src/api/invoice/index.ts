@@ -9,11 +9,12 @@ const BASE_URL = "/api/manager/invoice";
  * 经网关 /api/manager 前缀访问 xfwl-web-manager（薄转发 xfwl-oms）：
  * - GET  /invoice/page          分页（customerId/status 过滤）
  * - POST /invoice/apply         申请开票（按账单，金额与客户取自账单）
+ * - POST /invoice/{id}/submit   提交申请（1待申请→2已申请）
  * - POST /invoice/{id}/issue    开具（测试环境自编发票号 TEST-+ts）
  * - POST /invoice/{id}/mail     邮寄（3→4）
  * - POST /invoice/{id}/void     作废（→5，原因必填）
  *
- * 权限码：finance:invoice:apply|issue|mail|void|page（具体码禁通配）
+ * 权限码：finance:invoice:apply|submit|issue|mail|void|page（具体码禁通配）
  */
 
 /** 发票状态（后端 Invoice 常量口径，禁硬编码扩展） */
@@ -101,6 +102,14 @@ const InvoiceAPI = {
       url: `${BASE_URL}/apply`,
       method: "post",
       params,
+    });
+  },
+
+  /** 提交申请（1待申请→2已申请） */
+  submit(id: string) {
+    return request<unknown, InvoiceRecord>({
+      url: `${BASE_URL}/${id}/submit`,
+      method: "post",
     });
   },
 

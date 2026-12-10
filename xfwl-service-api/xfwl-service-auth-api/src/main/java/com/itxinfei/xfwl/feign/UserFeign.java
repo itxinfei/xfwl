@@ -1,11 +1,15 @@
 package com.itxinfei.xfwl.feign;
 
+import com.itxinfei.xfwl.DTO.UserCreateDto;
 import com.itxinfei.xfwl.DTO.UserDTO;
 import com.itxinfei.xfwl.common.utils.PageResponse;
 import com.itxinfei.xfwl.feign.fallback.UserFeignFallback;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
@@ -47,4 +51,20 @@ public interface UserFeign {
                                @RequestParam(value = "name", required = false) String name,
                                @RequestParam(value = "account", required = false) String account,
                                @RequestParam(value = "mobile", required = false) String mobile);
+
+    /**
+     * 新建账号（内部端点，初始密码由 auth 侧统一默认）
+     *
+     * @return 新用户ID
+     */
+    @PostMapping("/internal/user")
+    Long create(@RequestBody UserCreateDto dto);
+
+    /**
+     * 批量软删账号（内部端点；同时清理角色绑定）
+     *
+     * @param ids 逗号分隔的用户ID
+     */
+    @DeleteMapping("/internal/user/{ids}")
+    void delete(@PathVariable("ids") String ids);
 }

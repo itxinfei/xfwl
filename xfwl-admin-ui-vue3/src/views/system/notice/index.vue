@@ -310,7 +310,7 @@
           {{ currentNotice.publishTime }}
         </el-descriptions-item>
         <el-descriptions-item label="公告内容：">
-          <div class="notice-content" v-html="currentNotice.content" />
+          <div class="notice-content" v-html="sanitizedContent" />
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -320,6 +320,8 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import { Close, CopyDocument, FullScreen, Refresh } from "@element-plus/icons-vue";
+
+import DOMPurify from "dompurify";
 
 import NoticeAPI from "@/api/system/notice";
 import type { NoticeDetail, NoticeForm, NoticeItem, NoticeQueryParams } from "@/api/system/notice";
@@ -415,6 +417,8 @@ const detailDialog = reactive({
   visible: false,
 });
 const currentNotice = ref<NoticeDetail>({});
+/** 公告正文（XSS 净化后再 v-html，f5 安全项） */
+const sanitizedContent = computed(() => DOMPurify.sanitize(currentNotice.value?.content ?? ""));
 
 /**
  * 将目标用户值（可能是数组、JSON 字符串、逗号分隔字符串）标准化为数字数组
@@ -618,7 +622,7 @@ async function handleDelete(id?: string): Promise<void> {
 
   try {
     await ElMessageBox.confirm("确认删除已选中的数据项吗？", "警告", {
-      confirmButtonText: "确定",
+      confirmButtonText: "删除",
       cancelButtonText: "取消",
       type: "warning",
     });

@@ -71,6 +71,30 @@ public class InvoiceServiceImpl extends ServiceImpl<InvoiceMapper, Invoice>
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public Invoice submit(Long id, Long operatorId) {
+        Invoice inv = baseMapper.selectById(id);
+        if (inv == null) {
+            return null;
+        }
+        // 合法前置：1待申请 → 2已申请（2026-12-10 补，修复状态机断链）
+        if (inv.getStatus() == null || inv.getStatus() != Invoice.STATUS_APPLIED) {
+            log.warn("[发票] 提交失败：状态非待申请 id={}, status={}", id, inv.getStatus());
+            return null;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        Invoice upd = new Invoice();
+        upd.setId(id);
+        upd.setStatus(Invoice.STATUS_REQUESTED);
+        upd.setUpdateBy(operatorId);
+        upd.setUpdateTime(now);
+        baseMapper.updateById(upd);
+        inv.setStatus(Invoice.STATUS_REQUESTED);
+        log.info("[发票] 提交成功: id={} (1→2)", id);
+        return inv;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public Invoice issue(Long id, Long operatorId) {
         Invoice inv = baseMapper.selectById(id);
         if (inv == null) {

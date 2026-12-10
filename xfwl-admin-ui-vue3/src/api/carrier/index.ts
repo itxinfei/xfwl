@@ -136,6 +136,14 @@ const CarrierAPI = {
     });
   },
 
+  /** 查看证件号明文（敏感操作，需 base:carrier:reveal；独立权限+审计） */
+  getDetailPlaintext(id: string) {
+    return request<unknown, { carrier: CarrierRecord; trucks: CarrierTruckRecord[]; drivers: CarrierDriverRecord[] }>({
+      url: `${BASE_URL}/${id}/plaintext`,
+      method: "get",
+    });
+  },
+
   /** 状态流转（1合作中/0暂停/2黑名单） */
   changeStatus(id: string, status: CarrierStatus) {
     return request<unknown, unknown>({

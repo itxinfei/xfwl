@@ -22,6 +22,9 @@ public interface IPriceAgreementService extends IService<PriceAgreement> {
     /** 停用协议（status→0）；返回 false=不存在或已停用 */
     boolean disable(Long id, Long operator);
 
+    /** 启用协议（status→1，仅当前为停用态可启用，条件更新防并发重复提交）；返回 false=不存在或已生效 */
+    boolean enable(Long id, Long operator);
+
     /** 分页查询（memberId/status 过滤） */
     Page<PriceAgreement> page(Integer page, Integer pageSize, String memberId, Integer status);
 

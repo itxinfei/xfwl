@@ -78,7 +78,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -293,7 +293,7 @@ const statusTagType = (status?: number): TagType =>
   TASK_STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 const assignedStatusLabel = (status?: number) =>
-  ({ 1: "未分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
+  ({ 1: "待分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
 const loadingStatusLabel = (status?: number) =>
   (
     {
@@ -375,6 +375,12 @@ function buildPayload(): TaskTransportPageQuery {
     }
   });
   return payload;
+}
+
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
 }
 
 async function loadList() {

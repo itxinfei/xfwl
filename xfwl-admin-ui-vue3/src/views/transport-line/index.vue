@@ -1,5 +1,7 @@
 <template>
   <div class="page-container">
+    <el-tabs v-model="activeTab">
+    <el-tab-pane label="线路" name="line">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 + 新增 -->
       <div class="page-toolbar">
@@ -63,7 +65,10 @@
             </template>
           </el-table-column>
           <template #empty>
-            <el-empty description="暂无数据" :image-size="60" />
+            <el-empty v-if="loadError" description="加载失败">
+              <el-button type="primary" @click="loadList">重试</el-button>
+            </el-empty>
+            <el-empty v-else description="暂无线路" :image-size="60" />
           </template>
         </el-table>
       </div>
@@ -76,11 +81,18 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
     </el-card>
+    </el-tab-pane>
+
+    <!-- 车次：菜单 244（线路管理）下已登记 transportTrips:* 按钮，故与线路同页以页签承载 -->
+    <el-tab-pane label="车次" name="trips">
+      <TripsPane />
+    </el-tab-pane>
+    </el-tabs>
 
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="formVisible" :title="formTitle" width="600px" @closed="resetForm">
@@ -228,6 +240,10 @@ import CommonSimpleAPI from "@/api/common-simple";
 import type { TransportLineTypeSimple } from "@/api/common-simple";
 import OrgAPI from "@/api/org";
 import type { OrgNode } from "@/api/org";
+import TripsPane from "./components/TripsPane.vue";
+
+/** 页签：线路档案 / 车次（BASE-03 线路与车次维护） */
+const activeTab = ref("line");
 
 /** 线路类型下拉 */
 const lineTypeOptions = ref<TransportLineTypeSimple[]>([]);
@@ -245,6 +261,7 @@ const routeText = (row: TransportLineRecord) => {
 
 /** 查询与列表状态 */
 const loading = ref(false);
+const loadError = ref(false);
 const list = ref<TransportLineRecord[]>([]);
 const total = ref(0);
 const query = ref<TransportLinePageQuery>({ page: 1, pageSize: 10 });
@@ -261,12 +278,21 @@ function buildParams(): TransportLinePageQuery {
   return params;
 }
 
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
+
 async function loadList() {
   loading.value = true;
+  loadError.value = false;
   try {
     const res = await TransportLineAPI.page(buildParams());
     list.value = res?.items ?? [];
     total.value = res?.counts ?? 0;
+  } catch {
+    loadError.value = true;
   } finally {
     loading.value = false;
   }

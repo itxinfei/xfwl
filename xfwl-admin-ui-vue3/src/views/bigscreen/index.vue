@@ -117,8 +117,8 @@ defineOptions({ name: "BigScreen" });
 /** 设计稿固定尺寸，按视口等比缩放（不做 rem/vw 自适应） */
 const DESIGN_WIDTH = 1920;
 const DESIGN_HEIGHT = 1080;
-/** 大屏轮询间隔 30 秒 */
-const REFRESH_INTERVAL = 30_000;
+/** 大屏数据刷新轮询间隔（毫秒）：外部化到 env，缺省 30 秒（红线：轮询间隔禁硬编码） */
+const REFRESH_INTERVAL = Number(import.meta.env.VITE_BIGSCREEN_REFRESH_INTERVAL_MS || 30_000);
 
 const scale = ref(1);
 const stageStyle = computed(() => ({

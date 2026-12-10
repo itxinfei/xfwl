@@ -319,7 +319,7 @@ async function handleRemove(row: OrderCargoRecord) {
     await ElMessageBox.confirm(
       `确认删除货物「${row.name || "未命名"}」？删除后不可恢复。`,
       "删除确认",
-      { type: "warning", confirmButtonText: "确认删除", cancelButtonText: "取消" }
+      { type: "warning", confirmButtonText: "删除", cancelButtonText: "取消" }
     );
   } catch {
     return;

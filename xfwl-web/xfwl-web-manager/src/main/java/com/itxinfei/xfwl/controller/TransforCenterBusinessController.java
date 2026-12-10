@@ -1,7 +1,9 @@
 package com.itxinfei.xfwl.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.stp.StpUtil;
 import com.itxinfei.xfwl.DTO.OrgDTO;
+import com.itxinfei.xfwl.DTO.UserCreateDto;
 import com.itxinfei.xfwl.DTO.UserDTO;
 import com.itxinfei.xfwl.DTO.transportline.TransportLineDto;
 import com.itxinfei.xfwl.DTO.transportline.TransportLineTypeDto;
@@ -11,6 +13,7 @@ import com.itxinfei.xfwl.common.exception.XfException;
 import com.itxinfei.xfwl.common.utils.Constant;
 import com.itxinfei.xfwl.common.utils.PageResponse;
 import com.itxinfei.xfwl.common.utils.Result;
+import com.itxinfei.xfwl.common.utils.SensitiveMasker;
 import com.itxinfei.xfwl.constant.StaticStation;
 import com.itxinfei.xfwl.common.context.RequestContext;
 import com.itxinfei.xfwl.DTO.angency.FleetDto;
@@ -715,6 +718,13 @@ public class TransforCenterBusinessController {
     public TruckLicenseVo saveTruckLicense(@PathVariable(name = "id") String id, @RequestBody TruckLicenseVo vo) {
         TruckLicenseDto dto = new TruckLicenseDto();
         BeanUtils.copyProperties(vo, dto);
+        // 证件号仍为脱敏形态（用户未查看明文直接保存）→ 视为未提供，不覆盖库中值（CMP-01③ 保护）
+        if (SensitiveMasker.isMasked(dto.getEngineNumber())) {
+            dto.setEngineNumber(null);
+        }
+        if (SensitiveMasker.isMasked(dto.getTransportCertificateNumber())) {
+            dto.setTransportCertificateNumber(null);
+        }
         dto.setTruckId(id);
         TruckDto truckDto = truckFeign.fineById(id);
         // 车辆不存在或 base 服务降级返回 null：显式 400，避免下一行 NPE 落成 500
@@ -737,6 +747,7 @@ public class TransforCenterBusinessController {
         }
         TruckLicenseDto resultDto = truckLicenseFeign.saveTruckLicense(dto);
         BeanUtils.copyProperties(resultDto, vo);
+        maskTruckLicenseVo(vo);
         return vo;
     }
 
@@ -744,6 +755,20 @@ public class TransforCenterBusinessController {
     @GetMapping("/truck/{id}/license")
     @SaCheckPermission("truck:detail")
     public TruckLicenseVo findTruckLicenseById(@PathVariable(name = "id") String id) {
+        return maskTruckLicenseVo(loadTruckLicenseVo(id));
+    }
+
+    @Operation(summary = "查看车辆行驶证证件号明文（敏感操作，独立权限+审计）")
+    @GetMapping("/truck/{id}/license/plaintext")
+    @SaCheckPermission("truck:reveal")
+    public Result revealTruckLicense(@PathVariable(name = "id") String id) {
+        return Result.ok().put("data", loadTruckLicenseVo(id));
+    }
+
+    /**
+     * 车辆行驶证明文加载（详情脱敏与明文查看共用同一数据源，避免两套口径）。
+     */
+    private TruckLicenseVo loadTruckLicenseVo(String id) {
         TruckDto dto = truckFeign.fineById(id);
         // 车辆不存在或 base 降级返回 null：按"无证照"契约返回空对象，避免 NPE 500
         if (dto == null) {
@@ -769,6 +794,13 @@ public class TransforCenterBusinessController {
                 vo.setValidityPeriod(truckLicenseDto.getValidityPeriod().format(DateTimeFormatter.ISO_LOCAL_DATE));
             }
         }
+        return vo;
+    }
+
+    /** 车辆行驶证证件号展示脱敏（CMP-01③）：发动机编号 / 道路运输证号 */
+    private TruckLicenseVo maskTruckLicenseVo(TruckLicenseVo vo) {
+        vo.setEngineNumber(SensitiveMasker.maskCertNo(vo.getEngineNumber()));
+        vo.setTransportCertificateNumber(SensitiveMasker.maskCertNo(vo.getTransportCertificateNumber()));
         return vo;
     }
 
@@ -1335,6 +1367,62 @@ public class TransforCenterBusinessController {
         return vo;
     }
 
+    /**
+     * 新增司机：先建登录账号（岗位=司机），再建司机档案。
+     *
+     * <p>角色不在建号时写死（避免硬编码角色 ID）：如需司机端权限，到「用户管理」为本账号分配“司机”角色。</p>
+     */
+    @Operation(summary = "新增司机（建账号 + 档案）")
+    @PostMapping("/driver")
+    @SaCheckPermission("driver:create")
+    public DriverVo createDriver(@RequestBody DriverCreateVo vo) {
+        if (StringUtils.isEmpty(vo.getAccount()) || StringUtils.isEmpty(vo.getName())) {
+            throw new XfException("登录账号与司机姓名不能为空", 400);
+        }
+        UserCreateDto userDto = new UserCreateDto();
+        userDto.setAccount(vo.getAccount().trim());
+        userDto.setName(vo.getName().trim());
+        userDto.setMobile(vo.getMobile());
+        userDto.setStationId(StaticStation.DRIVER_ID);
+        // internal 建号无 token-session，租户必须由本端按当前登录态带下去
+        Object tenantId = StpUtil.getTokenSession().get("tenantId");
+        if (tenantId == null) {
+            throw new XfException("无法确定当前租户，请重新登录后再新增司机", 400);
+        }
+        userDto.setTenantId(Long.valueOf(String.valueOf(tenantId)));
+        Long userId = userFeign.create(userDto);
+
+        TruckDriverDto driverDto = new TruckDriverDto();
+        driverDto.setUserId(String.valueOf(userId));
+        driverDto.setFleetId(vo.getFleetId());
+        driverDto.setAge(vo.getAge());
+        TruckDriverDto saved = driverFeign.saveDriver(driverDto);
+
+        DriverVo result = new DriverVo();
+        BeanUtils.copyProperties(saved, result);
+        result.setUserId(String.valueOf(userId));
+        result.setName(vo.getName().trim());
+        result.setMobile(vo.getMobile());
+        return result;
+    }
+
+    /**
+     * 删除司机：档案逻辑删（已被车次安排引用则拒绝）+ 账号软删。
+     *
+     * <p>两步非事务：档案删除成功而账号删除失败时，可重试删除（档案已不存在会提示，账号仍会被清理）。</p>
+     */
+    @Operation(summary = "删除司机（档案逻辑删 + 账号软删）")
+    @DeleteMapping("/driver/{id}")
+    @SaCheckPermission("driver:delete")
+    public void removeDriver(@PathVariable(name = "id") String id) {
+        Result removed = driverFeign.removeDriver(id);
+        if (removed == null || !Integer.valueOf(0).equals(removed.get("code"))) {
+            String msg = removed == null ? "司机档案删除失败" : String.valueOf(removed.get("msg"));
+            throw new XfException(msg, 400);
+        }
+        userFeign.delete(id);
+    }
+
     @Operation(summary = "获取司机车辆安排")
     @GetMapping("/driver/{id}/truck")
     @SaCheckPermission("driver:detail")
@@ -1375,11 +1463,19 @@ public class TransforCenterBusinessController {
     public DriverLicenseVo saveDriverLicense(@RequestBody DriverLicenseVo vo) {
         TruckDriverLicenseDto dto = new TruckDriverLicenseDto();
         BeanUtils.copyProperties(vo, dto);
+        // 证件号仍为脱敏形态（用户未查看明文直接保存）→ 视为未提供，不覆盖库中值（CMP-01③ 保护）
+        if (SensitiveMasker.isMasked(dto.getLicenseNumber())) {
+            dto.setLicenseNumber(null);
+        }
+        if (SensitiveMasker.isMasked(dto.getQualificationCertificate())) {
+            dto.setQualificationCertificate(null);
+        }
         if (StringUtils.isNotEmpty(vo.getInitialCertificateDate())) {
             dto.setInitialCertificateDate(LocalDate.parse(vo.getInitialCertificateDate(), DateTimeFormatter.ISO_LOCAL_DATE));
         }
         driverFeign.saveDriverLicense(dto);
         BeanUtils.copyProperties(dto, vo);
+        maskDriverLicenseVo(vo);
         return vo;
     }
 
@@ -1387,6 +1483,20 @@ public class TransforCenterBusinessController {
     @GetMapping("/driverLicense/{id}")
     @SaCheckPermission("driverLicense:detail")
     public DriverLicenseVo findDriverLicenseById(@PathVariable(name = "id") String id) {
+        return maskDriverLicenseVo(loadDriverLicenseVo(id));
+    }
+
+    @Operation(summary = "查看司机驾驶证/从业资格证号明文（敏感操作，独立权限+审计）")
+    @GetMapping("/driverLicense/{id}/plaintext")
+    @SaCheckPermission("driverLicense:reveal")
+    public Result revealDriverLicense(@PathVariable(name = "id") String id) {
+        return Result.ok().put("data", loadDriverLicenseVo(id));
+    }
+
+    /**
+     * 司机驾驶证明文加载（详情脱敏与明文查看共用同一数据源）。
+     */
+    private DriverLicenseVo loadDriverLicenseVo(String id) {
         TruckDriverLicenseDto dto = driverFeign.findOneDriverLicense(id);
         DriverLicenseVo vo = new DriverLicenseVo();
         if (dto != null) {
@@ -1398,6 +1508,13 @@ public class TransforCenterBusinessController {
         if (StringUtils.isEmpty(vo.getUserId())) {
             vo.setUserId(id);
         }
+        return vo;
+    }
+
+    /** 司机证件号展示脱敏（CMP-01③）：驾驶证号 / 从业资格证号 */
+    private DriverLicenseVo maskDriverLicenseVo(DriverLicenseVo vo) {
+        vo.setLicenseNumber(SensitiveMasker.maskCertNo(vo.getLicenseNumber()));
+        vo.setQualificationCertificate(SensitiveMasker.maskCertNo(vo.getQualificationCertificate()));
         return vo;
     }
 

@@ -48,9 +48,12 @@ public class RequestLogFilter implements GlobalFilter, Ordered {
     // 18 位身份证：保留前 6 后 4
     private static final Pattern ID_CARD = Pattern.compile(
             "(?<![0-9Xx])(\\d{6})\\d{8}(\\d{3}[0-9Xx])(?![0-9Xx])");
+    // URL 路径敏感动作末段（如 /online/<token> 强制下线）：整段打码（与 xfwl-common SensitiveMasker 同规则）
+    private static final Pattern PATH_TOKEN = Pattern.compile(
+            "(?i)(/online/)([A-Za-z0-9_\\-\\.]{8,})");
 
     /**
-     * query 串脱敏（E2）。
+     * query 串 / URI 路径脱敏（E2）。
      * 口径与 xfwl-common SensitiveMasker 一致；网关不依赖 xfwl-common（见 SaTokenConfigure 说明），
      * 故在网关侧保留同规则副本——两处规则须同步维护。
      */
@@ -61,6 +64,7 @@ public class RequestLogFilter implements GlobalFilter, Ordered {
         String out = KV_SENSITIVE.matcher(text).replaceAll("$1$2***$2");
         out = MOBILE.matcher(out).replaceAll("$1****$2");
         out = ID_CARD.matcher(out).replaceAll("$1********$2");
+        out = PATH_TOKEN.matcher(out).replaceAll("$1***");
         return out;
     }
 
@@ -96,18 +100,20 @@ public class RequestLogFilter implements GlobalFilter, Ordered {
                     int status = statusCode == null ? 200 : statusCode.value();
                     long cost = System.currentTimeMillis() - start;
                     String query = rawQuery == null ? "" : "?" + mask(rawQuery);
-                    if (path.startsWith("/actuator")) {
+                    // path 同样过脱敏：/online/<token> 等路径型敏感参数不得明文入日志
+                    String safePath = mask(path);
+                    if (safePath.startsWith("/actuator")) {
                         // 探活降噪
                         if (log.isDebugEnabled()) {
                             log.debug("[网关] {} {}{} ip={} user={} status={} cost={}ms traceId={}",
-                                    method, path, query, ip, userId, status, cost, tid);
+                                    method, safePath, query, ip, userId, status, cost, tid);
                         }
                         return;
                     }
                     MDC.put("traceId", tid);
                     try {
                         log.info("[网关] {} {}{} ip={} user={} status={} cost={}ms traceId={}",
-                                method, path, query, ip, userId, status, cost, tid);
+                                method, safePath, query, ip, userId, status, cost, tid);
                     } finally {
                         MDC.remove("traceId");
                     }

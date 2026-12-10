@@ -113,6 +113,12 @@
               </div>
             </template>
           </el-table-column>
+          <template #empty>
+            <el-empty v-if="loadError" description="加载失败">
+              <el-button type="primary" @click="loadList">重试</el-button>
+            </el-empty>
+            <el-empty v-else description="暂无承运商" :image-size="60" />
+          </template>
         </el-table>
       </div>
 
@@ -124,7 +130,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -188,6 +194,19 @@
           <el-descriptions-item label="创建时间">{{ detail.carrier.createTime ?? "-" }}</el-descriptions-item>
           <el-descriptions-item label="备注" :span="2">{{ detail.carrier.remark || "-" }}</el-descriptions-item>
         </el-descriptions>
+
+        <div>
+          <el-button
+            v-if="!certRevealed"
+            v-hasPerm="'base:carrier:reveal'"
+            link
+            type="primary"
+            @click="handleRevealCert"
+          >
+            查看证件明文
+          </el-button>
+          <span v-else class="page-text-sub">证件号已显示明文</span>
+        </div>
 
         <el-tabs v-model="activeTab" class="detail-tabs">
           <el-tab-pane label="挂靠车辆" name="trucks">
@@ -361,6 +380,7 @@ import TruckTypeAPI, { type TruckTypeRecord } from "@/api/truck-type";
 const LICENSE_EXPIRY_WARN_DAYS = 30;
 
 const loading = ref(false);
+const loadError = ref(false);
 const saving = ref(false);
 const list = ref<CarrierRecord[]>([]);
 const total = ref(0);
@@ -372,6 +392,17 @@ const form = reactive<Partial<CarrierRecord>>({});
 
 const detailVisible = ref(false);
 const detail = ref<{ carrier: CarrierRecord; trucks: CarrierTruckRecord[]; drivers: CarrierDriverRecord[] } | null>(null);
+/** 证件明文查看状态（仅本次会话内显示，重开详情即回落脱敏） */
+const certRevealed = ref(false);
+
+async function handleRevealCert() {
+  if (!detail.value?.carrier.id) return;
+  const res = await CarrierAPI.getDetailPlaintext(detail.value.carrier.id);
+  if (res) {
+    detail.value = res;
+    certRevealed.value = true;
+  }
+}
 const activeTab = ref("trucks");
 
 const truckFormVisible = ref(false);
@@ -422,12 +453,21 @@ function truckTypeName(typeId: number | string | null | undefined): string {
   return hit?.name ?? String(typeId);
 }
 
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.page = 1;
+  loadList();
+}
+
 async function loadList() {
   loading.value = true;
+  loadError.value = false;
   try {
     const res = await CarrierAPI.page({ ...query });
     list.value = res.records ?? [];
     total.value = res.total ?? 0;
+  } catch {
+    loadError.value = true;
   } finally {
     loading.value = false;
   }
@@ -467,6 +507,7 @@ async function handleSave() {
 async function openDetail(row: CarrierRecord) {
   const res = await CarrierAPI.detail(row.id);
   detail.value = res ?? null;
+  certRevealed.value = false;
   activeTab.value = "trucks";
   detailVisible.value = true;
 }

@@ -95,8 +95,17 @@
           <el-table-column prop="invoiceTime" label="开具时间" width="170" align="center">
             <template #default="scope">{{ (scope.row as InvoiceRecord).invoiceTime ?? "-" }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="150" fixed="right" align="center">
+          <el-table-column label="操作" width="190" fixed="right" align="center">
             <template #default="scope">
+              <el-button
+                v-if="scope.row.status === InvoiceStatus.APPLIED"
+                v-hasPerm="'finance:invoice:submit'"
+                link
+                type="warning"
+                @click="handleSubmit(scope.row as InvoiceRecord)"
+              >
+                提交申请
+              </el-button>
               <el-button
                 v-if="scope.row.status === InvoiceStatus.APPLIED || scope.row.status === InvoiceStatus.REQUESTED"
                 v-hasPerm="'finance:invoice:issue'"
@@ -137,7 +146,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -243,6 +252,12 @@ const loadError = ref(false);
 const list = ref<InvoiceRecord[]>([]);
 const total = ref(0);
 
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
+
 async function loadList() {
   loading.value = true;
   loadError.value = false;
@@ -301,7 +316,18 @@ async function loadStats() {
     const res = await InvoiceAPI.page({ page: 1, pageSize: STATS_PAGE_SIZE });
     const rows = res?.records ?? [];
     const valid = rows.filter((r) => r.status !== InvoiceStatus.VOIDED);
-    const acc = { ...stats, total: valid.length, totalAmount: 0 };
+    // 累计字段必须显式归零：{...stats} 会带入上次快照，否则每次刷新在上次结果上叠加（2026-12-10 修复）
+    const acc = {
+      ...stats,
+      total: valid.length,
+      totalAmount: 0,
+      appliedCount: 0,
+      appliedAmount: 0,
+      requestedCount: 0,
+      requestedAmount: 0,
+      issuedCount: 0,
+      issuedAmount: 0,
+    };
     for (const r of valid) {
       const amount = Number(r.amount ?? 0);
       acc.totalAmount += amount;
@@ -439,6 +465,19 @@ async function handleApply() {
   } finally {
     applying.value = false;
   }
+}
+
+/** 提交申请（1待申请 → 2已申请） */
+async function handleSubmit(row: InvoiceRecord) {
+  await ElMessageBox.confirm("确认提交该开票申请？提交后状态变为「已申请」，可继续开具。", "提交申请", {
+    type: "info",
+    confirmButtonText: "确认提交",
+    cancelButtonText: "取消",
+  });
+  await InvoiceAPI.submit(row.id);
+  ElMessage.success("已提交申请");
+  loadList();
+  loadStats();
 }
 
 /** 开具（待申请/已申请 → 已开具） */

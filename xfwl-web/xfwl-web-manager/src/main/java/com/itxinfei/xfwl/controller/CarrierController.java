@@ -2,7 +2,9 @@ package com.itxinfei.xfwl.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.itxinfei.xfwl.common.utils.Result;
+import com.itxinfei.xfwl.common.utils.SensitiveMasker;
 import com.itxinfei.xfwl.feign.carrier.CarrierFeign;
+import com.itxinfei.xfwl.util.ResultFieldMasker;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -32,10 +34,22 @@ public class CarrierController {
 
     private final CarrierFeign carrierFeign;
 
+    /**
+     * CMP-01③ 保护：证件号仍为脱敏形态（编辑未查看明文直接保存）→ 剔除该字段，
+     * 下游按“未提供”处理（MyBatis-Plus 部分更新忽略 null），避免打码串写回库。
+     */
+    private void dropMaskedLicenseNo(Map<String, Object> body) {
+        Object value = body.get("licenseNo");
+        if (value instanceof String s && SensitiveMasker.isMasked(s)) {
+            body.remove("licenseNo");
+        }
+    }
+
     @Operation(summary = "新增/修改承运商")
     @PostMapping
     @SaCheckPermission("base:carrier:save")
     public Result save(@RequestBody Map<String, Object> body) {
+        dropMaskedLicenseNo(body);
         return carrierFeign.save(body);
     }
 
@@ -47,13 +61,26 @@ public class CarrierController {
                        @RequestParam(value = "code", required = false) String code,
                        @RequestParam(value = "name", required = false) String name,
                        @RequestParam(value = "status", required = false) Integer status) {
-        return carrierFeign.page(page, pageSize, code, name, status);
+        Result result = carrierFeign.page(page, pageSize, code, name, status);
+        // CMP-01③：道路运输许可证号展示脱敏；明文经 /{id}/plaintext 授权获取
+        ResultFieldMasker.maskFields(result, "licenseNo");
+        return result;
     }
 
     @Operation(summary = "详情（含挂靠车辆/司机）")
     @GetMapping("/{id}")
     @SaCheckPermission("base:carrier:detail")
     public Result detail(@PathVariable("id") Long id) {
+        Result result = carrierFeign.detail(id);
+        // 含承运商 licenseNo 与挂靠司机 licenseNo，一并脱敏
+        ResultFieldMasker.maskFields(result, "licenseNo");
+        return result;
+    }
+
+    @Operation(summary = "查看证件号明文（敏感操作，独立权限+审计）")
+    @GetMapping("/{id}/plaintext")
+    @SaCheckPermission("base:carrier:reveal")
+    public Result plaintext(@PathVariable("id") Long id) {
         return carrierFeign.detail(id);
     }
 
@@ -68,6 +95,7 @@ public class CarrierController {
     @PostMapping("/truck")
     @SaCheckPermission("base:carrier:save")
     public Result saveTruck(@RequestBody Map<String, Object> body) {
+        dropMaskedLicenseNo(body);
         return carrierFeign.saveTruck(body);
     }
 
@@ -75,6 +103,7 @@ public class CarrierController {
     @PostMapping("/driver")
     @SaCheckPermission("base:carrier:save")
     public Result saveDriver(@RequestBody Map<String, Object> body) {
+        dropMaskedLicenseNo(body);
         return carrierFeign.saveDriver(body);
     }
 

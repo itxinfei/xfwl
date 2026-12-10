@@ -71,6 +71,12 @@
               </div>
             </template>
           </el-table-column>
+          <template #empty>
+            <el-empty v-if="loadError" description="加载失败">
+              <el-button type="primary" @click="loadList">重试</el-button>
+            </el-empty>
+            <el-empty v-else description="暂无线路类型" :image-size="60" />
+          </template>
         </el-table>
       </div>
 
@@ -157,6 +163,7 @@ function agencyTypeText(value?: number): string {
 
 /** 查询与列表状态 */
 const loading = ref(false);
+const loadError = ref(false);
 const list = ref<TransportLineTypeRecord[]>([]);
 const total = ref(0);
 const query = ref<TransportLineTypePageQuery>({ page: 1, pageSize: 10 });
@@ -175,10 +182,13 @@ function buildParams(): TransportLineTypePageQuery {
 
 async function loadList() {
   loading.value = true;
+  loadError.value = false;
   try {
     const res = await TransportLineTypeAPI.page(buildParams());
     list.value = res?.items ?? [];
     total.value = res?.counts ?? 0;
+  } catch {
+    loadError.value = true;
   } finally {
     loading.value = false;
   }

@@ -3,12 +3,14 @@ package com.itxinfei.xfwl.auth.service.v1;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.dev33.satoken.stp.StpUtil;
 import com.itxinfei.xfwl.auth.common.BizException;
 import com.itxinfei.xfwl.auth.common.v1.OptionVO;
 import com.itxinfei.xfwl.auth.common.v1.PageResult;
 import com.itxinfei.xfwl.auth.common.v1.UserExcelRow;
 import com.itxinfei.xfwl.auth.common.v1.UserForm;
 import com.itxinfei.xfwl.auth.common.v1.UserVO;
+import com.itxinfei.xfwl.auth.config.MybatisPlusConfigure;
 import com.itxinfei.xfwl.auth.config.StpInterfaceImpl;
 import com.itxinfei.xfwl.auth.entity.AuthUser;
 import com.itxinfei.xfwl.auth.entity.AuthUserRole;
@@ -28,6 +30,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -107,6 +111,7 @@ public class UserService {
         f.setDeptId(u.getOrgId() == null ? null : String.valueOf(u.getOrgId()));
         f.setStationId(u.getStationId() == null ? null : String.valueOf(u.getStationId()));
         f.setRoleIds(roleIdsOf(id));
+        f.setTenantId(u.getTenantId() == null ? null : String.valueOf(u.getTenantId()));
         return f;
     }
 
@@ -132,6 +137,9 @@ public class UserService {
         u.setStatus(form.getStatus() == null ? 1 : form.getStatus());
         u.setOrgId(parseLong(form.getDeptId()));
         u.setStationId(parseLong(form.getStationId()));
+        // 多租户插件不会给 insert 追 tenant_id 列，必须显式落值（2026-12-10 实测：
+        // v1 用户管理与 internal 建号均因 tenant_id 无默认值写入失败）
+        u.setTenantId(resolveTenantId(form.getTenantId()));
         u.setPassword(passwordEncoder.encode(DEFAULT_PASSWORD));
         userMapper.insert(u);
         replaceRoles(u.getId(), form.getRoleIds());
@@ -654,5 +662,34 @@ public class UserService {
         } catch (NumberFormatException e) {
             throw BizException.validFail("ID 格式非法：" + s);
         }
+    }
+
+    /**
+     * 解析新建账号的所属租户。
+     *
+     * <p>优先级：调用方显式传入（internal 建号由 BFF 从登录态带下来）→ 登录态 token-session
+     * → 内部 Feign 透传的 tenantId 请求头。三者皆空时拒绝建号——多租户下回落 0 会写出无租户脏数据。</p>
+     */
+    private Long resolveTenantId(String fromForm) {
+        if (StringUtils.hasText(fromForm)) {
+            return parseLong(fromForm);
+        }
+        try {
+            Object sessionValue = StpUtil.getTokenSession().get(MybatisPlusConfigure.SESSION_TENANT_ID);
+            if (sessionValue instanceof Number number) {
+                return number.longValue();
+            }
+        } catch (Exception ignore) {
+            // 未登录（内部免登录请求）转下方 header 解析
+        }
+        ServletRequestAttributes attributes =
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes != null) {
+            String header = attributes.getRequest().getHeader(MybatisPlusConfigure.TENANT_HEADER);
+            if (StringUtils.hasText(header)) {
+                return parseLong(header);
+            }
+        }
+        throw BizException.validFail("无法确定所属租户，请联系管理员");
     }
 }

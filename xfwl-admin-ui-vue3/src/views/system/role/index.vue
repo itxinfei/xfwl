@@ -806,7 +806,7 @@ async function handleDelete(roleId?: string): Promise<void> {
 
   try {
     await ElMessageBox.confirm("确认删除该角色?", "警告", {
-      confirmButtonText: "确定",
+      confirmButtonText: "删除",
       cancelButtonText: "取消",
       type: "warning",
     });

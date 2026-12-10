@@ -97,7 +97,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -277,6 +277,19 @@
             <el-descriptions-item label="外廓尺寸" :span="2">{{ license?.outsideDimensions || "-" }}</el-descriptions-item>
           </el-descriptions>
 
+          <div class="truck-detail__block">
+            <el-button
+              v-if="!licenseRevealed"
+              v-hasPerm="'truck:reveal'"
+              link
+              type="primary"
+              @click="handleRevealLicense"
+            >
+              查看证件明文
+            </el-button>
+            <span v-else class="page-text-sub">证件号已显示明文</span>
+          </div>
+
           <div v-if="license?.picture" class="truck-detail__block">
             <div class="truck-detail__title">证件图片</div>
             <el-image :src="license.picture" class="truck-detail__image" fit="contain" :preview-src-list="[license.picture]" />
@@ -317,6 +330,12 @@ function buildParams(): TruckPageQuery {
     }
   });
   return params;
+}
+
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
 }
 
 async function loadList() {
@@ -593,12 +612,26 @@ const detailVisible = ref(false);
 const detailLoading = ref(false);
 const detail = ref<TruckRecord>();
 const license = ref<TruckLicenseRecord>();
+/** 证件明文查看状态（仅本次会话内显示，刷新/重开详情即回落脱敏） */
+const licenseRevealed = ref(false);
+
+async function handleRevealLicense() {
+  if (!detail.value?.id) return;
+  const plain = await TruckAPI.getLicensePlaintext(String(detail.value.id));
+  license.value = {
+    ...(license.value ?? {}),
+    engineNumber: plain.engineNumber,
+    transportCertificateNumber: plain.transportCertificateNumber,
+  };
+  licenseRevealed.value = true;
+}
 
 async function openDetail(row: TruckRecord) {
   detailVisible.value = true;
   detailLoading.value = true;
   detail.value = undefined;
   license.value = undefined;
+  licenseRevealed.value = false;
   try {
     const [detailRes, licenseRes] = await Promise.all([
       TruckAPI.getDetail(row.id),

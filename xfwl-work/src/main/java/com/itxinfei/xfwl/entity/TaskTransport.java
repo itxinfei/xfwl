@@ -47,7 +47,7 @@ public class TaskTransport implements Serializable {
     private Integer status;
 
     /**
-     * 分配状态：1未分配 2已分配 3待人工分配
+     * 分配状态：1待分配 2已分配 3待人工分配（对齐 TransportTaskAssignedStatus）
      */
     private Integer assignedStatus;
 

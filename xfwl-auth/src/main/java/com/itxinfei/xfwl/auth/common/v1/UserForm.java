@@ -30,4 +30,6 @@ public class UserForm implements Serializable {
     private String stationId;
     /** 角色 ID */
     private List<Long> roleIds;
+    /** 所属租户ID（新建必填；编辑不回改）。缺失时服务端依次取登录态会话与内部透传请求头 */
+    private String tenantId;
 }

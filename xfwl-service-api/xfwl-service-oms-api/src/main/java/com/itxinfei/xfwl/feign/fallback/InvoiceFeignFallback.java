@@ -19,6 +19,12 @@ public class InvoiceFeignFallback implements InvoiceFeign {
     }
 
     @Override
+    public Result submit(Long id) {
+        log.warn("远程调用 xfwl-oms 失败: submit(id={})", id);
+        return Result.error("服务降级，提交申请失败");
+    }
+
+    @Override
     public Result issue(Long id) {
         log.warn("远程调用 xfwl-oms 失败: issue(id={})", id);
         return Result.error("服务降级，开票失败");

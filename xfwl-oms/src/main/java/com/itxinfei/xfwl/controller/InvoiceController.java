@@ -61,6 +61,20 @@ public class InvoiceController {
         }
     }
 
+    @Operation(summary = "提交申请（1待申请→2已申请）")
+    @PostMapping("/{id}/submit")
+    public Result submit(@PathVariable("id") Long id) {
+        Result deny = denyIfNoIdentity();
+        if (deny != null) {
+            return deny;
+        }
+        Invoice inv = invoiceService.submit(id, currentOperator());
+        if (inv == null) {
+            return Result.error(400, "提交失败：发票不存在或状态非待申请");
+        }
+        return Result.ok().put("data", inv);
+    }
+
     @Operation(summary = "开具（自编发票号）")
     @PostMapping("/{id}/issue")
     public Result issue(@PathVariable("id") Long id) {

@@ -148,7 +148,7 @@
           :total="total"
           background
           layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadList"
+          @size-change="handleSizeChange"
           @current-change="loadList"
         />
       </div>
@@ -325,6 +325,12 @@ const loading = ref(false);
 const loadError = ref(false);
 const list = ref<DriverSettlementRecord[]>([]);
 const total = ref(0);
+
+/** 切换每页条数后回到第一页再查询，避免停留在越界页 */
+function handleSizeChange(): void {
+  query.value.page = 1;
+  loadList();
+}
 
 async function loadList() {
   loading.value = true;

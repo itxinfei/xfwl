@@ -3,6 +3,7 @@ package com.itxinfei.xfwl.feign.user;
 import com.itxinfei.xfwl.DTO.user.TruckDriverDto;
 import com.itxinfei.xfwl.DTO.user.TruckDriverLicenseDto;
 import com.itxinfei.xfwl.common.utils.PageResponse;
+import com.itxinfei.xfwl.common.utils.Result;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Hidden;
@@ -98,4 +99,13 @@ public interface DriverFeign {
      */
     @GetMapping("sys/driver/findAll")
     List<TruckDriverDto> findAll(@RequestParam(name = "ids", required = false) List<String> ids);
+
+    /**
+     * 删除司机档案（逻辑删除；已被车次安排引用时返回 code=400）
+     *
+     * @param id 司机关联账号 sys_user.id
+     * @return 统一结果（code=0 成功）
+     */
+    @DeleteMapping("sys/driver/{id}")
+    Result removeDriver(@PathVariable(name = "id") String id);
 }

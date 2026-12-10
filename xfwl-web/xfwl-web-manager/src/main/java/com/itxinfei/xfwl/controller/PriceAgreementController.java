@@ -45,6 +45,13 @@ public class PriceAgreementController {
         return priceAgreementFeign.disable(id);
     }
 
+    @Operation(summary = "启用协议")
+    @PostMapping("/{id}/enable")
+    @SaCheckPermission("finance:price-agreement:enable")
+    public Result enable(@PathVariable("id") Long id) {
+        return priceAgreementFeign.enable(id);
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("/page")
     @SaCheckPermission("finance:price-agreement:page")

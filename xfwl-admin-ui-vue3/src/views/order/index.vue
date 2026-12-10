@@ -150,6 +150,12 @@
               </div>
             </template>
           </el-table-column>
+          <template #empty>
+            <el-empty v-if="loadError" description="加载失败">
+              <el-button type="primary" @click="loadList">重试</el-button>
+            </el-empty>
+            <el-empty v-else description="暂无订单" :image-size="60" />
+          </template>
         </el-table>
       </div>
 
@@ -680,13 +686,14 @@ const schedulingStatusLabel = (type?: number) =>
   (
     {
       [SchedulingStatus.PENDING]: "待调度",
-      [SchedulingStatus.NO_LINE]: "未匹配线路",
+      [SchedulingStatus.NO_LINE]: "未匹配到线路",
       [SchedulingStatus.SCHEDULED]: "已调度",
     } as Record<number, string>
   )[type ?? -1] ?? "-";
 
 /** 查询与列表状态 */
 const loading = ref(false);
+const loadError = ref(false);
 const list = ref<OrderRecord[]>([]);
 const total = ref(0);
 const query = ref<OrderPageQuery>({ page: 1, pageSize: 10 });
@@ -729,10 +736,13 @@ function buildPayload(): OrderPageQuery {
 
 async function loadList() {
   loading.value = true;
+  loadError.value = false;
   try {
     const res = await OrderAPI.page(buildPayload());
     list.value = res?.items ?? [];
     total.value = res?.counts ?? 0;
+  } catch {
+    loadError.value = true;
   } finally {
     loading.value = false;
   }
@@ -1189,7 +1199,7 @@ const senderArea = computed(() =>
 const taskStatusLabel = (status?: number) =>
   ({ 1: "待执行", 2: "进行中", 3: "待确认", 4: "已完成", 5: "已取消" } as Record<number, string>)[status ?? -1] ?? "-";
 const assignedStatusLabel = (status?: number) =>
-  ({ 1: "未分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
+  ({ 1: "待分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
 
 /** 订单进度时间轴（T-044）：正常链路 1~10 顺序推进；11 拒收 / 12 已取消为终态分支 */
 type TimelineNode = { code: OrderStatus; label: string; time: string; type: "success" | "primary" | "danger" | "info"; hollow: boolean };

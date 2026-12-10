@@ -97,6 +97,13 @@ const TruckAPI = {
       method: "get",
     });
   },
+  /** 查看行驶证证件号明文（敏感操作，需 truck:reveal；独立权限+审计） */
+  getLicensePlaintext(id: string) {
+    return request<unknown, TruckLicenseRecord>({
+      url: `${TRUCK_BASE_URL}/${id}/license/plaintext`,
+      method: "get",
+    });
+  },
   /** 保存车辆行驶证（按车辆 upsert：车辆已绑证照则更新，否则新增并回填关联） */
   saveLicense(id: string, data: TruckLicenseRecord) {
     return request<unknown, TruckLicenseRecord>({

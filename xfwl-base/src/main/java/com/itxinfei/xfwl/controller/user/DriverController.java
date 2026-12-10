@@ -7,8 +7,10 @@ import com.itxinfei.xfwl.DTO.user.TruckDriverLicenseDto;
 import com.itxinfei.xfwl.common.utils.PageResponse;
 import com.itxinfei.xfwl.common.utils.Result;
 import com.itxinfei.xfwl.controller.support.IdConverter;
+import com.itxinfei.xfwl.entity.transportline.XfTransportTripsTruckDriver;
 import com.itxinfei.xfwl.entity.user.XfTruckDriver;
 import com.itxinfei.xfwl.entity.user.XfTruckDriverLicense;
+import com.itxinfei.xfwl.service.transportline.IPdTransportTripsTruckDriverService;
 import com.itxinfei.xfwl.service.user.IPdTruckDriverLicenseService;
 import com.itxinfei.xfwl.service.user.IPdTruckDriverService;
 import org.springframework.beans.BeanUtils;
@@ -29,6 +31,8 @@ public class DriverController {
     private IPdTruckDriverService truckDriverService;
     @Autowired
     private IPdTruckDriverLicenseService truckDriverLicenseService;
+    @Autowired
+    private IPdTransportTripsTruckDriverService tripsTruckDriverService;
 
     /**
      * 保存司机基本信息
@@ -149,6 +153,33 @@ public class DriverController {
                 .pages(truckPage.getPages()).build();
     }
 
+
+    /**
+     * 删除司机档案（逻辑删除）。
+     *
+     * <p>已被启用中的车次绑定引用时拒绝，避免出现“车次还排着、司机已删”的悬空安排；
+     * 与车次域口径一致（安排车司为整单覆盖，先解除再删）。</p>
+     *
+     * @param id 司机关联账号 sys_user.id
+     * @return 统一结果（code=0 成功）
+     */
+    @DeleteMapping("/{id}")
+    public Result removeDriver(@PathVariable(name = "id") String id) {
+        Long userId = IdConverter.toLong(id);
+        XfTruckDriver driver = truckDriverService.findOne(userId);
+        if (driver == null) {
+            return Result.error(400, "司机档案不存在或已删除");
+        }
+        // 绑定表 driver_id 历史数据两种口径并存（档案id / 账号id），两者都查一遍
+        List<XfTransportTripsTruckDriver> binds = new ArrayList<>();
+        binds.addAll(tripsTruckDriverService.findAll(null, null, driver.getId()));
+        binds.addAll(tripsTruckDriverService.findAll(null, null, driver.getUserId()));
+        if (!binds.isEmpty()) {
+            return Result.error(400, "该司机已被车次安排引用，请先解除安排再删除");
+        }
+        truckDriverService.removeById(driver.getId());
+        return Result.ok();
+    }
 
     @GetMapping("/findAll")
     public List<TruckDriverDto> findAll(@RequestParam(name = "ids", required = false) List<String> ids) {

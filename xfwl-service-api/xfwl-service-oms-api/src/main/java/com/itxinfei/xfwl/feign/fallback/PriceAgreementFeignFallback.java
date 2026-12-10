@@ -27,6 +27,12 @@ public class PriceAgreementFeignFallback implements PriceAgreementFeign {
     }
 
     @Override
+    public Result enable(Long id) {
+        log.warn("远程调用 xfwl-oms 失败: price-agreement.enable(id={})", id);
+        return Result.error("服务降级，价格协议启用失败");
+    }
+
+    @Override
     public Result page(Integer page, Integer pageSize, String memberId, Integer status) {
         log.warn("远程调用 xfwl-oms 失败: price-agreement.page");
         return Result.error("服务降级，价格协议查询失败");

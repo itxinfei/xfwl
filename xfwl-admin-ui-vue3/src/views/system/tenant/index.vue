@@ -1010,7 +1010,7 @@ async function handleDelete(tenantId?: string): Promise<void> {
 
   try {
     await ElMessageBox.confirm("确认删除选中的租户吗？", "警告", {
-      confirmButtonText: "确定",
+      confirmButtonText: "删除",
       cancelButtonText: "取消",
       type: "warning",
     });
