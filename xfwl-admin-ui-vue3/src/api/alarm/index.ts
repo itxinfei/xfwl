@@ -1,4 +1,5 @@
 import request from "@/utils/request";
+import { useDictStoreHook } from "@/stores/dict";
 
 /**
  * 告警中心（TRK-02）
@@ -83,10 +84,18 @@ const ALARM_TYPE_CODE_MAP: Record<number, AlarmTypeMeta> = [...GPS_ALARM_TYPES, 
   {} as Record<number, AlarmTypeMeta>,
 );
 
-/** 数字码转中文名称，未知码原样附带数字展示 */
+/** 数字码转中文名称：优先取后台「字典管理」的 alarm_type 词条，未配置时用内置文案 */
 export function alarmTypeText(code?: number): string {
   if (code === null || code === undefined) {
     return "-";
+  }
+  try {
+    const hit = useDictStoreHook()
+      .getDictItems("alarm_type")
+      .find((item) => String(item.value) === String(code))?.label;
+    if (hit) return hit;
+  } catch {
+    // pinia 未就绪（单测、非组件上下文）时直接回落内置文案
   }
   return ALARM_TYPE_CODE_MAP[code]?.label ?? `未知类型(${code})`;
 }

@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="作业单号" prop="id">
           <el-input v-model="query.id" placeholder="请输入作业单号" clearable @keyup.enter="handleSearch" />
         </el-form-item>
@@ -33,37 +33,43 @@
             </el-empty>
             <el-empty v-else description="暂无数据" />
           </template>
-          <el-table-column prop="id" label="作业单号" min-width="160" show-overflow-tooltip />
-          <el-table-column label="司机" min-width="120">
+          <el-table-column prop="id" label="作业单号" min-width="150" show-overflow-tooltip />
+          <el-table-column label="司机" min-width="110">
             <template #default="scope">
               <div>{{ scope.row.driver?.name || "-" }}</div>
               <div class="page-text-sub">{{ scope.row.driver?.mobile }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="起始 → 目的机构" min-width="230" show-overflow-tooltip>
+          <el-table-column label="起始 → 目的机构" min-width="200" show-overflow-tooltip>
             <template #default="scope">
               {{ scope.row.startAgency?.name || "-" }} → {{ scope.row.endAgency?.name || "-" }}
             </template>
           </el-table-column>
-          <el-table-column label="运输任务" min-width="150" show-overflow-tooltip>
+          <el-table-column label="运输任务" min-width="140" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.taskTransport?.id || "-" }}</template>
           </el-table-column>
-          <el-table-column prop="status" label="状态" width="100" align="center">
+          <el-table-column prop="status" label="状态" width="90" align="center">
             <template #default="scope">
               <el-tag :type="statusTagType(scope.row.status)" size="small">{{ statusLabel(scope.row.status) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="planDepartureTime" label="计划发车" width="170" />
-          <el-table-column label="操作" fixed="right" width="140" align="center">
+          <el-table-column prop="planDepartureTime" label="计划发车" width="165">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openDetail(scope.row as DriverJobRecord)">详情</el-button>
-              <el-button
-                v-hasPerm="['driverJob:update']"
-                type="primary"
-                link
-                size="small"
-                @click="openFix(scope.row as DriverJobRecord)"
-              >干预</el-button>
+              <span class="page-cell-nowrap">{{ scope.row.planDepartureTime || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="105" align="center">
+            <template #default="scope">
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="openDetail(scope.row as DriverJobRecord)">详情</el-button>
+                <el-button
+                  v-hasPerm="['driverJob:update']"
+                  type="primary"
+                  link
+                  size="small"
+                  @click="openFix(scope.row as DriverJobRecord)"
+                >干预</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -120,7 +126,7 @@
 
     <!-- 作业单干预（状态白名单：复位待执行/作废 + 对接人纠错） -->
     <el-dialog v-model="fixVisible" title="作业单干预" width="520px" :close-on-click-modal="false">
-      <el-form ref="fixFormRef" :model="fixForm" :rules="fixRules" label-width="100px">
+      <el-form ref="fixFormRef" :model="fixForm" :rules="fixRules" label-width="100px" @submit.prevent>
         <el-form-item label="作业单号">
           <el-input :model-value="fixTarget?.id" disabled />
         </el-form-item>
@@ -152,15 +158,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
+import { overlayDict } from "@/utils/dict-overlay";
 import { FormInstance, ElMessage } from "element-plus";
 import DriverJobAPI from "@/api/driver-job";
 import { DriverJobStatus, type DriverJobRecord, type DriverJobPageQuery } from "@/api/driver-job";
 
 type TagType = "primary" | "success" | "info" | "warning" | "danger";
 
-/** 作业状态选项（搜索下拉 + 标签） */
-const STATUS_OPTIONS: { value: DriverJobStatus; label: string; type: TagType }[] = [
+/** 作业状态选项（搜索下拉 + 标签）；中文名可被后台字典 driver_job_status 覆盖 */
+const STATUS_OPTIONS_BASE: { value: DriverJobStatus; label: string; type: TagType }[] = [
   { value: DriverJobStatus.PENDING, label: "待执行", type: "warning" },
   { value: DriverJobStatus.PROCESSING, label: "进行中", type: "primary" },
   { value: DriverJobStatus.REASSIGNED, label: "改派", type: "warning" },
@@ -168,10 +175,12 @@ const STATUS_OPTIONS: { value: DriverJobStatus; label: string; type: TagType }[]
   { value: DriverJobStatus.CANCELLED, label: "已作废", type: "info" },
 ];
 
+const STATUS_OPTIONS = computed(() => overlayDict("driver_job_status", STATUS_OPTIONS_BASE));
+
 const statusLabel = (status?: number) =>
-  STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+  STATUS_OPTIONS.value.find((item) => item.value === status)?.label ?? "未知";
 const statusTagType = (status?: number): TagType =>
-  STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+  STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 /** 表单查询条件（扁平，提交时司机姓名组装进 driver 子对象） */
 const query = ref<{

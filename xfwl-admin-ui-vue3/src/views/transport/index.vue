@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="运单号" prop="id">
           <el-input v-model="query.id" placeholder="请输入运单号" clearable @keyup.enter="handleSearch" />
         </el-form-item>
@@ -37,50 +37,56 @@
           @selection-change="handleSelectionChange"
         >
           <el-table-column type="selection" width="42" :selectable="rowSelectable" />
-          <el-table-column prop="id" label="运单号" min-width="170" show-overflow-tooltip />
-          <el-table-column label="寄件人" min-width="160">
+          <el-table-column prop="id" label="运单号" min-width="155" show-overflow-tooltip />
+          <el-table-column label="寄件人" min-width="130">
             <template #default="scope">
               <div>{{ scope.row.order?.senderName || "-" }}</div>
               <div class="page-text-sub">{{ scope.row.order?.senderPhone }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="收件人" min-width="160">
+          <el-table-column label="收件人" min-width="130">
             <template #default="scope">
               <div>{{ scope.row.order?.receiverName || "-" }}</div>
               <div class="page-text-sub">{{ scope.row.order?.receiverPhone }}</div>
             </template>
           </el-table-column>
-          <el-table-column prop="status" label="运单状态" width="120" align="center">
+          <el-table-column prop="status" label="运单状态" width="100" align="center">
             <template #default="scope">
               <el-tag :type="statusTagType(scope.row.status)">{{ statusLabel(scope.row.status) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="schedulingStatus" label="调度状态" width="110" align="center">
+          <el-table-column prop="schedulingStatus" label="调度状态" width="90" align="center">
             <template #default="scope">
               <el-tag :type="schedulingTagType(scope.row.schedulingStatus)" effect="plain">
                 {{ schedulingStatusLabel(scope.row.schedulingStatus) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="合并状态" width="110" align="center">
+          <el-table-column label="合并状态" width="85" align="center">
             <template #default="scope">
               <el-tag v-if="scope.row.mergeStatus === 'merged'" type="success" effect="plain">主单</el-tag>
               <el-tag v-else-if="scope.row.mergeStatus === 'split_child'" type="warning" effect="plain">子单</el-tag>
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column prop="createTime" label="创建时间" width="170" />
-          <el-table-column label="操作" fixed="right" width="130" align="center">
+          <el-table-column prop="createTime" label="创建时间" width="165">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openDetail(scope.row as TransportOrderRecord)">详情</el-button>
-              <el-button
-                v-if="scope.row.mergeStatus === 'merged'"
-                v-hasPerm="['transport:split']"
-                type="warning"
-                link
-                size="small"
-                @click="openSplit(scope.row as TransportOrderRecord)"
-              >拆单</el-button>
+              <span class="page-cell-nowrap">{{ scope.row.createTime || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="105" align="center">
+            <template #default="scope">
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="openDetail(scope.row as TransportOrderRecord)">详情</el-button>
+                <el-button
+                  v-if="scope.row.mergeStatus === 'merged'"
+                  v-hasPerm="['transport:split']"
+                  type="warning"
+                  link
+                  size="small"
+                  @click="openSplit(scope.row as TransportOrderRecord)"
+                >拆单</el-button>
+              </div>
             </template>
           </el-table-column>
           <template #empty>
@@ -118,7 +124,7 @@
       <el-alert
         type="info" :closable="false" class="merge-alert"
         title="将选中的待调度运单归入一个主运单统一调度；校验口径：同目的网点 + 同收件区县" />
-      <el-form label-width="90px">
+      <el-form label-width="90px" @submit.prevent>
         <el-form-item label="已选运单">
           <div class="merge-list">
             <div v-for="row in selectedRows" :key="row.id" class="merge-list__item">
@@ -219,6 +225,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import { overlayDict } from "@/utils/dict-overlay";
 import { ElMessage, ElMessageBox } from "element-plus";
 import TransportOrderAPI from "@/api/transport-order";
 import {
@@ -232,8 +239,8 @@ import {
 
 type TagType = "primary" | "success" | "info" | "warning" | "danger";
 
-/** 运单状态选项（搜索下拉 + 标签） */
-const ORDER_STATUS_OPTIONS: { value: TransportOrderStatus; label: string; type: TagType }[] = [
+/** 运单状态选项（搜索下拉 + 标签）；中文名可被后台字典 transport_order_status 覆盖 */
+const ORDER_STATUS_OPTIONS_BASE: { value: TransportOrderStatus; label: string; type: TagType }[] = [
   { value: TransportOrderStatus.CREATED, label: "新建", type: "warning" },
   { value: TransportOrderStatus.LOADED, label: "已装车", type: "primary" },
   { value: TransportOrderStatus.ARRIVED, label: "到达", type: "primary" },
@@ -242,10 +249,12 @@ const ORDER_STATUS_OPTIONS: { value: TransportOrderStatus; label: string; type: 
   { value: TransportOrderStatus.REJECTED, label: "拒收", type: "danger" },
 ];
 
+const ORDER_STATUS_OPTIONS = computed(() => overlayDict("transport_order_status", ORDER_STATUS_OPTIONS_BASE));
+
 const statusLabel = (status?: number) =>
-  ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+  ORDER_STATUS_OPTIONS.value.find((item) => item.value === status)?.label ?? "未知";
 const statusTagType = (status?: number): TagType =>
-  ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+  ORDER_STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 /** 调度状态仅展示，不作为查询条件（后端 TransportOrderQueryDTO 不支持） */
 const schedulingStatusLabel = (status?: number) =>

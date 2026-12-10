@@ -18,6 +18,22 @@ export interface DictChangeMessage {
  */
 export type DictChangeCallback = (message: DictChangeMessage) => void;
 
+/**
+ * 展示类业务字典编码（列表/详情里的状态中文名由此驱动）
+ *
+ * 这些字典在登录后预载：后台「字典管理」改词条 → 用户刷新页面即看到新文案，无需改代码。
+ * 新增业务枚举时在此登记，并在页面里按 `dictStore.getDictItems(code)` 优先取值、回落本地常量。
+ */
+export const BUSINESS_DICTS = [
+  "order_status",
+  "alarm_type",
+  "task_status",
+  "transport_order_status",
+  "load_plan_status",
+  "driver_job_status",
+  "pickup_dispatch_status",
+] as const;
+
 export const useDictStore = defineStore("dict", () => {
   // 字典数据缓存
   const dictCache = useStorage<Record<string, DictItemOption[]>>(STORAGE_KEYS.DICT_CACHE, {});
@@ -63,6 +79,31 @@ export const useDictStore = defineStore("dict", () => {
    * @returns 字典项列表
    */ const getDictItems = (dictCode: string): DictItemOption[] => {
     return dictCache.value[dictCode] || [];
+  };
+
+  /**
+   * 强制刷新字典（忽略本地缓存，直接回源）
+   *
+   * @description
+   * 字典缓存持久化在 localStorage，登录后若只走 `loadDictItems` 会一直用旧文案；
+   * 预载展示类字典时用本方法，保证后台改完词条刷新页面即生效。
+   */
+  const refreshDictItems = async (dictCode: string) => {
+    const data = await DictAPI.getDictItems(dictCode);
+    cacheDictItems(dictCode, data ?? []);
+  };
+
+  /**
+   * 预载展示类业务字典（失败静默，页面回落本地默认文案）
+   */
+  const preloadBusinessDicts = async () => {
+    await Promise.all(
+      BUSINESS_DICTS.map((code) =>
+        refreshDictItems(code).catch((error) => {
+          console.warn(`[DictStore] 字典 ${code} 预载失败，使用内置默认文案`, error);
+        }),
+      ),
+    );
   };
 
   /**
@@ -140,6 +181,8 @@ export const useDictStore = defineStore("dict", () => {
 
   return {
     loadDictItems,
+    refreshDictItems,
+    preloadBusinessDicts,
     getDictItems,
     removeDictItem,
     clearDictCache,

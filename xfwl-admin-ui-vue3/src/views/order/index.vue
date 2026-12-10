@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item v-if="drillDate" label="下单日期">
           <el-tag closable type="primary" effect="plain" @close="clearDrillDate">
             {{ drillDate }}（来自仪表盘下钻）
@@ -75,79 +75,79 @@
 
       <div class="page-table-wrapper">
         <el-table v-loading="loading" :data="list" class="page-table" border>
-          <el-table-column type="index" label="#" width="50" align="center" />
-          <el-table-column prop="id" label="订单号" min-width="180" show-overflow-tooltip />
-          <el-table-column prop="orderType" label="订单类型" width="90" align="center">
+          <!-- 订单号+类型、收件信息（人+电话+地址）、金额+付款方式各并一列，1280 下不再横向滚动 -->
+          <el-table-column label="订单号" min-width="165" show-overflow-tooltip>
             <template #default="scope">
-              <span :class="{ 'is-incity': scope.row.orderType === OrderType.INCITY }">
+              <div>{{ scope.row.id }}</div>
+              <div class="page-text-sub" :class="{ 'is-incity': scope.row.orderType === OrderType.INCITY }">
                 {{ orderTypeLabel(scope.row.orderType) }}
-              </span>
+              </div>
             </template>
           </el-table-column>
-          <el-table-column label="收件人" min-width="160">
+          <el-table-column label="收件信息" min-width="190">
             <template #default="scope">
-              <div>{{ scope.row.receiverName || "-" }}</div>
-              <div v-if="scope.row.receiverPhone" class="page-text-sub">{{ scope.row.receiverPhone }}</div>
+              <div>
+                {{ scope.row.receiverName || "-" }}
+                <template v-if="scope.row.receiverPhone"> · {{ scope.row.receiverPhone }}</template>
+              </div>
+              <div class="page-text-sub order-address">{{ receiverFullAddress(scope.row) }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="收件地址" min-width="220" show-overflow-tooltip>
-            <template #default="scope">{{ receiverFullAddress(scope.row) }}</template>
-          </el-table-column>
-          <el-table-column label="发件人" min-width="150">
+          <el-table-column label="发件人" min-width="110">
             <template #default="scope">
-              <div>{{ scope.row.senderName || "-" }}</div>
+              <div class="order-sender" :title="scope.row.senderName">{{ scope.row.senderName || "-" }}</div>
               <div v-if="scope.row.senderPhone" class="page-text-sub">{{ scope.row.senderPhone }}</div>
             </template>
           </el-table-column>
-          <el-table-column prop="paymentMethod" label="付款方式" width="100" align="center">
-            <template #default="scope">{{ paymentMethodLabel(scope.row.paymentMethod) }}</template>
+          <el-table-column label="金额(元)" width="105" align="right">
+            <template #default="scope">
+              <div>{{ formatAmount(scope.row.amount) }}</div>
+              <div class="page-text-sub">{{ paymentMethodLabel(scope.row.paymentMethod) }}</div>
+            </template>
           </el-table-column>
-          <el-table-column label="金额(元)" width="110" align="right">
-            <template #default="scope">{{ formatAmount(scope.row.amount) }}</template>
-          </el-table-column>
-          <el-table-column prop="status" label="订单状态" width="110" align="center">
+          <el-table-column prop="status" label="订单状态" width="95" align="center">
             <template #default="scope">
               <el-tag :type="statusTagType(scope.row.status)">{{ statusLabel(scope.row.status) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="下单时间" width="170">
-            <template #default="scope">{{ scope.row.createTime || "-" }}</template>
-          </el-table-column>
-          <el-table-column label="操作" fixed="right" width="240" align="center">
+          <el-table-column label="下单时间" width="175">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openDetail(scope.row as OrderRecord)">详情</el-button>
-              <el-button type="info" link size="small" @click="goCargo(scope.row as OrderRecord)">货物</el-button>
-              <el-button
-                v-if="canPay(scope.row as OrderRecord)"
-                v-hasPerm="['order:pay']"
-                type="info"
-                link
-                size="small"
-                :loading="payingId === scope.row.id"
-                @click="handlePay(scope.row as OrderRecord)"
-              >
-                支付
-              </el-button>
-              <el-button
-                v-if="canReprice(scope.row.status)"
-                v-hasPerm="['order:reprice']"
-                type="info"
-                link
-                size="small"
-                @click="openReprice(scope.row as OrderRecord)"
-              >
-                改价
-              </el-button>
-              <el-button
-                v-if="canCancel(scope.row.status)"
-                type="danger"
-                link
-                size="small"
-                :loading="cancellingId === scope.row.id"
-                @click="handleCancel(scope.row as OrderRecord)"
-              >
-                取消
-              </el-button>
+              <span class="page-cell-nowrap">{{ scope.row.createTime || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="150" align="center">
+            <template #default="scope">
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="openDetail(scope.row as OrderRecord)">详情</el-button>
+                <el-button type="info" link size="small" @click="goCargo(scope.row as OrderRecord)">货物</el-button>
+                <el-dropdown
+                  v-if="hasRowMoreActions(scope.row as OrderRecord)"
+                  trigger="click"
+                  @command="(cmd: string) => handleRowCommand(cmd, scope.row as OrderRecord)"
+                >
+                  <el-button type="info" link size="small">更多</el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item
+                        v-if="canPay(scope.row as OrderRecord)"
+                        command="pay"
+                        :disabled="payingId === scope.row.id"
+                      >
+                        支付
+                      </el-dropdown-item>
+                      <el-dropdown-item v-if="canReprice(scope.row.status)" command="reprice">改价</el-dropdown-item>
+                      <el-dropdown-item
+                        v-if="canCancel(scope.row.status)"
+                        command="cancel"
+                        divided
+                        :disabled="cancellingId === scope.row.id"
+                      >
+                        取消订单
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -368,7 +368,7 @@
         title="按订单地址与货物明细由服务端重算运费（百度测距 + Drools 计价），金额以重算结果为准"
         style="margin-bottom: 16px"
       />
-      <el-form :model="repriceForm" label-width="90px">
+      <el-form :model="repriceForm" label-width="90px" @submit.prevent>
         <el-form-item label="订单号">
           <el-input :model-value="repriceTarget?.id" disabled />
         </el-form-item>
@@ -391,7 +391,7 @@
 
     <!-- 新建订单（B 端录单，复用客户端 Drools 试算契约） -->
     <el-dialog v-model="createVisible" title="新建订单" width="720px" :close-on-click-modal="false" @closed="resetCreateForm">
-      <el-form ref="createFormRef" :model="createForm" label-width="90px">
+      <el-form ref="createFormRef" :model="createForm" label-width="90px" @submit.prevent>
         <div class="order-detail__title">发件人</div>
         <el-row :gutter="12">
           <el-col :span="12">
@@ -594,6 +594,7 @@ import {
   ORDER_DELIVERY_MODE_LABELS,
 } from "@/enums";
 import { formatNumber, formatAmount } from "@/utils/format";
+import { overlayDict } from "@/utils/dict-overlay";
 
 /** 查询筛选项：订单类型 / 付款方式（文案与表格标签共用枚举出口，禁止另写） */
 const ORDER_TYPE_OPTIONS = [
@@ -629,8 +630,8 @@ async function loadOrgTree() {
   }
 }
 
-/** 订单状态选项（搜索下拉 + 标签） */
-const ORDER_STATUS_OPTIONS: { value: OrderStatus; label: string; type: TagType }[] = [
+/** 订单状态选项（搜索下拉 + 标签）；中文名可被后台字典 order_status 覆盖 */
+const ORDER_STATUS_OPTIONS_BASE: { value: OrderStatus; label: string; type: TagType }[] = [
   { value: OrderStatus.PENDING_PICKUP, label: "待取件", type: "warning" },
   { value: OrderStatus.PICKED_UP, label: "已取件", type: "primary" },
   { value: OrderStatus.SELF_SHIPPED, label: "网点自寄", type: "primary" },
@@ -647,10 +648,13 @@ const ORDER_STATUS_OPTIONS: { value: OrderStatus; label: string; type: TagType }
 
 type TagType = "primary" | "success" | "info" | "warning" | "danger";
 
+/** 字典 order_status 覆盖中文名与配色，未配置时用本地默认 */
+const ORDER_STATUS_OPTIONS = computed(() => overlayDict("order_status", ORDER_STATUS_OPTIONS_BASE));
+
 const statusLabel = (status?: number) =>
-  ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+  ORDER_STATUS_OPTIONS.value.find((item) => item.value === status)?.label ?? "未知";
 const statusTagType = (status?: number): TagType =>
-  ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+  ORDER_STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 const orderTypeLabel = (type?: number) => (type != null ? ORDER_TYPE_LABELS[type as OrderType] : undefined) ?? "-";
 const pickupTypeLabel = (type?: number) =>
@@ -831,6 +835,17 @@ const cancellingId = ref<string>();
 const canPay = (row: OrderRecord) => row.paymentStatus === 1 && canCancel(row.status);
 /** 非终态订单（1~9）可改价 */
 const canReprice = (status?: number) => canCancel(status);
+
+/** 列表行是否还有收进「更多」的操作：都没有时不渲染下拉，免得出现空菜单 */
+const hasRowMoreActions = (row: OrderRecord) =>
+  canPay(row) || canReprice(row.status) || canCancel(row.status);
+
+/** 「更多」下拉分发：保持与原来按钮一致的调用路径 */
+async function handleRowCommand(command: string, row: OrderRecord) {
+  if (command === "pay") await handlePay(row);
+  else if (command === "reprice") openReprice(row);
+  else if (command === "cancel") await handleCancel(row);
+}
 
 const payingId = ref<string>();
 
@@ -1249,7 +1264,7 @@ const statusTimeline = computed<TimelineNode[]>(() => {
   if (terminal && typeof cur === "number") {
     nodes.push({
       code: cur,
-      label: ORDER_STATUS_OPTIONS.find((item) => item.value === cur)?.label ?? "未知",
+      label: ORDER_STATUS_OPTIONS.value.find((item) => item.value === cur)?.label ?? "未知",
       // 取消节点时间取服务端落库的 cancelTime；拒收暂无对应时间字段
       time: cur === OrderStatus.CANCELLED ? (d.cancelTime ?? "") : "",
       type: "danger",
@@ -1285,6 +1300,20 @@ onMounted(loadList);
 /* 订单类型：同城是主业务量，用主色文字点出；城际保持常规文字色，避免整列彩色标签堆叠 */
 .is-incity {
   color: var(--el-color-primary);
+}
+
+/* 收件地址占一行，超出省略，避免撑高行高 */
+.order-address {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 发件人公司名长短不一，单行省略，避免把行高撑到三行 */
+.order-sender {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 订单详情抽屉：容器作为 loading 遮罩的定位上下文；各描述区块之间留白；自定义区块标题与 el-descriptions 默认标题视觉对齐 */
@@ -1370,3 +1399,4 @@ onMounted(loadList);
   margin-bottom: 12px;
 }
 </style>
+

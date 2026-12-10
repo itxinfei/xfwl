@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <!-- 筛选区 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="方案号" prop="planNo">
           <el-input v-model="query.planNo" placeholder="方案号（模糊）" clearable @keyup.enter="handleSearch" />
         </el-form-item>
@@ -260,6 +260,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import { overlayDict } from "@/utils/dict-overlay";
 import { ElMessage, ElMessageBox } from "element-plus";
 import LoadPlanAPI, {
   LoadPlanStatus,
@@ -272,7 +273,8 @@ import LoadPlanAPI, {
 
 type TagType = "primary" | "success" | "info" | "warning" | "danger";
 
-const STATUS_OPTIONS: { value: LoadPlanStatus; label: string; type: TagType }[] = [
+/** 配载计划状态；中文名可被后台字典 load_plan_status 覆盖 */
+const STATUS_OPTIONS_BASE: { value: LoadPlanStatus; label: string; type: TagType }[] = [
   { value: LoadPlanStatus.PENDING_MANUAL, label: "待人工", type: "warning" },
   { value: LoadPlanStatus.CONFIRMED, label: "已确认", type: "primary" },
   { value: LoadPlanStatus.LOADING, label: "装车中", type: "primary" },
@@ -282,10 +284,12 @@ const STATUS_OPTIONS: { value: LoadPlanStatus; label: string; type: TagType }[] 
   { value: LoadPlanStatus.CANCELLED, label: "已取消", type: "info" },
 ];
 
+const STATUS_OPTIONS = computed(() => overlayDict("load_plan_status", STATUS_OPTIONS_BASE));
+
 const statusLabel = (status?: number) =>
-  STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+  STATUS_OPTIONS.value.find((item) => item.value === status)?.label ?? "未知";
 const statusTagType = (status?: number): TagType =>
-  STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+  STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 const loadingLabel = (status?: number) =>
   ({ [LoadingStatus.EMPTY]: "空载", [LoadingStatus.HALF]: "半载", [LoadingStatus.FULL]: "满载" } as Record<number, string>)[

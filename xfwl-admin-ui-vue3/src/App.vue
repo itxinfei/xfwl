@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { useRoute } from "vue-router";
-import { useAppStore, useSettingsStore, useLicenseStore, useSiteStore } from "@/stores";
+import { useAppStore, useSettingsStore, useLicenseStore, useSiteStore, useDictStore } from "@/stores";
 import { appConfig } from "@/settings";
 import { ThemeMode, ComponentSize } from "@/enums";
 import { AuthStorage } from "@/utils/auth";
@@ -32,6 +32,12 @@ const licenseStore = useLicenseStore();
 // 虽已标记 silentAuth 不会误弹登录过期，但无意义的请求不必发出。
 if (AuthStorage.getAccessToken()) {
   void licenseStore.fetchStatus();
+}
+
+// 展示类业务字典（订单状态、告警类型等）登录后回源预载：后台「字典管理」改词条，刷新即生效
+const dictStore = useDictStore();
+if (AuthStorage.getAccessToken()) {
+  void dictStore.preloadBusinessDicts();
 }
 
 // 水印内容：仅在「购买商业授权」通知弹出期间对未激活实例显示「体验版」，通知关闭即消失；

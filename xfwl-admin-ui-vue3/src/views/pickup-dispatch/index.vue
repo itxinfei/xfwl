@@ -357,6 +357,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import { overlayDict } from "@/utils/dict-overlay";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { CascaderProps } from "element-plus";
 import PickupDispatchAPI from "@/api/pickup-dispatch";
@@ -376,20 +377,22 @@ import type { ICrudTableConfig } from "@/components/Crud/types";
 
 type TagType = "primary" | "success" | "info" | "warning" | "danger";
 
-/** 任务状态选项（搜索下拉 + 标签；状态 2 为保留态，不列出） */
-const STATUS_OPTIONS: { value: PickupDispatchStatus; label: string; type: TagType }[] = [
+/** 任务状态选项（搜索下拉 + 标签；状态 2 为保留态，不列出）；中文名可被后台字典 pickup_dispatch_status 覆盖 */
+const STATUS_OPTIONS_BASE: { value: PickupDispatchStatus; label: string; type: TagType }[] = [
   { value: PickupDispatchStatus.PENDING, label: "待执行", type: "warning" },
   { value: PickupDispatchStatus.TO_CONFIRM, label: "待确认", type: "warning" },
   { value: PickupDispatchStatus.FINISHED, label: "已完成", type: "success" },
   { value: PickupDispatchStatus.CANCELLED, label: "已取消", type: "info" },
 ];
 
+const STATUS_OPTIONS = computed(() => overlayDict("pickup_dispatch_status", STATUS_OPTIONS_BASE));
+
 const taskTypeLabel = (type?: number) =>
   type === PickupDispatchTaskType.PICKUP ? "取件" : type === PickupDispatchTaskType.DISPATCH ? "派件" : "-";
 const statusLabel = (status?: number) =>
-  STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+  STATUS_OPTIONS.value.find((item) => item.value === status)?.label ?? "未知";
 const statusTagType = (status?: number): TagType =>
-  STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+  STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 const signStatusLabel = (status?: number) =>
   ({ 1: "已签收", 2: "拒收" } as Record<number, string>)[status ?? -1] ?? "-";
@@ -567,15 +570,16 @@ const receiverArea = computed(() =>
 // ===== VLG-04：按村批量派单 =====
 const activeTab = ref("task");
 
-/** 订单状态选项（仅列派单相关档位，紧凑码 1~12） */
-const ORDER_STATUS_OPTIONS: { value: number; label: string; type: TagType }[] = [
+/** 订单状态选项（仅列派单相关档位，紧凑码 1~12）；中文名可被后台字典 order_status 覆盖 */
+const ORDER_STATUS_OPTIONS_BASE: { value: number; label: string; type: TagType }[] = [
   { value: OrderStatus.PENDING_DELIVERY, label: "待派送", type: "warning" },
   { value: OrderStatus.DELIVERING, label: "派送中", type: "primary" },
 ];
+const ORDER_STATUS_OPTIONS = computed(() => overlayDict("order_status", ORDER_STATUS_OPTIONS_BASE));
 const orderStatusLabel = (status?: number) =>
-  ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+  ORDER_STATUS_OPTIONS.value.find((item) => item.value === status)?.label ?? "未知";
 const orderStatusTagType = (status?: number): TagType =>
-  ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+  ORDER_STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 /** 村庄选择（省/市/区县/乡镇/村 五级懒加载，复用订单页模式） */
 const villageAreaPath = ref<number[]>([]);
