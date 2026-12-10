@@ -11,6 +11,7 @@ import lombok.Data;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 订单
@@ -243,4 +244,8 @@ public class Order implements Serializable {
     /** 下单时间范围终点（仅分页查询条件，非表字段） */
     @TableField(exist = false)
     private LocalDateTime endTime;
+
+    /** 订单状态筛选集合（仅分页查询条件，in 过滤；非表字段） */
+    @TableField(exist = false)
+    private List<Integer> statusList;
 }

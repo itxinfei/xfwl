@@ -509,6 +509,13 @@ function getSelectionData() {
 }
 
 /**
+ * 清空选中（含跨页保留的选中项）
+ */
+function clearSelection() {
+  tableRef.value?.clearSelection();
+}
+
+/**
  * 刷新
  */
 function handleRefresh(isRestart = false) {
@@ -1000,7 +1007,7 @@ function saveXlsx(fileData: any, fileName: string) {
 /**
  * 暴露的属性和方法
  */
-defineExpose({ fetchPageData, exportPageData, getFilterParams, getSelectionData, handleRefresh });
+defineExpose({ fetchPageData, exportPageData, getFilterParams, getSelectionData, handleRefresh, clearSelection });
 </script>
 
 <style lang="scss" scoped>

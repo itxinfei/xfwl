@@ -82,6 +82,43 @@ export interface PickupDispatchPageQuery {
   order?: PickupDispatchOrderFilter;
 }
 
+/** 待派订单行（VLG-04 按村批量派单） */
+export interface VillagePendingOrder {
+  id: string;
+  receiverName?: string;
+  receiverPhone?: string;
+  receiverAddress?: string;
+  receiverVillageId?: string;
+  /** 订单状态：8待派送 9派送中 等紧凑码 */
+  status?: number;
+  /** 投递方式：1送上门 2自提点自取 */
+  deliveryMode?: number;
+  pickupArriveTime?: string;
+  createTime?: string;
+  /** 已有派件任务（不可重复派） */
+  hasDispatchTask?: boolean;
+}
+
+/** 按村查待派订单入参 */
+export interface VillagePendingOrderQuery {
+  receiverVillageId: string;
+  statusList?: number[];
+  page: number;
+  pageSize: number;
+}
+
+/** 按村批量指派入参（任务承接机构由后端按订单收件村所属自提点推导） */
+export interface VillageBatchAssignRequest {
+  courierId: string;
+  orderIds: string[];
+}
+
+/** 按村批量指派结果 */
+export interface VillageBatchAssignResult {
+  successCount: number;
+  failures: string[];
+}
+
 const PickupDispatchAPI = {
   /** 取派件任务分页 */
   page(data: PickupDispatchPageQuery) {
@@ -108,6 +145,22 @@ const PickupDispatchAPI = {
       url: "/api/manager/business-hall/courier/page",
       method: "get",
       params,
+    });
+  },
+  /** 按村查询待派订单（VLG-04） */
+  villagePendingOrders(data: VillagePendingOrderQuery) {
+    return request<unknown, PageResponse<VillagePendingOrder>>({
+      url: `${PICKUP_DISPATCH_BASE_URL}/pending-by-village`,
+      method: "post",
+      data,
+    });
+  },
+  /** 按村批量指派（VLG-04），逐单收集失败明细不回滚 */
+  villageBatchAssign(data: VillageBatchAssignRequest) {
+    return request<unknown, VillageBatchAssignResult>({
+      url: `${PICKUP_DISPATCH_BASE_URL}/batch-assign`,
+      method: "post",
+      data,
     });
   },
 };

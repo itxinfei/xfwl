@@ -1,9 +1,14 @@
 package com.itxinfei.xfwl.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 
+import com.itxinfei.xfwl.DTO.OrderDTO;
+import com.itxinfei.xfwl.DTO.OrgDTO;
 import com.itxinfei.xfwl.DTO.TaskPickupDispatchDTO;
 import com.itxinfei.xfwl.DTO.webManager.TaskPickupDispatchQueryDTO;
+import com.itxinfei.xfwl.common.exception.XfException;
 import com.itxinfei.xfwl.common.utils.PageResponse;
+import com.itxinfei.xfwl.enums.org.OrgType;
+import com.itxinfei.xfwl.enums.pickuptask.PickupDispatchTaskType;
 import com.itxinfei.xfwl.feign.AreaFeign;
 import com.itxinfei.xfwl.feign.OrgFeign;
 import com.itxinfei.xfwl.feign.OrderFeign;
@@ -13,13 +18,21 @@ import com.itxinfei.xfwl.feign.webManager.WebManagerFeign;
 import com.itxinfei.xfwl.util.BeanUtil;
 import com.itxinfei.xfwl.util.Rx;
 import com.itxinfei.xfwl.vo.work.TaskPickupDispatchVo;
+import com.itxinfei.xfwl.vo.work.VillageBatchAssignResultVo;
+import com.itxinfei.xfwl.vo.work.VillageBatchAssignVo;
+import com.itxinfei.xfwl.vo.work.VillagePendingOrderQueryVo;
+import com.itxinfei.xfwl.vo.work.VillagePendingOrderVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -96,5 +109,182 @@ public class PickupDispatchTaskController {
     public TaskPickupDispatchVo update(@PathVariable(name = "id") String id, @RequestBody TaskPickupDispatchVo vo) {
         TaskPickupDispatchDTO dto = pickupDispatchTaskFeign.updateById(Long.valueOf(id), BeanUtil.parseTaskPickupDispatchVo2DTO(vo));
         return BeanUtil.parseTaskPickupDispatchDTO2Vo(dto, orderFeign, areaFeign, orgFeign, userFeign);
+    }
+
+    // ===== VLG-04：按村批量派单 =====
+
+    /**
+     * 按村查询待派订单（VLG-04）
+     *
+     * @param vo 查询条件（村 + 状态集合，分页）
+     * @return 待派订单分页（含是否已有派件任务标记）
+     */
+    @Operation(summary = "按村查询待派订单")
+    @PostMapping("/pending-by-village")
+    @SaCheckPermission("pickup:list")
+    public PageResponse<VillagePendingOrderVo> pendingByVillage(@RequestBody VillagePendingOrderQueryVo vo) {
+        if (vo.getReceiverVillageId() == null || vo.getReceiverVillageId().isEmpty()) {
+            throw new XfException("请选择村庄", 400);
+        }
+        int page = vo.getPage() == null || vo.getPage() < 1 ? 1 : vo.getPage();
+        int pageSize = vo.getPageSize() == null || vo.getPageSize() < 1 ? 20 : vo.getPageSize();
+        OrderDTO query = new OrderDTO();
+        query.setReceiverVillageId(vo.getReceiverVillageId());
+        query.setStatusList(vo.getStatusList());
+        query.setPage(page);
+        query.setPageSize(pageSize);
+        PageResponse<OrderDTO> orderPage = orderFeign.findByPage(query);
+        List<OrderDTO> orders = Rx.items(orderPage);
+
+        // 已有派件任务的订单：标记并禁止重复派（口径：taskType=2，不限状态）
+        Set<Long> dispatchedOrderIds = new HashSet<>();
+        List<Long> orderIds = orders.stream()
+                .map(o -> parseOrderId(o.getId()))
+                .filter(id -> id != null)
+                .collect(Collectors.toList());
+        if (!orderIds.isEmpty()) {
+            TaskPickupDispatchDTO taskQuery = new TaskPickupDispatchDTO();
+            taskQuery.setOrderIds(orderIds);
+            taskQuery.setTaskType(PickupDispatchTaskType.DISPATCH.getCode());
+            List<TaskPickupDispatchDTO> tasks = pickupDispatchTaskFeign.findAll(taskQuery);
+            if (tasks != null) {
+                dispatchedOrderIds = tasks.stream()
+                        .map(TaskPickupDispatchDTO::getOrderId)
+                        .filter(id -> id != null)
+                        .collect(Collectors.toSet());
+            }
+        }
+
+        List<VillagePendingOrderVo> voList = new java.util.ArrayList<>();
+        for (OrderDTO o : orders) {
+            VillagePendingOrderVo row = new VillagePendingOrderVo();
+            row.setId(o.getId());
+            row.setReceiverName(o.getReceiverName());
+            row.setReceiverPhone(o.getReceiverPhone());
+            row.setReceiverAddress(o.getReceiverAddress());
+            row.setReceiverVillageId(o.getReceiverVillageId());
+            row.setStatus(o.getStatus());
+            row.setDeliveryMode(o.getDeliveryMode());
+            row.setPickupArriveTime(o.getPickupArriveTime());
+            row.setCreateTime(o.getCreateTime());
+            Long oid = parseOrderId(o.getId());
+            row.setHasDispatchTask(oid != null && dispatchedOrderIds.contains(oid));
+            voList.add(row);
+        }
+        return PageResponse.<VillagePendingOrderVo>builder()
+                .items(voList).pagesize(pageSize).page(page)
+                .counts(orderPage != null ? orderPage.getCounts() : 0L)
+                .pages(orderPage != null ? orderPage.getPages() : 0L)
+                .build();
+    }
+
+    /**
+     * 按村批量指派（VLG-04）：循环复用既有建任务/指派接口，逐单收集失败明细不回滚。
+     *
+     * @param vo 快递员 + 订单 id 列表（任务承接机构由订单收件村所属自提点自动推导）
+     * @return 成功数与失败明细
+     */
+    @Operation(summary = "按村批量指派")
+    @PostMapping("/batch-assign")
+    @SaCheckPermission("pickup:update")
+    public VillageBatchAssignResultVo batchAssign(@RequestBody VillageBatchAssignVo vo) {
+        if (vo.getCourierId() == null) {
+            throw new XfException("请选择快递员", 400);
+        }
+        if (vo.getOrderIds() == null || vo.getOrderIds().isEmpty()) {
+            throw new XfException("请勾选订单", 400);
+        }
+        List<String> failures = new java.util.ArrayList<>();
+        int successCount = 0;
+        // 任务承接机构口径：订单收件村所属自提点（org_type=5），同村只查一次；查不到的村记入 miss 避免重复远程调用
+        Map<Long, Long> villageOrgCache = new HashMap<>();
+        Set<Long> villageOrgMiss = new HashSet<>();
+        // 纵深防御：前端可选性之外，后端同样跳过已存在派件任务的订单
+        Set<Long> dispatchedOrderIds = new HashSet<>();
+        TaskPickupDispatchDTO existQuery = new TaskPickupDispatchDTO();
+        existQuery.setOrderIds(vo.getOrderIds());
+        existQuery.setTaskType(PickupDispatchTaskType.DISPATCH.getCode());
+        List<TaskPickupDispatchDTO> existTasks = pickupDispatchTaskFeign.findAll(existQuery);
+        if (existTasks != null) {
+            dispatchedOrderIds = existTasks.stream()
+                    .map(TaskPickupDispatchDTO::getOrderId)
+                    .filter(id -> id != null)
+                    .collect(Collectors.toSet());
+        }
+        for (Long orderId : vo.getOrderIds()) {
+            try {
+                if (dispatchedOrderIds.contains(orderId)) {
+                    failures.add(orderId + ": 已存在派件任务，跳过");
+                    continue;
+                }
+                OrderDTO order = orderFeign.findById(String.valueOf(orderId));
+                if (order == null || order.getId() == null) {
+                    failures.add(orderId + ": 订单不存在");
+                    continue;
+                }
+                // 机构归属：按收件村查自提点；村庄缺失/非法或村下无自提点均视为无法派单
+                Long villageId = parseOrderId(order.getReceiverVillageId());
+                if (villageId == null) {
+                    failures.add(orderId + ": 订单未关联村庄，无法确定所属自提点");
+                    continue;
+                }
+                Long orgId;
+                if (villageOrgMiss.contains(villageId)) {
+                    orgId = null;
+                } else {
+                    orgId = villageOrgCache.get(villageId);
+                    if (orgId == null && !villageOrgCache.containsKey(villageId)) {
+                        List<OrgDTO> orgs = orgFeign.listByVillage(OrgType.PICKUP_POINT.getType(), villageId);
+                        if (orgs != null && !orgs.isEmpty()) {
+                            orgId = orgs.get(0).getId();
+                            villageOrgCache.put(villageId, orgId);
+                        } else {
+                            villageOrgMiss.add(villageId);
+                        }
+                    }
+                }
+                if (orgId == null) {
+                    failures.add(orderId + ": 未找到该村所属自提点，无法派单");
+                    continue;
+                }
+                TaskPickupDispatchDTO saveDto = new TaskPickupDispatchDTO();
+                saveDto.setOrderId(orderId);
+                saveDto.setTaskType(PickupDispatchTaskType.DISPATCH.getCode());
+                saveDto.setCourierId(vo.getCourierId());
+                saveDto.setOrgId(orgId);
+                TaskPickupDispatchDTO saved = pickupDispatchTaskFeign.save(saveDto);
+                if (saved == null || saved.getId() == null) {
+                    failures.add(orderId + ": 建派件任务失败");
+                    continue;
+                }
+                // 与单条指派同路径：PUT courierId 非空时置为已分配
+                TaskPickupDispatchDTO assignDto = new TaskPickupDispatchDTO();
+                assignDto.setId(saved.getId());
+                assignDto.setCourierId(vo.getCourierId());
+                TaskPickupDispatchDTO updated = pickupDispatchTaskFeign.updateById(saved.getId(), assignDto);
+                if (updated == null || updated.getId() == null) {
+                    failures.add(orderId + ": 任务已建但指派失败");
+                    continue;
+                }
+                successCount++;
+            } catch (Exception e) {
+                log.warn("按村批量指派失败 orderId={}", orderId, e);
+                failures.add(orderId + ": " + e.getMessage());
+            }
+        }
+        return new VillageBatchAssignResultVo(successCount, failures);
+    }
+
+    /** 订单 id 字符串转 Long（雪花 id 为纯数字；异常数据返回 null 由调用方降级） */
+    private Long parseOrderId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(id.trim());
+        } catch (NumberFormatException e) {
+            log.warn("非法订单 id: {}", id);
+            return null;
+        }
     }
 }

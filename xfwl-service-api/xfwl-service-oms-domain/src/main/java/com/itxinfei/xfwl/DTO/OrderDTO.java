@@ -11,6 +11,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 订单 DTO（下单域，T-SEC-08/B4：必填/长度经 JSR-303 校验——仅 @Valid 生效处触发，
@@ -196,6 +197,11 @@ public class OrderDTO implements Serializable {
     private String pickupVerifierId;
 
     /**
+     * 自提取件码（入自提点时生成，6 位数字；VLG-03）
+     */
+    private String pickupCode;
+
+    /**
      * 付款状态,1.未付2已付
      */
     private Integer paymentStatus;
@@ -258,6 +264,11 @@ public class OrderDTO implements Serializable {
      * 页尺寸
      */
     private Integer pageSize;
+
+    /**
+     * 订单状态筛选列表（in 查询；空=不筛。与 pageLikeForCustomer 同口径）
+     */
+    private List<Integer> statusList;
 
     @Valid
     @NotNull(message = "货物信息不能为空")

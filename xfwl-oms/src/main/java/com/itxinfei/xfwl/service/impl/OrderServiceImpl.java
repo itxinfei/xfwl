@@ -260,6 +260,10 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if (order.getStatus() != null) {
             lambdaQueryWrapper.eq(Order::getStatus, order.getStatus());
         }
+        // 状态集合筛选（in 查询；空=不筛，与 pageLikeForCustomer 同口径）
+        if (order.getStatusList() != null && !order.getStatusList().isEmpty()) {
+            lambdaQueryWrapper.in(Order::getStatus, order.getStatusList());
+        }
         if (order.getPaymentStatus() != null) {
             lambdaQueryWrapper.eq(Order::getPaymentStatus, order.getPaymentStatus());
         }

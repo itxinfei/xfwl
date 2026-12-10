@@ -1,8 +1,10 @@
 <template>
   <div class="page-container">
+    <el-tabs v-model="activeTab">
+      <el-tab-pane label="取派件任务" name="task">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="任务类型" prop="taskType">
           <el-select v-model="query.taskType" placeholder="全部类型" clearable style="width: 130px">
             <el-option label="取件任务" :value="PickupDispatchTaskType.PICKUP" />
@@ -42,45 +44,58 @@
             </el-empty>
             <el-empty v-else description="暂无数据" />
           </template>
-          <el-table-column prop="id" label="任务号" min-width="160" show-overflow-tooltip />
-          <el-table-column prop="taskType" label="类型" width="90" align="center">
+          <el-table-column prop="id" label="任务号" min-width="145" show-overflow-tooltip />
+          <el-table-column prop="taskType" label="类型" width="80" align="center">
             <template #default="scope">
               <el-tag :type="scope.row.taskType === PickupDispatchTaskType.PICKUP ? 'primary' : 'warning'" size="small">
                 {{ taskTypeLabel(scope.row.taskType) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="寄件人 → 收件人" min-width="220" show-overflow-tooltip>
+          <el-table-column label="寄件人 → 收件人" min-width="190" show-overflow-tooltip>
             <template #default="scope">
               {{ scope.row.order?.senderName || "-" }} → {{ scope.row.order?.receiverName || "-" }}
             </template>
           </el-table-column>
-          <el-table-column label="快递员" min-width="120">
+          <el-table-column label="快递员" min-width="100">
             <template #default="scope">{{ scope.row.courier?.name || "-" }}</template>
           </el-table-column>
-          <el-table-column label="所属网点" min-width="130" show-overflow-tooltip>
+          <el-table-column label="所属网点" min-width="120" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.agency?.name || "-" }}</template>
           </el-table-column>
-          <el-table-column prop="status" label="状态" width="100" align="center">
+          <el-table-column prop="status" label="状态" width="90" align="center">
             <template #default="scope">
               <el-tag :type="statusTagType(scope.row.status)" size="small">{{ statusLabel(scope.row.status) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="预计时间" min-width="170">
-            <template #default="scope">{{ estimatedRange(scope.row as PickupDispatchRecord) }}</template>
-          </el-table-column>
-          <el-table-column label="操作" fixed="right" width="140" align="center">
+          <!-- 预计时间改为起止双行，避免超长区间串撑宽列 -->
+          <el-table-column label="预计时间" width="170">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openDetail(scope.row as PickupDispatchRecord)">详情</el-button>
-              <el-button
-                v-if="canAssign(scope.row as PickupDispatchRecord)"
-                type="primary"
-                link
-                size="small"
-                @click="openAssign(scope.row as PickupDispatchRecord)"
-              >
-                指派
-              </el-button>
+              <template v-if="scope.row.estimatedStartTime || scope.row.estimatedEndTime">
+                <div class="page-cell-nowrap">
+                  {{ (scope.row.estimatedStartTime || "-").slice(0, 16) }}
+                </div>
+                <div class="page-text-sub page-cell-nowrap">
+                  至 {{ (scope.row.estimatedEndTime || "-").slice(0, 16) }}
+                </div>
+              </template>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="105" align="center">
+            <template #default="scope">
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="openDetail(scope.row as PickupDispatchRecord)">详情</el-button>
+                <el-button
+                  v-if="canAssign(scope.row as PickupDispatchRecord)"
+                  type="primary"
+                  link
+                  size="small"
+                  @click="openAssign(scope.row as PickupDispatchRecord)"
+                >
+                  指派
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -99,6 +114,104 @@
         />
       </div>
     </el-card>
+      </el-tab-pane>
+
+      <el-tab-pane label="按村批量派单" name="village">
+        <el-card class="page-content" shadow="never">
+          <!-- 查询条件 -->
+          <el-form class="page-search" :model="villageQuery" inline @submit.prevent>
+            <el-form-item label="村庄" prop="villageId">
+              <el-cascader
+                v-model="villageAreaPath"
+                :props="areaCascaderProps"
+                :show-all-levels="false"
+                placeholder="省 / 市 / 区县 / 乡镇 / 村"
+                clearable
+                class="village-area"
+              />
+            </el-form-item>
+            <el-form-item label="订单状态" prop="statusList">
+              <el-select
+                v-model="villageQuery.statusList"
+                multiple
+                collapse-tags
+                placeholder="默认待派送 + 派送中"
+                class="village-select"
+              >
+                <el-option label="待派送" :value="OrderStatus.PENDING_DELIVERY" />
+                <el-option label="派送中" :value="OrderStatus.DELIVERING" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="指派快递员" prop="courierId">
+              <el-select
+                v-model="batchCourierId"
+                filterable
+                remote
+                :remote-method="searchCouriers"
+                :loading="courierLoading"
+                placeholder="输入姓名搜索快递员"
+                class="village-select"
+              >
+                <el-option
+                  v-for="c in courierOptions"
+                  :key="c.userId"
+                  :value="c.userId"
+                  :label="`${c.name || c.username || c.userId}${c.mobile ? '（' + c.mobile + '）' : ''}`"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="handleVillageQuery">查询</el-button>
+              <el-button
+                type="danger"
+                plain
+                :disabled="!batchCourierId"
+                :loading="assigningBatch"
+                @click="handleBatchAssign"
+              >
+                批量生成派件任务
+              </el-button>
+            </el-form-item>
+          </el-form>
+
+          <el-alert
+            class="village-tip"
+            type="info"
+            :closable="false"
+            show-icon
+            title="勾选该村的待派订单并指定快递员，一键为每个订单生成派件任务；已有派件任务的订单不可勾选。"
+          />
+
+          <div class="page-table-wrapper">
+            <CrudTable ref="villageTableRef" :content-config="villageCrudConfig">
+              <template #receiver="{ row }">
+                <div>{{ row.receiverName || "-" }}</div>
+                <div v-if="row.receiverPhone" class="page-text-sub">{{ row.receiverPhone }}</div>
+              </template>
+              <template #deliveryMode="{ row }">
+                <el-tag
+                  v-if="row.deliveryMode === OrderDeliveryMode.PICKUP_POINT_SELF_PICK"
+                  type="warning"
+                  size="small"
+                >
+                  自提件
+                </el-tag>
+                <span v-else>-</span>
+              </template>
+              <template #status="{ row }">
+                <el-tag :type="orderStatusTagType(row.status)" size="small">
+                  {{ orderStatusLabel(row.status) }}
+                </el-tag>
+              </template>
+              <template #dispatchFlag="{ row }">
+                <el-tag v-if="row.hasDispatchTask" type="success" size="small">已有</el-tag>
+                <el-tag v-else type="info" size="small">未派</el-tag>
+              </template>
+            </CrudTable>
+          </div>
+        </el-card>
+      </el-tab-pane>
+    </el-tabs>
 
     <!-- 取派件任务详情（直接展示该行，无详情接口） -->
     <el-drawer v-model="detailVisible" title="取派件任务详情" size="640px">
@@ -244,15 +357,22 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
+import type { CascaderProps } from "element-plus";
 import PickupDispatchAPI from "@/api/pickup-dispatch";
 import {
   PickupDispatchTaskType,
   PickupDispatchStatus,
   type PickupDispatchRecord,
   type PickupDispatchPageQuery,
+  type VillagePendingOrder,
 } from "@/api/pickup-dispatch";
 import type { SysUser } from "@/api/transport-task";
+import AreaAPI, { type Area } from "@/api/area";
+import { OrderStatus } from "@/api/order";
+import { OrderDeliveryMode } from "@/enums/order";
+import CrudTable from "@/components/Crud/CrudTable.vue";
+import type { ICrudTableConfig } from "@/components/Crud/types";
 
 type TagType = "primary" | "success" | "info" | "warning" | "danger";
 
@@ -444,6 +564,149 @@ const receiverArea = computed(() =>
   joinArea(detail.value?.order?.receiverProvince, detail.value?.order?.receiverCity, detail.value?.order?.receiverCounty)
 );
 
+// ===== VLG-04：按村批量派单 =====
+const activeTab = ref("task");
+
+/** 订单状态选项（仅列派单相关档位，紧凑码 1~12） */
+const ORDER_STATUS_OPTIONS: { value: number; label: string; type: TagType }[] = [
+  { value: OrderStatus.PENDING_DELIVERY, label: "待派送", type: "warning" },
+  { value: OrderStatus.DELIVERING, label: "派送中", type: "primary" },
+];
+const orderStatusLabel = (status?: number) =>
+  ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? "未知";
+const orderStatusTagType = (status?: number): TagType =>
+  ORDER_STATUS_OPTIONS.find((item) => item.value === status)?.type ?? "info";
+
+/** 村庄选择（省/市/区县/乡镇/村 五级懒加载，复用订单页模式） */
+const villageAreaPath = ref<number[]>([]);
+const areaCascaderProps: CascaderProps = {
+  lazy: true,
+  lazyLoad: async (node, resolve) => {
+    try {
+      const children: Area[] = await AreaAPI.children(node.level === 0 ? undefined : Number(node.value));
+      resolve(children.map((a) => ({ value: a.id, label: a.name, leaf: node.level >= 4 })));
+    } catch {
+      resolve([]);
+    }
+  },
+};
+
+/** 当前选中村 id（cascader 第 5 级） */
+const villageId = computed<string | undefined>(() => {
+  const v = villageAreaPath.value[4];
+  return v == null ? undefined : String(v);
+});
+
+const villageQuery = ref<{ statusList: number[] }>({
+  statusList: [OrderStatus.PENDING_DELIVERY, OrderStatus.DELIVERING],
+});
+const batchCourierId = ref("");
+const assigningBatch = ref(false);
+const villageTableRef = ref<InstanceType<typeof CrudTable>>();
+
+/** 已有派件任务的订单不可勾选（CrudTable selection 列 selectable） */
+function canSelectVillageRow(row: VillagePendingOrder) {
+  return !row.hasDispatchTask;
+}
+
+/** 待派订单表格配置：请求适配 PageResult{list,total}，查询条件读共享状态 */
+const villageCrudConfig: ICrudTableConfig = {
+  pk: "id",
+  table: { border: true },
+  pagination: { pageSizes: [10, 20, 50, 100], pageSize: 20 },
+  request: { pageName: "page", limitName: "pageSize" },
+  indexAction: async (params) => {
+    if (!villageId.value) return { list: [], total: 0 };
+    const query = params as Record<string, unknown>;
+    try {
+      const res = await PickupDispatchAPI.villagePendingOrders({
+        receiverVillageId: villageId.value,
+        statusList: villageQuery.value.statusList,
+        page: Number(query.page ?? 1),
+        pageSize: Number(query.pageSize ?? 20),
+      });
+      return { list: res?.items ?? [], total: res?.counts ?? 0 };
+    } catch {
+      ElMessage.error("待派订单加载失败，请稍后重试");
+      return { list: [], total: 0 };
+    }
+  },
+  cols: [
+    { type: "selection", width: 46, align: "center", selectable: canSelectVillageRow },
+    { prop: "id", label: "订单号", minWidth: 150, showOverflowTooltip: true },
+    { prop: "receiver", label: "收件人", minWidth: 130, templet: "custom", slotName: "receiver" },
+    { prop: "receiverAddress", label: "收件地址", minWidth: 200, showOverflowTooltip: true },
+    {
+      prop: "deliveryMode",
+      label: "投递方式",
+      width: 100,
+      align: "center",
+      templet: "custom",
+      slotName: "deliveryMode",
+    },
+    { prop: "status", label: "状态", width: 90, align: "center", templet: "custom", slotName: "status" },
+    { prop: "createTime", label: "下单时间", width: 170 },
+    {
+      prop: "dispatchFlag",
+      label: "派件任务",
+      width: 100,
+      align: "center",
+      templet: "custom",
+      slotName: "dispatchFlag",
+    },
+  ],
+};
+
+function handleVillageQuery() {
+  if (!villageId.value) {
+    ElMessage.warning("请先选择村庄");
+    return;
+  }
+  villageTableRef.value?.fetchPageData({}, true);
+}
+
+async function handleBatchAssign() {
+  if (!batchCourierId.value) return;
+  const selectedRows = (villageTableRef.value?.getSelectionData() ?? []) as VillagePendingOrder[];
+  if (selectedRows.length === 0) {
+    ElMessage.warning("请先勾选订单");
+    return;
+  }
+  const picked = courierOptions.value.find((c) => c.userId === batchCourierId.value);
+  const courierName = picked?.name || picked?.username || batchCourierId.value;
+  try {
+    await ElMessageBox.confirm(
+      `将为 ${selectedRows.length} 个订单生成派件任务并指派给「${courierName}」，确认继续？`,
+      "批量派单",
+      { type: "warning", confirmButtonText: "确认派单", cancelButtonText: "取消" },
+    );
+  } catch {
+    return;
+  }
+  assigningBatch.value = true;
+  try {
+    const res = await PickupDispatchAPI.villageBatchAssign({
+      courierId: batchCourierId.value,
+      orderIds: selectedRows.map((r) => r.id),
+    });
+    const ok = res?.successCount ?? 0;
+    const failures = res?.failures ?? [];
+    if (failures.length > 0) {
+      ElMessage.warning(
+        `成功 ${ok} 单，失败 ${failures.length} 单：${failures.slice(0, 3).join("；")}${failures.length > 3 ? "…" : ""}`,
+      );
+    } else {
+      ElMessage.success(`已生成 ${ok} 个派件任务`);
+    }
+    villageTableRef.value?.clearSelection();
+    villageTableRef.value?.handleRefresh();
+  } catch {
+    ElMessage.error("批量派单请求失败，请稍后重试");
+  } finally {
+    assigningBatch.value = false;
+  }
+}
+
 onMounted(loadList);
 </script>
 
@@ -480,6 +743,15 @@ onMounted(loadList);
   font-size: 13px;
   line-height: 1.8;
   color: var(--el-text-color-secondary);
+}
+
+/* 按村批量派单：表单控件宽度（Element Plus 默认撑满，这里收齐一屏） */
+.village-area {
+  width: 260px;
+}
+
+.village-select {
+  width: 220px;
 }
 
 /* 签收回单缩略图 */
