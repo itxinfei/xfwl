@@ -45,6 +45,9 @@ public class OrderEventListener {
     private SmsNotificationService smsNotificationService;
 
     @Autowired
+    private com.itxinfei.xfwl.service.MessageTemplateService messageTemplateService;
+
+    @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     /**
@@ -75,8 +78,9 @@ public class OrderEventListener {
             event.getMemberId(),
             event.getAmount());
 
-        // 2. 发送短信通知客户
-        sendOrderSms(event.getOrderId(), "您的寄件订单[" + event.getOrderNo() + "]已确认，快递员将尽快上门取件。");
+        // 2. 发送短信通知客户（文案取后台模板 order.confirmed）
+        sendOrderSms(event.getOrderId(), "order.confirmed", null,
+            "您的寄件订单[" + event.getOrderNo() + "]已确认，快递员将尽快上门取件。");
 
         // 3. 推送消息到消息队列，供其他服务消费
         // eventPublisher.publishEvent(new OrderMessageEvent(this, event.getOrderId()));
@@ -110,8 +114,8 @@ public class OrderEventListener {
         log.info("[事件处理] 订单[{}]已揽收，运单[{}]，快递员[{}]",
             event.getOrderId(), event.getTransportOrderId(), event.getCourierId());
 
-        // 2. 发送短信通知客户
-        sendOrderSms(event.getOrderId(), "您的快件已被快递员揽收，正在运送途中。");
+        // 2. 发送短信通知客户（文案取后台模板 order.picked）
+        sendOrderSms(event.getOrderId(), "order.picked", null, "您的快件已被快递员揽收，正在运送途中。");
 
         // 3. 触发智能调度(执行调度)
         // 注意: P0优化中，揽收时已更新运单状态为"已装车"
@@ -167,11 +171,13 @@ public class OrderEventListener {
         //     settlementService.settle(event.getOrderId());
         // }
 
-        // 4. 发送妥投/拒收短信通知
+        // 4. 发送妥投/拒收短信通知（文案取后台模板 order.signed / order.rejected）
         if (event.isSigned()) {
-            sendOrderSms(event.getOrderId(), "您的快件已被签收，感谢使用心飞物流。");
+            sendOrderSms(event.getOrderId(), "order.signed", null, "您的快件已被签收，感谢使用心飞物流。");
         } else {
-            sendOrderSms(event.getOrderId(), "您的快件因[" + StringUtils.defaultIfBlank(event.getSignRemark(), "收件人拒收") + "]未能送达，如有疑问请联系客服。");
+            String reason = StringUtils.defaultIfBlank(event.getSignRemark(), "收件人拒收");
+            sendOrderSms(event.getOrderId(), "order.rejected", java.util.Map.of("reason", reason),
+                "您的快件因[" + reason + "]未能送达，如有疑问请联系客服。");
         }
 
         // 5. 推送消息到消息队列
@@ -183,10 +189,13 @@ public class OrderEventListener {
     /**
      * 根据订单号查询收件人手机号并发送短信通知
      *
-     * @param orderId 订单ID
-     * @param content 短信内容
+     * @param orderId   订单ID
+     * @param tplCode   后台模板编码（未配置/停用时回落 fallback）
+     * @param extraVars 额外模板变量（可空，如拒收原因 reason）
+     * @param fallback  内置兜底文案
      */
-    private void sendOrderSms(String orderId, String content) {
+    private void sendOrderSms(String orderId, String tplCode, java.util.Map<String, String> extraVars,
+                              String fallback) {
         try {
             if (StringUtils.isBlank(orderId)) {
                 log.warn("[短信通知] 订单ID为空，跳过短信发送");
@@ -203,6 +212,11 @@ public class OrderEventListener {
                 log.warn("[短信通知] 订单[{}]无收件人/发件人手机号，跳过短信发送", orderId);
                 return;
             }
+            java.util.Map<String, String> vars = messageTemplateService.buildOrderVars(orderDTO);
+            if (extraVars != null) {
+                vars.putAll(extraVars);
+            }
+            String content = messageTemplateService.renderOrDefault(tplCode, vars, fallback);
             smsNotificationService.sendSms(mobile, content);
         } catch (Exception e) {
             // 通知失败不影响业务主流程

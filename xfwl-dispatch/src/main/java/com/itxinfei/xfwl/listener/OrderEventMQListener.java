@@ -11,6 +11,7 @@ import com.itxinfei.xfwl.event.PickupCompletedEvent;
 import com.itxinfei.xfwl.feign.OrderFeign;
 import com.itxinfei.xfwl.feign.TransportOrderFeign;
 import com.itxinfei.xfwl.config.rabbitmq.RabbitMQConfig;
+import com.itxinfei.xfwl.service.MessageTemplateService;
 import com.itxinfei.xfwl.service.SmsNotificationService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -55,6 +56,9 @@ public class OrderEventMQListener {
     @Autowired
     private SmsNotificationService smsNotificationService;
 
+    @Autowired
+    private MessageTemplateService messageTemplateService;
+
     /**
      * 监听订单确认事件
      *
@@ -74,8 +78,8 @@ public class OrderEventMQListener {
                 log.info("[事件处理] 订单[{}]已确认，客户ID: {}，金额: {}",
                     event.getOrderId(), event.getMemberId(), event.getAmount());
 
-                // 发送订单确认短信通知
-                sendOrderSms(event.getOrderId(), "您的寄件订单[" + event.getOrderNo() + "]已确认，快递员将尽快上门取件。");
+                // 发送订单确认短信通知（文案取后台模板 order.confirmed）
+                sendOrderSms(event.getOrderId(), "order.confirmed", "您的寄件订单[" + event.getOrderNo() + "]已确认，快递员将尽快上门取件。");
 
                 log.info("[事件处理] 订单确认事件处理完成: orderId={}", event.getOrderId());
             });
@@ -121,8 +125,8 @@ public class OrderEventMQListener {
                 //     dispatchService.executeSchedule(event.getOrderId());
                 // }
 
-                // 5. 发送揽收完成短信通知
-                sendOrderSms(event.getOrderId(), "您的快件已被快递员揽收，正在运送途中。");
+                // 5. 发送揽收完成短信通知（文案取后台模板 order.picked）
+                sendOrderSms(event.getOrderId(), "order.picked", "您的快件已被快递员揽收，正在运送途中。");
 
                 log.info("[事件处理] 揽收完成事件处理完成: orderId={}", event.getOrderId());
             });
@@ -182,11 +186,11 @@ public class OrderEventMQListener {
                 //     settlementService.settle(event.getOrderId());
                 // }
 
-                // 6. 发送妥投/拒收短信通知
+                // 6. 发送妥投/拒收短信通知（文案取后台模板 order.signed / order.rejected）
                 if (event.isSigned()) {
-                    sendOrderSms(event.getOrderId(), "您的快件已被签收，感谢使用心飞物流。");
+                    sendOrderSms(event.getOrderId(), "order.signed", "您的快件已被签收，感谢使用心飞物流。");
                 } else {
-                    sendOrderSms(event.getOrderId(), "您的快件因未能送达，如有疑问请联系客服。");
+                    sendOrderSms(event.getOrderId(), "order.rejected", "您的快件因未能送达，如有疑问请联系客服。");
                 }
 
                 log.info("[事件处理] 订单交付事件处理完成: orderId={}", event.getOrderId());
@@ -223,10 +227,11 @@ public class OrderEventMQListener {
     /**
      * 根据订单号查询收件人手机号并发送短信通知
      *
-     * @param orderId 订单ID
-     * @param content 短信内容
+     * @param orderId  订单ID
+     * @param tplCode  后台模板编码（未配置/停用时回落 fallback）
+     * @param fallback 内置兜底文案
      */
-    private void sendOrderSms(String orderId, String content) {
+    private void sendOrderSms(String orderId, String tplCode, String fallback) {
         try {
             if (org.apache.commons.lang3.StringUtils.isBlank(orderId)) {
                 log.warn("[短信通知] 订单ID为空，跳过短信发送");
@@ -243,6 +248,8 @@ public class OrderEventMQListener {
                 log.warn("[短信通知] 订单[{}]无收件人/发件人手机号，跳过短信发送", orderId);
                 return;
             }
+            String content = messageTemplateService.renderOrDefault(
+                    tplCode, messageTemplateService.buildOrderVars(orderDTO), fallback);
             smsNotificationService.sendSms(mobile, content);
         } catch (Exception e) {
             // 通知失败不影响业务主流程

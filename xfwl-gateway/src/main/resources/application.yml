@@ -101,6 +101,14 @@ spring:
                 - Path=/api/file/**
               filters:
                 - StripPrefix=2
+            # 调度/通知服务：/api/dispatch-service/** -> xfwl-dispatch，去掉 /api/dispatch-service 两段前缀
+            # （/api/dispatch-service/message-template/page -> /message-template/page 等）
+            - id: xfwl-dispatch
+              uri: lb://xfwl-dispatch
+              predicates:
+                - Path=/api/dispatch-service/**
+              filters:
+                - StripPrefix=2
   # Redis（Sa-Token 会话 + Same-Token 读取）
   data:
     redis:
