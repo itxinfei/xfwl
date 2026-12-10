@@ -143,17 +143,26 @@ public class TruckBaseClient {
         }
         String url = baseUrl + "/base/truck/{id}";
         try {
-            String body = restTemplate.getForObject(url, String.class, truckId);
+            org.springframework.http.ResponseEntity<String> resp = restTemplate.exchange(url, org.springframework.http.HttpMethod.GET, null, String.class, truckId);
+            String body = resp.getBody();
             if (body == null || body.isEmpty()) {
                 return null;
             }
             JSONObject json = JSON.parseObject(body);
-            // xfwl-base 统一返回 {code, msg, data} 结构，data 为 TruckDto
+            // TruckController.findById 直接返回扁平 TruckDto（不包 Result 外壳）；
+            // 兼容 {code,msg,data} 包装结构，取 data 优先，扁平结构回落顶层 licensePlate
+            JSONObject dto = null;
             Object data = json == null ? null : json.get("data");
-            if (data == null) {
+            if (data instanceof JSONObject) {
+                dto = (JSONObject) data;
+            } else if (data != null) {
+                dto = JSON.parseObject(String.valueOf(data));
+            } else if (json != null) {
+                dto = json;
+            }
+            if (dto == null) {
                 return null;
             }
-            JSONObject dto = data instanceof JSONObject ? (JSONObject) data : JSON.parseObject(String.valueOf(data));
             String plate = dto.getString("licensePlate");
             return plate == null || plate.isBlank() ? null : plate;
         } catch (Exception e) {
