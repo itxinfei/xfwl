@@ -29,8 +29,12 @@ defineProps({
 
   &__full {
     display: block;
-    height: 28px;
     width: auto;
+    max-width: $layout-logo-max-width;
+    height: $layout-logo-height;
+    // 图片本体已裁掉右侧透明空白（原 320x96 内容只占左侧 240px，导致视觉偏左），
+    // contain 兜底避免替换新图后变形
+    object-fit: contain;
   }
 
   &__mark {

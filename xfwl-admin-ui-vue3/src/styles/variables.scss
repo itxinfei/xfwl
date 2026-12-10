@@ -11,6 +11,10 @@ $navbar-height: 48px;
 $tags-view-height: 38px;
 $sidebar-toggle-height: 50px;
 
+// 侧栏 Logo（logo-full.png 已裁掉右侧空白，本体比例 3.2:1；居中由 flex 承担）
+$layout-logo-height: 34px;
+$layout-logo-max-width: 150px;
+
 // 菜单配色（映射 theme.scss 的 CSS 变量）
 $menu-background: var(--menu-background);
 $menu-text: var(--menu-text);
