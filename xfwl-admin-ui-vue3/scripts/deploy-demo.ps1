@@ -1,21 +1,30 @@
 # 作者：心飞为你飞
 # 主页：https://gitee.com/itxinfei
 # 仓库：https://github.com/itxinfei/xfwl
-# 描述：一键发布演示页——构建产物并入主仓库 docs/demo/，推 GitHub 后两站自动部署
+# 描述：一键发布演示页——构建产物并入主仓库 docs/demo/，推 GitHub 后由 GitHub Pages 与 GHA 直传 CF Pages
 #
 # 用法：
 #   pwsh scripts/deploy-demo.ps1              # 构建 + 同步 + 提交 + 双推（两站随后自动部署）
 #   pwsh scripts/deploy-demo.ps1 -SkipBuild   # 复用已有 dist-demo（只改了部署侧配置时）
 #   pwsh scripts/deploy-demo.ps1 -BuildApps   # 同时重建三端 App 演示（customer/courier/driver）
+#   pwsh scripts/deploy-demo.ps1 -SkipCfBuild # 【过渡】仅当 CF Git 自动部署仍开着时有效：提交带 [CF-Pages-Skip] 跳过 CF Git 构建；CF 关闭 Git 自动部署后此开关对 GHA 无效，待移除
+#
+# CF 部署与额度（2026-12-10 校准，详见 PUBLISHING.md §1.1）：
+#   主链路是 GHA（.github/workflows/deploy-cf-pages.yml）在 docs/** 变更时 wrangler pages deploy 直传，
+#   不占 CF 免费版 500 次 Git build；CF 控制台应关闭 Git 自动部署（Branch control）。
+#   1) 攒批：本地多个 commit 攒一批再跑本脚本/一次双推，GHA 按 push 事件触发并 concurrency 取消旧 run。
+#   2) 过渡期（CF Git 集成未关）：非 docs 提交手动 push 时 message 最前加 [CF-Pages-Skip]；含 docs 产物的发布提交不要加。
+#   3) -SkipCfBuild 仅在 CF Git 自动部署仍开时让本次 docs 发布跳过 CF Git 构建（GitHub Pages 照常）；关闭 Git 后失效。
 #
 # 产出位置（都在主仓库里，跟随 docs/ 一起发布）：
 #   docs/demo/admin/        后台管理端演示
 #   docs/demo/app/<端>/     移动端 H5 演示
 #
-# 部署机制（2026-12-01 起）：
-#   两个站点都是 Git 集成，push 到 GitHub master 即触发自动部署，本脚本不再直接调 wrangler。
-#   - GitHub Pages：仓库 master 分支 /docs 目录，生效 1–2 分钟
-#   - Cloudflare Pages：项目 xfwl，Git 集成 itxinfei/xfwl master，发布 docs/，生效 45–60 秒
+# 部署机制（2026-12-10 校准）：
+#   本脚本只构建/同步/提交/双推，不直接调 wrangler。
+#   - GitHub Pages：仓库 master 分支 /docs 目录，由仓库自带 workflow 部署，生效 1–2 分钟
+#   - Cloudflare Pages：GHA（deploy-cf-pages.yml）在 docs/** 变更时 wrangler pages deploy docs 直传项目 itxinfei-xfwl；
+#     CF 侧 Git 自动构建应在控制台 Branch control 关闭（见 PUBLISHING.md §1.1），生效约 1 分钟内
 #   推 Gitee 不触发任何部署，只为镜像；触发部署的是 GitHub。
 #
 # 前置：
@@ -23,7 +32,8 @@
 #     /xfwl/demo/app/<端>/ 一致，否则 tabBar 图标会按根路径 404
 param(
     [switch]$SkipBuild,
-    [switch]$BuildApps
+    [switch]$BuildApps,
+    [switch]$SkipCfBuild
 )
 
 $ErrorActionPreference = "Stop"
@@ -100,7 +110,19 @@ $changed = (git -C $RepoRoot status --porcelain -- docs/demo | Measure-Object).C
 if ($changed -eq 0) {
     Write-Host "  产物无变化，跳过提交" -ForegroundColor DarkGray
 } else {
-    git -C $RepoRoot -c core.safecrlf=false commit -q -m "chore: 更新演示站产物 $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+    # 过渡开关：仅当 CF Git 自动部署仍开着时，给提交加官方跳过前缀 [CF-Pages-Skip] 跳过 CF Git 构建；
+    # CF 关闭 Git 自动部署后，GHA 不识别该前缀，此开关失效（届时可移除）。默认不加。
+    $subject = "chore: 更新演示站产物 $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+    if ($SkipCfBuild) {
+        $subject = "[CF-Pages-Skip] " + $subject
+        Write-Host "  -SkipCfBuild：提交带 [CF-Pages-Skip]（仅 CF Git 集成未关时有效；GHA 直传不受此前缀控制）" -ForegroundColor Yellow
+    }
+    git -C $RepoRoot -c core.safecrlf=false commit -q -m $subject
+    if ($LASTEXITCODE -ne 0) { throw "提交失败（可能无暂存内容或 hook 拦截）" }
+    # 攒批提示：一次 push 推送全部未推提交，GHA 按 push 事件触发并由 concurrency 取消同组旧 run
+    $pendingRaw = git -C $RepoRoot rev-list --count origin/master..master 2>$null
+    $pending = if ($LASTEXITCODE -eq 0 -and $pendingRaw) { [int]$pendingRaw } else { 0 }
+    Write-Host "  本次一次性推送 $pending 个提交（攒批；GHA 按 push 事件触发一次部署）" -ForegroundColor DarkGray
     git -C $RepoRoot push
     if ($LASTEXITCODE -ne 0) { throw "推送到 Gitee 失败" }
     $remotes = git -C $RepoRoot remote

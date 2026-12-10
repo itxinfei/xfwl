@@ -1,23 +1,48 @@
 # 演示站发布流程
 
 > 适用于 xfwl 全部演示入口（后台 admin + 客户端 / 快递员端 / 司机端）。
-> 一句话：**改源码 → 构建 → 产物提交进 `docs/` → 推 GitHub → 两站自动部署**。
-> 最后核对日期：2026-12-01（当日实测通过）。
+> 一句话：**改源码 → 构建 → 产物提交进 `docs/` → 推 GitHub → GitHub Pages 自动部署 + GHA 直传 Cloudflare Pages**。
+> 最后核对日期：2026-12-10（GHA+wrangler 直传已在跑，CF Git 自动部署待关闭，见 §1.1）。
 
 ---
 
-## 1. 机制：一次 push，两条流水线
+## 1. 机制：一次 push，两条发布链路
 
 | 站点 | 触发 | 读哪个目录 | 生效耗时 |
 | --- | --- | --- | --- |
-| GitHub Pages | 推 `github` 远端的 `master` | `docs/` | 1–2 分钟 |
-| Cloudflare Pages | 同一个 GitHub commit（项目 `xfwl`，Git 集成） | `docs/`（`build_command` 为空） | 45–60 秒 |
+| GitHub Pages | 推 `github` 远端的 `master`（仓库自带 `pages-build-deployment` workflow） | `docs/` | 1–2 分钟 |
+| Cloudflare Pages | **GitHub Actions**（`.github/workflows/deploy-cf-pages.yml`）在 `docs/**` 变更时 `wrangler pages deploy docs` 直传；CF 侧 Git 自动构建应关闭（见 §1.1） | `docs/`（wrangler 直传，不经 CF 构建器） | GHA run 约 1 分钟内（最近一次 38 秒） |
 
 三条推论，必须记住：
 
-1. **推 Gitee 不触发部署**。Gitee 是镜像，只有 GitHub 有集成。只推 Gitee = 两站都不更新。
-2. **Cloudflare 不构建**，它只发布 `docs/`。产物必须在本地构建好并提交进仓库。
+1. **推 Gitee 不触发部署**。Gitee 是镜像，只有 GitHub 有 Actions 与 Pages 集成。只推 Gitee = 两站都不更新。
+2. **Cloudflare 不做本地构建**，产物必须在本地构建好并提交进仓库；CF 侧只接收 GHA 直传的 `docs/`。
 3. **`docs/` 里是产物，不是源码**。改了 `src/` 而不重新构建同步，两站都不会变。
+
+### 1.1 Cloudflare 部署架构与 500 构建额度（2026-12-10 校准）
+
+**目标架构（全局规则 §6.3 定版）**：CF Pages 由 **GitHub Actions + `wrangler pages deploy docs` 直传**，CF 侧**关闭 Git 自动构建**；GitHub Pages 仅作镜像。免费版 **500 builds/月、1 并发**针对的是 **Git push 触发的 CF 构建器**；wrangler 直传走 Deployment 上传，不经 CF 构建器，不占这 500 次 Git build（精确用量以 CF 控制台「部署记录 / 用量」为准）。
+
+**当前实测状态（2026-12-10 核查，零幻觉）**：
+
+- ✅ GHA workflow `.github/workflows/deploy-cf-pages.yml` active，`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 两个 secret 已配（2026-12-08）；最近 10 次 run 全 success，最新 `4d4e7be7` 直传 734 文件成功（run 48280318394）。
+- ✅ workflow 已带 `paths: docs/**` 过滤、`concurrency` 取消旧 run、同提交 dedupe（`wrangler pages deployment list --json` 取最近 `Source` SHA 比对）。
+- ⏳ **待人工在 CF 控制台关闭 Git 自动部署**（我无有效 token，无法代做）：Workers & Pages → `xfwl` → **Settings → Build → Branch control**：关闭 **Enable automatic production branch deployments**，**Preview branch 选 None**，保存。关闭前先在部署记录/用量页记下本月已用 build 数作基线。官方明确：Git 集成项目关闭自动部署后仍可用 wrangler 直传同一项目，不影响历史部署、自定义域与回滚。
+- ⏳ 预览域名 `*.<project>.pages.dev` 挂 CF Access（仅本人邮箱）属 §6.3 要求；当前 GHA 只部署 master 生产、无 preview 域名，可暂缓；**生产域 `itxinfei-xfwl.pages.dev` 不挂 Access**。
+
+**省额度手段（按有效性排序）**：
+
+1. **攒批推送**：本地多个 commit 攒一批再一次双推；GHA 按 push 事件触发，`concurrency` 会取消同组旧 run。`deploy-demo.ps1` 提交后打印本次一次性推送的提交数。
+2. **GHA 侧过滤与去重已内置**：`paths: docs/**` 使纯后端/规则/文档提交不触发 GHA；dedupe 跳过已部署 SHA。
+3. **关闭 CF Git 自动构建（根治）**：见上，关闭后 CF 不再因 push 产生 Git build，500 额度不再被消耗。
+4. **`[CF-Pages-Skip]` / `deploy-demo.ps1 -SkipCfBuild`（过渡手段，仅 CF Git 集成仍开着时有效）**：commit message 最前加 `[CF-Pages-Skip]`（官方支持，大小写不敏感）可让**仍连着的 CF Git 集成**跳过该次构建；**CF Git 自动部署关闭后该前缀对 GHA 无效**（GHA 不识别它，只看 `paths` 与 dedupe），届时应移除该开关，避免误导。含 `docs/` 产物的发布提交在 Git 集成模式下不要加，否则 CF 不更新。
+
+**本机救急与核查**：
+
+- 本机 wrangler 4.169.1 已装（`C:\Users\itxinfei\.npm-global\wrangler.ps1`），但 OAuth 已过期、non-interactive 无法刷新；需 `wrangler login`（交互浏览器授权）或在本机终端设 `CLOUDFLARE_API_TOKEN` 后才能 `wrangler pages deployment list --project-name=itxinfei-xfwl` 只读核查。**不要在对话里粘贴 token。**
+- 本地手工 `wrangler pages deploy docs --project-name=itxinfei-xfwl --branch=master` 仅作 GHA 故障时救急（§6.3 允许），平时走 GHA。
+
+> **历史漂移说明**：2026-12-01 项目曾短暂采用「纯 CF Git 集成、脚本不调 wrangler」；2026-12-08 起 GHA+wrangler 直传已落地（commit `424f52b2`/`05e78a85`），但本文档旧版仍写 Git 集成，2026-12-10 校准为本节。`github` remote 已对齐 §6.3 的 `ssh://git@ssh.github.com:443/itxinfei/xfwl.git`（2026-12-10 验证连通）。
 
 ---
 
@@ -67,9 +92,10 @@ robocopy 'dist\build\h5' '..\..\docs\demo\app\<端>' /MIR /NFL /NDL /NJH /NJS /N
 pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1                 # 构建 + 同步 + 提交 + 双推
 pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipBuild       # 复用已有 dist-demo
 pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -BuildApps       # 连带重建三端 App
+pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipCfBuild     # 本次只更 GitHub Pages，跳过 CF 构建（省额度，见 §1.1）
 ```
 
-脚本已改为纯 Git 集成模式：不再调 wrangler，推送后由两个平台各自自动部署。
+脚本本身**不直接调 wrangler**：它只负责构建、同步 `docs/demo`、提交并双推；推到 GitHub 后，GitHub Pages 由仓库自带 workflow 部署，Cloudflare 由 `.github/workflows/deploy-cf-pages.yml` 调 wrangler 直传（见 §1.1）。`-SkipCfBuild` 仅在 CF Git 自动部署仍开着时有效，关闭后可移除（见 §1.1）。
 
 ---
 
@@ -151,7 +177,7 @@ git rev-parse HEAD; git ls-remote github refs/heads/master   → 两者必须相
 
 5) 等部署
 Start-Sleep -Seconds 75
-  → CF 45–60 秒，GitHub 1–2 分钟。此期间别调 Cloudflare API（OAuth token 会过期报 Authentication error）
+  → GitHub Pages 1–2 分钟；CF 走 GHA 直传，先 `gh run list --workflow=deploy-cf-pages.yml --limit 1` 看最新 run 是否 success，再等约 1 分钟。此期间别调 Cloudflare API（本机 OAuth 已过期，会报 Authentication error）
 
 6) 线上验收（必须贴实际输出）
 playwright（channel msedge，proxy http://127.0.0.1:7897）打开两站，各查：
@@ -193,8 +219,9 @@ playwright（channel msedge，proxy http://127.0.0.1:7897）打开两站，各�
 | 页面 404 / 白屏 | base 前缀不对，或产物没同步 | 核对 `manifest.json` / `vite.config` 的 base 与 `docs/` 实际路径 |
 | 构建报缺 `dist-demo\index.html` | demo 模式产物不是 `dist` | 确认命令带 `--mode demo` |
 | 推 GitHub 报 `cannot lock ref` | 重复推送或并发推送 | 先 `git ls-remote` 看远端是否已经是目标 commit，是则无需再推 |
-| `wrangler` 相关命令失败 | 项目已是 Git 集成，不能再 Direct Upload | 走 push 触发，别手动传 |
-| Cloudflare API 报 `Authentication error` | OAuth token 过期 | 不影响站点；用浏览器实测判断，必要时重新 `wrangler login` |
+| CF 本月 500 构建额度用尽 / 想让某次 push 不触发 CF Git 构建 | CF Git 集成每次 push 都计一次 build（GHA 直传不占此额度） | 根治：控制台 Branch control 关闭生产自动部署 + Preview=None（见 §1.1）；过渡期 CF Git 仍开时，非 docs 提交可在 message 最前加 `[CF-Pages-Skip]`，docs 发布可临时用 `deploy-demo.ps1 -SkipCfBuild`（关闭 Git 后该开关失效） |
+| GHA 直传失败 / `wrangler` 命令失败 | secret 过期、网络或 wrangler 版本问题 | 先看 `gh run view <id> --log`；本机可 `wrangler login` 后手工 `wrangler pages deploy docs --project-name=itxinfei-xfwl --branch=master` 救急（§6.3 允许）。注意：Git 集成项目关闭自动部署后**仍可** wrangler 直传，并非"不能 Direct Upload" |
+| Cloudflare API 报 `Authentication error` | OAuth token 过期或 `CLOUDFLARE_API_TOKEN` 失效 | 不影响已部署站点；GHA 侧检查 GitHub secret 是否有效，本机救急重新 `wrangler login`；不要在对话粘贴 token |
 
 ---
 
