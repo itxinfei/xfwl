@@ -16,8 +16,8 @@ export const pay = (id) => request({ url: `/web-customer/mailing/pay/${id}`, met
 /** 取消 PUT /mailing/cancel/{id} */
 export const cancel = (id) => request({ url: `/web-customer/mailing/cancel/${id}`, method: 'PUT' });
 
-/** 确认已取件（VLG-03） PUT /mailing/{id}/pickup/verify */
-export const pickupVerify = (id) => request({ url: `/web-customer/mailing/${id}/pickup/verify`, method: 'PUT' });
+/** 确认已取件（VLG-03） PUT /mailing/{id}/pickup/verify，body 需带 pickupCode */
+export const pickupVerify = (id, code) => request({ url: `/web-customer/mailing/${id}/pickup/verify`, method: 'PUT', data: { pickupCode: code || '' } });
 
 /** 分页 GET /mailing/page 参数 page/pagesize/keyword/mailType(0我寄的1我收的) */
 export const page = (params) => request({ url: '/web-customer/mailing/page', data: params });

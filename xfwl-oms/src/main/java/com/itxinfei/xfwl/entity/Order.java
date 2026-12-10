@@ -185,6 +185,11 @@ public class Order implements Serializable {
     private String pickupVerifierId;
 
     /**
+     * 自提取件码（入自提点时生成，6 位数字；VLG-03）
+     */
+    private String pickupCode;
+
+    /**
      * 付款状态，1未付 2已付
      */
     private Integer paymentStatus;

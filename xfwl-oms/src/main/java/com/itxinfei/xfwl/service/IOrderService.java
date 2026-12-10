@@ -76,6 +76,7 @@ public interface IOrderService extends IService<Order> {
      *
      * @param orderId    订单id（String 遗留口径）
      * @param verifierId 核销人ID（sys_user.id）
+     * @param pickupCode 取件码（入库时生成，须一致；VLG-03 补强）
      */
-    void verifyPickupArrive(String orderId, String verifierId);
+    void verifyPickupArrive(String orderId, String verifierId, String pickupCode);
 }

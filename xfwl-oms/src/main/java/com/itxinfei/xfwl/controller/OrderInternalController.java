@@ -69,8 +69,9 @@ public class OrderInternalController {
         if (verifierId == null || verifierId.isBlank()) {
             return Result.error(400, "核销人ID不能为空");
         }
+        String pickupCode = body == null ? null : body.get("pickupCode");
         try {
-            orderService.verifyPickupArrive(id, verifierId.trim());
+            orderService.verifyPickupArrive(id, verifierId.trim(), pickupCode == null ? null : pickupCode.trim());
             return Result.ok();
         } catch (XfException e) {
             log.warn("自取核销被拒 orderId={}, msg={}", id, e.getMessage());

@@ -28,6 +28,10 @@
           </view>
         </view>
         <view class="info-row"><text class="info-label">计划取件</text><text class="info-value">{{ fmtTime(detail.planPickUpTime) }}</text></view>
+        <view v-if="canPickup && detail.pickupCode" class="info-row">
+          <text class="info-label">取件码</text>
+          <text class="info-value pickup-code">{{ detail.pickupCode }}</text>
+        </view>
         <view class="info-row"><text class="info-label">派送完成</text><text class="info-value">{{ fmtTime(detail.actualDispathedTime) }}</text></view>
         <view class="info-row"><text class="info-label">取消时间</text><text class="info-value">{{ fmtTime(detail.cancelTime) }}</text></view>
         <view v-if="detail.name" class="info-row">
@@ -189,16 +193,22 @@ const handleCancel = async () => {
 const handlePickup = () => {
   uni.showModal({
     title: '确认已取件',
-    content: '请确认您已在自提点取到包裹，确认后订单记为已签收。',
+    editable: true,
+    placeholderText: '请输入自提点出示的 6 位取件码',
     success: async (res) => {
       if (!res.confirm) return;
+      const code = String(res.content || '').trim();
+      if (!code) {
+        uni.showToast({ title: '请输入取件码', icon: 'none' })
+        return
+      }
       try {
-        await pickupVerify(id.value);
+        await pickupVerify(id.value, code);
         uni.showToast({ title: '已确认取件', icon: 'success' });
         loadDetail();
         loadRoute();
       } catch (e) {
-        uni.showToast({ title: "核销失败，请稍后重试", icon: "none" })
+        uni.showToast({ title: (e && e.msg) || '取件码不正确或核销失败', icon: 'none' })
       }
     },
   });
@@ -272,6 +282,11 @@ onLoad((options) => {
 }
 .info-label { color: var(--c-text-3); }
 .info-value { color: var(--c-text-1); }
+.pickup-code {
+  font-size: var(--f-sub);
+  font-weight: bold;
+  color: var(--c-primary);
+}
 .info-copy {
   display: flex;
   align-items: center;

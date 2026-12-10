@@ -407,7 +407,8 @@ public class MailingController {
      */
     @Operation(summary = "确认已取件（自提点自取核销）")
     @PutMapping("/{id}/pickup/verify")
-    public Result pickupVerify(@PathVariable("id") String id) {
+    public Result pickupVerify(@PathVariable("id") String id,
+                                @RequestBody(required = false) Map<String, String> body) {
         log.info("自取核销 id:{}", id);
         String memberId = memberIdentityResolver.requireCurrentMemberId();
         OrderDTO order = orderFeign.findById(id);
@@ -419,8 +420,14 @@ public class MailingController {
             log.warn("[自取] 越权核销被拒绝: id={}, memberId={}, orderMemberId={}", id, memberId, order.getMemberId());
             return Result.error(403, "无权操作他人订单");
         }
-        Result verifyResult = orderFeign.verifyPickupArrive(id,
-                Collections.singletonMap("verifierId", RequestContext.getUserId()));
+        // 取件码：入库时生成，须与订单一致（VLG-03 补强）；后端返回的 400 消息透传给客户端提示
+        String pickupCode = body == null ? null : body.get("pickupCode");
+        Map<String, String> verifyBody = new java.util.HashMap<>();
+        verifyBody.put("verifierId", RequestContext.getUserId());
+        if (pickupCode != null) {
+            verifyBody.put("pickupCode", pickupCode.trim());
+        }
+        Result verifyResult = orderFeign.verifyPickupArrive(id, verifyBody);
         if (verifyResult == null || !"0".equals(String.valueOf(verifyResult.get("code")))) {
             log.error("自取核销失败: id={}, result={}", id, verifyResult);
             return verifyResult != null ? verifyResult : Result.error(500, "自取核销失败");
@@ -1197,6 +1204,8 @@ public class MailingController {
                 && orderDTO.getPickupArriveTime() != null
                 && OrderStatus.DISPATCHING.getCode().equals(orderDTO.getStatus())) {
             builder.customerStatus("待自取");
+            // 取件码随待自取档下发（订单归属已校验，仅本人可见）
+            builder.pickupCode(orderDTO.getPickupCode());
         }
         //快递员信息
         TaskPickupDispatchDTO queryDTO = new TaskPickupDispatchDTO();

@@ -189,10 +189,16 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if (order.getPickupArriveTime() != null) {
             return;
         }
+        // 取件码：入库时生成一次，后续幂等不再变（客户凭码自取）
+        String pickupCode = order.getPickupCode();
+        if (pickupCode == null || pickupCode.trim().isEmpty()) {
+            pickupCode = String.valueOf(100000 + new java.security.SecureRandom().nextInt(900000));
+        }
         // 直接按列更新：不走 updateById，避免把「状态未变」的普通字段更新误交状态机校验
         lambdaUpdate()
                 .set(Order::getPickupArriveTime, LocalDateTime.now())
                 .set(Order::getPickupOperatorId, operatorId)
+                .set(Order::getPickupCode, pickupCode)
                 .eq(Order::getId, order.getId())
                 .update();
     }
@@ -205,7 +211,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void verifyPickupArrive(String orderId, String verifierId) {
+    public void verifyPickupArrive(String orderId, String verifierId, String pickupCode) {
         Order order = getById(Long.valueOf(orderId));
         if (order == null) {
             throw new XfException("订单不存在");
@@ -223,6 +229,13 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         }
         if (!OrderStatus.DISPATCHING.getCode().equals(status)) {
             throw new XfException("当前订单状态不可核销");
+        }
+        // 取件码校验：必填且须与入库时生成的码一致（VLG-03 补强）
+        if (order.getPickupCode() == null || order.getPickupCode().trim().isEmpty()) {
+            throw new XfException("该订单缺少取件码，请联系自提点");
+        }
+        if (pickupCode == null || !order.getPickupCode().equals(pickupCode.trim())) {
+            throw new XfException("取件码不正确");
         }
         // 状态推进 9→10（状态机校验 + 签收后结算在 updateById 内完成）
         Order statusUpdate = new Order();
