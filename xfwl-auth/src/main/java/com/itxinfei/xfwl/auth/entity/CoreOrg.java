@@ -46,7 +46,7 @@ public class CoreOrg {
     private Integer countyId;
 
     /** 归属村（dict_area.id，level=4；可空，仅自提点使用） */
-    private Integer villageId;
+    private Long villageId;
 
     /** 详细地址 */
     private String address;

@@ -68,9 +68,9 @@ public class AddressBook implements Serializable {
     private Integer townId;
 
     /**
-     * 村（dict_area.id，level=4；可空，历史数据为 NULL）
+     * 村（dict_area.id，level=4；可空，历史数据为 NULL；Long 对齐 bigint 主键）
      */
-    private Integer villageId;
+    private Long villageId;
 
     /**
      * 详细地址

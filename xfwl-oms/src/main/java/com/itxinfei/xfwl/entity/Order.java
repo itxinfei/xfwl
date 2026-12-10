@@ -85,9 +85,9 @@ public class Order implements Serializable {
     private Integer senderTownId;
 
     /**
-     * 寄件村（dict_area.id，level=4；可空）
+     * 寄件村（dict_area.id，level=4；可空；Long 对齐 bigint 主键）
      */
-    private Integer senderVillageId;
+    private Long senderVillageId;
 
     /**
      * 寄件详细地址
@@ -130,9 +130,9 @@ public class Order implements Serializable {
     private Integer receiverTownId;
 
     /**
-     * 收件村（dict_area.id，level=4；可空）
+     * 收件村（dict_area.id，level=4；可空；Long 对齐 bigint 主键）
      */
-    private Integer receiverVillageId;
+    private Long receiverVillageId;
 
     /**
      * 收件详细地址

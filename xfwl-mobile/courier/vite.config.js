@@ -30,14 +30,14 @@ export default defineConfig(({ mode }) => {
   },
   server: {
     proxy: {
-      // H5 开发态：相对 /api 反代到网关，避免跨域
+      // H5 开发态：相对 /api 反代到网关，避免跨域；目标可用 VITE_PROXY_TARGET 覆盖（本地跑指向 127.0.0.1）
       '/api': {
-        target: 'http://192.168.20.88:8760',
+        target: process.env.VITE_PROXY_TARGET || 'http://192.168.20.88:8760',
         changeOrigin: true,
       },
       // config.ts 条件编译后 H5 走 /prod-api，开发态同样代理并改写前缀
       '/prod-api': {
-        target: 'http://192.168.20.88:8760',
+        target: process.env.VITE_PROXY_TARGET || 'http://192.168.20.88:8760',
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/prod-api/, '/api'),
       },
