@@ -70,4 +70,9 @@ public class CustomerOrderDetailDTO {
      * 客户端展示档（VLG-03）：派生档标签「待自取」，口径同 CustomerOrderDTO#customerStatus
      */
     private String customerStatus;
+
+    /**
+     * 自提取件码（VLG-03）：入库时生成，详情展示供客户核对，核销时需回传一致
+     */
+    private String pickupCode;
 }

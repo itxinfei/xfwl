@@ -31,9 +31,15 @@ public class MybatisPlusConfig {
     }
 
     /**
-     * disp 域租户处理器：disp_ 表全部带 tenant_id，不排除任何表。
+     * disp 域租户处理器：disp_ 表全部带 tenant_id，按线程租户过滤；
+     * 唯一例外 {@code xfwl_event_outbox}（见 {@link #ignoreTable}）。
      */
     private static class DispTenantLineHandler implements TenantLineHandler {
+
+        /**
+         * 全局事件待发箱表名（D13）：不按线程租户过滤。
+         */
+        private static final String TABLE_EVENT_OUTBOX = "xfwl_event_outbox";
 
         @Override
         public Expression getTenantId() {
@@ -47,7 +53,9 @@ public class MybatisPlusConfig {
 
         @Override
         public boolean ignoreTable(String tableName) {
-            return false;
+            // 待发箱按 eventId 幂等、租户由代码显式落库（事件自带），补发走 xxl-job
+            // 线程没有租户上下文；若按线程租户过滤，补偿任务将永远扫不到待发行（实测缺陷）
+            return TABLE_EVENT_OUTBOX.equals(tableName);
         }
     }
 

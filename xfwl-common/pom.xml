@@ -104,5 +104,11 @@
             <artifactId>sa-token-core</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 单测基础设施（JUnit5 + Mockito）：仅测试期，不随 common 向下传递 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>
