@@ -77,16 +77,6 @@
       "canceled": "Canceled 2-3%",
       "abnormal": "Abnormal 1-2%"
     },
-    "cap": {
-      "waybill": "Waybill",
-      "tracking": "In-transit",
-      "settlement": "Settlement"
-    },
-    "feature": {
-      "waybill": "Waybill entry and dispatch with full status visibility",
-      "tracking": "Live route tracking and node updates with timely alerts",
-      "settlement": "Freight reconciliation and settlement with auto summaries"
-    },
     "terms": "By signing in you agree to the Terms of Service and the Privacy Policy",
     "copyright": "© 2020-2026 Xinfei Logistics Group",
     "footer": "Copyright © 2020-2026 Xinfei TMS",

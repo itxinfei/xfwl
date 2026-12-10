@@ -89,17 +89,17 @@
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --font-num: ui-monospace, "SF Mono", Consolas, monospace;
 
-  /* 登录左栏满铺主视觉（亮色主题默认：顶部保文字、中下部透场景；仅登录页使用，token 定义文件允许字面量） */
+  /* 登录左栏满铺主视觉（亮色主题：品牌文字块居中，故中段保持高遮盖保证可读，下部渐透露出实景；仅登录页使用，token 定义文件允许字面量） */
   --login-scene-overlay: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.9) 0%,
-    rgba(255, 255, 255, 0.82) 22%,
-    rgba(255, 255, 255, 0.7) 38%,
-    rgba(255, 255, 255, 0.6) 48%,
-    rgba(255, 255, 255, 0.4) 60%,
-    rgba(255, 255, 255, 0.28) 72%,
-    rgba(255, 255, 255, 0.36) 88%,
-    rgba(255, 255, 255, 0.52) 100%
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.88) 18%,
+    rgba(255, 255, 255, 0.84) 32%,
+    rgba(255, 255, 255, 0.82) 45%,
+    rgba(255, 255, 255, 0.78) 60%,
+    rgba(255, 255, 255, 0.56) 72%,
+    rgba(255, 255, 255, 0.28) 86%,
+    rgba(255, 255, 255, 0.46) 100%
   );
   --login-scene-title: #1d2129;
   --login-scene-sub: #4e5969;
@@ -114,29 +114,20 @@
   --login-brand-name-size-md: 26px;
   --login-brand-en-size: 14px;
   --login-mark-shadow: 0 12px 26px rgba(204, 0, 41, 0.28);
-  --login-feature-bg: rgba(255, 255, 255, 0.9);
-  --login-feature-border: var(--line);
-  --login-feature-shadow: var(--shadow-card);
-  --login-feature-title: #1d2129;
-  --login-feature-desc: #4e5969;
 }
 
 /* 暗色主题：深遮罩 + 白字 + 半透明白卡，与右侧暗色表单统一 */
 html.dark {
   --login-scene-overlay: linear-gradient(
     180deg,
-    rgba(20, 24, 31, 0.5) 0%,
-    rgba(20, 24, 31, 0.74) 56%,
-    rgba(20, 24, 31, 0.9) 100%
+    rgba(20, 24, 31, 0.62) 0%,
+    rgba(20, 24, 31, 0.68) 32%,
+    rgba(20, 24, 31, 0.74) 60%,
+    rgba(20, 24, 31, 0.86) 100%
   );
   --login-scene-title: #ffffff;
   --login-scene-sub: rgba(255, 255, 255, 0.82);
   --login-scene-en: rgba(255, 255, 255, 0.78);
   --login-scene-text-shadow: none;
   --login-mark-shadow: 0 10px 28px rgba(2, 6, 16, 0.35);
-  --login-feature-bg: rgba(255, 255, 255, 0.12);
-  --login-feature-border: rgba(255, 255, 255, 0.22);
-  --login-feature-shadow: none;
-  --login-feature-title: #ffffff;
-  --login-feature-desc: rgba(255, 255, 255, 0.8);
 }

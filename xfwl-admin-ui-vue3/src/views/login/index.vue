@@ -32,36 +32,6 @@
             <h1 class="lp-scene__title">{{ siteStore.brand.sceneTitle }}</h1>
             <p class="lp-scene__desc">{{ t("login.sceneDesc") }}</p>
           </div>
-
-          <ul class="lp-features">
-            <li class="lp-feature">
-              <span class="lp-feature__icon">
-                <el-icon :size="20"><Document /></el-icon>
-              </span>
-              <div class="lp-feature__text">
-                <h2 class="lp-feature__title">{{ t("login.cap.waybill") }}</h2>
-                <p class="lp-feature__desc">{{ t("login.feature.waybill") }}</p>
-              </div>
-            </li>
-            <li class="lp-feature">
-              <span class="lp-feature__icon">
-                <el-icon :size="20"><Position /></el-icon>
-              </span>
-              <div class="lp-feature__text">
-                <h2 class="lp-feature__title">{{ t("login.cap.tracking") }}</h2>
-                <p class="lp-feature__desc">{{ t("login.feature.tracking") }}</p>
-              </div>
-            </li>
-            <li class="lp-feature">
-              <span class="lp-feature__icon">
-                <el-icon :size="20"><Wallet /></el-icon>
-              </span>
-              <div class="lp-feature__text">
-                <h2 class="lp-feature__title">{{ t("login.cap.settlement") }}</h2>
-                <p class="lp-feature__desc">{{ t("login.feature.settlement") }}</p>
-              </div>
-            </li>
-          </ul>
         </div>
       </aside>
 
@@ -196,7 +166,7 @@
 <script setup lang="ts">
 defineOptions({ name: "LoginPage", inheritAttrs: false });
 
-import { Document, Loading, Position, Refresh, User, Wallet } from "@element-plus/icons-vue";
+import { Loading, Refresh, User } from "@element-plus/icons-vue";
 import type { FormInstance } from "element-plus";
 import AuthAPI from "@/api/auth";
 import type { LoginRequest } from "@/api/auth";
@@ -480,63 +450,7 @@ onMounted(() => getCaptcha());
   text-shadow: var(--login-scene-text-shadow);
 }
 
-/* ---- 段 3 · 核心能力（真实功能，非经营数据）：桌面三列等宽卡片，居中对称 ---- */
-.lp-features {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  width: 100%;
-  margin: var(--space-8) 0 0;
-  padding: 0;
-  list-style: none;
-  animation: lp-fade-up 0.55s var(--ease-out) 0.16s both;
-}
-
-.lp-feature {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  min-width: 0;
-  padding: var(--space-6);
-  text-align: center;
-  border: 1px solid var(--login-feature-border);
-  border-radius: var(--radius-md);
-  background: var(--login-feature-bg);
-  box-shadow: var(--login-feature-shadow);
-}
-
-.lp-feature__icon {
-  flex: 0 0 var(--space-10);
-  width: var(--space-10);
-  height: var(--space-10);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: var(--text-inverse);
-}
-
-.lp-feature__text {
-  min-width: 0;
-}
-
-.lp-feature__title {
-  margin: 0;
-  font-size: var(--font-sub);
-  line-height: 22px;
-  font-weight: 600;
-  color: var(--login-feature-title);
-}
-
-.lp-feature__desc {
-  margin: var(--space-1) 0 0;
-  font-size: var(--font-aux);
-  line-height: 1.6;
-  text-wrap: balance;
-  color: var(--login-feature-desc);
-}
+/* ---- 段 3 · 核心能力（已按需求移除，保留占位注释便于回溯） ---- */
 
 /* ============================================================
    右栏 · 表单
@@ -770,7 +684,6 @@ onMounted(() => getCaptcha());
 @media (prefers-reduced-motion: reduce) {
   .lp-scene__lockup,
   .lp-scene__head,
-  .lp-features,
   .login-form-zone__body {
     animation: none;
   }
@@ -795,37 +708,14 @@ onMounted(() => getCaptcha());
 }
 
 /* ---- 响应式 ---- */
-/* 中窄桌面（≤1500，覆盖 1440/1366/1280）：标题保持居中，特性卡回退单列横向行（卡内左对齐），列表限宽居中，避免窄卡描述折行孤字 */
+/* 中窄桌面（≤1500，覆盖 1440/1366/1280）：标题保持居中，logo 与品牌名收敛 */
 @media (max-width: 1500px) {
-  .lp-features {
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
-    max-width: 580px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .lp-feature {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
-    text-align: left;
-  }
-
-  /* 中窄桌面：logo 与特性图标收敛，避免挤占横向卡空间 */
   .lp-scene__mark {
     height: var(--login-mark-size-md);
   }
 
   .lp-scene__name {
     font-size: var(--login-brand-name-size-md);
-  }
-
-  .lp-feature__icon {
-    flex: 0 0 var(--space-9);
-    width: var(--space-9);
-    height: var(--space-9);
   }
 }
 
@@ -842,18 +732,10 @@ onMounted(() => getCaptcha());
   }
 }
 
-/* 矮屏（笔记本 768/800 高）：收紧标题与特性间距，不缩字号（§7.7） */
+/* 矮屏（笔记本 768/800 高）：收紧标题间距，不缩字号（§7.7） */
 @media (max-height: 840px) and (min-width: 641px) {
   .lp-scene__head {
     margin-top: var(--space-5);
-  }
-
-  .lp-features {
-    margin-top: var(--space-6);
-  }
-
-  .lp-feature {
-    padding: var(--space-4);
   }
 }
 
@@ -924,10 +806,6 @@ onMounted(() => getCaptcha());
 
   .lp-scene__head {
     margin-top: var(--space-5);
-  }
-
-  .lp-features {
-    display: none;
   }
 
   .login-form-zone {

@@ -41,16 +41,6 @@
       "canceled": "已取消 2-3%",
       "abnormal": "异常 1-2%"
     },
-    "cap": {
-      "waybill": "运单管理",
-      "tracking": "在途跟踪",
-      "settlement": "财务结算"
-    },
-    "feature": {
-      "waybill": "运单录入与派车调度，状态全程可查",
-      "tracking": "在途轨迹与节点回传，异常及时预警",
-      "settlement": "运费对账与结算，数据自动汇总"
-    },
     "terms": "登录即表示同意《服务条款》与《隐私政策》",
     "copyright": "© 2020-2026 心飞物流集团",
     "footer": "Copyright © 2020-2026 心飞物流TMS",
