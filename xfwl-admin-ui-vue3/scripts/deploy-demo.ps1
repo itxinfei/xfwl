@@ -1,6 +1,6 @@
 # 作者：心飞为你飞
 # 主页：https://gitee.com/itxinfei
-# 仓库：https://github.com/itxinfei/xfwl
+# 仓库：https://github.com/itxinfei/itxinfei-logistics（旧名 itxinfei/xfwl 由 GitHub 自动 301 重定向）
 # 描述：一键发布演示页——构建产物并入主仓库 docs/demo/，推 GitHub 后由 GitHub Pages 与 GHA 直传 CF Pages
 #
 # 用法：
@@ -28,8 +28,9 @@
 #   推 Gitee 不触发任何部署，只为镜像；触发部署的是 GitHub。
 #
 # 前置：
-#   - 三端 App 产物落在 <端>\dist\build\h5；各端 manifest.json 的 h5.router.base 必须与部署子路径
-#     /xfwl/demo/app/<端>/ 一致，否则 tabBar 图标会按根路径 404
+#   - 三端 App 产物落在 <端>\dist\build\h5；各端 .env.demo 的 VITE_BASE 与 manifest.json 的
+#     h5.router.base 统一用相对 ./，同一份产物挂 GitHub Pages(/itxinfei-logistics/) 或
+#     Cloudflare(/xfwl/) 任意子路径都能加载，无需按域名单独构建
 param(
     [switch]$SkipBuild,
     [switch]$BuildApps,
@@ -143,9 +144,9 @@ if ($changed -eq 0) {
 }
 
 Write-Host "完成，两站约 1 分钟后自动生效：" -ForegroundColor Green
-Write-Host "  GitHub     https://itxinfei.github.io/xfwl/" -ForegroundColor Green
+Write-Host "  GitHub     https://itxinfei.github.io/itxinfei-logistics/" -ForegroundColor Green
 Write-Host "  Cloudflare https://itxinfei-xfwl.pages.dev/xfwl/" -ForegroundColor Green
-Write-Host "  后台演示   .../xfwl/demo/admin/" -ForegroundColor Green
-Write-Host "  客户端 H5  .../xfwl/demo/app/customer/" -ForegroundColor Green
-Write-Host "  快递员端   .../xfwl/demo/app/courier/" -ForegroundColor Green
-Write-Host "  司机端     .../xfwl/demo/app/driver/" -ForegroundColor Green
+Write-Host "  后台演示   GitHub /itxinfei-logistics/demo/admin/ ；CF /xfwl/demo/admin/" -ForegroundColor Green
+Write-Host "  客户端 H5  GitHub /itxinfei-logistics/demo/app/customer/ ；CF /xfwl/demo/app/customer/" -ForegroundColor Green
+Write-Host "  快递员端   GitHub /itxinfei-logistics/demo/app/courier/ ；CF /xfwl/demo/app/courier/" -ForegroundColor Green
+Write-Host "  司机端     GitHub /itxinfei-logistics/demo/app/driver/ ；CF /xfwl/demo/app/driver/" -ForegroundColor Green

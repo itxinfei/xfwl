@@ -82,7 +82,7 @@ cd D:\MyCode\xfwl\xfwl-mobile\<端>
 robocopy 'dist\build\h5' '..\..\docs\demo\app\<端>' /MIR /NFL /NDL /NJH /NJS /NP
 ```
 
-三端的 `manifest.json` 里 `h5.router.base` 与 `.env.demo` 的 `VITE_BASE` 必须是 `/xfwl/demo/app/<端>/`，少这一层前缀 = 资源 404 白屏。
+三端的 `manifest.json` 里 `h5.router.base` 与 `.env.demo` 的 `VITE_BASE` 统一用相对 `./`：同一份产物挂 GitHub Pages（`/itxinfei-logistics/demo/app/<端>/`）或 Cloudflare（`/xfwl/demo/app/<端>/`）任意子路径都能加载，无需按域名单独构建。**不要写死 `/xfwl/demo/app/<端>/` 绝对前缀**——仓库改名后 GitHub Pages 项目站点前缀变为 `/itxinfei-logistics/`，写死旧前缀会导致资源 404 白屏。
 
 ---
 
@@ -113,7 +113,7 @@ pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipCfBuild     # 本次只更 
 
 ```
 你负责把 xfwl 演示站的页面改造上线，两站同步：
-GitHub https://itxinfei.github.io/xfwl/demo/admin/
+GitHub https://itxinfei.github.io/itxinfei-logistics/demo/admin/
 Cloudflare https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/
 工作目录 D:\MyCode\xfwl。
 

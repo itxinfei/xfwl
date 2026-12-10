@@ -35,11 +35,11 @@
 
 <p align="center">
   <b>GitHub Pages</b>　
-  <a href="https://itxinfei.github.io/xfwl/"><b>🌐 Home</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/demo/admin/"><b>🖥 Admin demo</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/demo/app/customer/"><b>📱 Customer H5</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/demo/app/courier/"><b>📦 Courier H5</b></a> ·
-  <a href="https://itxinfei.github.io/xfwl/demo/app/driver/"><b>🚚 Driver H5</b></a>
+  <a href="https://itxinfei.github.io/itxinfei-logistics/"><b>🌐 Home</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-logistics/demo/admin/"><b>🖥 Admin demo</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-logistics/demo/app/customer/"><b>📱 Customer H5</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-logistics/demo/app/courier/"><b>📦 Courier H5</b></a> ·
+  <a href="https://itxinfei.github.io/itxinfei-logistics/demo/app/driver/"><b>🚚 Driver H5</b></a>
 </p>
 
 <p align="center">
@@ -682,7 +682,7 @@ Author: [gitee.com/itxinfei](https://gitee.com/itxinfei)
 
 ### 11.3 If this project helps you
 
-A Star is enough. If it saved you real work, sponsoring a little is also welcome — servers, domain, map keys and SMS credits cost money every month. See <a href="https://itxinfei.github.io/xfwl/#support">Support</a> on the project site.
+A Star is enough. If it saved you real work, sponsoring a little is also welcome — servers, domain, map keys and SMS credits cost money every month. See <a href="https://itxinfei.github.io/itxinfei-logistics/#support">Support</a> on the project site.
 
 </div>
 
