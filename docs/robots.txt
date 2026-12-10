@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://itxinfei-xfwl.pages.dev/sitemap-index.xml
+Sitemap: https://itxinfei-xfwl.pages.dev/itxinfei-logistics/sitemap-index.xml

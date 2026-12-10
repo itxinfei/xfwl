@@ -91,10 +91,10 @@
     "uniStatistics": {  
         "enable": false
     },
-    /* H5 演示部署路径：挂在主站子路径 docs/demo/app/courier/，与 .env.demo 的 VITE_BASE 保持一致 */
+    /* H5 演示构建用相对 base ./，与 .env.demo 的 VITE_BASE 保持一致；同一份产物可挂任意子路径 */
     "h5" : {
         "router" : {
-            "base" : "/xfwl/demo/app/courier/"
+            "base" : "./"
         },
         "title" : "心飞物流",
         "template" : "index.html"

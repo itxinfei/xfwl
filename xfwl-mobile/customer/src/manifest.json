@@ -90,11 +90,12 @@
     "uniStatistics": {  
         "enable": false
     },
-    /* H5 部署路径：演示页挂在主站子路径 docs/demo/app/customer/，与 .env.demo 的 VITE_BASE 保持一致。
+    /* H5 演示构建用相对 base ./，与 .env.demo 的 VITE_BASE 保持一致；
+       同一份产物可挂 GitHub Pages(/itxinfei-logistics/) 或 Cloudflare(/xfwl/) 任意子路径。
        真实容器部署若改为 nginx 根路径托管，再按需调整 */
     "h5" : {
         "router" : {
-            "base" : "/xfwl/demo/app/customer/"
+            "base" : "./"
         },
         "title" : "心飞物流",
         "template" : "index.html"
