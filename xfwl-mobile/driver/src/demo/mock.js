@@ -447,6 +447,14 @@ if (import.meta.env.VITE_DEMO === 'true' && typeof document !== 'undefined') {
     btn.textContent = '重置演示数据';
     btn.style.cssText =
       'position:fixed;right:12px;bottom:20px;z-index:10000;padding:6px 12px;border-radius:999px;border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.94);color:#475569;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(15,23,42,.08);cursor:pointer;';
+    // 登录页底部是协议链接与页脚，浮钮改停右上角，避免压住《隐私政策》文字
+    const isLoginPage = () => /pages\/[a-z]+\/login\/index/.test(location.hash);
+    const applyPos = () => {
+      btn.style.top = isLoginPage() ? '12px' : 'auto';
+      btn.style.bottom = isLoginPage() ? 'auto' : '20px';
+    };
+    applyPos();
+    window.addEventListener('hashchange', applyPos);
     btn.addEventListener('click', () => {
       if (!window.confirm('清空本机演示数据并回到初始样例？只影响当前浏览器。')) return;
       resetDemoData();

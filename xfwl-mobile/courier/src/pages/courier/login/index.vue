@@ -44,11 +44,18 @@
         </FormField>
       </u-form>
 
-      <view class="field-remember" @click="remember = !remember">
+      <view
+        class="field-remember"
+        role="checkbox"
+        :aria-checked="remember ? 'true' : 'false'"
+        aria-label="记住账号"
+        @click="remember = !remember"
+      >
         <view class="remember-box" :class="{ on: remember }">
           <u-icon v-if="remember" name="checkmark" color="var(--c-primary-on)" size="12"></u-icon>
         </view>
         <text class="remember-text">记住账号</text>
+        <text class="forget-link" @click.stop="showForgot">忘记密码？</text>
       </view>
 
       <u-button
@@ -75,6 +82,21 @@
     </view>
 
     <view class="login-footer">心飞物流</view>
+
+    <!-- 隐私政策：品牌化底部弹层，替代 uni.showModal 的系统样式（正文可滚动、可跳全文） -->
+    <view v-if="privacyVisible" class="privacy-mask">
+      <view class="privacy-sheet" role="dialog" aria-modal="true" aria-label="隐私政策提示">
+        <view class="privacy-sheet__title">隐私政策提示</view>
+        <scroll-view class="privacy-sheet__body" scroll-y>
+          <text class="privacy-sheet__text">{{ PRIVACY_TEXT }}</text>
+          <text class="privacy-sheet__link" @click="openAgreement('privacy')">查看《隐私政策》全文</text>
+        </scroll-view>
+        <view class="privacy-sheet__actions">
+          <view class="privacy-sheet__btn" @click="declinePrivacy">暂不使用</view>
+          <view class="privacy-sheet__btn privacy-sheet__btn--primary" @click="acceptPrivacy">同意并继续</view>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -105,24 +127,36 @@ const loginBtnStyle = { height: 'var(--s-13)' }
 // 隐私同意状态按端隔离（同源 H5 演示站不与客户/司机端互相污染）
 const PRIVACY_KEY = 'cst_privacy_agreed_courier'
 const privacyAgreed = ref(uni.getStorageSync(PRIVACY_KEY) === '1')
+const privacyVisible = ref(false)
+const PRIVACY_TEXT =
+  '为向您提供取派任务、扫码签收、轨迹与异常上报等服务，我们需要收集您的账号、姓名、手机号、所属网点、位置及签收/异常照片等信息（最小必要）。完整政策见《隐私政策》。拒绝授权将无法登录。'
 
+// 打开隐私弹层：已同意则不再打断
 const showPrivacy = () => {
   if (privacyAgreed.value) return
+  privacyVisible.value = true
+}
+
+const acceptPrivacy = () => {
+  uni.setStorageSync(PRIVACY_KEY, '1')
+  privacyAgreed.value = true
+  privacyVisible.value = false
+  loginError.value = ''
+}
+
+// 「暂不使用」真实拦截：登录按钮保持禁用，文案与行为一致
+const declinePrivacy = () => {
+  privacyVisible.value = false
+  uni.showToast({ title: '未同意隐私政策，暂不能登录', icon: 'none' })
+}
+
+// 忘记密码：配送端账号由网点管理员开通与重置，给出可执行路径，避免点了没反应
+const showForgot = () => {
   uni.showModal({
-    title: '隐私政策提示',
-    content: '为向您提供取派任务、扫码签收、轨迹与异常上报等服务，我们需要收集您的账号、姓名、手机号、所属网点、位置及签收/异常照片等信息（最小必要）。完整政策见登录页《隐私政策》。拒绝授权将无法登录。',
-    confirmText: '同意',
-    cancelText: '暂不使用',
-    success: (res) => {
-      if (res.confirm) {
-        uni.setStorageSync(PRIVACY_KEY, '1')
-        privacyAgreed.value = true
-        loginError.value = ''
-      } else {
-        privacyAgreed.value = false
-        uni.showToast({ title: '未同意隐私政策，暂不能登录', icon: 'none' })
-      }
-    },
+    title: '忘记密码',
+    content: '请联系所属网点管理员重置登录密码；重置后用新密码登录即可。',
+    showCancel: false,
+    confirmText: '知道了',
   })
 }
 
@@ -336,6 +370,8 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  /* 撑满输入框高度，点击热区 ≈46px，不靠图片本身那点高度 */
+  align-self: stretch;
   padding-block: var(--s-2);
   padding-inline: var(--s-1);
   border-radius: var(--r-sm);
@@ -365,13 +401,15 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   text-decoration: underline;
 }
 .field-remember {
-  margin-top: var(--s-5);
+  /* 整行作为勾选热区，高度取 88rpx（≈46px），满足移动端 44px 触控下限 */
+  margin-top: var(--s-3);
+  min-height: var(--sz-88);
   display: flex;
   align-items: center;
 }
 .remember-box {
-  width: var(--sz-34);
-  height: var(--sz-34);
+  width: var(--sz-44);
+  height: var(--sz-44);
   border-radius: 50%;
   border: 2rpx solid var(--c-text-4);
   display: flex;
@@ -387,6 +425,13 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
 .remember-text {
   font-size: var(--f-aux);
   color: var(--c-text-3);
+}
+/* 忘记密码：低频操作靠右，热区随行高保证可点 */
+.forget-link {
+  margin-left: auto;
+  padding: var(--s-2) var(--s-1);
+  font-size: var(--f-aux);
+  color: var(--c-primary);
 }
 .login-agree {
   margin-top: var(--s-6);
@@ -406,5 +451,70 @@ if (import.meta.env.VITE_DEMO === 'true' && import.meta.env.VITE_DEMO_TITLE) {
   text-align: center;
   color: var(--c-text-3);
   font-size: var(--f-tip);
+}
+
+/* ---- 隐私政策弹层：底部品牌化弹窗，正文可滚动 ---- */
+.privacy-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: flex-end;
+  background: var(--c-mask);
+}
+.privacy-sheet {
+  width: 100%;
+  padding: var(--s-6) var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom));
+  background: var(--c-surface);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  animation: sheet-up var(--dur-med, 280ms) var(--ease-out, cubic-bezier(.16, 1, .3, 1)) both;
+}
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+.privacy-sheet__title {
+  text-align: center;
+  font-size: var(--f-sub);
+  font-weight: 700;
+  color: var(--c-text-1);
+}
+.privacy-sheet__body {
+  max-height: 46vh;
+  margin-top: var(--s-4);
+}
+.privacy-sheet__text {
+  display: block;
+  font-size: var(--f-aux);
+  line-height: 1.65;
+  color: var(--c-text-2);
+}
+.privacy-sheet__link {
+  display: block;
+  margin-top: var(--s-3);
+  font-size: var(--f-aux);
+  color: var(--c-primary);
+}
+.privacy-sheet__actions {
+  display: flex;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+.privacy-sheet__btn {
+  flex: 1;
+  height: var(--sz-88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid var(--c-border);
+  border-radius: var(--r-md);
+  font-size: var(--f-body);
+  color: var(--c-text-2);
+}
+.privacy-sheet__btn--primary {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+  color: var(--c-primary-on);
+  font-weight: 600;
 }
 </style>

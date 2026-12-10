@@ -311,7 +311,7 @@ export function setupDemo(): void {
   const baseTitle = document.title.replace(/ · 演示$/, "");
   document.title = `${baseTitle} · 演示`;
 
-  setTimeout(() => {
+  const showNotice = () => {
     ElNotification({
       title: "在线演示环境",
       message: isPersistent()
@@ -321,5 +321,20 @@ export function setupDemo(): void {
       duration: 5000,
       position: "bottom-right",
     });
+  };
+
+  // 登录页有「演示登录」按钮与账号提示，浮层反而会压住登录按钮与条款，进后台后再提示
+  const onLoginPage = () => location.hash.replace(/^#/, "").startsWith("/login");
+  setTimeout(() => {
+    if (!onLoginPage()) {
+      showNotice();
+      return;
+    }
+    const onLeave = () => {
+      if (onLoginPage()) return;
+      window.removeEventListener("hashchange", onLeave);
+      setTimeout(showNotice, 600);
+    };
+    window.addEventListener("hashchange", onLeave);
   }, 800);
 }

@@ -45,10 +45,11 @@ setupI18n(app);
 registerRequestTranslator((key) => i18n.global.t(key));
 setupRouter(app);
 setupStore(app);
+// 演示站装配：接管请求层，VITE_DEMO=false 时是空操作。
+// 必须早于站点品牌拉取，否则演示环境的首个 site-profile 请求会打真实网关卡口
+setupDemo();
 // 站点品牌（系统名/logo/版权等）从后端 sys_config 拉取；不阻塞挂载，失败回落内置默认值
 void useSiteStoreHook().load();
-// 演示站装配：接管请求层，VITE_DEMO=false 时是空操作
-setupDemo();
 // 只登记 app 引用；表单引擎（element-plus 全量 + form-create/设计器及其内置富文本）
 // 体积大，首访 dynamic-form/workflow/分享页路由时经 loader 按需加载注册，不再压首屏入口
 registerFormCreateApp(app);

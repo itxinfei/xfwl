@@ -58,6 +58,7 @@
                         :aria-label="t('login.usernamePlaceholder')"
                         :prefix-icon="UserIcon"
                         autocomplete="username"
+                        @keyup.enter="handleLoginSubmit"
                       />
                     </el-form-item>
 
@@ -139,6 +140,7 @@
                       >
                         {{ t("login.demoLogin") }}
                       </el-button>
+                      <p class="login-card__demo-hint">{{ t("login.demoHint") }}</p>
                     </div>
                   </el-form>
                 </div>
@@ -619,6 +621,8 @@ onMounted(() => getCaptcha());
 /* ---- 主操作：全页唯一 Primary ---- */
 .login-card__submit {
   width: 100%;
+  /* 覆盖 Element large 档的 40px，统一到 44px 触控最小值 */
+  height: var(--el-component-size-large);
   font-weight: 500;
   /* 圆角沿用 Element 默认 6px（= 规范 radius-md「标准按钮」档），高于输入框 4px 保留层级差 */
   transition: transform 0.12s var(--ease-out);
@@ -632,8 +636,19 @@ onMounted(() => getCaptcha());
 /* ---- 演示入口：幽灵按钮，低频操作不抢视觉 ---- */
 .login-card__demo {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: center;
   margin-top: var(--space-4);
+}
+
+/* 演示账号提示：与按钮同处一栏，替代原先压住登录按钮的右下角浮层 */
+.login-card__demo-hint {
+  margin: 0;
+  font-size: var(--font-tip);
+  line-height: 16px;
+  color: var(--el-text-color-secondary);
+  text-align: center;
 }
 
 .login-card__demo-btn {

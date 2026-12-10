@@ -61,7 +61,7 @@ http.interceptors.response.use(
       return data;
     }
 
-    ElMessage.error(msg || "系统出错");
+    if (!response.config?.silent) ElMessage.error(msg || "系统出错");
     return Promise.reject(new Error(msg || "系统出错"));
   },
 
@@ -72,9 +72,11 @@ http.interceptors.response.use(
     }
 
     const { response } = error;
+    // 调用方声明 silent 的请求（如站点品牌配置）失败时静默，交业务层 catch 处理
+    const isSilent = Boolean(error.config?.silent);
 
     if (!response) {
-      ElMessage.error("网络连接失败");
+      if (!isSilent) ElMessage.error("网络连接失败");
       return Promise.reject(error);
     }
 
@@ -88,7 +90,7 @@ http.interceptors.response.use(
     // 端级角色闸拒绝（HTTP 403，如非 ADMIN 账号登录管理端）：引导切换管理员账号
     if (response.status === 403) {
       const message = translate("request.forbidden");
-      ElMessage.error(message);
+      if (!isSilent) ElMessage.error(message);
       return Promise.reject(new Error(message));
     }
 
@@ -98,11 +100,11 @@ http.interceptors.response.use(
         const permissionStore = usePermissionStoreHook();
         await permissionStore.refreshPermissions();
       }
-      ElMessage.error(msg || "权限不足");
+      if (!isSilent) ElMessage.error(msg || "权限不足");
       return Promise.reject(new Error(msg || "权限不足"));
     }
 
-    ElMessage.error(msg || "请求失败");
+    if (!isSilent) ElMessage.error(msg || "请求失败");
     return Promise.reject(new Error(msg || "请求失败"));
   }
 );

@@ -28,9 +28,14 @@ const SiteAPI = {
     return request({ url: SITE_BASE_URL, method: "put", data });
   },
 
-  /** 匿名读取（登录页/未登录场景），只返回已启用且非空的项 */
+  /** 匿名读取（登录页/未登录场景），只返回已启用且非空的项；失败静默，页面回落内置品牌 */
   getPublicProfile() {
-    return request<unknown, SiteProfile>({ url: ANON_PROFILE_URL, method: "get", anonymous: true });
+    return request<unknown, SiteProfile>({
+      url: ANON_PROFILE_URL,
+      method: "get",
+      anonymous: true,
+      silent: true,
+    });
   },
 };
 
