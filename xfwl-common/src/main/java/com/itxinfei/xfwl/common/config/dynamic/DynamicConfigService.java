@@ -86,6 +86,19 @@ public class DynamicConfigService {
         }
     }
 
+    public double getDouble(String key, double defaultValue) {
+        String value = get(key);
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+        try {
+            return Double.parseDouble(value.trim());
+        } catch (NumberFormatException e) {
+            log.warn("配置项 {} 不是合法小数，值={}，使用默认值 {}", key, value, defaultValue);
+            return defaultValue;
+        }
+    }
+
     public long getLong(String key, long defaultValue) {
         String value = get(key);
         if (value == null || value.isBlank()) {

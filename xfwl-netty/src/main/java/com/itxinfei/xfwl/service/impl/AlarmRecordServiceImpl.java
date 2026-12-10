@@ -3,10 +3,11 @@ package com.itxinfei.xfwl.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.itxinfei.xfwl.entity.AlarmRecord;
+import com.itxinfei.xfwl.config.GpsAlertSettings;
 import com.itxinfei.xfwl.mapper.AlarmRecordMapper;
 import com.itxinfei.xfwl.service.IAlarmRecordService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,10 +26,11 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
 
     /**
      * 无业务主体告警的时间窗去重（分钟）——如 VEHICLE_OFFLINE 批量离线告警，
-     * 扫描周期 60s 会反复命中，靠该窗口防止刷屏；外部化配置，禁硬编码
+     * 扫描周期 60s 会反复命中，靠该窗口防止刷屏；运行期读 sys_config（管理端可改），
+     * 取值回落 yml / 代码默认 10 分钟。
      */
-    @Value("${gps.alert.global-dedupe-window-minutes:10}")
-    private long globalDedupeWindowMinutes;
+    @Autowired
+    private GpsAlertSettings gpsAlertSettings;
 
     /**
      * 幂等写入告警记录（2026-10-10 P0-5 扩展去重维度）
@@ -52,7 +54,7 @@ public class AlarmRecordServiceImpl extends ServiceImpl<AlarmRecordMapper, Alarm
             wrapper.eq(AlarmRecord::getDriverId, alarmRecord.getDriverId());
         } else {
             // 无业务主体（如批量离线告警，仅有条数无车辆明细）：按类型+未处理+时间窗去重
-            wrapper.ge(AlarmRecord::getAlarmTime, LocalDateTime.now().minusMinutes(globalDedupeWindowMinutes));
+            wrapper.ge(AlarmRecord::getAlarmTime, LocalDateTime.now().minusMinutes(gpsAlertSettings.globalDedupeWindowMinutes()));
         }
         // MP 3.5.x selectCount 返回 Long
         Integer count = Math.toIntExact(baseMapper.selectCount(wrapper));

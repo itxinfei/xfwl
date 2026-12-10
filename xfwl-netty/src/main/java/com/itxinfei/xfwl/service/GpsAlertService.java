@@ -2,12 +2,12 @@ package com.itxinfei.xfwl.service;
 
 import com.alibaba.fastjson2.JSON;
 import com.itxinfei.xfwl.controller.support.IdConverter;
+import com.itxinfei.xfwl.config.GpsAlertSettings;
 import com.itxinfei.xfwl.entity.AlarmRecord;
 import com.itxinfei.xfwl.entity.LocationEntity;
 import com.itxinfei.xfwl.enums.AlarmTypeEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -38,16 +38,10 @@ import java.util.Map;
 public class GpsAlertService {
 
     /**
-     * 告警开关（默认开启）
+     * 告警阈值运行期读取（告警开关 / Webhook 地址走 sys_config，管理端可改，30 秒内生效）
      */
-    @Value("${gps.alert.enabled:true}")
-    private boolean alertEnabled;
-
-    /**
-     * Webhook 通知地址（可选，配置后启用 HTTP 推送）
-     */
-    @Value("${gps.alert.webhook-url:}")
-    private String webhookUrl;
+    @Autowired
+    private GpsAlertSettings gpsAlertSettings;
 
     /**
      * 告警落库 Service
@@ -78,11 +72,12 @@ public class GpsAlertService {
         // 2. 落库告警（best effort：失败只 log，不影响 GPS 主消费链路）
         persistAlarm(alertType, location, message);
 
-        if (!alertEnabled) {
+        if (!gpsAlertSettings.enabled()) {
             return;
         }
 
         // 3. HTTP Webhook 推送（可选）
+        String webhookUrl = gpsAlertSettings.webhookUrl();
         if (webhookUrl != null && !webhookUrl.trim().isEmpty()) {
             try {
                 Map<String, Object> payload = new HashMap<>();

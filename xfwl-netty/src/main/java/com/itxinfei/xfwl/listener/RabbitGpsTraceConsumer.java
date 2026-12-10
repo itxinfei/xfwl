@@ -3,6 +3,7 @@ package com.itxinfei.xfwl.listener;
 import com.alibaba.fastjson2.JSON;
 import com.itxinfei.xfwl.client.TruckBaseClient;
 import com.itxinfei.xfwl.common.context.TenantContextHolder;
+import com.itxinfei.xfwl.config.GpsAlertSettings;
 import com.itxinfei.xfwl.controller.support.IdConverter;
 import com.itxinfei.xfwl.entity.LocationEntity;
 import com.itxinfei.xfwl.entity.LocationRecord;
@@ -65,6 +66,10 @@ public class RabbitGpsTraceConsumer {
     @Autowired
     private TruckBaseClient truckBaseClient;
 
+    /** 告警阈值运行期读取（sys_config 热生效，见 GpsAlertSettings） */
+    @Autowired
+    private GpsAlertSettings gpsAlertSettings;
+
     /**
      * 轨迹点内存缓存（按车辆/快递员ID分组）
      */
@@ -86,9 +91,6 @@ public class RabbitGpsTraceConsumer {
         t.setDaemon(true);
         return t;
     });
-
-    @Value("${gps.trace.retention-days:30}")
-    private int retentionDays;
 
     /**
      * 默认租户ID：消息体未带 tenantId 时回落（HTTP 入口网关注入、TCP 入口报文自带/兜底）
@@ -185,11 +187,12 @@ public class RabbitGpsTraceConsumer {
         });
         log.info("[GPS清理] 内存缓存清理完成，剩余业务对象数: {}", TRACE_CACHE.size());
 
-        if (retentionDays > 0) {
+        int retention = gpsAlertSettings.traceRetentionDays();
+        if (retention > 0) {
             // 归档/删除是系统级任务（非某条消息触发），用默认租户上下文
             TenantContextHolder.setTenantId(defaultTenantId);
             try {
-                int deleted = locationRecordService.cleanExpiredTraces(retentionDays);
+                int deleted = locationRecordService.cleanExpiredTraces(retention);
                 if (deleted > 0) {
                     log.info("[GPS清理] 数据库过期轨迹清理完成，删除 {} 条", deleted);
                 }
@@ -209,30 +212,8 @@ public class RabbitGpsTraceConsumer {
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
     // ===== 以下阈值全部外部化到 gps.alert.* 配置（2026-10-10 P0-5：红线"禁止硬编码阈值"） =====
-
-    /** 超速阈值（km/h） */
-    @Value("${gps.alert.speed-limit-kmh:120}")
-    private double speedLimitKmh;
-
-    /** 长时间停留判定阈值（分钟） */
-    @Value("${gps.alert.stay-threshold-minutes:30}")
-    private long stayThresholdMinutes;
-
-    /** 停留检测取最近轨迹点个数（检测窗口） */
-    @Value("${gps.alert.stay-check-window:10}")
-    private int stayCheckWindow;
-
-    /** 停留位置漂移容差（度，经纬度差小于该值视为未移动） */
-    @Value("${gps.alert.stay-position-threshold:0.001}")
-    private double stayPositionThreshold;
-
-    /** 偏航距离阈值（km，距历史轨迹点线段超过该值告警） */
-    @Value("${gps.alert.deviate-threshold-km:2.0}")
-    private double deviateThresholdKm;
-
-    /** 心跳超时判定（分钟，早于该值未心跳的在线车辆置离线） */
-    @Value("${gps.alert.heartbeat-timeout-minutes:5}")
-    private long heartbeatTimeoutMinutes;
+    // 2026-12-10：字段级 @Value 改为 GpsAlertSettings 运行期读取，
+    // 取值优先级 sys_config（管理端「参数配置」可改）→ yml/环境变量 → 代码默认值，改完 30 秒内生效免重启。
 
     /**
      * 消费GPS轨迹数据
@@ -392,7 +373,8 @@ public class RabbitGpsTraceConsumer {
         // 系统级扫描（非某消息触发），用默认租户上下文后再调 xfwl-base 与落离线告警
         TenantContextHolder.setTenantId(defaultTenantId);
         try {
-            LocalDateTime threshold = LocalDateTime.now().minusMinutes(heartbeatTimeoutMinutes);
+            long heartbeatMinutes = gpsAlertSettings.heartbeatTimeoutMinutes();
+            LocalDateTime threshold = LocalDateTime.now().minusMinutes(heartbeatMinutes);
             int affected = truckBaseClient.markOffline(threshold);
             if (affected < 0) {
                 log.debug("[GPS心跳扫描] 调用 xfwl-base 失败（已降级）");
@@ -402,7 +384,7 @@ public class RabbitGpsTraceConsumer {
                 // 去重由 AlarmRecordServiceImpl 的“无业务主体时间窗兜底”承担，防止每分钟刷屏）
                 gpsAlertService.alert("VEHICLE_OFFLINE", (String) null,
                     String.format("车辆离线提醒: %d 辆车心跳超过 %d 分钟未上报，已置离线",
-                        affected, heartbeatTimeoutMinutes));
+                        affected, heartbeatMinutes));
             }
         } catch (Exception e) {
             log.warn("[GPS心跳扫描] 扫描失败（已降级，不影响主流程）", e);
@@ -435,10 +417,11 @@ public class RabbitGpsTraceConsumer {
             long timeDiffSeconds = parseTimeDiffSeconds(current.getCurrentTime(), previous.getCurrentTime());
             if (timeDiffSeconds > 0 && timeDiffSeconds < 300) {
                 double speedKmh = (distanceKm / timeDiffSeconds) * 3600;
-                if (speedKmh > speedLimitKmh) {
+                double limitKmh = gpsAlertSettings.speedLimitKmh();
+                if (speedKmh > limitKmh) {
                     gpsAlertService.alert("SPEED_OVER", current,
                         String.format("超速提醒: 速度=%.1fkm/h, 阈值=%.0fkm/h, 位置=(%s, %s)",
-                            speedKmh, speedLimitKmh, current.getLng(), current.getLat()));
+                            speedKmh, limitKmh, current.getLng(), current.getLat()));
                 }
             }
         } catch (NumberFormatException e) {
@@ -447,7 +430,7 @@ public class RabbitGpsTraceConsumer {
     }
 
     private void checkStayTooLong(LocationEntity current, String cacheKey, List<LocationEntity> tracePoints) {
-        int checkSize = Math.min(stayCheckWindow, tracePoints.size());
+        int checkSize = Math.min(gpsAlertSettings.stayCheckWindow(), tracePoints.size());
         if (checkSize < 2) {
             return;
         }
@@ -461,9 +444,11 @@ public class RabbitGpsTraceConsumer {
             );
             double lngDiff = Math.abs(Double.parseDouble(last.getLng()) - Double.parseDouble(first.getLng()));
             double latDiff = Math.abs(Double.parseDouble(last.getLat()) - Double.parseDouble(first.getLat()));
-            if (stayMinutes > stayThresholdMinutes
-                    && lngDiff < stayPositionThreshold
-                    && latDiff < stayPositionThreshold) {
+            long stayLimitMinutes = gpsAlertSettings.stayThresholdMinutes();
+            double positionTolerance = gpsAlertSettings.stayPositionThreshold();
+            if (stayMinutes > stayLimitMinutes
+                    && lngDiff < positionTolerance
+                    && latDiff < positionTolerance) {
                 gpsAlertService.alert("STAY_TOO_LONG", current,
                     String.format("长时间停留提醒: 停留时长=%d分钟, 位置=(%s, %s)",
                         stayMinutes, current.getLng(), current.getLat()));
@@ -492,10 +477,11 @@ public class RabbitGpsTraceConsumer {
             return;
         }
         double deviateKm = distancePointToSegmentKm(curLng, curLat, p1Lng, p1Lat, p2Lng, p2Lat);
-        if (deviateKm > deviateThresholdKm) {
+        double deviateLimitKm = gpsAlertSettings.deviateThresholdKm();
+        if (deviateKm > deviateLimitKm) {
             gpsAlertService.alert("DEVIATE_ROUTE", location,
                 String.format("偏离路线提醒: 距历史轨迹%.1fkm, 阈值%.1fkm, 位置=(%s, %s), 运输任务=%s",
-                    deviateKm, deviateThresholdKm, location.getLng(), location.getLat(),
+                    deviateKm, deviateLimitKm, location.getLng(), location.getLat(),
                     location.getTransportTaskId()));
         }
     }
