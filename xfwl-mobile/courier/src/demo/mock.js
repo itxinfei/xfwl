@@ -456,6 +456,10 @@ if (import.meta.env.VITE_DEMO === 'true' && typeof document !== 'undefined') {
       btn.style.bottom = isLoginPage() ? 'auto' : '20px';
     };
     applyPos();
+    // uni-app H5 首屏路由用 history.replaceState 初始化 hash，不触发 hashchange；
+    // 延迟补跑两次，等登录页 hash 就绪后把浮钮归位右上角（applyPos 幂等，无副作用）
+    setTimeout(applyPos, 300);
+    setTimeout(applyPos, 1000);
     window.addEventListener('hashchange', applyPos);
     btn.addEventListener('click', () => {
       if (!window.confirm('清空本机演示数据并回到初始样例？只影响当前浏览器。')) return;
