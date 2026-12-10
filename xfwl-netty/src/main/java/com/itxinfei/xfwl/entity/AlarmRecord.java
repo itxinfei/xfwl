@@ -49,6 +49,18 @@ public class AlarmRecord implements Serializable {
     private Long driverId;
 
     /**
+     * 上报人名称（人工上报时取自登录态，display-only，历史行回填）
+     */
+    private String reporterName;
+
+    /**
+     * 车牌号（display-only：查询时按 truckId 富化，xfwl-base 不可用时为 null，前端回落显示 truckId；
+     * 非持久化列，勿写入 SQL）
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private String truckPlate;
+
+    /**
      * 告警点经度（BD09）
      */
     private BigDecimal longitude;

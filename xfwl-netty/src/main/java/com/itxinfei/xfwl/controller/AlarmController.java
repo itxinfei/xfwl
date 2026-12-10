@@ -7,6 +7,7 @@ import com.itxinfei.xfwl.common.utils.Result;
 import com.itxinfei.xfwl.controller.support.IdConverter;
 import com.itxinfei.xfwl.DTO.AlarmHandleDTO;
 import com.itxinfei.xfwl.DTO.ExceptionReportDTO;
+import com.itxinfei.xfwl.client.TruckBaseClient;
 import com.itxinfei.xfwl.entity.AlarmRecord;
 import com.itxinfei.xfwl.enums.AlarmTypeEnum;
 import com.itxinfei.xfwl.enums.ExceptionType;
@@ -62,6 +63,9 @@ public class AlarmController {
     @Autowired
     private IAlarmRecordService alarmRecordService;
 
+    @Autowired
+    private TruckBaseClient truckBaseClient;
+
     /**
      * 分页查询：按运输任务ID/告警类型/处理状态筛选
      *
@@ -107,6 +111,14 @@ public class AlarmController {
         wrapper.orderByDesc(AlarmRecord::getAlarmTime);
 
         IPage<AlarmRecord> result = alarmRecordService.page(new Page<>(page, pageSize), wrapper);
+        // 展示富化（display-only，fail-open）：逐行按 truckId 查车牌，
+        // xfwl-base 不可用/查不到时保持 null，前端回落显示 truckId，不阻断主流程
+        for (AlarmRecord record : result.getRecords()) {
+            if (record.getTruckId() != null) {
+                String plate = truckBaseClient.truckPlate(String.valueOf(record.getTruckId()));
+                record.setTruckPlate(plate);
+            }
+        }
         Map<String, Object> data = new HashMap<>();
         data.put("items", result.getRecords());
         data.put("total", result.getTotal());
@@ -200,8 +212,14 @@ public class AlarmController {
         // 人工 7 种均已在 AlarmTypeEnum（10-16），code 必非 null
         record.setAlarmType(AlarmTypeEnum.codeOfKey(exceptionType.name()));
         record.setTransportTaskId(IdConverter.toLong(dto.getTransportTaskId()));
-        // 上报人记入 driverId（快递员/司机均属“人”，与 GPS 侧车辆区分）
-        record.setDriverId(IdConverter.toLong(dto.getReporterId()));
+        // 上报人记入 driverId（快递员/司机均属”人”，与 GPS 侧车辆区分）；
+        // 取自登录态（Sa-Token loginId = sys_user.id），不采信前端传入的 reporterId，
+        // 否则前端可冒他人名义上报；姓名与 ID 同源，保证展示口径一致
+        Long reporterIdValue = StpUtil.getLoginIdAsLong();
+        record.setDriverId(reporterIdValue);
+        // 上报人姓名取自登录态（与 handle()/handlerName 同款口径），不接受前端传值，避免冒名上报
+        Object reporterName = StpUtil.getTokenSession().get(SESSION_HANDLER_NAME);
+        record.setReporterName(reporterName == null ? null : String.valueOf(reporterName));
         record.setLongitude(toBigDecimal(dto.getLongitude()));
         record.setLatitude(toBigDecimal(dto.getLatitude()));
         record.setAlarmContent(truncate(dto.getRemark() + " | 凭证：" + dto.getAttachmentIds(), ALARM_CONTENT_MAX_LENGTH));

@@ -127,6 +127,42 @@ public class TruckBaseClient {
     }
 
     /**
+     * 查车辆车牌（告警中心展示富化：列表只有 truckId，用户认不出是哪辆车）。
+     *
+     * <p>复用 {@code GET /base/truck/{id}}（TruckController.findById → TruckDto 含 licensePlate），
+     * 与 truckExists 同一端点，只多解析一次 JSON。查询失败返回 null，
+     * 调用方回落显示原始 truckId（fail-open 口径与 truckExists 一致：展示层富化不该阻断主流程）。</p>
+     *
+     * @param truckId 车辆主键 id
+     * @return 车牌号；车辆不存在 / xfwl-base 不可用 / 解析失败均返回 null
+     */
+    public String truckPlate(String truckId) {
+        String baseUrl = chooseInstanceUrl();
+        if (baseUrl == null || truckId == null || truckId.isBlank()) {
+            return null;
+        }
+        String url = baseUrl + "/base/truck/{id}";
+        try {
+            String body = restTemplate.getForObject(url, String.class, truckId);
+            if (body == null || body.isEmpty()) {
+                return null;
+            }
+            JSONObject json = JSON.parseObject(body);
+            // xfwl-base 统一返回 {code, msg, data} 结构，data 为 TruckDto
+            Object data = json == null ? null : json.get("data");
+            if (data == null) {
+                return null;
+            }
+            JSONObject dto = data instanceof JSONObject ? (JSONObject) data : JSON.parseObject(String.valueOf(data));
+            String plate = dto.getString("licensePlate");
+            return plate == null || plate.isBlank() ? null : plate;
+        } catch (Exception e) {
+            log.warn("[告警富化] 查车牌失败（回落显示 truckId）: truckId={}", truckId, e);
+            return null;
+        }
+    }
+
+    /**
      * 通知 xfwl-base 将心跳超时车辆置为离线
      *
      * @param threshold 离线阈值（last_heartbeat_time 早于该值的在线车辆置离线）

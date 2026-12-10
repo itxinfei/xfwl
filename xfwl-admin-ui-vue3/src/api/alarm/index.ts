@@ -125,6 +125,10 @@ export interface AlarmRecord {
   truckId?: string;
   /** 司机/快递员 ID（人工上报时为上报人 ID） */
   driverId?: string;
+  /** 上报人名称（人工上报时取自登录态，历史行回填；无值时前端回落显示 ID） */
+  reporterName?: string;
+  /** 车牌号（display-only：查询时按 truckId 富化，xfwl-base 不可用时为空） */
+  truckPlate?: string;
   /** 告警点经度（BD09，后端 BigDecimal 序列化为字符串） */
   longitude?: string;
   /** 告警点纬度（BD09） */

@@ -61,8 +61,9 @@
           </el-table-column>
           <el-table-column label="车辆 / 上报人" min-width="115" show-overflow-tooltip>
             <template #default="scope">
-              <div class="page-cell-nowrap">{{ scope.row.truckId || "-" }}</div>
-              <div class="page-text-sub page-cell-nowrap">{{ scope.row.driverId || "-" }}</div>
+              <!-- 车辆优先显示车牌（查询时富化），查不到回落 ID；上报人优先显示姓名，回落 ID -->
+              <div class="page-cell-nowrap">{{ scope.row.truckPlate || scope.row.truckId || "-" }}</div>
+              <div class="page-text-sub page-cell-nowrap">{{ scope.row.reporterName || scope.row.driverId || "-" }}</div>
             </template>
           </el-table-column>
           <el-table-column prop="alarmContent" label="告警内容" min-width="150" show-overflow-tooltip>

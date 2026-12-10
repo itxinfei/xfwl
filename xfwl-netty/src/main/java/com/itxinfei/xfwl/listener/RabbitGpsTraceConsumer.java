@@ -403,6 +403,14 @@ public class RabbitGpsTraceConsumer {
         checkGeoFence(location, tracePoints);
     }
 
+    /**
+     * 超速检测的时间差下限（秒）：低于该值视为设备上报噪声/时钟漂移，跳过检测。
+     * 根因（2026-12-10 修复）：原实现只要求 timeDiffSeconds > 0，GPS 逐点噪声在
+     * 1~2 秒窗口内被放大成 1000+ km/h 的假超速告警（如"速度=1215.1km/h"）。
+     * 车辆位移 300 米在 1 秒内物理不可能成立，属设备/链路缺陷而非真实超速。
+     */
+    private static final long SPEED_MIN_TIME_DIFF_SECONDS = 10L;
+
     private void checkSpeed(LocationEntity current, LocationEntity previous) {
         if (current.getLng() == null || current.getLat() == null
                 || previous.getLng() == null || previous.getLat() == null) {
@@ -415,7 +423,7 @@ public class RabbitGpsTraceConsumer {
             double prevLat = Double.parseDouble(previous.getLat());
             double distanceKm = calculateDistance(prevLat, prevLng, currentLat, currentLng);
             long timeDiffSeconds = parseTimeDiffSeconds(current.getCurrentTime(), previous.getCurrentTime());
-            if (timeDiffSeconds > 0 && timeDiffSeconds < 300) {
+            if (timeDiffSeconds >= SPEED_MIN_TIME_DIFF_SECONDS && timeDiffSeconds < 300) {
                 double speedKmh = (distanceKm / timeDiffSeconds) * 3600;
                 double limitKmh = gpsAlertSettings.speedLimitKmh();
                 if (speedKmh > limitKmh) {
