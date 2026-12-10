@@ -121,6 +121,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import AlarmAPI from "@/api/alarm";
+import TruckAPI from "@/api/truck";
 import {
   AlarmHandleStatus,
   AlarmTypeKey,
@@ -193,6 +194,32 @@ function buildParams(): AlarmPageQuery {
   return params;
 }
 
+/**
+ * 车牌富化映射缓存（一次拉全量车辆，id → 车牌）。
+ * 说明：告警服务只返回 truckId，展示层需要车牌；直接调车辆服务跨服务
+ * Same-Token 在部分环境对不齐（fail-open 回落），故在管理端聚合层补车牌，
+ * 复用车辆管理已有的分页接口，失败时列表照常显示 truckId。
+ */
+let plateMap: Record<string, string> | null = null;
+
+async function ensurePlateMap() {
+  if (plateMap !== null) {
+    return;
+  }
+  plateMap = {};
+  try {
+    const res = await TruckAPI.page({ page: 1, pageSize: 200 });
+    (res?.items ?? []).forEach((truck) => {
+      if (truck.id && truck.licensePlate) {
+        plateMap![truck.id] = truck.licensePlate;
+      }
+    });
+  } catch {
+    // 车辆列表拉取失败：保持空映射，列表显示 truckId，不阻断告警主流程
+    plateMap = {};
+  }
+}
+
 async function loadList() {
   loading.value = true;
   loadError.value = false;
@@ -200,6 +227,14 @@ async function loadList() {
     const res = await AlarmAPI.page(buildParams());
     list.value = res?.items ?? [];
     total.value = res?.total ?? 0;
+    if (list.value.some((row) => row.truckId)) {
+      await ensurePlateMap();
+      list.value.forEach((row) => {
+        if (row.truckId && plateMap && plateMap[row.truckId]) {
+          row.truckPlate = plateMap[row.truckId];
+        }
+      });
+    }
   } catch {
     // 错误提示由请求拦截器统一弹出；列表保留上次数据，空列表时展示"加载失败 + 重试"
     loadError.value = true;
