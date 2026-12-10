@@ -224,6 +224,28 @@
   color: var(--el-text-color-secondary);
 }
 
+/* 时间、单号这类不该折行的单元格 */
+.page-cell-nowrap {
+  white-space: nowrap;
+}
+
+/* 操作列：链接按钮等距排列，去掉 el-button 默认外边距，避免把列挤宽或折行错位 */
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--page-gap);
+  align-items: center;
+  justify-content: center;
+
+  .el-button + .el-button {
+    margin-left: 0;
+  }
+
+  .el-dropdown {
+    line-height: 1;
+  }
+}
+
 /* 文本颜色工具类：Element Plus 调色板语义色（UnoCSS 无 color- 前缀，故在此定义） */
 .color-danger {
   color: var(--el-color-danger);

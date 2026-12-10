@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="params" :inline="true">
+      <el-form ref="queryFormRef" :model="params" :inline="true" @submit.prevent>
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="params.keywords"
@@ -67,16 +67,15 @@
             </el-empty>
             <el-empty v-else description="暂无数据" />
           </template>
-          <el-table-column type="index" label="序号" width="60" align="center" />
-          <el-table-column key="configName" label="参数名称" prop="configName" min-width="140" />
+          <el-table-column key="configName" label="参数名称" prop="configName" min-width="140" show-overflow-tooltip />
           <el-table-column
             key="configKey"
             label="参数键"
             prop="configKey"
-            min-width="160"
+            min-width="150"
             show-overflow-tooltip
           />
-          <el-table-column label="参数值" min-width="180" show-overflow-tooltip>
+          <el-table-column label="参数值" min-width="170" show-overflow-tooltip>
             <template #default="{ row }">
               <span v-if="row.isSensitive === 1" class="config-value--secret">
                 {{ row.valueMasked || "（未设置）" }}
@@ -84,19 +83,19 @@
               <span v-else>{{ row.configValue ?? "" }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="类型" width="90" align="center">
+          <el-table-column label="类型" width="85" align="center">
             <template #default="{ row }">
               <el-tag size="small" type="info">{{ row.valueType }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="敏感" width="80" align="center">
+          <el-table-column label="敏感" width="70" align="center">
             <template #default="{ row }">
               <el-tag size="small" :type="row.isSensitive === 1 ? 'danger' : 'info'">
                 {{ row.isSensitive === 1 ? "是" : "否" }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="80" align="center">
+          <el-table-column label="状态" width="75" align="center">
             <template #default="{ row }">
               <el-tag size="small" :type="row.status === 1 ? 'success' : 'info'">
                 {{ row.status === 1 ? "启用" : "停用" }}
@@ -110,26 +109,28 @@
             min-width="120"
             show-overflow-tooltip
           />
-          <el-table-column fixed="right" label="操作" width="160" align="center">
+          <el-table-column label="操作" width="125" align="center">
             <template #default="scope">
-              <el-button
-                v-hasPerm="['sys:config:update']"
-                type="primary"
-                size="small"
-                link
-                @click="openDialog(scope.row.id)"
-              >
-                编辑
-              </el-button>
-              <el-button
-                v-hasPerm="['sys:config:delete']"
-                type="danger"
-                size="small"
-                link
-                @click="handleDelete(scope.row.id)"
-              >
-                删除
-              </el-button>
+              <div class="table-actions">
+                <el-button
+                  v-hasPerm="['sys:config:update']"
+                  type="primary"
+                  size="small"
+                  link
+                  @click="openDialog(scope.row.id)"
+                >
+                  编辑
+                </el-button>
+                <el-button
+                  v-hasPerm="['sys:config:delete']"
+                  type="danger"
+                  size="small"
+                  link
+                  @click="handleDelete(scope.row.id)"
+                >
+                  删除
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -157,7 +158,7 @@
         :rules="rules"
         label-suffix=":"
         label-width="100px"
-      >
+       @submit.prevent>
         <el-form-item label="参数名称" prop="configName">
           <el-input v-model="formData.configName" placeholder="请输入参数名称" :maxlength="100" />
         </el-form-item>

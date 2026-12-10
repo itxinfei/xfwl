@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+      <el-form ref="queryFormRef" :model="queryParams" :inline="true" @submit.prevent>
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="queryParams.keywords"
@@ -63,7 +63,7 @@
             </el-empty>
             <el-empty v-else description="暂无数据" />
           </template>
-          <el-table-column class-name="menu-name-column" label="菜单名称" min-width="200">
+          <el-table-column class-name="menu-name-column" label="菜单名称" min-width="180">
             <template #default="scope">
               <div class="menu-name-cell">
                 <span
@@ -88,7 +88,7 @@
             </template>
           </el-table-column>
 
-          <el-table-column label="类型" align="center" width="80">
+          <el-table-column label="类型" align="center" width="75">
             <template #default="scope">
               <el-tag v-if="scope.row.type === MenuTypeEnum.CATALOG" type="warning">目录</el-tag>
               <el-tag v-if="scope.row.type === MenuTypeEnum.MENU" type="success">菜单</el-tag>
@@ -96,7 +96,8 @@
               <el-tag v-if="scope.row.type === MenuTypeEnum.BUTTON" type="danger">按钮</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="访问地址" min-width="200">
+          <!-- 访问地址与页面路径合并双行，省掉一列宽度 -->
+          <el-table-column label="地址 / 页面路径" min-width="180">
             <template #default="scope">
               <div class="menu-address-cell">
                 <a
@@ -118,69 +119,67 @@
                   :style="{ flex: 'none', padding: '0 2px' }"
                 />
               </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="页面路径" min-width="180">
-            <template #default="scope">
-              <span class="menu-cell-ellipsis" :title="getMenuComponentPath(scope.row)">
+              <div class="page-text-sub menu-cell-ellipsis" :title="getMenuComponentPath(scope.row)">
                 {{ getMenuComponentPath(scope.row) }}
-              </span>
+              </div>
             </template>
           </el-table-column>
           <el-table-column
             label="权限标识"
             align="center"
-            width="200"
+            width="150"
             show-overflow-tooltip
             prop="perm"
           />
-          <el-table-column v-if="showMenuScope" label="范围" align="center" width="100">
+          <el-table-column v-if="showMenuScope" label="范围" align="center" width="85">
             <template #default="scope">
               <el-tag v-if="scope.row.scope === MenuScopeEnum.PLATFORM" type="danger">平台</el-tag>
               <el-tag v-else type="success">业务</el-tag>
             </template>
           </el-table-column>
 
-          <el-table-column label="状态" align="center" width="80">
+          <el-table-column label="状态" align="center" width="75">
             <template #default="scope">
               <el-tag v-if="scope.row.visible === CommonStatus.ENABLED" type="success">显示</el-tag>
               <el-tag v-else type="info">隐藏</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="排序" align="right" width="80" prop="sort" />
-          <el-table-column fixed="right" align="center" label="操作" width="220">
+          <el-table-column label="排序" align="right" width="70" prop="sort" />
+          <el-table-column align="center" label="操作" width="170">
             <template #default="scope">
-              <el-button
-                v-if="
-                  scope.row.type === MenuTypeEnum.CATALOG || scope.row.type === MenuTypeEnum.MENU
-                "
-                v-hasPerm="['sys:menu:create']"
-                type="primary"
-                link
-                size="small"
-                @click.stop="openDialog(scope.row.id)"
-              >
-                {{ scope.row.type === MenuTypeEnum.MENU ? "新增按钮" : "新增子级" }}
-              </el-button>
+              <div class="table-actions">
+                <el-button
+                  v-if="
+                    scope.row.type === MenuTypeEnum.CATALOG || scope.row.type === MenuTypeEnum.MENU
+                  "
+                  v-hasPerm="['sys:menu:create']"
+                  type="primary"
+                  link
+                  size="small"
+                  @click.stop="openDialog(scope.row.id)"
+                >
+                  {{ scope.row.type === MenuTypeEnum.MENU ? "新增按钮" : "新增子级" }}
+                </el-button>
 
-              <el-button
-                v-hasPerm="['sys:menu:update']"
-                type="primary"
-                link
-                size="small"
-                @click.stop="openDialog(undefined, scope.row.id)"
-              >
-                编辑
-              </el-button>
-              <el-button
-                v-hasPerm="['sys:menu:delete']"
-                type="danger"
-                link
-                size="small"
-                @click.stop="handleDelete(scope.row.id)"
-              >
-                删除
-              </el-button>
+                <el-button
+                  v-hasPerm="['sys:menu:update']"
+                  type="primary"
+                  link
+                  size="small"
+                  @click.stop="openDialog(undefined, scope.row.id)"
+                >
+                  编辑
+                </el-button>
+                <el-button
+                  v-hasPerm="['sys:menu:delete']"
+                  type="danger"
+                  link
+                  size="small"
+                  @click.stop="handleDelete(scope.row.id)"
+                >
+                  删除
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -199,7 +198,7 @@
         :model="formData"
         :rules="rules"
         label-width="96px"
-      >
+       @submit.prevent>
         <el-form-item label="菜单类型" prop="type" class="menu-type-item">
           <div class="menu-type-control">
             <el-segmented

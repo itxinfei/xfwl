@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="决策类型" prop="businessType">
           <el-select v-model="query.businessType" placeholder="全部类型" clearable style="width: 160px">
             <el-option
@@ -68,7 +68,7 @@
 
       <!-- 监管导出：按类型/单据/时间范围导出 CSV -->
       <div class="page-toolbar">
-        <el-form inline>
+        <el-form inline @submit.prevent>
           <el-form-item label="导出时间范围">
             <el-date-picker
               v-model="exportRange"

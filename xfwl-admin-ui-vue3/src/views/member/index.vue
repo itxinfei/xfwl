@@ -4,7 +4,7 @@
       <!-- 查询条件 + 新增 -->
       <div class="page-toolbar">
         <div class="page-toolbar__left">
-          <el-form :model="query" inline>
+          <el-form :model="query" inline @submit.prevent>
             <el-form-item label="手机号" prop="phone">
               <el-input
                 v-model="query.phone"
@@ -101,7 +101,7 @@
 
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="formVisible" :title="formTitle" width="520px" @closed="resetForm">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="110px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="110px" @submit.prevent>
         <el-form-item label="手机号" prop="phone">
           <el-input
             v-model="form.phone"

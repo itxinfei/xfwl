@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form :model="params" :inline="true" label-width="auto">
+      <el-form :model="params" :inline="true" label-width="auto" @submit.prevent>
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="params.keywords"
@@ -20,7 +20,7 @@
 
     <el-card class="page-content" shadow="never">
       <div class="page-toolbar">
-        <div class="page-toolbar__right" style="margin-left: auto">
+        <div class="page-toolbar__right">
           <el-tooltip content="刷新" placement="top">
             <el-button class="page-icon-btn" @click="fetchData">
               <el-icon><Refresh /></el-icon>
@@ -41,13 +41,14 @@
             </el-empty>
             <el-empty v-else description="暂无数据" />
           </template>
-          <el-table-column label="账号" prop="account" width="140" show-overflow-tooltip />
-          <el-table-column label="姓名" prop="name" width="120" />
-          <el-table-column label="租户" prop="tenantCode" width="100" />
-          <el-table-column label="用户ID" prop="userId" width="120" />
-          <el-table-column label="会话凭证" prop="tokenMask" width="140" show-overflow-tooltip />
+          <!-- 弹性列用 min-width：列宽总和小于容器时由 Element Plus 按比例补满，避免右侧留大白块 -->
+          <el-table-column label="账号" prop="account" min-width="140" show-overflow-tooltip />
+          <el-table-column label="姓名" prop="name" min-width="120" show-overflow-tooltip />
+          <el-table-column label="租户" prop="tenantCode" min-width="110" show-overflow-tooltip />
+          <el-table-column label="用户ID" prop="userId" width="100" />
+          <el-table-column label="会话凭证" prop="tokenMask" min-width="160" show-overflow-tooltip />
           <el-table-column label="登录时间" prop="loginTime" width="180" />
-          <el-table-column label="操作" width="120" align="center" fixed="right">
+          <el-table-column label="操作" width="120" align="center">
             <template #default="{ row }">
               <el-popconfirm
                 title="确认强制下线该会话？"

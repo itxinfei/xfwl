@@ -4,7 +4,7 @@
       <!-- 查询条件 + 新增 -->
       <div class="page-toolbar">
         <div class="page-toolbar__left">
-          <el-form :model="query" inline>
+          <el-form :model="query" inline @submit.prevent>
             <el-form-item label="线路名称" prop="name">
               <el-input v-model="query.name" placeholder="线路名称" clearable @keyup.enter="handleSearch" />
             </el-form-item>
@@ -35,29 +35,31 @@
       <div class="page-table-wrapper">
         <el-table v-loading="loading" :data="list" class="page-table" border>
           <el-table-column prop="name" label="线路名称" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="lineNumber" label="线路编号" min-width="120" show-overflow-tooltip>
+          <el-table-column prop="lineNumber" label="线路编号" min-width="110" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.lineNumber || "-" }}</template>
           </el-table-column>
-          <el-table-column label="起始 → 目的机构" min-width="240" show-overflow-tooltip>
+          <el-table-column label="起始 → 目的机构" min-width="200" show-overflow-tooltip>
             <template #default="scope">{{ routeText(scope.row as TransportLineRecord) }}</template>
           </el-table-column>
-          <el-table-column label="线路类型" min-width="120">
+          <el-table-column label="线路类型" width="110" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.transportLineType?.name || "-" }}</template>
           </el-table-column>
-          <el-table-column prop="distance" label="距离(km)" min-width="100" align="right">
+          <el-table-column prop="distance" label="距离(km)" width="90" align="right">
             <template #default="scope">{{ scope.row.distance ?? "-" }}</template>
           </el-table-column>
-          <el-table-column prop="cost" label="成本(元)" min-width="100" align="right">
+          <el-table-column prop="cost" label="成本(元)" width="90" align="right">
             <template #default="scope">{{ scope.row.cost ?? "-" }}</template>
           </el-table-column>
-          <el-table-column prop="estimatedTime" label="预计时间(分钟)" min-width="120" align="right">
+          <el-table-column prop="estimatedTime" label="预计(分钟)" width="105" align="right">
             <template #default="scope">{{ scope.row.estimatedTime ?? "-" }}</template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" width="150" align="center">
+          <el-table-column label="操作" width="140" align="center">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openDetail(scope.row as TransportLineRecord)">详情</el-button>
-              <el-button type="primary" link size="small" @click="openEdit(scope.row as TransportLineRecord)">编辑</el-button>
-              <el-button type="danger" link size="small" @click="handleDelete(scope.row as TransportLineRecord)">删除</el-button>
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="openDetail(scope.row as TransportLineRecord)">详情</el-button>
+                <el-button type="primary" link size="small" @click="openEdit(scope.row as TransportLineRecord)">编辑</el-button>
+                <el-button type="danger" link size="small" @click="handleDelete(scope.row as TransportLineRecord)">删除</el-button>
+              </div>
             </template>
           </el-table-column>
           <template #empty>
@@ -82,7 +84,7 @@
 
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="formVisible" :title="formTitle" width="600px" @closed="resetForm">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="110px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="110px" @submit.prevent>
         <el-form-item label="线路名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入线路名称" maxlength="64" />
         </el-form-item>

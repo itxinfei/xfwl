@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="params" :inline="true">
+      <el-form ref="queryFormRef" :model="params" :inline="true" @submit.prevent>
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="params.keywords"
@@ -77,23 +77,32 @@
             </el-empty>
             <el-empty v-else description="暂无数据" />
           </template>
+          <!-- 名称+编码、联系人+电话各并一列，低频操作收进「更多」，1280 下不再横向滚动 -->
           <el-table-column
             type="selection"
             width="55"
             align="center"
             :selectable="isTenantSelectable"
           />
-          <el-table-column label="租户名称" prop="name" min-width="140" show-overflow-tooltip />
-          <el-table-column label="租户编码" prop="code" width="120" show-overflow-tooltip />
-          <el-table-column label="租户套餐" min-width="120" show-overflow-tooltip>
+          <el-table-column label="租户" min-width="160" show-overflow-tooltip>
+            <template #default="scope">
+              <div>{{ scope.row.name }}</div>
+              <div class="page-text-sub">{{ scope.row.code }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="租户套餐" width="110" show-overflow-tooltip>
             <template #default="scope">
               <span>{{ resolvePlanLabel(scope.row.planId) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="域名" prop="domain" min-width="140" show-overflow-tooltip />
-          <el-table-column label="联系人" prop="contactName" width="100" />
-          <el-table-column label="电话" prop="contactPhone" width="120" />
-          <el-table-column label="状态" width="90" align="center">
+          <el-table-column label="域名" prop="domain" min-width="130" show-overflow-tooltip />
+          <el-table-column label="联系人" min-width="120">
+            <template #default="scope">
+              <div>{{ scope.row.contactName || "-" }}</div>
+              <div v-if="scope.row.contactPhone" class="page-text-sub">{{ scope.row.contactPhone }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="85" align="center">
             <template #default="scope">
               <el-switch
                 v-model="scope.row.status"
@@ -105,64 +114,42 @@
               />
             </template>
           </el-table-column>
-          <el-table-column label="过期时间" prop="expireTime" width="160" />
-          <el-table-column label="创建时间" prop="createTime" width="160" />
-          <el-table-column fixed="right" label="操作" width="320" align="center">
+          <el-table-column label="过期时间" width="165">
             <template #default="scope">
-              <el-tooltip
-                v-if="!isBuiltinTenantId(scope.row.id)"
-                content="更换租户套餐（将影响可用功能）"
-                placement="top"
-              >
+              <span class="page-cell-nowrap">{{ scope.row.expireTime || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="150" align="center">
+            <template #default="scope">
+              <div class="table-actions">
                 <el-button
-                  v-hasPerm="['sys:tenant:plan-assign']"
+                  v-hasPerm="['sys:tenant:update']"
                   type="primary"
                   size="small"
                   link
-                  icon="menu"
-                  title="更换租户套餐（将影响可用功能）"
-                  @click="openTenantPlanDialog(scope.row)"
+                  @click="openDialog(scope.row.id)"
                 >
-                  更换套餐
+                  编辑
                 </el-button>
-              </el-tooltip>
-              <el-tooltip
-                v-if="!isBuiltinTenantId(scope.row.id)"
-                content="在当前套餐范围内配置租户可用功能"
-                placement="top"
-              >
-                <el-button
-                  v-hasPerm="['sys:tenant:plan-assign']"
-                  type="primary"
-                  size="small"
-                  link
-                  icon="setting"
-                  :disabled="!scope.row.planId"
-                  title="在当前套餐范围内配置租户可用功能"
-                  @click="openTenantCustomizeDialog(scope.row)"
+                <el-dropdown
+                  v-if="!isBuiltinTenantId(scope.row.id)"
+                  trigger="click"
+                  @command="(cmd: string) => handleTenantRowCommand(cmd, scope.row as TenantItem)"
                 >
-                  套餐功能配置
-                </el-button>
-              </el-tooltip>
-              <el-button
-                v-hasPerm="['sys:tenant:update']"
-                type="primary"
-                size="small"
-                link
-                @click="openDialog(scope.row.id)"
-              >
-                编辑
-              </el-button>
-              <el-button
-                v-if="!isBuiltinTenantId(scope.row.id)"
-                v-hasPerm="['sys:tenant:delete']"
-                type="danger"
-                size="small"
-                link
-                @click="handleDelete(scope.row.id)"
-              >
-                删除
-              </el-button>
+                  <el-button type="info" size="small" link>更多</el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item command="plan" :disabled="!scope.row.planId">更换套餐</el-dropdown-item>
+                      <el-dropdown-item command="plan-func" :disabled="!scope.row.planId">
+                        套餐功能配置
+                      </el-dropdown-item>
+                      <el-dropdown-item v-if="hasPerm('sys:tenant:delete')" command="delete" divided>
+                        删除
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -184,7 +171,7 @@
       width="600px"
       @close="closeDialog"
     >
-      <el-form ref="tenantFormRef" :model="formData" :rules="rules" label-width="100px">
+      <el-form ref="tenantFormRef" :model="formData" :rules="rules" label-width="100px" @submit.prevent>
         <el-form-item label="租户名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入租户名称" />
         </el-form-item>
@@ -276,7 +263,7 @@
       width="520px"
       @close="closeTenantPlanSelectDialog"
     >
-      <el-form label-width="90px" class="mb-3">
+      <el-form label-width="90px" class="mb-3" @submit.prevent>
         <el-form-item label="当前套餐">
           <el-input :model-value="resolvePlanLabel(checkedTenant.planId)" disabled />
         </el-form-item>
@@ -424,13 +411,17 @@ const { loading, error, list, total, params, fetchData, handleQuery, handleReset
       keywords: "",
     },
     request: async (queryParams) => {
-      // 后端返回的 planId 可能是字符串，这里统一转成 number
+      // 后端 planId 可能是数字也可能是字符串编码，能转数字就转，转不了原样保留
       const data = await TenantAPI.getPage(queryParams);
       return {
-        list: data.list.map((item) => ({
-          ...item,
-          planId: item.planId != null ? Number(item.planId) : undefined,
-        })),
+        list: data.list.map((item) => {
+          const rawPlanId = (item as { planId?: number | string }).planId;
+          const planIdNum = rawPlanId == null || rawPlanId === "" ? NaN : Number(rawPlanId);
+          return {
+            ...item,
+            planId: (Number.isFinite(planIdNum) ? planIdNum : rawPlanId) as number,
+          };
+        }),
         total: data.total,
       };
     },
@@ -494,10 +485,13 @@ const planOptions = ref<OptionItem[]>([]);
  *
  * @param planId 套餐 ID
  */
-function resolvePlanLabel(planId?: number): string {
-  if (planId == null) return "-";
-  const matched = planOptions.value.find((item) => Number(item.value) === planId);
-  return matched?.label || String(planId);
+function resolvePlanLabel(planId?: number | string | null): string {
+  if (planId == null || planId === "") return "-";
+  const matched = planOptions.value.find((item) => String(item.value) === String(planId));
+  if (matched?.label) return matched.label;
+  const text = String(planId);
+  // NaN 说明上游给了非法套餐 ID，退化成占位符而不是把 NaN 显示给用户
+  return text === "NaN" ? "-" : text;
 }
 
 const tenantPlanSelectVisible = ref(false);
@@ -998,6 +992,15 @@ const handleSubmit = useDebounceFn(async (): Promise<void> => {
  *
  * @param tenantId 指定时删除单个租户；不指定时删除表格勾选项
  */
+/**
+ * 列表「更多」下拉分发：低频操作收进菜单后，调用路径与原来的按钮保持一致
+ */
+async function handleTenantRowCommand(command: string, row: TenantItem): Promise<void> {
+  if (command === "plan") await openTenantPlanDialog(row);
+  else if (command === "plan-func") await openTenantCustomizeDialog(row);
+  else if (command === "delete") await handleDelete(row.id);
+}
+
 async function handleDelete(tenantId?: string): Promise<void> {
   const tenantIds = tenantId != null && tenantId !== "" ? tenantId : selectedIds.value.join(",");
   if (!tenantIds) {

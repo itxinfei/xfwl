@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="params" :inline="true" label-width="auto">
+      <el-form ref="queryFormRef" :model="params" :inline="true" label-width="auto" @submit.prevent>
         <el-form-item prop="keywords" label="关键字">
           <el-input
             v-model="params.keywords"
@@ -83,36 +83,47 @@
             </el-empty>
             <el-empty v-else description="暂无数据" />
           </template>
-          <el-table-column label="操作标题" prop="title" min-width="180" show-overflow-tooltip />
-          <el-table-column label="状态" prop="status" width="80" align="center">
+          <el-table-column label="操作标题" prop="title" min-width="170" show-overflow-tooltip />
+          <el-table-column label="状态" prop="status" width="75" align="center">
             <template #default="{ row }">
               <el-tag :type="row.status === LOG_STATUS_SUCCESS ? 'success' : 'danger'" size="small">
                 {{ row.status === LOG_STATUS_SUCCESS ? "成功" : "失败" }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="IP地址" prop="ip" width="140" />
           <el-table-column
             label="请求路径"
             prop="requestUri"
-            min-width="180"
+            min-width="170"
             show-overflow-tooltip
           />
-          <el-table-column label="请求方法" prop="requestMethod" width="100" align="center">
+          <el-table-column label="请求方法" prop="requestMethod" width="85" align="center">
             <template #default="{ row }">
               <el-tag :type="getMethodTagType(row.requestMethod)" size="small" effect="plain">
                 {{ row.requestMethod }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="执行时间(ms)" prop="executionTime" width="120" align="right" />
-          <el-table-column label="操作人" prop="operatorName" width="120" />
-          <el-table-column label="操作时间" prop="createTime" width="180" />
-          <el-table-column label="操作" width="80" align="center" fixed="right">
+          <el-table-column label="执行时间(ms)" prop="executionTime" width="110" align="right" />
+          <!-- 操作人与 IP 合并双行，1280 下不再横向滚动 -->
+          <el-table-column label="操作人 / IP" min-width="120">
             <template #default="{ row }">
-              <el-button type="primary" link size="small" @click="handleDetail(row as LogItem)">
-                详情
-              </el-button>
+              <div>{{ row.operatorName || "-" }}</div>
+              <div class="page-text-sub">{{ row.ip || "-" }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作时间" prop="createTime" width="170">
+            <template #default="{ row }">
+              <span class="page-cell-nowrap">{{ row.createTime || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="75" align="center">
+            <template #default="{ row }">
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="handleDetail(row as LogItem)">
+                  详情
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>

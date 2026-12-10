@@ -80,7 +80,7 @@
                     size="large"
                     label-position="top"
                     :validate-on-rule-change="false"
-                  >
+                   @submit.prevent>
                     <el-form-item prop="username" :label="t('login.username')">
                       <el-input
                         v-model.trim="loginFormData.username"

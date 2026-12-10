@@ -4,7 +4,7 @@
       <!-- 查询条件 + 新增 -->
       <div class="page-toolbar">
         <div class="page-toolbar__left">
-          <el-form :model="query" inline>
+          <el-form :model="query" inline @submit.prevent>
             <el-form-item label="车牌" prop="licensePlate">
               <el-input v-model="query.licensePlate" placeholder="请输入车牌" clearable @keyup.enter="handleSearch" />
             </el-form-item>
@@ -48,23 +48,26 @@
             <el-empty v-else description="暂无数据" />
           </template>
           <el-table-column prop="licensePlate" label="车牌" min-width="120" show-overflow-tooltip />
-          <el-table-column prop="brand" label="品牌" min-width="120" show-overflow-tooltip />
-          <el-table-column label="车辆类型" min-width="120">
-            <template #default="scope">{{ scope.row.truckType?.name || "-" }}</template>
+          <!-- 品牌与车辆类型合并双行，1280 下不再横向滚动 -->
+          <el-table-column label="品牌 / 类型" min-width="120" show-overflow-tooltip>
+            <template #default="scope">
+              <div>{{ scope.row.brand || "-" }}</div>
+              <div class="page-text-sub">{{ scope.row.truckType?.name || "-" }}</div>
+            </template>
           </el-table-column>
-          <el-table-column label="车队" min-width="120">
+          <el-table-column label="车队" min-width="120" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.fleet?.name || "-" }}</template>
           </el-table-column>
-          <el-table-column label="准载重(t)" min-width="100" align="right">
+          <el-table-column label="准载重(t)" width="100" align="right">
             <template #default="scope">{{ formatLoadT(scope.row.allowableLoad) }}</template>
           </el-table-column>
-          <el-table-column prop="allowableVolume" label="准体积(m³)" min-width="110" align="right">
+          <el-table-column prop="allowableVolume" label="准体积(m³)" width="110" align="right">
             <template #default="scope">{{ scope.row.allowableVolume ?? "-" }}</template>
           </el-table-column>
           <el-table-column prop="deviceGpsId" label="GPS 设备" min-width="120" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.deviceGpsId || "-" }}</template>
           </el-table-column>
-          <el-table-column label="在线状态" min-width="130" align="center">
+          <el-table-column label="在线状态" width="145" align="center">
             <template #default="scope">
               <el-tag :type="scope.row.onlineStatus === 1 ? 'success' : 'info'" size="small">
                 {{ scope.row.onlineStatus === 1 ? "在线" : "离线" }}
@@ -74,11 +77,13 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" width="150" align="center">
+          <el-table-column label="操作" width="145" align="center">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openDetail(scope.row as TruckRecord)">详情</el-button>
-              <el-button type="primary" link size="small" @click="openEdit(scope.row as TruckRecord)">编辑</el-button>
-              <el-button type="danger" link size="small" @click="handleDelete(scope.row as TruckRecord)">删除</el-button>
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="openDetail(scope.row as TruckRecord)">详情</el-button>
+                <el-button type="primary" link size="small" @click="openEdit(scope.row as TruckRecord)">编辑</el-button>
+                <el-button type="danger" link size="small" @click="handleDelete(scope.row as TruckRecord)">删除</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -100,7 +105,7 @@
 
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="formVisible" :title="formTitle" width="680px" @closed="resetForm">
-      <el-form v-loading="formLoading" ref="formRef" :model="form" :rules="rules" label-width="100px">
+      <el-form v-loading="formLoading" ref="formRef" :model="form" :rules="rules" label-width="100px" @submit.prevent>
         <el-form-item label="车牌" prop="licensePlate">
           <el-input v-model="form.licensePlate" placeholder="请输入车牌" maxlength="20" />
         </el-form-item>
@@ -632,6 +637,7 @@ onMounted(() => {
   font-size: 12px;
   line-height: 1.4;
   color: var(--el-text-color-secondary);
+  white-space: nowrap;
 }
 
 /* 车辆详情抽屉：容器作为 loading 遮罩定位上下文；区块留白；自定义标题；证件图片尺寸约束 */

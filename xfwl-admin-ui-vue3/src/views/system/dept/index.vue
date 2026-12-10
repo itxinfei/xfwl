@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+      <el-form ref="queryFormRef" :model="queryParams" :inline="true" @submit.prevent>
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="queryParams.keywords"
@@ -132,7 +132,7 @@
       width="600px"
       @closed="closeDialog"
     >
-      <el-form ref="deptFormRef" :model="formData" :rules="rules" label-width="80px">
+      <el-form ref="deptFormRef" :model="formData" :rules="rules" label-width="80px" @submit.prevent>
         <el-form-item label="上级部门" prop="parentId">
           <el-tree-select
             v-model="formData.parentId"

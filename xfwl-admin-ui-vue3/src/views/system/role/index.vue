@@ -219,7 +219,7 @@
       width="600px"
       @close="closeDialog"
     >
-      <el-form ref="roleFormRef" :model="formData" :rules="rules" label-width="100px">
+      <el-form ref="roleFormRef" :model="formData" :rules="rules" label-width="100px" @submit.prevent>
         <el-form-item label="角色名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入角色名称" />
         </el-form-item>

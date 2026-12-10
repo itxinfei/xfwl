@@ -146,7 +146,7 @@
     <!-- 生成账单弹窗：分区引导（客户与账期 → 归集规则说明） -->
     <el-dialog v-model="generateVisible" title="生成账单" width="520px" append-to-body @closed="resetGenerate">
       <div class="gen-section-title">① 客户与账期</div>
-      <el-form ref="generateFormRef" :model="generateForm" :rules="generateRules" label-width="90px">
+      <el-form ref="generateFormRef" :model="generateForm" :rules="generateRules" label-width="90px" @submit.prevent>
         <el-form-item label="客户ID" prop="customerId">
           <el-input v-model="generateForm.customerId" placeholder="客户 id（对齐结算单 settle_object_id）" />
         </el-form-item>

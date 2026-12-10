@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="编码" prop="code">
           <el-input v-model="query.code" placeholder="承运商编码" clearable style="width: 160px" @keyup.enter="handleSearch" />
         </el-form-item>
@@ -27,66 +27,90 @@
 
       <div class="page-table-wrapper">
         <el-table v-loading="loading" :data="list" class="page-table" border>
-          <el-table-column prop="code" label="编码" width="120" show-overflow-tooltip />
-          <el-table-column prop="name" label="承运商名称" min-width="160" show-overflow-tooltip />
-          <el-table-column prop="contactName" label="联系人" width="100">
-            <template #default="scope">{{ scope.row.contactName || "-" }}</template>
+          <!-- 名称+编码、联系人+电话各并一列，操作列去掉 fixed，1280 下不再横向滚动 -->
+          <el-table-column label="承运商" min-width="160" show-overflow-tooltip>
+            <template #default="scope">
+              <div>{{ scope.row.name }}</div>
+              <div class="page-text-sub">{{ scope.row.code }}</div>
+            </template>
           </el-table-column>
-          <el-table-column prop="contactPhone" label="联系电话" width="130">
-            <template #default="scope">{{ scope.row.contactPhone || "-" }}</template>
+          <el-table-column label="联系人" min-width="120">
+            <template #default="scope">
+              <div>{{ scope.row.contactName || "-" }}</div>
+              <div v-if="scope.row.contactPhone" class="page-text-sub">{{ scope.row.contactPhone }}</div>
+            </template>
           </el-table-column>
-          <el-table-column prop="licenseNo" label="运输许可证号" min-width="150" show-overflow-tooltip>
+          <el-table-column prop="licenseNo" label="运输许可证号" min-width="125" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.licenseNo || "-" }}</template>
           </el-table-column>
           <el-table-column label="许可证有效期" width="120" align="center">
             <template #default="scope">
-              <span :class="{ 'license-expiring': isExpiring(scope.row as CarrierRecord) }">
+              <span
+                class="page-cell-nowrap"
+                :class="{ 'license-expiring': isExpiring(scope.row as CarrierRecord) }"
+              >
                 {{ scope.row.licenseExpiry ?? "-" }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="结算方式" width="90" align="center">
+          <el-table-column label="结算方式" width="85" align="center">
             <template #default="scope">{{ SETTLE_TYPE_LABELS[scope.row.settleType] ?? scope.row.settleType }}</template>
           </el-table-column>
-          <el-table-column label="状态" width="90" align="center">
+          <el-table-column label="状态" width="85" align="center">
             <template #default="scope">
               <el-tag :type="statusTagType(scope.row.status)" effect="plain">
                 {{ CARRIER_STATUS_LABELS[scope.row.status] ?? scope.row.status }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="createTime" label="创建时间" width="170" align="center" />
-          <el-table-column label="操作" width="200" fixed="right" align="center">
+          <el-table-column prop="createTime" label="创建时间" width="145" align="center">
             <template #default="scope">
-              <el-button v-hasPerm="'base:carrier:detail'" link type="primary" @click="openDetail(scope.row as CarrierRecord)">
-                详情
-              </el-button>
-              <el-button v-hasPerm="'base:carrier:save'" link type="primary" @click="openForm(scope.row as CarrierRecord)">
-                编辑
-              </el-button>
-              <el-dropdown
-                v-if="scope.row.status === CarrierStatus.ACTIVE"
-                v-hasPerm="'base:carrier:disable'"
-                class="status-dropdown"
-                @command="(cmd: number) => handleChangeStatus(scope.row as CarrierRecord, cmd)"
-              >
-                <el-button link type="warning">状态</el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item :command="CarrierStatus.SUSPENDED">暂停合作</el-dropdown-item>
-                    <el-dropdown-item :command="CarrierStatus.BLACKLIST">拉黑</el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-              <el-button
-                v-else
-                v-hasPerm="'base:carrier:disable'"
-                link
-                type="success"
-                @click="handleChangeStatus(scope.row as CarrierRecord, CarrierStatus.ACTIVE)"
-              >
-                恢复合作
-              </el-button>
+              <span class="page-cell-nowrap">{{ scope.row.createTime || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="170" align="center">
+            <template #default="scope">
+              <div class="table-actions">
+                <el-button
+                  v-hasPerm="'base:carrier:detail'"
+                  link
+                  type="primary"
+                  @click="openDetail(scope.row as CarrierRecord)"
+                >
+                  详情
+                </el-button>
+                <el-button
+                  v-hasPerm="'base:carrier:save'"
+                  link
+                  type="primary"
+                  @click="openForm(scope.row as CarrierRecord)"
+                >
+                  编辑
+                </el-button>
+                <el-dropdown
+                  v-if="scope.row.status === CarrierStatus.ACTIVE"
+                  v-hasPerm="'base:carrier:disable'"
+                  trigger="click"
+                  @command="(cmd: number) => handleChangeStatus(scope.row as CarrierRecord, cmd)"
+                >
+                  <el-button link type="warning">状态</el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item :command="CarrierStatus.SUSPENDED">暂停合作</el-dropdown-item>
+                      <el-dropdown-item :command="CarrierStatus.BLACKLIST">拉黑</el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+                <el-button
+                  v-else
+                  v-hasPerm="'base:carrier:disable'"
+                  link
+                  type="success"
+                  @click="handleChangeStatus(scope.row as CarrierRecord, CarrierStatus.ACTIVE)"
+                >
+                  恢复合作
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -108,7 +132,7 @@
 
     <!-- 新增/编辑承运商弹窗（写操作居中弹窗 + append-to-body） -->
     <el-dialog v-model="formVisible" :title="form.id ? '编辑承运商' : '新增承运商'" width="560px" append-to-body>
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="110px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="110px" @submit.prevent>
         <el-form-item label="编码" prop="code">
           <el-input v-model="form.code" placeholder="租户内唯一，如 WL-001" :disabled="!!form.id" />
         </el-form-item>
@@ -239,7 +263,7 @@
 
     <!-- 挂靠车辆弹窗 -->
     <el-dialog v-model="truckFormVisible" :title="truckForm.id ? '编辑挂靠车辆' : '新增挂靠车辆'" width="480px" append-to-body>
-      <el-form ref="truckFormRef" :model="truckForm" :rules="truckRules" label-width="100px">
+      <el-form ref="truckFormRef" :model="truckForm" :rules="truckRules" label-width="100px" @submit.prevent>
         <el-form-item label="车牌号" prop="licensePlate">
           <el-input v-model="truckForm.licensePlate" placeholder="如 冀A12345" />
         </el-form-item>
@@ -268,7 +292,7 @@
 
     <!-- 挂靠司机弹窗 -->
     <el-dialog v-model="driverFormVisible" :title="driverForm.id ? '编辑挂靠司机' : '新增挂靠司机'" width="480px" append-to-body>
-      <el-form ref="driverFormRef" :model="driverForm" :rules="driverRules" label-width="100px">
+      <el-form ref="driverFormRef" :model="driverForm" :rules="driverRules" label-width="100px" @submit.prevent>
         <el-form-item label="姓名" prop="name">
           <el-input v-model="driverForm.name" />
         </el-form-item>
@@ -543,3 +567,4 @@ onMounted(() => {
   margin-bottom: 8px;
 }
 </style>
+

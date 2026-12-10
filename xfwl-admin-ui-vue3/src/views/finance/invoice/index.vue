@@ -146,7 +146,7 @@
     <!-- 申请开票弹窗：分区引导（关联账单 → 发票信息 → 开票预览） -->
     <el-dialog v-model="applyVisible" title="申请开票" width="560px" append-to-body @closed="resetApply">
       <div class="gen-section-title">① 关联账单</div>
-      <el-form ref="applyFormRef" :model="applyForm" :rules="applyRules" label-width="90px">
+      <el-form ref="applyFormRef" :model="applyForm" :rules="applyRules" label-width="90px" @submit.prevent>
         <el-form-item label="账单" prop="billId">
           <el-select
             v-model="applyForm.billId"

@@ -16,7 +16,7 @@
         </el-check-tag>
       </div>
 
-      <el-form :model="params" :inline="true" label-width="auto">
+      <el-form :model="params" :inline="true" label-width="auto" @submit.prevent>
         <el-form-item prop="pattern" label="匹配模式">
           <el-input
             v-model="params.pattern"

@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="姓名" prop="name">
           <el-input v-model="query.name" placeholder="司机姓名" clearable @keyup.enter="handleSearch" />
         </el-form-item>
@@ -132,7 +132,7 @@
 
     <!-- 编辑司机档案（年龄/车队 + 驾驶证） -->
     <el-dialog v-model="editVisible" title="编辑司机档案" width="640px" :close-on-click-modal="false">
-      <el-form ref="editFormRef" v-loading="editLoading" :model="editForm" :rules="editRules" label-width="110px">
+      <el-form ref="editFormRef" v-loading="editLoading" :model="editForm" :rules="editRules" label-width="110px" @submit.prevent>
         <el-divider content-position="left">基本信息</el-divider>
         <el-form-item label="姓名">
           <el-input :model-value="editTarget?.name" disabled />

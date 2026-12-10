@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="params" :inline="true" label-suffix=":">
+      <el-form ref="queryFormRef" :model="params" :inline="true" label-suffix=":" @submit.prevent>
         <el-form-item label="标题" prop="title">
           <el-input
             v-model="params.title"
@@ -77,20 +77,19 @@
             <el-empty v-else description="暂无数据" />
           </template>
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column type="index" label="序号" width="60" align="center" />
-          <el-table-column label="通知标题" prop="title" min-width="200" show-overflow-tooltip />
-          <el-table-column align="center" label="通知类型" width="150">
+          <el-table-column label="通知标题" prop="title" min-width="180" show-overflow-tooltip />
+          <el-table-column align="center" label="通知类型" width="100">
             <template #default="scope">
               <DictTag v-model="scope.row.type" :code="'notice_type'" />
             </template>
           </el-table-column>
-          <el-table-column align="center" label="发布人" prop="publisherName" width="150" />
-          <el-table-column align="center" label="通知等级" width="100">
+          <el-table-column align="center" label="发布人" prop="publisherName" width="90" show-overflow-tooltip />
+          <el-table-column align="center" label="通知等级" width="85">
             <template #default="scope">
               <DictTag v-model="scope.row.level" code="notice_level" />
             </template>
           </el-table-column>
-          <el-table-column align="center" label="通告目标类型" prop="targetType" min-width="100">
+          <el-table-column align="center" label="目标" width="80">
             <template #default="scope">
               <el-tag v-if="scope.row.targetType === NOTICE_TARGET_ALL" type="warning">全体</el-tag>
               <el-tag v-if="scope.row.targetType === NOTICE_TARGET_SPECIFIED" type="success">
@@ -98,7 +97,7 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column align="center" label="发布状态" min-width="100">
+          <el-table-column align="center" label="发布状态" width="85">
             <template #default="scope">
               <el-tag v-if="scope.row.publishStatus === NOTICE_STATUS_DRAFT" type="info">
                 未发布
@@ -114,71 +113,66 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作时间" width="250">
+          <!-- 创建时间与发布/撤回时间堆成两行，省一列宽度 -->
+          <el-table-column label="时间" width="175">
             <template #default="scope">
-              <div class="flex-x-start">
-                <span>创建时间：</span>
-                <span>{{ scope.row.createTime || "-" }}</span>
-              </div>
-
-              <div v-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED" class="flex-x-start">
-                <span>发布时间：</span>
-                <span>{{ scope.row.publishTime || "-" }}</span>
+              <div class="page-cell-nowrap">{{ scope.row.createTime || "-" }}</div>
+              <div
+                v-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED"
+                class="page-text-sub page-cell-nowrap"
+              >
+                发布 {{ scope.row.publishTime || "-" }}
               </div>
               <div
                 v-else-if="scope.row.publishStatus === NOTICE_STATUS_REVOKED"
-                class="flex-x-start"
+                class="page-text-sub page-cell-nowrap"
               >
-                <span>撤回时间：</span>
-                <span>{{ scope.row.revokeTime || "-" }}</span>
+                撤回 {{ scope.row.revokeTime || "-" }}
               </div>
             </template>
           </el-table-column>
-          <el-table-column align="center" fixed="right" label="操作" width="150">
+          <el-table-column align="center" label="操作" width="160">
             <template #default="scope">
-              <el-button type="primary" size="small" link @click="openDetailDialog(scope.row.id)">
-                查看
-              </el-button>
-              <el-button
-                v-if="scope.row.publishStatus !== NOTICE_STATUS_PUBLISHED"
-                v-hasPerm="['sys:notice:publish']"
-                type="primary"
-                size="small"
-                link
-                @click="handlePublish(scope.row.id)"
-              >
-                发布
-              </el-button>
-              <el-button
-                v-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED"
-                v-hasPerm="['sys:notice:revoke']"
-                type="primary"
-                size="small"
-                link
-                @click="handleRevoke(scope.row.id)"
-              >
-                撤回
-              </el-button>
-              <el-button
-                v-if="scope.row.publishStatus !== NOTICE_STATUS_PUBLISHED"
-                v-hasPerm="['sys:notice:update']"
-                type="primary"
-                size="small"
-                link
-                @click="openDialog(scope.row.id)"
-              >
-                编辑
-              </el-button>
-              <el-button
-                v-if="scope.row.publishStatus !== NOTICE_STATUS_PUBLISHED"
-                v-hasPerm="['sys:notice:delete']"
-                type="danger"
-                size="small"
-                link
-                @click="handleDelete(scope.row.id)"
-              >
-                删除
-              </el-button>
+              <div class="table-actions">
+                <el-button type="primary" size="small" link @click="openDetailDialog(scope.row.id)">
+                  查看
+                </el-button>
+                <el-button
+                  v-if="scope.row.publishStatus !== NOTICE_STATUS_PUBLISHED"
+                  v-hasPerm="['sys:notice:publish']"
+                  type="primary"
+                  size="small"
+                  link
+                  @click="handlePublish(scope.row.id)"
+                >
+                  发布
+                </el-button>
+                <el-button
+                  v-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED"
+                  v-hasPerm="['sys:notice:revoke']"
+                  type="primary"
+                  size="small"
+                  link
+                  @click="handleRevoke(scope.row.id)"
+                >
+                  撤回
+                </el-button>
+                <el-dropdown
+                  v-if="scope.row.publishStatus !== NOTICE_STATUS_PUBLISHED"
+                  trigger="click"
+                  @command="(cmd: string) => handleNoticeRowCommand(cmd, scope.row as NoticeItem)"
+                >
+                  <el-button type="info" size="small" link>更多</el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item v-if="hasPerm('sys:notice:update')" command="edit">编辑</el-dropdown-item>
+                      <el-dropdown-item v-if="hasPerm('sys:notice:delete')" command="delete" divided>
+                        删除
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -221,7 +215,7 @@
           </div>
         </div>
       </template>
-      <el-form ref="noticeFormRef" :model="formData" :rules="rules" label-width="100px">
+      <el-form ref="noticeFormRef" :model="formData" :rules="rules" label-width="100px" @submit.prevent>
         <el-form-item label="通知标题" prop="title">
           <el-input v-model="formData.title" placeholder="通知标题" clearable />
         </el-form-item>
@@ -332,6 +326,7 @@ import type { NoticeDetail, NoticeForm, NoticeItem, NoticeQueryParams } from "@/
 import UserAPI from "@/api/system/user";
 import type { OptionItem } from "@/api/common";
 import { usePageTable, useTableSelection } from "@/composables";
+import { hasPerm } from "@/utils/auth";
 
 defineOptions({
   name: "Notice",
@@ -606,6 +601,14 @@ async function handleRevoke(id: string): Promise<void> {
  *
  * @param id 指定时删除单个通知；不指定时删除表格勾选项
  */
+/**
+ * 列表「更多」下拉分发：编辑/删除收进菜单，调用路径与原按钮一致
+ */
+async function handleNoticeRowCommand(command: string, row: NoticeItem): Promise<void> {
+  if (command === "edit") openDialog(row.id);
+  else if (command === "delete") await handleDelete(row.id);
+}
+
 async function handleDelete(id?: string): Promise<void> {
   const deleteIds = id ?? selectedIds.value.join(",");
   if (!deleteIds) {

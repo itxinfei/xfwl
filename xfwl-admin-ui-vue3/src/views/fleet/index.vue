@@ -4,7 +4,7 @@
       <!-- 查询条件 + 新增 -->
       <div class="page-toolbar">
         <div class="page-toolbar__left">
-          <el-form :model="query" inline>
+          <el-form :model="query" inline @submit.prevent>
             <el-form-item label="名称" prop="name">
               <el-input v-model="query.name" placeholder="车队名称" clearable @keyup.enter="handleSearch" />
             </el-form-item>
@@ -112,7 +112,7 @@
 
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="formVisible" :title="formTitle" width="520px" @closed="resetForm">
-      <el-form ref="formRef" v-loading="detailLoading" :model="form" :rules="rules" label-width="110px">
+      <el-form ref="formRef" v-loading="detailLoading" :model="form" :rules="rules" label-width="110px" @submit.prevent>
         <el-form-item label="车队名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入车队名称" maxlength="32" show-word-limit />
         </el-form-item>

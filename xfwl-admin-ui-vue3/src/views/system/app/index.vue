@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="params" :inline="true">
+      <el-form ref="queryFormRef" :model="params" :inline="true" @submit.prevent>
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="params.keywords"
@@ -82,34 +82,29 @@
             <el-empty v-else description="暂无数据" />
           </template>
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column type="index" label="序号" width="60" align="center" />
-          <el-table-column
-            key="appName"
-            label="应用名称"
-            prop="appName"
-            min-width="140"
-            show-overflow-tooltip
-          />
-          <el-table-column
-            key="appCode"
-            label="应用编码"
-            prop="appCode"
-            min-width="120"
-            show-overflow-tooltip
-          />
-          <el-table-column key="platform" label="平台" width="130" align="center">
+          <!-- 应用名称与应用编码合并双行，1280 下不再横向滚动 -->
+          <el-table-column label="应用" min-width="160" show-overflow-tooltip>
             <template #default="scope">
-              <el-tag>{{ resolvePlatformLabel(scope.row.platform) }}</el-tag>
+              <div>{{ scope.row.appName }}</div>
+              <div class="page-text-sub">{{ scope.row.appCode }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column key="platform" label="平台" width="100" align="center">
+            <template #default="scope">
+              <el-tag v-if="resolvePlatformLabel(scope.row.platform) !== '-'">
+                {{ resolvePlatformLabel(scope.row.platform) }}
+              </el-tag>
+              <span v-else>-</span>
             </template>
           </el-table-column>
           <el-table-column
             key="appId"
             label="AppId"
             prop="appId"
-            min-width="160"
+            min-width="150"
             show-overflow-tooltip
           />
-          <el-table-column label="状态" width="90" align="center">
+          <el-table-column label="状态" width="85" align="center">
             <template #default="scope">
               <el-switch
                 v-model="scope.row.status"
@@ -124,30 +119,36 @@
             key="remark"
             label="备注"
             prop="remark"
-            min-width="160"
+            min-width="140"
             show-overflow-tooltip
           />
-          <el-table-column key="createTime" label="创建时间" prop="createTime" width="160" />
-          <el-table-column fixed="right" label="操作" width="180" align="center">
+          <el-table-column key="createTime" label="创建时间" width="165">
             <template #default="scope">
-              <el-button
-                v-hasPerm="['sys:app:update']"
-                type="primary"
-                size="small"
-                link
-                @click="handleEditClick(String(scope.row.id))"
-              >
-                编辑
-              </el-button>
-              <el-button
-                v-hasPerm="['sys:app:delete']"
-                type="danger"
-                size="small"
-                link
-                @click="handleDelete(String(scope.row.id))"
-              >
-                删除
-              </el-button>
+              <span class="page-cell-nowrap">{{ scope.row.createTime || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="130" align="center">
+            <template #default="scope">
+              <div class="table-actions">
+                <el-button
+                  v-hasPerm="['sys:app:update']"
+                  type="primary"
+                  size="small"
+                  link
+                  @click="handleEditClick(String(scope.row.id))"
+                >
+                  编辑
+                </el-button>
+                <el-button
+                  v-hasPerm="['sys:app:delete']"
+                  type="danger"
+                  size="small"
+                  link
+                  @click="handleDelete(String(scope.row.id))"
+                >
+                  删除
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -164,7 +165,7 @@
     </el-card>
 
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="640px" @close="closeDialog">
-      <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px">
+      <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px" @submit.prevent>
         <el-form-item label="应用名称" prop="appName">
           <el-input v-model="formData.appName" placeholder="请输入应用名称" :maxlength="100" />
         </el-form-item>

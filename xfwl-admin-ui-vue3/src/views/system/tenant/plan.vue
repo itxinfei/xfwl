@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card ref="tableWrapperRef" class="page-search" shadow="never">
-      <el-form ref="queryFormRef" :model="params" :inline="true">
+      <el-form ref="queryFormRef" :model="params" :inline="true" @submit.prevent>
         <el-form-item label="关键字" prop="keywords">
           <el-input
             v-model="params.keywords"
@@ -123,7 +123,7 @@
       width="520px"
       @close="closeDialog"
     >
-      <el-form ref="planFormRef" :model="formData" :rules="rules" label-width="100px">
+      <el-form ref="planFormRef" :model="formData" :rules="rules" label-width="100px" @submit.prevent>
         <el-form-item label="套餐名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入套餐名称" />
         </el-form-item>

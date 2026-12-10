@@ -1,6 +1,6 @@
 <template>
   <el-card class="page-search" shadow="never">
-    <el-form ref="queryFormRef" :model="params" :inline="true">
+    <el-form ref="queryFormRef" :model="params" :inline="true" @submit.prevent>
       <el-form-item prop="keywords" label="关键字">
         <el-input
           v-model="params.keywords"

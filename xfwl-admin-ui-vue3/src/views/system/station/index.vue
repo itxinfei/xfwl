@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form :model="queryParams" :inline="true">
+      <el-form :model="queryParams" :inline="true" @submit.prevent>
         <el-form-item label="岗位名称" prop="name">
           <el-input
             v-model="queryParams.name"
@@ -103,7 +103,7 @@
     </el-card>
 
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="520px" @closed="resetForm">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="92px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="92px" @submit.prevent>
         <el-form-item label="岗位名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入岗位名称" />
         </el-form-item>

@@ -134,7 +134,7 @@
     <!-- 新增/编辑弹窗：分区引导（客户与计价 → 适用范围 → 计费口径预览） -->
     <el-dialog v-model="formVisible" :title="form.id ? '编辑价格协议' : '新增价格协议'" width="560px" append-to-body>
       <div class="gen-section-title">① 客户与计价</div>
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="90px" @submit.prevent>
         <el-form-item label="客户ID" prop="memberId">
           <el-input v-model="form.memberId" placeholder="月结/企业客户 id（散客不适用协议价）" />
         </el-form-item>

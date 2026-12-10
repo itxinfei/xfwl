@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <!-- 查询条件 -->
-      <el-form class="page-search" :model="query" inline>
+      <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="订单号" prop="orderId">
           <el-input v-model="query.orderId" placeholder="请输入订单号" clearable @keyup.enter="handleSearch" />
         </el-form-item>
@@ -93,7 +93,7 @@
 
     <!-- 登记异常弹窗 -->
     <el-dialog v-model="registerVisible" title="登记订单异常" width="520px" append-to-body destroy-on-close>
-      <el-form :model="registerForm" label-width="90px">
+      <el-form :model="registerForm" label-width="90px" @submit.prevent>
         <el-form-item label="订单号" required>
           <el-input v-model="registerForm.orderId" placeholder="请输入订单号" />
         </el-form-item>
@@ -131,7 +131,7 @@
         <el-descriptions-item label="异常类型">{{ typeLabel(current?.exceptionType) }}</el-descriptions-item>
         <el-descriptions-item label="异常描述">{{ current?.description }}</el-descriptions-item>
       </el-descriptions>
-      <el-form label-width="90px" class="handle-form">
+      <el-form label-width="90px" class="handle-form" @submit.prevent>
         <el-form-item label="处理结果" required>
           <el-input
             v-model="handleResult"

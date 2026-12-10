@@ -111,7 +111,7 @@
       width="500px"
       @close="closeDialog"
     >
-      <el-form ref="dictFormRef" :model="formData" :rules="rules" label-width="80px">
+      <el-form ref="dictFormRef" :model="formData" :rules="rules" label-width="80px" @submit.prevent>
         <el-form-item label="字典名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入字典名称" />
         </el-form-item>

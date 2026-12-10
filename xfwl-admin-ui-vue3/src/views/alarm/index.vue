@@ -4,7 +4,7 @@
       <!-- 查询条件 -->
       <div class="page-toolbar">
         <div class="page-toolbar__left">
-          <el-form :model="query" inline>
+          <el-form :model="query" inline @submit.prevent>
             <el-form-item label="运输任务ID" prop="transportTaskId">
               <el-input
                 v-model="query.transportTaskId"
@@ -46,40 +46,44 @@
             </el-empty>
             <el-empty v-else description="暂无告警记录" :image-size="56" />
           </template>
-          <el-table-column type="index" label="#" width="50" align="center" />
-          <el-table-column label="告警类型" min-width="120" align="center">
+          <!-- 车辆与上报人合并双行、去掉序号列，1280 下不再横向滚动 -->
+          <el-table-column label="告警类型" width="110" align="center">
             <template #default="scope">
               <el-tag :type="alarmTagType(scope.row.alarmType)" size="small">
                 {{ alarmTypeText(scope.row.alarmType) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="transportTaskId" label="运输任务ID" min-width="180" show-overflow-tooltip>
-            <template #default="scope">{{ scope.row.transportTaskId || "-" }}</template>
+          <el-table-column prop="transportTaskId" label="运输任务" width="145" show-overflow-tooltip>
+            <template #default="scope">
+              <span class="page-cell-nowrap">{{ scope.row.transportTaskId || "-" }}</span>
+            </template>
           </el-table-column>
-          <el-table-column prop="truckId" label="车辆ID" min-width="160" show-overflow-tooltip>
-            <template #default="scope">{{ scope.row.truckId || "-" }}</template>
+          <el-table-column label="车辆 / 上报人" min-width="115" show-overflow-tooltip>
+            <template #default="scope">
+              <div class="page-cell-nowrap">{{ scope.row.truckId || "-" }}</div>
+              <div class="page-text-sub page-cell-nowrap">{{ scope.row.driverId || "-" }}</div>
+            </template>
           </el-table-column>
-          <el-table-column prop="driverId" label="上报人ID" min-width="160" show-overflow-tooltip>
-            <template #default="scope">{{ scope.row.driverId || "-" }}</template>
-          </el-table-column>
-          <el-table-column label="告警位置(经度,纬度)" min-width="200" show-overflow-tooltip>
-            <template #default="scope">{{ formatLocation(scope.row as AlarmRecord) }}</template>
-          </el-table-column>
-          <el-table-column prop="alarmContent" label="告警内容" min-width="220" show-overflow-tooltip>
+          <el-table-column prop="alarmContent" label="告警内容" min-width="150" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.alarmContent || "-" }}</template>
           </el-table-column>
-          <el-table-column label="告警时间" min-width="170">
-            <template #default="scope">{{ formatTime(scope.row.alarmTime) }}</template>
+          <el-table-column label="告警位置" min-width="115" show-overflow-tooltip>
+            <template #default="scope">{{ formatLocation(scope.row as AlarmRecord) }}</template>
           </el-table-column>
-          <el-table-column label="处理状态" min-width="90" align="center">
+          <el-table-column label="告警时间" width="168">
+            <template #default="scope">
+              <span class="page-cell-nowrap">{{ formatTime(scope.row.alarmTime) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="处理状态" width="85" align="center">
             <template #default="scope">
               <el-tag :type="scope.row.status === AlarmHandleStatus.HANDLED ? 'success' : 'danger'" size="small">
                 {{ scope.row.status === AlarmHandleStatus.HANDLED ? "已处理" : "未处理" }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" width="120" align="center">
+          <el-table-column label="操作" width="95" align="center">
             <template #default="scope">
               <el-button
                 v-if="scope.row.status === AlarmHandleStatus.PENDING"

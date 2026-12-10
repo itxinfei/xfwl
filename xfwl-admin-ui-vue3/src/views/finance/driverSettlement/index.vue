@@ -83,48 +83,58 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="settleNo" label="结算单号" min-width="160" show-overflow-tooltip />
-          <el-table-column prop="driverName" label="司机" min-width="110" show-overflow-tooltip />
-          <el-table-column label="账期" min-width="180" align="center">
-            <template #default="scope">{{ (scope.row as DriverSettlementRecord).periodStart }} ~ {{ (scope.row as DriverSettlementRecord).periodEnd }}</template>
-          </el-table-column>
-          <el-table-column prop="tripCount" label="趟次" width="70" align="center" />
-          <el-table-column label="应发(元)" width="130" align="right">
+          <el-table-column prop="settleNo" label="结算单号" min-width="150" show-overflow-tooltip />
+          <el-table-column prop="driverName" label="司机" min-width="100" show-overflow-tooltip />
+          <!-- 账期起止双行，避免长区间把列撑宽 -->
+          <el-table-column label="账期" width="140">
             <template #default="scope">
-              <span class="amount-strong">{{ money(scope.row.totalAmount) }}</span>
+              <div class="page-cell-nowrap">{{ scope.row.periodStart || "-" }}</div>
+              <div class="page-text-sub page-cell-nowrap">至 {{ scope.row.periodEnd || "-" }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="96" align="center">
+          <el-table-column prop="tripCount" label="趟次" width="65" align="center" />
+          <el-table-column label="应发(元)" width="120" align="right">
+            <template #default="scope">
+              <span class="amount-strong page-cell-nowrap">{{ money(scope.row.totalAmount) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="90" align="center">
             <template #default="scope">
               <el-tag :type="statusTagType(scope.row.status)" size="small" effect="light">
                 {{ SETTLEMENT_STATUS_LABELS[scope.row.status] ?? scope.row.status }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="createTime" label="生成时间" width="170" align="center">
-            <template #default="scope">{{ (scope.row as DriverSettlementRecord).createTime ?? "-" }}</template>
-          </el-table-column>
-          <el-table-column label="操作" width="160" fixed="right" align="center">
+          <el-table-column prop="createTime" label="生成时间" width="165">
             <template #default="scope">
-              <el-button link type="primary" @click="openDetail(scope.row as DriverSettlementRecord)">详情</el-button>
-              <el-button
-                v-if="scope.row.status === SettlementStatus.PENDING"
-                v-hasPerm="'finance:driver-settlement:audit'"
-                link
-                type="success"
-                @click="handleAudit(scope.row as DriverSettlementRecord)"
-              >
-                审核
-              </el-button>
-              <el-button
-                v-if="scope.row.status === SettlementStatus.AUDITED"
-                v-hasPerm="'finance:driver-settlement:pay'"
-                link
-                type="danger"
-                @click="handlePay(scope.row as DriverSettlementRecord)"
-              >
-                发放
-              </el-button>
+              <span class="page-cell-nowrap">{{ scope.row.createTime ?? "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="120" align="center">
+            <template #default="scope">
+              <div class="table-actions">
+                <el-button link type="primary" size="small" @click="openDetail(scope.row as DriverSettlementRecord)">详情</el-button>
+                <el-button
+                  v-if="scope.row.status === SettlementStatus.PENDING"
+                  v-hasPerm="'finance:driver-settlement:audit'"
+                  link
+                  type="success"
+                  size="small"
+                  @click="handleAudit(scope.row as DriverSettlementRecord)"
+                >
+                  审核
+                </el-button>
+                <el-button
+                  v-if="scope.row.status === SettlementStatus.AUDITED"
+                  v-hasPerm="'finance:driver-settlement:pay'"
+                  link
+                  type="danger"
+                  size="small"
+                  @click="handlePay(scope.row as DriverSettlementRecord)"
+                >
+                  发放
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -147,7 +157,7 @@
     <!-- 生成结算单弹窗：分区引导（账期与司机 → 金额调整 → 应发预览） -->
     <el-dialog v-model="generateVisible" title="生成司机结算单" width="640px" append-to-body @closed="resetGenerate">
       <div class="gen-section-title">① 账期与司机</div>
-      <el-form ref="generateFormRef" :model="generateForm" :rules="generateRules" label-width="90px">
+      <el-form ref="generateFormRef" :model="generateForm" :rules="generateRules" label-width="90px" @submit.prevent>
         <el-form-item label="账期" prop="period">
           <el-date-picker
             v-model="generateForm.period"

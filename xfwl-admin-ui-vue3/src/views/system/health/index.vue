@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <el-card class="page-search" shadow="never">
-      <el-form :inline="true" label-width="auto">
+      <el-form :inline="true" label-width="auto" @submit.prevent>
         <el-form-item label="关键字">
           <el-input
             v-model="keywords"

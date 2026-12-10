@@ -19,7 +19,7 @@
 
     <div class="page-main">
       <el-card class="page-search" shadow="never">
-        <el-form ref="queryFormRef" :model="params" :inline="true" label-width="auto">
+        <el-form ref="queryFormRef" :model="params" :inline="true" label-width="auto" @submit.prevent>
           <el-form-item label="关键字" prop="keywords">
             <el-input
               v-model="params.keywords"
@@ -116,20 +116,26 @@
               </el-empty>
               <el-empty v-else description="暂无数据" />
             </template>
-            <el-table-column type="selection" width="42" fixed="left" align="center" />
-            <el-table-column label="昵称" min-width="140" fixed="left" show-overflow-tooltip>
+            <!-- 昵称/用户名合并双行；性别、邮箱、创建时间在编辑弹窗里可查，列表不再各占一列，1280 下不横向滚动 -->
+            <el-table-column type="selection" width="42" align="center" />
+            <el-table-column label="用户" min-width="148" show-overflow-tooltip>
               <template #default="scope">
                 <div class="user-name-cell">
                   <el-avatar v-if="scope.row.avatar" :src="scope.row.avatar" :size="24" />
                   <span v-else class="user-name-cell__text">
                     {{ getAvatarText(scope.row as UserItem) }}
                   </span>
-                  <span>{{ scope.row.nickname || "-" }}</span>
+                  <div class="user-name-cell__main">
+                    <div>{{ scope.row.nickname || "-" }}</div>
+                    <div class="page-text-sub">{{ scope.row.username }}</div>
+                  </div>
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="用户名" min-width="120" prop="username" show-overflow-tooltip />
-            <el-table-column label="状态" align="center" width="90">
+            <el-table-column label="组织" min-width="105" prop="deptName" show-overflow-tooltip />
+            <el-table-column label="角色" prop="roleNames" min-width="110" show-overflow-tooltip />
+            <el-table-column prop="mobile" label="手机号码" width="110" />
+            <el-table-column label="状态" align="center" width="95">
               <template #default="scope">
                 <el-switch
                   v-model="scope.row.status"
@@ -143,32 +149,9 @@
                 />
               </template>
             </el-table-column>
-            <el-table-column label="性别" align="center" width="70">
+            <el-table-column label="操作" align="center" width="160">
               <template #default="scope">
-                <el-tag
-                  v-if="
-                    scope.row.gender === UserGender.MALE || scope.row.gender === UserGender.FEMALE
-                  "
-                  type="info"
-                  size="small"
-                >
-                  <el-icon>
-                    <Male v-if="scope.row.gender === UserGender.MALE" />
-                    <Female v-else />
-                  </el-icon>
-                  <span>{{ scope.row.gender === UserGender.MALE ? "男" : "女" }}</span>
-                </el-tag>
-                <span v-else>-</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="组织" min-width="140" prop="deptName" show-overflow-tooltip />
-            <el-table-column label="角色" prop="roleNames" min-width="160" show-overflow-tooltip />
-            <el-table-column label="手机号码" prop="mobile" width="130" />
-            <el-table-column label="邮箱" prop="email" min-width="180" show-overflow-tooltip />
-            <el-table-column label="创建时间" prop="createTime" width="160" show-overflow-tooltip />
-            <el-table-column label="操作" fixed="right" align="center" width="200">
-              <template #default="scope">
-                <div>
+                <div class="table-actions">
                   <el-button
                     v-hasPerm="'sys:user:update'"
                     type="primary"
@@ -221,7 +204,7 @@
       :size="drawerSize"
       @close="closeDialog"
     >
-      <el-form ref="userFormRef" :model="formData" :rules="rules" label-width="80px">
+      <el-form ref="userFormRef" :model="formData" :rules="rules" label-width="80px" @submit.prevent>
         <el-form-item label="用户名" prop="username">
           <el-input
             v-model="formData.username"
@@ -336,7 +319,7 @@
         :model="resetPasswordForm"
         :rules="resetPasswordRules"
         label-width="84px"
-      >
+       @submit.prevent>
         <el-form-item label="新密码" prop="password">
           <el-input
             v-model="resetPasswordForm.password"
@@ -747,6 +730,13 @@ onMounted(() => {
   display: inline-flex;
   gap: 8px;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+
+  &__main {
+    min-width: 0;
+    line-height: 1.35;
+  }
 
   &__text {
     display: inline-flex;

@@ -4,7 +4,7 @@
       <!-- 查询条件 + 新增 -->
       <div class="page-toolbar">
         <div class="page-toolbar__left">
-          <el-form :model="query" inline>
+          <el-form :model="query" inline @submit.prevent>
             <el-form-item label="名称" prop="name">
               <el-input v-model="query.name" placeholder="线路类型名称" clearable @keyup.enter="handleSearch" />
             </el-form-item>
@@ -30,42 +30,45 @@
 
       <div class="page-table-wrapper">
         <el-table v-loading="loading" :data="list" class="page-table" border>
-          <el-table-column type="index" label="#" width="50" align="center" />
-          <el-table-column prop="name" label="名称" min-width="160" show-overflow-tooltip />
-          <el-table-column label="编码" min-width="140" show-overflow-tooltip>
+          <el-table-column prop="name" label="名称" min-width="150" show-overflow-tooltip />
+          <el-table-column label="编码" min-width="120" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.typeNumber || "-" }}</template>
           </el-table-column>
-          <el-table-column label="起始机构类型" min-width="140">
+          <el-table-column label="起始机构类型" min-width="125" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.startAgencyTypeName || agencyTypeText(scope.row.startAgencyType) }}</template>
           </el-table-column>
-          <el-table-column label="目的机构类型" min-width="140">
+          <el-table-column label="目的机构类型" min-width="125" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.endAgencyTypeName || agencyTypeText(scope.row.endAgencyType) }}</template>
           </el-table-column>
-          <el-table-column label="更新人" min-width="110">
+          <el-table-column label="更新人" width="100" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.updater?.name || "-" }}</template>
           </el-table-column>
-          <el-table-column label="最后更新时间" min-width="170">
-            <template #default="scope">{{ scope.row.lastUpdateTime || "-" }}</template>
+          <el-table-column label="最后更新时间" width="165">
+            <template #default="scope">
+              <span class="page-cell-nowrap">{{ scope.row.lastUpdateTime || "-" }}</span>
+            </template>
           </el-table-column>
-          <el-table-column label="状态" min-width="90" align="center">
+          <el-table-column label="状态" width="85" align="center">
             <template #default="scope">
               <el-tag :type="scope.row.status === CommonStatus.ENABLED ? 'success' : 'info'" size="small">
                 {{ scope.row.status === CommonStatus.ENABLED ? "启用" : "停用" }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" width="120" align="center">
+          <el-table-column label="操作" width="105" align="center">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openEdit(scope.row as TransportLineTypeRecord)">编辑</el-button>
-              <el-button
-                v-if="scope.row.status === CommonStatus.ENABLED"
-                type="danger"
-                link
-                size="small"
-                @click="handleDisable(scope.row as TransportLineTypeRecord)"
-                >停用</el-button
-              >
-              <el-button v-else type="success" link size="small" @click="handleEnable(scope.row as TransportLineTypeRecord)">启用</el-button>
+              <div class="table-actions">
+                <el-button type="primary" link size="small" @click="openEdit(scope.row as TransportLineTypeRecord)">编辑</el-button>
+                <el-button
+                  v-if="scope.row.status === CommonStatus.ENABLED"
+                  type="danger"
+                  link
+                  size="small"
+                  @click="handleDisable(scope.row as TransportLineTypeRecord)"
+                  >停用</el-button
+                >
+                <el-button v-else type="success" link size="small" @click="handleEnable(scope.row as TransportLineTypeRecord)">启用</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -87,7 +90,7 @@
 
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="formVisible" :title="formTitle" width="520px" @closed="resetForm">
-      <el-form ref="formRef" v-loading="detailLoading" :model="form" :rules="rules" label-width="110px">
+      <el-form ref="formRef" v-loading="detailLoading" :model="form" :rules="rules" label-width="110px" @submit.prevent>
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入线路类型名称" maxlength="32" show-word-limit />
         </el-form-item>
