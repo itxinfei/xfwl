@@ -1,6 +1,6 @@
 <template>
-  <section class="dash-bottom">
-    <div class="card">
+  <section class="dash-bottom" :class="{ 'is-single': singleCard }">
+    <div v-if="showTodo" class="card">
       <div class="card__head">
         <h3 class="card__title">待处理订单</h3>
         <div class="card__head-right">
@@ -48,7 +48,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div v-if="showAlarm" class="card">
       <div class="card__head">
         <h3 class="card__title">最新告警</h3>
         <div class="card__head-right">
@@ -116,16 +116,26 @@ export interface DashboardAlertItem extends AlarmRecord {
   alarmContent?: string;
 }
 
-const props = defineProps<{
-  todoList: DashboardTodoItem[];
-  todoLoading: boolean;
-  todoError: boolean;
-  alertList: DashboardAlertItem[];
-  alarmLoading: boolean;
-  alarmError: boolean;
-  /** 未处理告警数文案（含错误态 "--"） */
-  alertCountText: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    todoList: DashboardTodoItem[];
+    todoLoading: boolean;
+    todoError: boolean;
+    alertList: DashboardAlertItem[];
+    alarmLoading: boolean;
+    alarmError: boolean;
+    /** 未处理告警数文案（含错误态 "--"） */
+    alertCountText: string;
+    /** 是否展示待办卡片（后台 dashboard.panel.todo） */
+    showTodo?: boolean;
+    /** 是否展示告警卡片（后台 dashboard.panel.alarm） */
+    showAlarm?: boolean;
+  }>(),
+  { showTodo: true, showAlarm: true },
+);
+
+/** 只剩一张卡时占满整行，避免右半边空白 */
+const singleCard = computed(() => props.showTodo !== props.showAlarm);
 
 const emit = defineEmits<{
   "go-orders": [];

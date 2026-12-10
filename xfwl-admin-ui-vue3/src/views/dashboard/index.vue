@@ -2,6 +2,7 @@
   <div class="dash">
     <!-- 4 个核心 KPI（数字均来自后端聚合接口，无环比数据源故不展示假箭头） -->
     <StatCards
+      v-if="panels.kpi"
       :cards="statCards"
       :loading="overviewLoading"
       :error="overviewError"
@@ -9,8 +10,13 @@
     />
 
     <!-- 图表区 -->
-    <section class="dash-chart">
+    <section
+      v-if="panels.trend || panels.taskPie"
+      class="dash-chart"
+      :class="{ 'is-single': panels.trend !== panels.taskPie }"
+    >
       <ChartTrend
+        v-if="panels.trend"
         :options="trendChartOptions"
         :loading="trendLoading"
         :error="trendError"
@@ -23,6 +29,7 @@
       />
 
       <ChartTaskPie
+        v-if="panels.taskPie"
         :options="taskPieOptions"
         :loading="overviewLoading"
         :error="overviewError"
@@ -34,8 +41,13 @@
     </section>
 
     <!-- 次图区：三桶占比 + 线路运量 Top5（等宽均衡） -->
-    <section class="dash-chart dash-chart--half">
+    <section
+      v-if="panels.status || panels.lineRank"
+      class="dash-chart dash-chart--half"
+      :class="{ 'is-single': panels.status !== panels.lineRank }"
+    >
       <ChartOverview
+        v-if="panels.status"
         :bars="statusBars"
         :loading="overviewLoading"
         :error="overviewError"
@@ -45,6 +57,7 @@
       />
 
       <ChartRank
+        v-if="panels.lineRank"
         :options="lineRankOptions"
         :loading="lineVolumeLoading"
         :error="lineVolumeError"
@@ -56,6 +69,9 @@
 
     <!-- 底部：待办 + 告警（均为后端真实数据） -->
     <BottomLists
+      v-if="panels.todo || panels.alarm"
+      :show-todo="panels.todo"
+      :show-alarm="panels.alarm"
       :todo-list="todoList"
       :todo-loading="todoLoading"
       :todo-error="todoError"
@@ -93,8 +109,14 @@ import ChartTaskPie from "./components/chart-task-pie.vue";
 import ChartOverview, { type OverviewBar } from "./components/chart-overview.vue";
 import ChartRank from "./components/chart-rank.vue";
 import BottomLists from "./components/bottom-lists.vue";
+import { storeToRefs } from "pinia";
+import { useSiteStore } from "@/stores";
 
 const router = useRouter();
+
+// 首页面板开关（后台「参数配置」的 dashboard.panel.* 维护，缺省全开）
+const siteStore = useSiteStore();
+const { panels } = storeToRefs(siteStore);
 
 // ---- 总览 KPI + 订单三桶（xfwl-oms 订单统计 + xfwl-work 任务/车辆聚合） ----
 const overviewLoading = ref(false);

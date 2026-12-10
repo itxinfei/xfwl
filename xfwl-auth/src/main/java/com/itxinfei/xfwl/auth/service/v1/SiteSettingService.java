@@ -46,6 +46,18 @@ public class SiteSettingService {
      */
     private static final List<String> FEATURE_KEYS = List.of("feature.ai-enabled", "feature.tenant-enabled");
 
+    /**
+     * 首页面板开关键：控制仪表盘各区块是否渲染，缺省全部展示（与改造前一致）。
+     */
+    private static final List<String> DASHBOARD_KEYS = List.of(
+            "dashboard.panel.kpi",
+            "dashboard.panel.trend",
+            "dashboard.panel.task-pie",
+            "dashboard.panel.status",
+            "dashboard.panel.line-rank",
+            "dashboard.panel.todo",
+            "dashboard.panel.alarm");
+
     private final SysConfigMapper configMapper;
 
     private static Map<String, String> buildKeyNames() {
@@ -87,11 +99,13 @@ public class SiteSettingService {
 
     /**
      * 匿名读取：只返回启用且非空的项；未配置的键不出现，由前端回落默认值。
-     * 除品牌键外，附带下发功能开关（{@code feature.*}），前端一次请求即可判定各模块是否展示。
+     * 除品牌键外，附带下发功能开关（{@code feature.*}）与首页面板开关（{@code dashboard.panel.*}），
+     * 前端一次请求即可判定各模块与首页各区块是否展示。
      */
     public Map<String, String> getPublicProfile() {
         List<String> keys = new java.util.ArrayList<>(KEY_NAMES.keySet());
         keys.addAll(FEATURE_KEYS);
+        keys.addAll(DASHBOARD_KEYS);
         List<SysConfig> rows = configMapper.selectList(Wrappers.<SysConfig>lambdaQuery()
                 .eq(SysConfig::getTenantId, PLATFORM_TENANT_ID)
                 .eq(SysConfig::getStatus, 1)

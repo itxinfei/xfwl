@@ -94,6 +94,61 @@ const FEATURE_KEYS: Record<keyof SiteFeatures, string> = {
   tenantEnabled: "feature.tenant-enabled",
 };
 
+/**
+ * 首页面板开关（DASH-01）
+ *
+ * 控制仪表盘各区块是否渲染，存 `sys_config` 的 `dashboard.panel.*`（后台「参数配置」维护）。
+ * 与功能开关不同：缺键默认全开，保证未配置时表现与改造前一致。
+ */
+export interface SitePanels {
+  /** 顶部 4 个 KPI 卡片 */
+  kpi: boolean;
+  /** 运单趋势折线 */
+  trend: boolean;
+  /** 今日任务占比环形 */
+  taskPie: boolean;
+  /** 三桶状态占比 */
+  status: boolean;
+  /** 线路运量 Top5 */
+  lineRank: boolean;
+  /** 待办列表 */
+  todo: boolean;
+  /** 告警列表 */
+  alarm: boolean;
+}
+
+/** 面板开关键（后端 `dashboard.panel.*`） */
+const PANEL_KEYS: Record<keyof SitePanels, string> = {
+  kpi: "dashboard.panel.kpi",
+  trend: "dashboard.panel.trend",
+  taskPie: "dashboard.panel.task-pie",
+  status: "dashboard.panel.status",
+  lineRank: "dashboard.panel.line-rank",
+  todo: "dashboard.panel.todo",
+  alarm: "dashboard.panel.alarm",
+};
+
+/** 内置默认：全部展示 */
+export const DEFAULT_SITE_PANELS: SitePanels = {
+  kpi: true,
+  trend: true,
+  taskPie: true,
+  status: true,
+  lineRank: true,
+  todo: true,
+  alarm: true,
+};
+
+/** 键值表 → 面板开关（缺项或值非法时保留当前值） */
+export function toPanels(profile: SiteProfile, current: SitePanels): SitePanels {
+  const next = { ...current };
+  (Object.keys(PANEL_KEYS) as Array<keyof SitePanels>).forEach((field) => {
+    const parsed = parseSwitch(profile[PANEL_KEYS[field]]);
+    if (parsed !== null) next[field] = parsed;
+  });
+  return next;
+}
+
 /** 构建期默认值（.env 的 VITE_AI_ENABLED / VITE_TENANT_ENABLED） */
 export const DEFAULT_SITE_FEATURES: SiteFeatures = {
   aiEnabled: appConfig.aiEnabled,
@@ -172,6 +227,9 @@ export const useSiteStore = defineStore("site", () => {
   /** 当前生效的功能开关（响应式，组件用 features.aiEnabled 判定入口是否展示） */
   const features = reactive<SiteFeatures>({ ...DEFAULT_SITE_FEATURES });
 
+  /** 当前生效的首页面板开关（响应式，仪表盘按此渲染各区块） */
+  const panels = reactive<SitePanels>({ ...DEFAULT_SITE_PANELS });
+
   /** 是否已从后端拉取过（无论成功与否） */
   const loaded = ref(false);
 
@@ -179,6 +237,7 @@ export const useSiteStore = defineStore("site", () => {
   function apply(profile: SiteProfile): void {
     Object.assign(brand, toBrand(profile));
     Object.assign(features, toFeatures(profile, features));
+    Object.assign(panels, toPanels(profile, panels));
     applyFavicon(brand.favicon);
     applyThemePrimary(brand.themePrimary);
   }
@@ -187,6 +246,7 @@ export const useSiteStore = defineStore("site", () => {
   function reset(): void {
     Object.assign(brand, DEFAULT_SITE_BRAND);
     Object.assign(features, DEFAULT_SITE_FEATURES);
+    Object.assign(panels, DEFAULT_SITE_PANELS);
   }
 
   /**
@@ -203,7 +263,7 @@ export const useSiteStore = defineStore("site", () => {
     }
   }
 
-  return { brand, features, loaded, load, apply, reset };
+  return { brand, features, panels, loaded, load, apply, reset };
 });
 
 /** setup 之外的调用入口（main.ts 启动时、非组件上下文） */

@@ -222,6 +222,11 @@ $pad: 8px;
     grid-template-columns: 1fr 1fr;
   }
 
+  // 后台关掉其中一个图表时单图占满整行
+  &.is-single {
+    grid-template-columns: 1fr;
+  }
+
   &__skeleton {
     padding: 6px 2px;
   }
@@ -301,6 +306,11 @@ $pad: 8px;
   grid-template-columns: 1fr 1fr;
   gap: $gap;
   min-height: 0;
+
+  // 后台关掉其中一张卡时单卡占满，不留半屏空白
+  &.is-single {
+    grid-template-columns: 1fr;
+  }
 }
 
 // Todo rows
