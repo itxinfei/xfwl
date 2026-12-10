@@ -190,11 +190,11 @@
               </template>
               <template #deliveryMode="{ row }">
                 <el-tag
-                  v-if="row.deliveryMode === OrderDeliveryMode.PICKUP_POINT_SELF_PICK"
-                  type="warning"
+                  v-if="deliveryModeLabel(row.deliveryMode)"
+                  :type="row.deliveryMode === OrderDeliveryMode.PICKUP_POINT_SELF_PICK ? 'warning' : 'primary'"
                   size="small"
                 >
-                  自提件
+                  {{ deliveryModeLabel(row.deliveryMode) }}
                 </el-tag>
                 <span v-else>-</span>
               </template>
@@ -371,7 +371,7 @@ import {
 import type { SysUser } from "@/api/transport-task";
 import AreaAPI, { type Area } from "@/api/area";
 import { OrderStatus } from "@/api/order";
-import { OrderDeliveryMode } from "@/enums/order";
+import { OrderDeliveryMode, ORDER_DELIVERY_MODE_LABELS } from "@/enums/order";
 import CrudTable from "@/components/Crud/CrudTable.vue";
 import type { ICrudTableConfig } from "@/components/Crud/types";
 
@@ -570,16 +570,29 @@ const receiverArea = computed(() =>
 // ===== VLG-04：按村批量派单 =====
 const activeTab = ref("task");
 
-/** 订单状态选项（仅列派单相关档位，紧凑码 1~12）；中文名可被后台字典 order_status 覆盖 */
+/** 订单状态选项（紧凑码 1~12 全量；中文名可被后台字典 order_status 覆盖） */
 const ORDER_STATUS_OPTIONS_BASE: { value: number; label: string; type: TagType }[] = [
+  { value: OrderStatus.PENDING_PICKUP, label: "待取件", type: "warning" },
+  { value: OrderStatus.PICKED_UP, label: "已取件", type: "primary" },
+  { value: OrderStatus.SELF_SHIPPED, label: "网点自寄", type: "primary" },
+  { value: OrderStatus.INBOUND, label: "网点入库", type: "primary" },
+  { value: OrderStatus.PENDING_LOADING, label: "待装车", type: "warning" },
+  { value: OrderStatus.TRANSPORTING, label: "运输中", type: "primary" },
+  { value: OrderStatus.OUTBOUND, label: "网点出库", type: "primary" },
   { value: OrderStatus.PENDING_DELIVERY, label: "待派送", type: "warning" },
   { value: OrderStatus.DELIVERING, label: "派送中", type: "primary" },
+  { value: OrderStatus.SIGNED, label: "已签收", type: "success" },
+  { value: OrderStatus.REJECTED, label: "拒收", type: "danger" },
+  { value: OrderStatus.CANCELLED, label: "已取消", type: "info" },
 ];
 const ORDER_STATUS_OPTIONS = computed(() => overlayDict("order_status", ORDER_STATUS_OPTIONS_BASE));
 const orderStatusLabel = (status?: number) =>
   ORDER_STATUS_OPTIONS.value.find((item) => item.value === status)?.label ?? "未知";
 const orderStatusTagType = (status?: number): TagType =>
   ORDER_STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
+/** 投递方式文案：枚举全量映射（送上门/自提点自取），未知值返回空串由调用方降级 */
+const deliveryModeLabel = (mode?: number) =>
+  (mode != null && ORDER_DELIVERY_MODE_LABELS[mode as OrderDeliveryMode]) || "";
 
 /** 村庄选择（省/市/区县/乡镇/村 五级懒加载，复用订单页模式） */
 const villageAreaPath = ref<number[]>([]);
@@ -643,7 +656,7 @@ const villageCrudConfig: ICrudTableConfig = {
     {
       prop: "deliveryMode",
       label: "投递方式",
-      width: 100,
+      width: 120,
       align: "center",
       templet: "custom",
       slotName: "deliveryMode",

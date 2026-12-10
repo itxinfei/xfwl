@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.itxinfei.xfwl.DTO.OrderDTO;
 import com.itxinfei.xfwl.DTO.OrgDTO;
 import com.itxinfei.xfwl.DTO.TaskPickupDispatchDTO;
+import com.itxinfei.xfwl.DTO.UserDTO;
 import com.itxinfei.xfwl.DTO.webManager.TaskPickupDispatchQueryDTO;
 import com.itxinfei.xfwl.common.exception.XfException;
 import com.itxinfei.xfwl.common.utils.PageResponse;
@@ -196,6 +197,11 @@ public class PickupDispatchTaskController {
         }
         List<String> failures = new java.util.ArrayList<>();
         int successCount = 0;
+        // 快递员存在性校验前置：work 端只判空不验存在，避免幽灵 courier_id 落库
+        UserDTO courier = userFeign.get(vo.getCourierId());
+        if (courier == null || courier.getId() == null) {
+            throw new XfException("快递员不存在", 400);
+        }
         // 任务承接机构口径：订单收件村所属自提点（org_type=5），同村只查一次；查不到的村记入 miss 避免重复远程调用
         Map<Long, Long> villageOrgCache = new HashMap<>();
         Set<Long> villageOrgMiss = new HashSet<>();
@@ -211,8 +217,18 @@ public class PickupDispatchTaskController {
                     .filter(id -> id != null)
                     .collect(Collectors.toSet());
         }
+        // 批内去重：防重清单是循环前查一次，同批重复 id 会双写；数据库 uk_order_task_type 唯一键兼底并发
+        Set<Long> seenOrderIds = new HashSet<>();
         for (Long orderId : vo.getOrderIds()) {
             try {
+                if (orderId == null) {
+                    failures.add("(空): 订单 id 为空");
+                    continue;
+                }
+                if (!seenOrderIds.add(orderId)) {
+                    failures.add(orderId + ": 同一批次重复订单，已去重跳过");
+                    continue;
+                }
                 if (dispatchedOrderIds.contains(orderId)) {
                     failures.add(orderId + ": 已存在派件任务，跳过");
                     continue;
