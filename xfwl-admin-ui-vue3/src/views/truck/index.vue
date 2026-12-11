@@ -35,7 +35,7 @@
           </el-form>
         </div>
         <div class="page-toolbar__right">
-          <el-button type="primary" :icon="Plus" @click="openCreate">新增车辆</el-button>
+          <el-button v-hasPerm="'truck:create'" type="primary" :icon="Plus" @click="openCreate">新增车辆</el-button>
         </div>
       </div>
 
@@ -81,8 +81,8 @@
             <template #default="scope">
               <div class="table-actions">
                 <el-button type="primary" link size="small" @click="openDetail(scope.row as TruckRecord)">详情</el-button>
-                <el-button type="primary" link size="small" @click="openEdit(scope.row as TruckRecord)">编辑</el-button>
-                <el-button type="danger" link size="small" @click="handleDelete(scope.row as TruckRecord)">删除</el-button>
+                <el-button v-hasPerm="'truck:update'" type="primary" link size="small" @click="openEdit(scope.row as TruckRecord)">编辑</el-button>
+                <el-button v-hasPerm="'truck:delete'" type="danger" link size="small" @click="handleDelete(scope.row as TruckRecord)">删除</el-button>
               </div>
             </template>
           </el-table-column>

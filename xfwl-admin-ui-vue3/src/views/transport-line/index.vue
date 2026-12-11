@@ -30,7 +30,7 @@
           </el-form>
         </div>
         <div class="page-toolbar__right">
-          <el-button type="primary" :icon="Plus" @click="openCreate">新增线路</el-button>
+          <el-button v-hasPerm="'transportLine:create'" type="primary" :icon="Plus" @click="openCreate">新增线路</el-button>
         </div>
       </div>
 
@@ -58,9 +58,9 @@
           <el-table-column label="操作" width="140" align="center">
             <template #default="scope">
               <div class="table-actions">
-                <el-button type="primary" link size="small" @click="openDetail(scope.row as TransportLineRecord)">详情</el-button>
-                <el-button type="primary" link size="small" @click="openEdit(scope.row as TransportLineRecord)">编辑</el-button>
-                <el-button type="danger" link size="small" @click="handleDelete(scope.row as TransportLineRecord)">删除</el-button>
+                <el-button v-hasPerm="'transportLine:detail'" type="primary" link size="small" @click="openDetail(scope.row as TransportLineRecord)">详情</el-button>
+                <el-button v-hasPerm="'transportLine:update'" type="primary" link size="small" @click="openEdit(scope.row as TransportLineRecord)">编辑</el-button>
+                <el-button v-hasPerm="'transportLine:delete'" type="danger" link size="small" @click="handleDelete(scope.row as TransportLineRecord)">删除</el-button>
               </div>
             </template>
           </el-table-column>

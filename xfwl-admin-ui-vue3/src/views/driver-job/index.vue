@@ -37,7 +37,7 @@
           <el-table-column label="司机" min-width="110">
             <template #default="scope">
               <div>{{ scope.row.driver?.name || "-" }}</div>
-              <div class="page-text-sub">{{ scope.row.driver?.mobile }}</div>
+              <div class="page-text-sub">{{ maskPhone(scope.row.driver?.mobile) }}</div>
             </template>
           </el-table-column>
           <el-table-column label="起始 → 目的机构" min-width="200" show-overflow-tooltip>
@@ -160,6 +160,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { overlayDict } from "@/utils/dict-overlay";
+import { maskPhone } from "@/utils/sensitive";
 import { FormInstance, ElMessage } from "element-plus";
 import DriverJobAPI from "@/api/driver-job";
 import { DriverJobStatus, type DriverJobRecord, type DriverJobPageQuery } from "@/api/driver-job";

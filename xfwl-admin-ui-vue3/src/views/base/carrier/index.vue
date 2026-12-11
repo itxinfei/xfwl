@@ -37,7 +37,7 @@
           <el-table-column label="联系人" min-width="120">
             <template #default="scope">
               <div>{{ scope.row.contactName || "-" }}</div>
-              <div v-if="scope.row.contactPhone" class="page-text-sub">{{ scope.row.contactPhone }}</div>
+              <div v-if="scope.row.contactPhone" class="page-text-sub">{{ maskPhone(scope.row.contactPhone) }}</div>
             </template>
           </el-table-column>
           <el-table-column prop="licenseNo" label="运输许可证号" min-width="125" show-overflow-tooltip>
@@ -375,6 +375,7 @@ import CarrierAPI, {
   type CarrierTruckRecord,
 } from "@/api/carrier";
 import TruckTypeAPI, { type TruckTypeRecord } from "@/api/truck-type";
+import { maskPhone } from "@/utils/sensitive";
 
 /** 许可证到期预警天数（默认 30 天，仅前端提示，不阻断） */
 const LICENSE_EXPIRY_WARN_DAYS = 30;

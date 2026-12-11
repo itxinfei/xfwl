@@ -21,7 +21,7 @@
           </el-form>
         </div>
         <div class="page-toolbar__right">
-          <el-button type="primary" :icon="Plus" @click="openCreate">新增货物类型</el-button>
+          <el-button v-hasPerm="'goodsType:create'" type="primary" :icon="Plus" @click="openCreate">新增货物类型</el-button>
         </div>
       </div>
 
@@ -53,8 +53,9 @@
           </el-table-column>
           <el-table-column label="操作" fixed="right" width="120" align="center">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openEdit(scope.row as GoodsTypeRecord)">编辑</el-button>
+              <el-button v-hasPerm="'goodsType:update'" type="primary" link size="small" @click="openEdit(scope.row as GoodsTypeRecord)">编辑</el-button>
               <el-button
+                v-hasPerm="'goodsType:update'"
                 v-if="scope.row.status === CommonStatus.ENABLED"
                 type="danger"
                 link
@@ -62,7 +63,7 @@
                 @click="handleDisable(scope.row as GoodsTypeRecord)"
                 >停用</el-button
               >
-              <el-button v-else type="success" link size="small" @click="handleEnable(scope.row as GoodsTypeRecord)">启用</el-button>
+              <el-button v-hasPerm="'goodsType:update'" v-else type="success" link size="small" @click="handleEnable(scope.row as GoodsTypeRecord)">启用</el-button>
             </template>
           </el-table-column>
         </el-table>

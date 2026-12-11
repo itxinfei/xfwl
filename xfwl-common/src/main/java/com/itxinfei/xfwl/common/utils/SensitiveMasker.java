@@ -59,6 +59,22 @@ public final class SensitiveMasker {
     }
 
     /**
+     * 手机号展示脱敏：保留前 3 后 4，中间四位打码（如 138****1234）。
+     *
+     * <p>R6-4：面单手机号/地址、司机与会员手机号等个人信息的查询展示须脱敏；
+     * 与 {@link #mask(String)} 的区别是只处理手机号本身，不误伤文本中的其它内容。</p>
+     *
+     * @param value 原值；null / 空串原样返回
+     * @return 脱敏后的值
+     */
+    public static String maskPhone(String value) {
+        if (value == null || value.isEmpty()) {
+            return value;
+        }
+        return MOBILE.matcher(value).replaceAll("$1****$2");
+    }
+
+    /**
      * 证件号/单号展示脱敏：长度 ≤4 全部遮掩；其余保留后 4 位，前面统一圆点
      * （对齐 sys_config ConfigCrypto.mask 口径）。CMP-01③/CMP-03④：证件号属敏感信息，展示须脱敏。
      *
@@ -73,6 +89,14 @@ public final class SensitiveMasker {
             return DOT.repeat(8);
         }
         return DOT.repeat(8) + value.substring(value.length() - 4);
+    }
+
+    /**
+     * 是否为手机号脱敏形态（含 ****）。用于保存入参识别：用户未查看明文直接提交时，
+     * 服务端据此跳过该字段更新，避免把打码串写回库。
+     */
+    public static boolean isMaskedPhone(String value) {
+        return value != null && value.contains("****");
     }
 
     /**

@@ -27,7 +27,7 @@
           </el-form>
         </div>
         <div class="page-toolbar__right">
-          <el-button type="primary" :icon="Plus" @click="openCreate">新增会员</el-button>
+          <el-button v-hasPerm="'member:create'" type="primary" :icon="Plus" @click="openCreate">新增会员</el-button>
         </div>
       </div>
 
@@ -62,7 +62,7 @@
           </el-table-column>
           <el-table-column label="操作" fixed="right" width="230" align="center">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openEdit(scope.row as MemberRecord)">编辑</el-button>
+              <el-button v-hasPerm="'member:update'" type="primary" link size="small" @click="openEdit(scope.row as MemberRecord)">编辑</el-button>
               <el-button
                 v-hasPerm="'member:reveal'"
                 link
@@ -71,6 +71,7 @@
                 >明文</el-button
               >
               <el-button
+                v-hasPerm="'member:update'"
                 v-if="scope.row.status === MemberStatus.ENABLED"
                 type="danger"
                 link
@@ -79,6 +80,7 @@
                 >禁用</el-button
               >
               <el-button
+                v-hasPerm="'member:update'"
                 v-else
                 type="success"
                 link
@@ -86,7 +88,7 @@
                 @click="handleEnable(scope.row as MemberRecord)"
                 >启用</el-button
               >
-              <el-button type="danger" link size="small" @click="handleDelete(scope.row as MemberRecord)">删除</el-button>
+              <el-button v-hasPerm="'member:delete'" type="danger" link size="small" @click="handleDelete(scope.row as MemberRecord)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>

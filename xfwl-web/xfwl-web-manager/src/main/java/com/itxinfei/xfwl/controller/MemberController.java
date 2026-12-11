@@ -33,8 +33,12 @@ public class MemberController {
                                         @RequestParam(name = "status", required = false) Integer status) {
         PageResponse<MemberDTO> resp = memberFeign.page(page, pageSize, phone, status);
         // CMP-01③：身份证号展示脱敏；明文经 /{id}/plaintext 授权获取
+        // R6-4：手机号为个人信息，列表同样脱敏（原先仅证件号脱敏，手机号漏口）
         if (resp != null && resp.getItems() != null) {
-            resp.getItems().forEach(m -> m.setIdCardNo(SensitiveMasker.maskCertNo(m.getIdCardNo())));
+            resp.getItems().forEach(m -> {
+                m.setIdCardNo(SensitiveMasker.maskCertNo(m.getIdCardNo()));
+                m.setPhone(SensitiveMasker.maskPhone(m.getPhone()));
+            });
         }
         return resp;
     }
@@ -46,6 +50,7 @@ public class MemberController {
         MemberDTO dto = memberFeign.detail(id);
         if (dto != null) {
             dto.setIdCardNo(SensitiveMasker.maskCertNo(dto.getIdCardNo()));
+            dto.setPhone(SensitiveMasker.maskPhone(dto.getPhone()));
         }
         return dto;
     }
@@ -68,10 +73,17 @@ public class MemberController {
     @PutMapping("/{id}")
     @SaCheckPermission("member:update")
     public Result update(@PathVariable(name = "id") String id, @RequestBody MemberDTO entity) {
-        // 编辑页身份证号若仍为脱敏形态（未查看明文直接保存）→ 用库中现值回填，避免把打码串写回
-        if (SensitiveMasker.isMasked(entity.getIdCardNo())) {
+        // 编辑页证件号/手机号若仍为脱敏形态（未查看明文直接保存）→ 用库中现值回填，避免把打码串写回
+        if (SensitiveMasker.isMasked(entity.getIdCardNo()) || SensitiveMasker.isMaskedPhone(entity.getPhone())) {
             MemberDTO db = memberFeign.detail(id);
-            entity.setIdCardNo(db == null ? null : db.getIdCardNo());
+            if (db != null) {
+                if (SensitiveMasker.isMasked(entity.getIdCardNo())) {
+                    entity.setIdCardNo(db.getIdCardNo());
+                }
+                if (SensitiveMasker.isMaskedPhone(entity.getPhone())) {
+                    entity.setPhone(db.getPhone());
+                }
+            }
         }
         return memberFeign.update(id, entity);
     }

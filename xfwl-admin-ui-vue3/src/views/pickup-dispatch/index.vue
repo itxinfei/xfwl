@@ -87,6 +87,7 @@
               <div class="table-actions">
                 <el-button type="primary" link size="small" @click="openDetail(scope.row as PickupDispatchRecord)">详情</el-button>
                 <el-button
+                  v-hasPerm="'pickup:update'"
                   v-if="canAssign(scope.row as PickupDispatchRecord)"
                   type="primary"
                   link
@@ -163,6 +164,7 @@
             <el-form-item>
               <el-button type="primary" @click="handleVillageQuery">查询</el-button>
               <el-button
+                v-hasPerm="'pickup:update'"
                 type="danger"
                 plain
                 :disabled="!batchCourierId"
@@ -186,7 +188,7 @@
             <CrudTable ref="villageTableRef" :content-config="villageCrudConfig">
               <template #receiver="{ row }">
                 <div>{{ row.receiverName || "-" }}</div>
-                <div v-if="row.receiverPhone" class="page-text-sub">{{ row.receiverPhone }}</div>
+                <div v-if="row.receiverPhone" class="page-text-sub">{{ maskPhone(row.receiverPhone) }}</div>
               </template>
               <template #deliveryMode="{ row }">
                 <el-tag
@@ -358,6 +360,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { overlayDict } from "@/utils/dict-overlay";
+import { maskPhone } from "@/utils/sensitive";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { CascaderProps } from "element-plus";
 import PickupDispatchAPI from "@/api/pickup-dispatch";

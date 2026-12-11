@@ -43,7 +43,7 @@
           </el-form>
         </div>
         <div class="page-toolbar__right">
-          <el-button type="primary" :icon="Plus" @click="openCreate">新增车队</el-button>
+          <el-button v-hasPerm="'fleet:create'" type="primary" :icon="Plus" @click="openCreate">新增车队</el-button>
         </div>
       </div>
 
@@ -81,8 +81,9 @@
           </el-table-column>
           <el-table-column label="操作" fixed="right" width="120" align="center">
             <template #default="scope">
-              <el-button type="primary" link size="small" @click="openEdit(scope.row as FleetRecord)">编辑</el-button>
+              <el-button v-hasPerm="'fleet:update'" type="primary" link size="small" @click="openEdit(scope.row as FleetRecord)">编辑</el-button>
               <el-button
+                v-hasPerm="'fleet:update'"
                 v-if="scope.row.status === CommonStatus.ENABLED"
                 type="danger"
                 link
@@ -90,7 +91,7 @@
                 @click="handleDisable(scope.row as FleetRecord)"
                 >停用</el-button
               >
-              <el-button v-else type="success" link size="small" @click="handleEnable(scope.row as FleetRecord)">启用</el-button>
+              <el-button v-hasPerm="'fleet:update'" v-else type="success" link size="small" @click="handleEnable(scope.row as FleetRecord)">启用</el-button>
             </template>
           </el-table-column>
         </el-table>
