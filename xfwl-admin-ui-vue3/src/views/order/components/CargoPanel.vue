@@ -59,7 +59,7 @@
       <el-table-column v-if="editable" label="操作" fixed="right" width="110" align="center">
         <template #default="scope">
           <el-button
-            v-hasPerm="['order:update']"
+            v-hasPerm="'cargo:update'"
             type="primary"
             link
             size="small"
@@ -68,7 +68,7 @@
             编辑
           </el-button>
           <el-button
-            v-hasPerm="['order:update']"
+            v-hasPerm="'cargo:delete'"
             type="danger"
             link
             size="small"
@@ -144,7 +144,8 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="formVisible = false">取消</el-button>
-          <el-button type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
+          <el-button v-if="!editingId" v-hasPerm="'cargo:create'" type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
+          <el-button v-else v-hasPerm="'cargo:update'" type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
         </div>
       </template>
     </el-dialog>

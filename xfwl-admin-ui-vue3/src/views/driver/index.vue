@@ -68,7 +68,7 @@
               <div class="table-actions">
                 <el-button type="primary" link size="small" @click="openDetail(scope.row as DriverRecord)">详情</el-button>
                 <el-button
-                  v-hasPerm="['driver:update']"
+                  v-hasPerm="['driver:update', 'driverLicense:create']"
                   type="primary"
                   link
                   size="small"
