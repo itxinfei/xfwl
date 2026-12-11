@@ -12,6 +12,7 @@ import com.itxinfei.xfwl.entity.AlarmRecord;
 import com.itxinfei.xfwl.enums.AlarmTypeEnum;
 import com.itxinfei.xfwl.enums.ExceptionType;
 import com.itxinfei.xfwl.service.IAlarmRecordService;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -77,6 +78,7 @@ public class AlarmController {
      * @return 分页结果
      */
     @Operation(summary = "告警分页查询")
+    @SaCheckPermission("alarm:list")
     @GetMapping
     public Result page(@RequestParam(value = "transportTaskId", required = false) String transportTaskId,
                        @RequestParam(value = "alarmType", required = false) String alarmType,
@@ -139,6 +141,7 @@ public class AlarmController {
      * @return 更新后的告警记录
      */
     @Operation(summary = "标记告警已处理")
+    @SaCheckPermission("alarm:handle")
     @PutMapping("/{id}/handle")
     public Result handle(@PathVariable("id") String id,
                          @RequestBody(required = false) AlarmHandleDTO param) {

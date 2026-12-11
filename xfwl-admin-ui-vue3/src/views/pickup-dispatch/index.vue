@@ -157,7 +157,7 @@
                   v-for="c in courierOptions"
                   :key="c.userId"
                   :value="c.userId"
-                  :label="`${c.name || c.username || c.userId}${c.mobile ? '（' + c.mobile + '）' : ''}`"
+                  :label="`${c.name || c.username || c.userId}${c.mobile ? '（' + maskPhone(c.mobile) + '）' : ''}`"
                 />
               </el-select>
             </el-form-item>
@@ -189,6 +189,9 @@
               <template #receiver="{ row }">
                 <div>{{ row.receiverName || "-" }}</div>
                 <div v-if="row.receiverPhone" class="page-text-sub">{{ maskPhone(row.receiverPhone) }}</div>
+              </template>
+              <template #receiverAddress="{ row }">
+                {{ maskAddress(row.receiverAddress) }}
               </template>
               <template #deliveryMode="{ row }">
                 <el-tag
@@ -360,7 +363,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { overlayDict } from "@/utils/dict-overlay";
-import { maskPhone } from "@/utils/sensitive";
+import { maskPhone, maskAddress } from "@/utils/sensitive";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { CascaderProps } from "element-plus";
 import PickupDispatchAPI from "@/api/pickup-dispatch";

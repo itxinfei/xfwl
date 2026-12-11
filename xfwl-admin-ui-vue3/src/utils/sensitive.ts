@@ -8,6 +8,29 @@
  * 两端口径保持一致：保留前 3 后 4。
  */
 
+/**
+ * 详细地址展示脱敏（R6-4「面单地址」）
+ *
+ * 口径（用户拍板）：省市区已有独立字段不受影响，详细地址保留前 6 字便于辨认大致位置，
+ * 其余以省略号 + 圆点遮掩；过短地址（≤8 字）整段打码，避免前缀即全文。
+ *
+ * @param value 原始详细地址
+ * @returns 脱敏后的文本；空值统一返回 "-"
+ */
+export function maskAddress(value?: string | null): string {
+  if (value === null || value === undefined || value === "") {
+    return "-";
+  }
+  const text = String(value);
+  if (text.length <= 8) {
+    return DOTS;
+  }
+  return `${text.slice(0, 6)}…${DOTS}`;
+}
+
+/** 遮掩用圆点串（与后端 SensitiveMasker.DOT 口径一致） */
+const DOTS = "********";
+
 /** 11 位手机号（1[3-9] 开头），保留前 3 后 4；固话等非手机号原样返回 */
 const MOBILE_RE = /(?<![0-9])(1[3-9]\d)\d{4}(\d{4})(?![0-9])/;
 

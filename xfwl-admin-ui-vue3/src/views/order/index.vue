@@ -248,14 +248,14 @@
             <el-descriptions-item label="收件人">{{ detail.receiverName || "-" }}</el-descriptions-item>
             <el-descriptions-item label="电话">{{ maskPhone(detail.receiverPhone) }}</el-descriptions-item>
             <el-descriptions-item label="所在地区" :span="2">{{ receiverArea }}</el-descriptions-item>
-            <el-descriptions-item label="详细地址" :span="2">{{ detail.receiverAddress || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="详细地址" :span="2">{{ maskAddress(detail.receiverAddress) }}</el-descriptions-item>
           </el-descriptions>
 
           <el-descriptions title="发件信息" :column="2" border class="order-detail__block">
             <el-descriptions-item label="发件人">{{ detail.senderName || "-" }}</el-descriptions-item>
             <el-descriptions-item label="电话">{{ maskPhone(detail.senderPhone) }}</el-descriptions-item>
             <el-descriptions-item label="所在地区" :span="2">{{ senderArea }}</el-descriptions-item>
-            <el-descriptions-item label="详细地址" :span="2">{{ detail.senderAddress || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="详细地址" :span="2">{{ maskAddress(detail.senderAddress) }}</el-descriptions-item>
           </el-descriptions>
 
           <div class="order-detail__block">
@@ -601,7 +601,7 @@ import {
   ORDER_DELIVERY_MODE_LABELS,
 } from "@/enums";
 import { formatNumber, formatAmount } from "@/utils/format";
-import { maskPhone } from "@/utils/sensitive";
+import { maskPhone, maskAddress } from "@/utils/sensitive";
 import { overlayDict } from "@/utils/dict-overlay";
 
 /** 查询筛选项：订单类型 / 付款方式（文案与表格标签共用枚举出口，禁止另写） */
@@ -1168,8 +1168,8 @@ const joinArea = (...areas: ({ name?: string } | undefined)[]) =>
   areas.map((area) => area?.name).filter(Boolean).join(" / ") || "-";
 
 /** 完整收件地址 = 省市区县镇村 + 详细地址（与客户端口径一致，历史单缺村镇时为空串拼接） */
-const receiverFullAddress = (row: OrderRecord) =>
-  [
+const receiverFullAddress = (row: OrderRecord) => {
+  const areaText = [
     row.receiverProvince?.name,
     row.receiverCity?.name,
     row.receiverCounty?.name,
@@ -1177,7 +1177,10 @@ const receiverFullAddress = (row: OrderRecord) =>
     row.receiverVillage?.name,
   ]
     .filter(Boolean)
-    .join("") + (row.receiverAddress || "");
+    .join("");
+  // R6-4：详细地址脱敏，省市区仍完整保留便于调度辨认
+  return areaText + (row.receiverAddress ? maskAddress(row.receiverAddress) : "");
+};
 const receiverArea = computed(() =>
   joinArea(
     detail.value?.receiverProvince,
