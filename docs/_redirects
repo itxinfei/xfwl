@@ -1,3 +1,8 @@
+# 仓库改名后的新前缀（GitHub Pages 原生路径），CF 侧重写到根
+/itxinfei-logistics/       /            200
+
+/itxinfei-logistics        /itxinfei-logistics/      301
+/itxinfei-logistics/*      /:splat       200
 # 站点路径规则（Cloudflare Pages）
 #
 # 背景：GitHub Pages 因仓库名，站点根天然带 /xfwl/ 前缀；
