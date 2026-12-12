@@ -85,6 +85,11 @@
             <groupId>io.github.openfeign</groupId>
             <artifactId>feign-core</artifactId>
         </dependency>
+        <!-- Jackson：统一 Feign 结果解码器按 Result 壳拆包时使用（版本由 spring-boot-dependencies 管理） -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
         <!-- RabbitMQ 消息队列（事件驱动） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -81,7 +81,7 @@ const USER = {
 /* ---------- 运单（我的运单 / 收件） ---------- */
 const SEED_ORDERS = [
   {
-    id: 'XFWL202611300001', tranOrderId: 'YD202611300001', status: 6, amount: 68.5, paymentMethod: 1,
+    id: 'ITXINFEI202611300001', tranOrderId: 'YD202611300001', status: 6, amount: 68.5, paymentMethod: 1,
     senderFullAddress: '湖北省武汉市洪山区珞喻路 1037 号 华中科技大学东区 3 栋 502',
     receiverFullAddress: '湖北省武汉市江汉区解放大道 1168 号 中环大厦 18 层',
     receiverName: '周敏', receiverPhone: '138****6621', senderName: '演示用户', senderPhone: '138****8000',
@@ -91,7 +91,7 @@ const SEED_ORDERS = [
     name: '陈嘉禾', mobile: '18612349034',
   },
   {
-    id: 'XFWL202611290002', tranOrderId: 'YD202611290002', status: 10, amount: 328, paymentMethod: 2,
+    id: 'ITXINFEI202611290002', tranOrderId: 'YD202611290002', status: 10, amount: 328, paymentMethod: 2,
     senderFullAddress: '湖北省武汉市武昌区中南路 7 号 保利广场 A 座 21 层',
     receiverFullAddress: '湖北省武汉市东西湖区五一大道 800 号 华远国际 6 栋',
     receiverName: '李承泽', receiverPhone: '139****2208', senderName: '演示用户', senderPhone: '138****8000',
@@ -103,7 +103,7 @@ const SEED_ORDERS = [
     name: '杨乾', mobile: '13566347712',
   },
   {
-    id: 'XFWL202611280003', tranOrderId: 'YD202611280003', status: 1, amount: 42, paymentMethod: 1,
+    id: 'ITXINFEI202611280003', tranOrderId: 'YD202611280003', status: 1, amount: 42, paymentMethod: 1,
     senderFullAddress: '湖北省武汉市汉阳区王家湾 汉商 21 世纪购物中心 B1',
     receiverFullAddress: '湖北省武汉市硚口区解放大道 233 号 同济医院 住院部',
     receiverName: '孙浩', receiverPhone: '135****7712', senderName: '演示用户', senderPhone: '138****8000',
@@ -113,7 +113,7 @@ const SEED_ORDERS = [
     name: null, mobile: null,
   },
   {
-    id: 'XFWL202611270004', tranOrderId: 'YD202611270004', status: 9, amount: 412, paymentMethod: 2,
+    id: 'ITXINFEI202611270004', tranOrderId: 'YD202611270004', status: 9, amount: 412, paymentMethod: 2,
     senderFullAddress: '湖北省武汉市青山区农业路 168 号 中原银行 2 楼',
     receiverFullAddress: '湖北省武汉市洪山区珞喻路 1230 号 华中科技园 5 号楼',
     receiverName: '郑立群', receiverPhone: '158****3367', senderName: '演示用户', senderPhone: '138****8000',
@@ -123,7 +123,7 @@ const SEED_ORDERS = [
     name: '梁文博', mobile: '13688678213',
   },
   {
-    id: 'XFWL202611260005', tranOrderId: 'YD202611260005', status: 12, amount: 76, paymentMethod: 1,
+    id: 'ITXINFEI202611260005', tranOrderId: 'YD202611260005', status: 12, amount: 76, paymentMethod: 1,
     senderFullAddress: '湖北省武汉市江岸区中山大道 288 号 新丽华酒店 12 层',
     receiverFullAddress: '湖北省武汉市武昌区水果湖 楚天都市花园 C 座',
     receiverName: '方正', receiverPhone: '130****5528', senderName: '演示用户', senderPhone: '138****8000',
@@ -133,7 +133,7 @@ const SEED_ORDERS = [
     name: null, mobile: null,
   },
   {
-    id: 'XFWL202611250006', tranOrderId: 'YD202611250006', status: 11, amount: 1240, paymentMethod: 2,
+    id: 'ITXINFEI202611250006', tranOrderId: 'YD202611250006', status: 11, amount: 1240, paymentMethod: 2,
     senderFullAddress: '湖北省武汉市洪山区光谷大道 77 号 光谷总部国际 9 栋',
     receiverFullAddress: '湖北省武汉市江汉区建设大道 568 号 新世界国贸大厦 33 层',
     receiverName: '谢文静', receiverPhone: '187****4790', senderName: '演示用户', senderPhone: '138****8000',
@@ -145,7 +145,7 @@ const SEED_ORDERS = [
     name: '顾晓东', mobile: '150****6620',
   },
   {
-    id: 'XFWL202611240007', tranOrderId: 'YD202611240007', status: 4, amount: 318, paymentMethod: 1,
+    id: 'ITXINFEI202611240007', tranOrderId: 'YD202611240007', status: 4, amount: 318, paymentMethod: 1,
     senderFullAddress: '湖北省武汉市东西湖区金银湖 万科四季花城 3 期',
     receiverFullAddress: '湖北省武汉市黄陂区盘龙大道 1 号 汉口北国际商品交易中心',
     receiverName: '贺子豪', receiverPhone: '132****1184', senderName: '演示用户', senderPhone: '138****8000',
@@ -155,7 +155,7 @@ const SEED_ORDERS = [
     name: '吴晓芸', mobile: '137****4419',
   },
   {
-    id: 'XFWL202611230008', tranOrderId: 'YD202611230008', status: 10, amount: 58, paymentMethod: 1,
+    id: 'ITXINFEI202611230008', tranOrderId: 'YD202611230008', status: 10, amount: 58, paymentMethod: 1,
     senderFullAddress: '湖北省武汉市武昌区友谊大道 508 号 万科金域华府',
     receiverFullAddress: '湖北省武汉市江夏区藏龙岛 光谷金融港 B 区 12 栋',
     receiverName: '罗宇', receiverPhone: '189****7751', senderName: '演示用户', senderPhone: '138****8000',
@@ -353,7 +353,7 @@ export function resolveDemo(url = '', method = 'GET', data = {}) {
     const send = addrOf(data.sendAddress);
     const recv = addrOf(data.receiptAddress);
     const order = {
-      id: `XFWL${day}${serial}`,
+      id: `ITXINFEI${day}${serial}`,
       tranOrderId: `YD${day}${serial}`,
       status: 1,
       amount,

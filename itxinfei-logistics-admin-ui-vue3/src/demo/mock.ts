@@ -528,12 +528,12 @@ const STATIONS: Record<string, unknown>[] = [
 /** 在线会话：token 是脱敏串，别再拿公司名顶替 */
 function onlineUsers(): Record<string, unknown>[] {
   return [
-    { id: 1, account: "admin", name: "系统管理员", tenantCode: "XFWL", userId: 1, token: "tk_9f2c7a41", tokenMask: "tk_9f2c****7a41", loginTime: "2026-12-01 08:32:11", ip: "219.139.32.18", browser: "Chrome 131", os: "Windows 11" },
-    { id: 2, account: "dispatcher01", name: "李伟", tenantCode: "XFWL", userId: 12, token: "tk_3b81de62", tokenMask: "tk_3b81****1e62", loginTime: "2026-12-01 08:47:05", ip: "219.139.32.44", browser: "Chrome 131", os: "Windows 10" },
-    { id: 3, account: "kefu02", name: "周敏", tenantCode: "XFWL", userId: 18, token: "tk_7c04ab39", tokenMask: "tk_7c04****ab39", loginTime: "2026-12-01 09:02:40", ip: "111.47.18.90", browser: "Edge 131", os: "Windows 11" },
-    { id: 4, account: "finance03", name: "陈立", tenantCode: "XFWL", userId: 23, token: "tk_5e93fc17", tokenMask: "tk_5e93****fc17", loginTime: "2026-12-01 09:15:22", ip: "58.48.112.7", browser: "Chrome 130", os: "macOS 14" },
-    { id: 5, account: "warehouse01", name: "赵强", tenantCode: "XFWL", userId: 27, token: "tk_a2d6b804", tokenMask: "tk_a2d6****b804", loginTime: "2026-12-01 09:41:08", ip: "219.139.32.61", browser: "Chrome 131", os: "Windows 10" },
-    { id: 6, account: "node_gz", name: "广州转运中心", tenantCode: "XFWL", userId: 31, token: "tk_c81f47d5", tokenMask: "tk_c81f****47d5", loginTime: "2026-12-01 10:06:53", ip: "113.108.77.25", browser: "Chrome 129", os: "Windows 11" },
+    { id: 1, account: "admin", name: "系统管理员", tenantCode: "ITXINFEI", userId: 1, token: "tk_9f2c7a41", tokenMask: "tk_9f2c****7a41", loginTime: "2026-12-01 08:32:11", ip: "219.139.32.18", browser: "Chrome 131", os: "Windows 11" },
+    { id: 2, account: "dispatcher01", name: "李伟", tenantCode: "ITXINFEI", userId: 12, token: "tk_3b81de62", tokenMask: "tk_3b81****1e62", loginTime: "2026-12-01 08:47:05", ip: "219.139.32.44", browser: "Chrome 131", os: "Windows 10" },
+    { id: 3, account: "kefu02", name: "周敏", tenantCode: "ITXINFEI", userId: 18, token: "tk_7c04ab39", tokenMask: "tk_7c04****ab39", loginTime: "2026-12-01 09:02:40", ip: "111.47.18.90", browser: "Edge 131", os: "Windows 11" },
+    { id: 4, account: "finance03", name: "陈立", tenantCode: "ITXINFEI", userId: 23, token: "tk_5e93fc17", tokenMask: "tk_5e93****fc17", loginTime: "2026-12-01 09:15:22", ip: "58.48.112.7", browser: "Chrome 130", os: "macOS 14" },
+    { id: 5, account: "warehouse01", name: "赵强", tenantCode: "ITXINFEI", userId: 27, token: "tk_a2d6b804", tokenMask: "tk_a2d6****b804", loginTime: "2026-12-01 09:41:08", ip: "219.139.32.61", browser: "Chrome 131", os: "Windows 10" },
+    { id: 6, account: "node_gz", name: "广州转运中心", tenantCode: "ITXINFEI", userId: 31, token: "tk_c81f47d5", tokenMask: "tk_c81f****47d5", loginTime: "2026-12-01 10:06:53", ip: "113.108.77.25", browser: "Chrome 129", os: "Windows 11" },
   ];
 }
 
