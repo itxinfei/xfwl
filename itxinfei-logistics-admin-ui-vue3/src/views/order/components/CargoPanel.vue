@@ -15,7 +15,7 @@
         <slot name="actions">
           <el-button
             v-if="editable"
-            v-hasPerm="['order:update']"
+            v-hasPerm="'cargo:create'"
             type="primary"
             size="small"
             :icon="Plus"
@@ -28,6 +28,12 @@
     </div>
 
     <el-table v-loading="loading" :data="list" border size="small" empty-text="该订单暂无货物明细">
+      <template #empty>
+        <el-empty v-if="loadError" description="货物明细加载失败">
+          <el-button type="primary" @click="loadList">重试</el-button>
+        </el-empty>
+        <span v-else>该订单暂无货物明细</span>
+      </template>
       <el-table-column type="index" label="#" width="45" align="center" />
       <el-table-column prop="name" label="货物名称" min-width="140" show-overflow-tooltip>
         <template #default="scope">{{ scope.row.name || "-" }}</template>
@@ -179,6 +185,7 @@ const props = withDefaults(
 const emit = defineEmits<{ (e: "change"): void }>();
 
 const loading = ref(false);
+const loadError = ref(false);
 const list = ref<OrderCargoRecord[]>([]);
 
 const totalWeight = computed(() =>
@@ -195,8 +202,12 @@ async function loadList() {
     return;
   }
   loading.value = true;
+  loadError.value = false;
   try {
     list.value = await CargoAPI.list(props.orderId);
+  } catch {
+    // 拦截器统一提示；标记错误态供列表渲染重试入口
+    loadError.value = true;
   } finally {
     loading.value = false;
   }

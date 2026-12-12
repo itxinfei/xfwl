@@ -352,7 +352,18 @@ async function loadStats() {
   try {
     const res = await FreightBillAPI.page({ page: 1, pageSize: STATS_PAGE_SIZE });
     const rows = res?.records ?? [];
-    const acc = { ...stats, total: rows.length, totalAmount: 0 };
+    // 累计字段必须显式归零：{...stats} 会带入上次快照，否则搜索/翻页/重置时在上次结果上叠加翻倍
+    const acc = {
+      ...stats,
+      total: rows.length,
+      totalAmount: 0,
+      pendingCount: 0,
+      pendingAmount: 0,
+      confirmedCount: 0,
+      confirmedAmount: 0,
+      writtenOffCount: 0,
+      writtenOffAmount: 0,
+    };
     for (const r of rows) {
       const amount = Number(r.totalAmount ?? 0);
       acc.totalAmount += amount;

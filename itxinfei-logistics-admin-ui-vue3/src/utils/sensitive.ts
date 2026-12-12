@@ -28,6 +28,27 @@ export function maskAddress(value?: string | null): string {
   return `${text.slice(0, 6)}…${DOTS}`;
 }
 
+/**
+ * 邮箱展示脱敏
+ *
+ * 口径：保留 @ 后域名，用户名最多保留前 2 位；用户名过短（≤2）只留首位，
+ * 无 @ 或空值不做猜测性处理（返回 "-"），保持全站一致。
+ */
+export function maskEmail(value?: string | null): string {
+  if (value === null || value === undefined || value === "") {
+    return "-";
+  }
+  const text = String(value);
+  const [name, domain] = text.split("@");
+  if (!domain) {
+    return text;
+  }
+  if (name.length <= 2) {
+    return `${name[0] || ""}***@${domain}`;
+  }
+  return `${name.slice(0, 2)}***@${domain}`;
+}
+
 /** 遮掩用圆点串（与后端 SensitiveMasker.DOT 口径一致） */
 const DOTS = "********";
 

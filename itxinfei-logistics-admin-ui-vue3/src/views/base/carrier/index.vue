@@ -183,7 +183,7 @@
             </el-tag>
           </el-descriptions-item>
           <el-descriptions-item label="联系人">{{ detail.carrier.contactName || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="联系电话">{{ detail.carrier.contactPhone || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="联系电话">{{ maskPhone(detail.carrier.contactPhone) }}</el-descriptions-item>
           <el-descriptions-item label="运输许可证号">{{ detail.carrier.licenseNo || "-" }}</el-descriptions-item>
           <el-descriptions-item label="许可证有效期">
             <span :class="{ 'license-expiring': isExpiring(detail.carrier) }">{{ detail.carrier.licenseExpiry ?? "-" }}</span>
@@ -230,7 +230,7 @@
               <el-table-column prop="allowableVolume" label="准载(m³)" width="100" align="right" />
               <el-table-column label="状态" width="80" align="center">
                 <template #default="scope">
-                  <el-tag :type="scope.row.status === 1 ? 'success' : scope.row.status === 2 ? 'warning' : 'info'" effect="plain">
+                  <el-tag :type="memberStatusTagType(scope.row.status)" effect="plain">
                     {{ CARRIER_MEMBER_STATUS_LABELS[scope.row.status] ?? scope.row.status }}
                   </el-tag>
                 </template>
@@ -258,11 +258,13 @@
             </div>
             <el-table :data="detail.drivers" border size="small" max-height="380">
               <el-table-column prop="name" label="姓名" width="110" />
-              <el-table-column prop="phone" label="联系电话" width="130" />
+              <el-table-column prop="phone" label="联系电话" width="130">
+                <template #default="scope">{{ maskPhone(scope.row.phone) }}</template>
+              </el-table-column>
               <el-table-column prop="licenseNo" label="驾驶证号" min-width="160" show-overflow-tooltip />
               <el-table-column label="状态" width="80" align="center">
                 <template #default="scope">
-                  <el-tag :type="scope.row.status === 1 ? 'success' : scope.row.status === 2 ? 'warning' : 'info'" effect="plain">
+                  <el-tag :type="memberStatusTagType(scope.row.status)" effect="plain">
                     {{ CARRIER_MEMBER_STATUS_LABELS[scope.row.status] ?? scope.row.status }}
                   </el-tag>
                 </template>
@@ -367,6 +369,7 @@ import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "elem
 import CarrierAPI, {
   CARRIER_MEMBER_STATUS_LABELS,
   CARRIER_STATUS_LABELS,
+  CarrierMemberStatus,
   CarrierStatus,
   SETTLE_TYPE_LABELS,
   SettleType,
@@ -438,6 +441,17 @@ const driverRules: FormRules = {
 
 function statusTagType(status: number): "success" | "warning" | "danger" {
   return status === CarrierStatus.ACTIVE ? "success" : status === CarrierStatus.SUSPENDED ? "warning" : "danger";
+}
+
+/** 外协车辆/司机状态标签类型（0 禁用 info / 1 正常 success / 2 在途 warning） */
+function memberStatusTagType(status?: number): "success" | "warning" | "info" {
+  if (status === CarrierMemberStatus.NORMAL) {
+    return "success";
+  }
+  if (status === CarrierMemberStatus.IN_TRANSIT) {
+    return "warning";
+  }
+  return "info";
 }
 
 function isExpiring(row: CarrierRecord): boolean {

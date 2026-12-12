@@ -328,6 +328,7 @@ import type { FormInstance } from "element-plus";
 import FileAPI from "@/api/file";
 import { useUserStoreHook } from "@/stores";
 import { UserGender } from "@/enums";
+import { maskEmail, maskPhone } from "@/utils/sensitive";
 
 import {
   Calendar,
@@ -564,13 +565,13 @@ const profileInfoItems = computed<ProfileInfoItem[]>(() => [
   },
   {
     label: "手机号码",
-    value: userProfile.value.mobile || "未绑定",
+    value: maskPhone(userProfile.value.mobile) === "-" ? "未绑定" : maskPhone(userProfile.value.mobile),
     icon: Iphone,
     muted: !userProfile.value.mobile,
   },
   {
     label: "邮箱",
-    value: userProfile.value.email || "未绑定",
+    value: maskEmail(userProfile.value.email) === "-" ? "未绑定" : maskEmail(userProfile.value.email),
     icon: Message,
     muted: !userProfile.value.email,
   },
@@ -745,27 +746,11 @@ function getPromptValue(result: unknown) {
 }
 
 /**
- * 手机号中间四位打码
+ * 安全设置区手机号描述（脱敏口径同全站）
  */
-function maskMobile(mobile?: string) {
-  if (!mobile) return "";
-  return mobile.replace(/^(\d{3})\d{4}(\d{4})$/, "$1****$2");
-}
-
-/**
- * 邮箱名打码
- */
-function maskEmail(email?: string) {
-  if (!email) return "";
-  const [name, domain] = email.split("@");
-  if (!domain) return email;
-  if (name.length <= 2) return `${name[0] || ""}***@${domain}`;
-  return `${name.slice(0, 2)}***@${domain}`;
-}
-
 const mobileSecurityDesc = computed(() => {
   return userProfile.value.mobile
-    ? `已绑定：${maskMobile(userProfile.value.mobile)}`
+    ? `已绑定：${maskPhone(userProfile.value.mobile)}`
     : "未绑定手机号，建议立即绑定";
 });
 

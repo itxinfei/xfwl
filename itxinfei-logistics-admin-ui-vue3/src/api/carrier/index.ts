@@ -48,11 +48,20 @@ export const SETTLE_TYPE_LABELS: Record<number, string> = {
   [SettleType.PER_TRIP]: "趟结",
 };
 
-/** 外协车辆/司机状态（1正常 0禁用 2在途） */
+/** 外协车辆/司机状态（0 禁用 / 1 正常 / 2 在途） */
+export enum CarrierMemberStatus {
+  /** 禁用 */
+  DISABLED = 0,
+  /** 正常 */
+  NORMAL = 1,
+  /** 在途 */
+  IN_TRANSIT = 2,
+}
+
 export const CARRIER_MEMBER_STATUS_LABELS: Record<number, string> = {
-  0: "禁用",
-  1: "正常",
-  2: "在途",
+  [CarrierMemberStatus.DISABLED]: "禁用",
+  [CarrierMemberStatus.NORMAL]: "正常",
+  [CarrierMemberStatus.IN_TRANSIT]: "在途",
 };
 
 /** 承运商记录（base XfCarrier 实体直出） */

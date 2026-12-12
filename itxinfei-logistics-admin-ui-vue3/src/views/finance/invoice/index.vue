@@ -65,7 +65,7 @@
             <template #default="scope">
               <div class="expand-row">
                 <span class="expand-row__item">税号 <b>{{ (scope.row as InvoiceRecord).taxNo || "-" }}</b></span>
-                <span class="expand-row__item">邮寄地址 <b>{{ (scope.row as InvoiceRecord).mailAddress || "-" }}</b></span>
+                <span class="expand-row__item">邮寄地址 <b>{{ maskAddress((scope.row as InvoiceRecord).mailAddress) }}</b></span>
                 <span v-if="scope.row.status === InvoiceStatus.VOIDED" class="expand-row__item">
                   作废原因 <b>{{ (scope.row as InvoiceRecord).voidReason || "-" }}</b>
                 </span>
@@ -235,6 +235,7 @@ import InvoiceAPI, {
   type InvoiceRecord,
 } from "@/api/invoice";
 import FreightBillAPI, { FreightBillStatus, type FreightBillRecord } from "@/api/freight-bill";
+import { maskAddress } from "@/utils/sensitive";
 
 defineOptions({ name: "Invoice" });
 
