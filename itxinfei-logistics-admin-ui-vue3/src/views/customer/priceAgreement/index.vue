@@ -459,10 +459,6 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.w-full {
-  width: 100%;
-}
-
 /* 筛选区与重量段输入框固定宽度（原模板内联 style 收口为类） */
 .filter-field--member {
   width: 200px;

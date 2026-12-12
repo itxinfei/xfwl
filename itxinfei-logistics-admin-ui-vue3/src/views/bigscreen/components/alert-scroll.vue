@@ -7,7 +7,7 @@
           <span class="bs-alert__tag" :class="tagClass(item.alarmType)">{{ alarmTypeText(item.alarmType) }}</span>
           <span class="bs-alert__content">{{ item.alarmContent || "运输过程异常，请及时关注" }}</span>
           <span class="bs-alert__time">{{ (item.alarmTime || item.createTime || "").slice(5, 19) }}</span>
-          <i v-if="item.status === 0" class="bs-alert__dot" title="未处理" />
+          <i v-if="item.status === AlarmHandleStatus.PENDING" class="bs-alert__dot" title="未处理" />
         </div>
       </div>
     </div>
@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { alarmTypeText, type AlarmRecord } from "@/api/alarm";
+import { alarmTypeText, AlarmHandleStatus, isGpsAlarm, type AlarmRecord } from "@/api/alarm";
 
 defineOptions({ name: "AlertScroll" });
 
@@ -27,8 +27,8 @@ const props = defineProps<{
 // 复制一份用于无缝滚动（CSS 位移 -50% 恰好回到起点）
 const doubled = computed(() => [...props.alarms, ...props.alarms]);
 
-const tagClass = (code?: number) =>
-  code !== undefined && code !== null && code >= 1 && code <= 9 ? "bs-alert__tag--gps" : "bs-alert__tag--manual";
+// GPS / 人工两类标签配色，统一走 api/alarm 的语义判定，禁止裸比数字段
+const tagClass = (code?: number) => (isGpsAlarm(code) ? "bs-alert__tag--gps" : "bs-alert__tag--manual");
 </script>
 
 <style scoped lang="scss">

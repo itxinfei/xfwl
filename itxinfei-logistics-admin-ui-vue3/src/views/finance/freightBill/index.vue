@@ -530,10 +530,6 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.w-full {
-  width: 100%;
-}
-
 /* ---------- 统计卡（参照 transport-board stage-card 范式） ---------- */
 .stat-row {
   flex-shrink: 0;
@@ -645,8 +641,8 @@ onMounted(() => {
 .detail-amount-card {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
   gap: 4px 12px;
+  align-items: baseline;
   padding: 12px 16px;
   margin-bottom: 12px;
   background: var(--el-fill-color-light);

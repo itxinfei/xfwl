@@ -12,7 +12,12 @@
         </el-form-item>
 
         <el-form-item label="部门状态" prop="status">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 100px">
+          <el-select
+            v-model="queryParams.status"
+            class="query-status-select"
+            placeholder="全部"
+            clearable
+          >
             <el-option :value="CommonStatus.ENABLED" label="正常" />
             <el-option :value="CommonStatus.DISABLED" label="禁用" />
           </el-select>
@@ -152,8 +157,8 @@
         <el-form-item label="显示排序" prop="sort">
           <el-input-number
             v-model="formData.sort"
+            class="form-sort-input"
             controls-position="right"
-            style="width: 100px"
             :min="0"
           />
         </el-form-item>
@@ -410,3 +415,14 @@ onMounted(() => {
   fetchData();
 });
 </script>
+
+<style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.query-status-select {
+  width: 100px;
+}
+
+.form-sort-input {
+  width: 100px;
+}
+</style>

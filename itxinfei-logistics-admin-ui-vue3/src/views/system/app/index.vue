@@ -12,7 +12,12 @@
         </el-form-item>
 
         <el-form-item label="平台" prop="platform">
-          <el-select v-model="params.platform" placeholder="全部" clearable style="width: 140px">
+          <el-select
+            v-model="params.platform"
+            class="query-platform-select"
+            placeholder="全部"
+            clearable
+          >
             <el-option
               v-for="item in platformOptions"
               :key="item.value"
@@ -23,7 +28,7 @@
         </el-form-item>
 
         <el-form-item label="状态" prop="status">
-          <el-select v-model="params.status" placeholder="全部" clearable style="width: 120px">
+          <el-select v-model="params.status" class="query-status-select" placeholder="全部" clearable>
             <el-option label="正常" :value="CommonStatus.ENABLED" />
             <el-option label="禁用" :value="CommonStatus.DISABLED" />
           </el-select>
@@ -175,7 +180,7 @@
         </el-form-item>
 
         <el-form-item label="平台" prop="platform">
-          <el-select v-model="formData.platform" placeholder="请选择平台" style="width: 100%">
+          <el-select v-model="formData.platform" class="w-full" placeholder="请选择平台">
             <el-option
               v-for="item in platformOptions"
               :key="item.value"
@@ -456,3 +461,14 @@ onMounted(() => {
   handleQuery();
 });
 </script>
+
+<style scoped lang="scss">
+/* 查询区控件固定宽度（原模板内联 style 收口为类） */
+.query-platform-select {
+  width: 140px;
+}
+
+.query-status-select {
+  width: 120px;
+}
+</style>

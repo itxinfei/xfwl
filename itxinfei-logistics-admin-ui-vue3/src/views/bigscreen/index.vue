@@ -93,7 +93,13 @@ import DashboardAPI, {
   type PendingOrder,
   type NameValue,
 } from "@/api/dashboard";
-import AlarmAPI, { alarmTypeText, type AlarmRecord } from "@/api/alarm";
+import AlarmAPI, {
+  alarmTypeKeyOf,
+  alarmTypeText,
+  AlarmTypeKey,
+  isGpsAlarm,
+  type AlarmRecord,
+} from "@/api/alarm";
 import TraceAPI, { type LocationRecordItem } from "@/api/trace";
 import OrgAPI, { type OrgNode } from "@/api/org";
 import { useKeepTicking } from "./composables/useKeepTicking";
@@ -215,14 +221,18 @@ watch(vehicleOptions, (opts) => {
 
 /**
  * 风险预警卡数据源（吸收 Shipsy At-Risk 控制塔范式）。
- * 当前由 netty 实时告警派生：GPS 类（超速/偏离=高危，停留/离线=中危）映射为风险项。
+ * 当前由 netty 实时告警派生：GPS 段内超速 / 偏离路线为高危，其余 GPS 为中危，人工上报为低危；
  * 后续「时效超时预警」后端端点就绪后，把超时运单也转成 RiskItem 追加进来即可。
  */
+function alarmRiskLevel(a: AlarmRecord): RiskItem["level"] {
+  if (!isGpsAlarm(a.alarmType)) return "low";
+  const key = alarmTypeKeyOf(a.alarmType);
+  return key === AlarmTypeKey.SPEED_OVER || key === AlarmTypeKey.DEVIATE_ROUTE ? "high" : "mid";
+}
+
 const riskItems = computed<RiskItem[]>(() =>
   (alarms.value ?? []).map((a: AlarmRecord) => {
-    const gps = a.alarmType !== undefined && a.alarmType >= 1 && a.alarmType <= 9;
-    const level: RiskItem["level"] =
-      gps ? (a.alarmType === 1 || a.alarmType === 3 ? "high" : "mid") : "low";
+    const level: RiskItem["level"] = alarmRiskLevel(a);
     const title = a.truckId
       ? `车辆 ${a.truckId}`
       : a.transportTaskId

@@ -12,7 +12,7 @@
         </el-form-item>
 
         <el-form-item label="状态" prop="status">
-          <el-select v-model="params.status" placeholder="全部" clearable style="width: 120px">
+          <el-select v-model="params.status" class="query-status-select" placeholder="全部" clearable>
             <el-option label="启用" :value="CommonStatus.ENABLED" />
             <el-option label="停用" :value="CommonStatus.DISABLED" />
           </el-select>
@@ -139,9 +139,9 @@
         <el-form-item label="排序" prop="sort">
           <el-input-number
             v-model="formData.sort"
+            class="form-sort-input"
             controls-position="right"
             :min="0"
-            style="width: 120px"
           />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
@@ -192,7 +192,9 @@
       </div>
 
       <el-tree
+        v-if="!menuDialogError"
         ref="menuTreeRef"
+        v-loading="menuDialogLoading"
         node-key="value"
         show-checkbox
         :data="menuPermOptions"
@@ -205,6 +207,13 @@
           {{ data.label }}
         </template>
       </el-tree>
+
+      <!-- 菜单权限加载失败：给出重试入口，而不是空白抽屉 -->
+      <div v-else v-loading="menuDialogLoading" class="menu-dialog__error">
+        <el-empty description="菜单权限加载失败">
+          <el-button type="primary" @click="loadPlanMenu(checkedPlan)">重新加载</el-button>
+        </el-empty>
+      </div>
 
       <template #footer>
         <div class="dialog-footer">
@@ -301,6 +310,9 @@ const menuPermOptions = ref<OptionItem[]>([]);
 const menuKeywords = ref("");
 const menuExpanded = ref(true);
 const menuParentChildLinked = ref(true);
+// 菜单配置抽屉独立状态：不复用表格 loading，避免抽屉内无反馈；失败要有明确错误态与重试入口
+const menuDialogLoading = ref(false);
+const menuDialogError = ref(false);
 
 interface ToggleableTreeNode {
   expand: () => void;
@@ -423,12 +435,23 @@ async function handleAssignMenuClick(row: TenantPlanItem): Promise<void> {
 
   planMenuDialogVisible.value = true;
   checkedPlan.value = { id: row.id, name: row.name };
+  await loadPlanMenu(checkedPlan.value);
+}
 
-  loading.value = true;
+/**
+ * 拉取菜单权限树并回显当前套餐的已选菜单
+ *
+ * @param plan 当前套餐（只取 id）
+ */
+async function loadPlanMenu(plan: CheckedPlan): Promise<void> {
+  if (!plan.id) return;
+
+  menuDialogLoading.value = true;
+  menuDialogError.value = false;
   try {
     const [menuOptions, menuIds] = await Promise.all([
       MenuAPI.getOptions({ scope: MenuScopeEnum.TENANT }),
-      TenantPlanAPI.getPlanMenuIds(row.id),
+      TenantPlanAPI.getPlanMenuIds(plan.id),
     ]);
 
     menuPermOptions.value = menuOptions;
@@ -436,8 +459,10 @@ async function handleAssignMenuClick(row: TenantPlanItem): Promise<void> {
 
     menuTreeRef.value?.setCheckedKeys([], false);
     menuIds.forEach((menuId) => menuTreeRef.value?.setChecked(menuId, true, false));
+  } catch {
+    menuDialogError.value = true;
   } finally {
-    loading.value = false;
+    menuDialogLoading.value = false;
   }
 }
 
@@ -449,6 +474,8 @@ function closePlanMenuDialog(): void {
   menuKeywords.value = "";
   menuExpanded.value = true;
   menuParentChildLinked.value = true;
+  menuDialogError.value = false;
+  menuDialogLoading.value = false;
   menuTreeRef.value?.setCheckedKeys([], false);
 }
 
@@ -518,3 +545,22 @@ onMounted(() => {
   fetchData();
 });
 </script>
+
+<style scoped lang="scss">
+/* 菜单配置抽屉：错误占位与筛选区对齐 */
+.menu-dialog__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+/* 查询区与表单控件固定宽度（原模板内联 style 收口为类） */
+.query-status-select {
+  width: 120px;
+}
+
+.form-sort-input {
+  width: 120px;
+}
+</style>

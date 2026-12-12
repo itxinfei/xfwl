@@ -424,10 +424,6 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.w-full {
-  width: 100%;
-}
-
 /* ---------- 统计卡（参照 transport-board stage-card 范式） ---------- */
 .stat-row {
   flex-shrink: 0;
@@ -566,8 +562,8 @@ onMounted(() => {
 
 .form-tip {
   font-size: 12px;
-  color: var(--el-text-color-secondary);
   line-height: 1.4;
+  color: var(--el-text-color-secondary);
 }
 
 .amount-num {
