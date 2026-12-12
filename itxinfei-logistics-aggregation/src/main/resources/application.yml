@@ -74,3 +74,15 @@ mybatis-plus:
   global-config:
     db-config:
       id-type: ASSIGN_ID
+
+# Actuator 端点收敛（T-SEC-02/A6）：仅暴露 health（compose 探针）。
+# 本模块不使用 RabbitMQ，默认关闭其健康探测，避免误报 DOWN（部署侧与其余服务一致用
+# MANAGEMENT_HEALTH_RABBIT_ENABLED 覆盖；确实接入 MQ 时再置 true 并配置 spring.rabbitmq.*）。
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    rabbit:
+      enabled: ${MANAGEMENT_HEALTH_RABBIT_ENABLED:false}
