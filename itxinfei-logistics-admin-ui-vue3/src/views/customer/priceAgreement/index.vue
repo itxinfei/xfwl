@@ -28,14 +28,14 @@
             <el-form-item label="客户ID" prop="memberId">
               <el-input
                 v-model="query.memberId"
+                class="filter-field--member"
                 placeholder="客户 id（月结/企业客户）"
                 clearable
-                style="width: 200px"
                 @keyup.enter="handleSearch"
               />
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部" clearable style="width: 120px">
+              <el-select v-model="query.status" class="filter-field--status" placeholder="全部" clearable>
                 <el-option :value="AgreementStatus.ACTIVE" label="生效" />
                 <el-option :value="AgreementStatus.DISABLED" label="停用" />
               </el-select>
@@ -148,7 +148,7 @@
           <el-input v-model="form.memberId" placeholder="月结/企业客户 id（散客不适用协议价）" />
         </el-form-item>
         <el-form-item label="计价方式" prop="priceType">
-          <el-select v-model="form.priceType" style="width: 100%">
+          <el-select v-model="form.priceType" class="w-full">
             <el-option v-for="(label, value) in PRICE_TYPE_LABELS" :key="value" :value="Number(value)" :label="label" />
           </el-select>
         </el-form-item>
@@ -164,9 +164,9 @@
       <div class="gen-section-title">② 适用范围</div>
       <el-form :model="form" :rules="rules" label-width="90px" @submit.prevent>
         <el-form-item label="重量段(kg)" prop="weightMin">
-          <el-input-number v-model="form.weightMin" :min="0" :precision="2" placeholder="下限" controls-position="right" style="width: 150px" />
+          <el-input-number v-model="form.weightMin" class="weight-field" :min="0" :precision="2" placeholder="下限" controls-position="right" />
           <span class="range-separator">~</span>
-          <el-input-number v-model="form.weightMax" :min="0" :precision="2" placeholder="上限(空=不封顶)" controls-position="right" style="width: 180px" />
+          <el-input-number v-model="form.weightMax" class="weight-field--max" :min="0" :precision="2" placeholder="上限(空=不封顶)" controls-position="right" />
         </el-form-item>
         <el-form-item label="生效日期" prop="effectiveFrom">
           <el-date-picker v-model="form.effectiveFrom" type="date" value-format="YYYY-MM-DD" class="w-full" />
@@ -463,6 +463,23 @@ onMounted(() => {
   width: 100%;
 }
 
+/* 筛选区与重量段输入框固定宽度（原模板内联 style 收口为类） */
+.filter-field--member {
+  width: 200px;
+}
+
+.filter-field--status {
+  width: 120px;
+}
+
+.weight-field {
+  width: 150px;
+}
+
+.weight-field--max {
+  width: 180px;
+}
+
 /* ---------- 统计卡（参照 transport-board stage-card 范式） ---------- */
 .stat-row {
   flex-shrink: 0;
@@ -601,8 +618,8 @@ onMounted(() => {
 
 .form-tip {
   font-size: 12px;
-  color: var(--el-text-color-secondary);
   line-height: 1.4;
+  color: var(--el-text-color-secondary);
 }
 
 .range-separator {

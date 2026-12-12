@@ -1,5 +1,17 @@
 <template>
   <div class="profile-page">
+    <!-- 加载错误态：接口异常时给出明确提示与重试入口 -->
+    <el-alert
+      v-if="profileError"
+      class="profile-error"
+      type="error"
+      :closable="false"
+      show-icon
+      title="个人信息加载失败，请检查网络后重试"
+    >
+      <el-button link type="primary" @click="loadUserProfile">重新加载</el-button>
+    </el-alert>
+
     <section class="profile-hero">
       <div class="profile-hero__body">
         <div class="profile-avatar">
@@ -378,6 +390,9 @@ const userStore = useUserStoreHook();
 const router = useRouter();
 
 const userProfile = ref<UserProfileDetail>({});
+
+// 资料加载失败标记（错误态由页面自行展示重试入口）
+const profileError = ref(false);
 
 const enum DialogType {
   ACCOUNT = "account",
@@ -1081,14 +1096,17 @@ const handleFileChange = async (event: Event) => {
  * 加载个人中心用户信息
  */
 const loadUserProfile = async () => {
-  const data = await UserAPI.getProfile();
-  userProfile.value = data;
+  try {
+    const data = await UserAPI.getProfile();
+    userProfile.value = data;
+    profileError.value = false;
+  } catch {
+    profileError.value = true;
+  }
 };
 
 onMounted(() => {
-  loadUserProfile().catch(() => {
-    // 错误提示由请求拦截器统一弹出
-  });
+  loadUserProfile();
 });
 
 onBeforeUnmount(() => {
