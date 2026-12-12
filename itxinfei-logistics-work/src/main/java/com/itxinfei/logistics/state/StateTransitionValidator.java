@@ -224,6 +224,9 @@ public class StateTransitionValidator {
         // 已确认 → 装车中 / 已取消
         LOAD_PLAN_TRANSITIONS.put(LoadPlanStatus.CONFIRMED.getCode(), new HashSet<>(Arrays.asList(
                 LoadPlanStatus.LOADING.getCode(),
+                // 已确认方案在全部运单装车完成（seal 内校验 STATUS_DONE）后允许直接封签，
+                // 否则 seal 的前置校验与状态机双口径不一致（2026-12-12 收口）
+                LoadPlanStatus.SEALED.getCode(),
                 LoadPlanStatus.CANCELLED.getCode()
         )));
 

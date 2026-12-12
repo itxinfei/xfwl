@@ -566,7 +566,10 @@ public class LoadPlanServiceImpl extends ServiceImpl<WorkLoadPlanMapper, WorkLoa
     @Transactional(rollbackFor = Exception.class)
     public boolean seal(Long id, LoadPlanSealDTO dto) {
         WorkLoadPlan plan = requirePlan(id);
-        requireStatusIn(plan, List.of(LoadPlanStatus.CONFIRMED, LoadPlanStatus.LOADING), "仅已确认/装车中方案可封签");
+        // 与统一状态机同口径校验（CONFIRMED/LOADING → SEALED），不再自守一套 requireStatusIn
+        if (!stateTransitionValidator.validateLoadPlanTransition(plan.getStatus(), LoadPlanStatus.SEALED.getCode())) {
+            throw new XfException("仅已确认/装车中方案可封签，当前状态: " + plan.getStatus(), 400);
+        }
 
         List<WorkLoadPlanOrder> orders = listOrdersEntity(id);
         List<Long> missing = new ArrayList<>();
