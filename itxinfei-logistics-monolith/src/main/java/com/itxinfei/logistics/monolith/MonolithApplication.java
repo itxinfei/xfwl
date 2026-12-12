@@ -32,7 +32,7 @@ import org.springframework.context.annotation.FilterType;
         excludeFilters = {
                 @ComponentScan.Filter(
                         type = FilterType.REGEX,
-                        pattern = "com\\.xinfei\\.(?!monolith\\.)[\\w.]*Application"
+                        pattern = "com\\.itxinfei\\.logistics\\.(?!monolith\\.)[\\w.]*Application"
                 ),
                 // 排除微服务自带的 MVC 登录拦截配置：其白名单基于相对路径（/anno/** 等），
                 // 单体里路径带模块前缀，由单体 MonolithSecurityConfig 以前缀口径统一复刻，
