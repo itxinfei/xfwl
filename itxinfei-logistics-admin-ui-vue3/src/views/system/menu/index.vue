@@ -356,7 +356,7 @@
         </el-form-item>
 
         <el-form-item v-if="!isButton" label="菜单图标" prop="icon">
-          <icon-select v-model="formData.icon" />
+          <IconSelect v-model="formData.icon" />
         </el-form-item>
 
         <el-form-item v-if="showMenuScope && !isButton" prop="scope">
@@ -380,7 +380,7 @@
         <el-form-item label="排序" prop="sort">
           <el-input-number
             v-model="formData.sort"
-            style="width: 120px"
+            class="field-w120"
             controls-position="right"
             :min="0"
           />
@@ -1359,6 +1359,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
 /* 访问地址列：单行省略；外链可点击打开，值可一键复制 */
 .menu-address-cell {
   display: flex;

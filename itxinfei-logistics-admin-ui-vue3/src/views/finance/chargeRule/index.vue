@@ -17,7 +17,7 @@
                 v-model="query.keyword"
                 placeholder="规则标识 / 版本"
                 clearable
-                style="width: 200px"
+                class="field-w200"
                 @keyup.enter="handleSearch"
               />
             </el-form-item>
@@ -294,6 +294,11 @@ onMounted(loadList);
 </script>
 
 <style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w200 {
+  width: 200px;
+}
+
 .rule-hint {
   margin-bottom: var(--space-4);
 }

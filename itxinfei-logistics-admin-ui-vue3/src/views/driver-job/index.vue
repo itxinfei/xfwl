@@ -10,7 +10,7 @@
           <el-input v-model="query.driverName" placeholder="司机姓名" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="作业状态" prop="status">
-          <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 140px">
+          <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w140">
             <el-option
               v-for="item in STATUS_OPTIONS"
               :key="item.value"
@@ -134,11 +134,11 @@
           <el-tag :type="statusTagType(fixTarget?.status)" size="small">{{ statusLabel(fixTarget?.status) }}</el-tag>
         </el-form-item>
         <el-form-item label="目标状态" prop="status">
-          <el-select v-model="fixForm.status" placeholder="选择修正后状态" clearable style="width: 220px">
+          <el-select v-model="fixForm.status" placeholder="选择修正后状态" clearable class="field-w220">
             <el-option label="复位为待执行" :value="DriverJobStatus.PENDING" />
             <el-option label="作废" :value="DriverJobStatus.CANCELLED" />
           </el-select>
-          <div class="page-text-sub" style=" margin-top: 4px;line-height: 1.5">
+          <div class="page-text-sub mt-1 leading-[1.5]">
             仅允许复位待执行或作废；进行中/改派/已完成由司机端流转产生，管理端不可伪造
           </div>
         </el-form-item>
@@ -299,6 +299,15 @@ onMounted(loadList);
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w140 {
+  width: 140px;
+}
+
+.field-w220 {
+  width: 220px;
+}
+
 /* 司机作业单详情抽屉：各描述区块之间留白（首个"基本信息"无此类，后续区块均带此类） */
 .driver-job-detail__block {
   margin-top: 16px;

@@ -16,7 +16,7 @@
             v-model="params.publishStatus"
             clearable
             placeholder="全部"
-            style="width: 100px"
+            class="field-w100"
           >
             <el-option :value="NoticePublishStatus.DRAFT" label="未发布" />
             <el-option :value="NoticePublishStatus.PUBLISHED" label="已发布" />
@@ -245,7 +245,7 @@
             multiple
             filterable
             placeholder="请选择指定用户"
-            style="width: 100%"
+            class="w-full"
           >
             <el-option
               v-for="item in userOptions"
@@ -661,6 +661,11 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w100 {
+  width: 100px;
+}
+
 /* 对话框头部工具行：圆形按钮横向排列 */
 .dialog-toolbar {
   display: flex;

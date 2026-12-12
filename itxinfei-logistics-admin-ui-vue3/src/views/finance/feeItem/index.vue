@@ -26,12 +26,12 @@
         <div class="page-toolbar__left">
           <el-form :model="query" inline @submit.prevent="handleSearch">
             <el-form-item label="费用项" prop="feeCode">
-              <el-select v-model="query.feeCode" placeholder="全部" clearable style="width: 160px">
+              <el-select v-model="query.feeCode" placeholder="全部" clearable class="field-w160">
                 <el-option v-for="(label, value) in FEE_CODE_LABELS" :key="value" :value="value" :label="label" />
               </el-select>
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部" clearable style="width: 120px">
+              <el-select v-model="query.status" placeholder="全部" clearable class="field-w120">
                 <el-option :value="FeeItemStatus.ENABLED" label="启用" />
                 <el-option :value="FeeItemStatus.DISABLED" label="停用" />
               </el-select>
@@ -424,6 +424,15 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+.field-w160 {
+  width: 160px;
+}
+
 /* ---------- 统计卡（参照 transport-board stage-card 范式） ---------- */
 .stat-row {
   flex-shrink: 0;

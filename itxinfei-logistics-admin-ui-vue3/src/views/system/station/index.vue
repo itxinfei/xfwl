@@ -20,7 +20,7 @@
             clearable
             :render-after-expand="false"
             placeholder="全部组织"
-            style="width: 200px"
+            class="field-w200"
           />
         </el-form-item>
         <el-form-item>
@@ -116,7 +116,7 @@
             check-strictly
             :render-after-expand="false"
             placeholder="请选择所属组织"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="状态" prop="status">
@@ -281,3 +281,11 @@ onMounted(async () => {
   await loadPage();
 });
 </script>
+
+<style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w200 {
+  width: 200px;
+}
+
+</style>

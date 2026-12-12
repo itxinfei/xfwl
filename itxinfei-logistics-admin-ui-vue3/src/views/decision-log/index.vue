@@ -4,7 +4,7 @@
       <!-- 查询条件 -->
       <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="决策类型" prop="businessType">
-          <el-select v-model="query.businessType" placeholder="全部类型" clearable style="width: 160px">
+          <el-select v-model="query.businessType" placeholder="全部类型" clearable class="field-w160">
             <el-option
               v-for="(label, value) in DECISION_TYPE_LABELS"
               :key="value"
@@ -18,7 +18,7 @@
             v-model="query.businessId"
             placeholder="订单 id"
             clearable
-            style="width: 200px"
+            class="field-w200"
             @keyup.enter="handleSearch"
           />
         </el-form-item>
@@ -83,7 +83,7 @@
               range-separator="至"
               start-placeholder="开始日期"
               end-placeholder="结束日期"
-              style="width: 260px"
+              class="field-w260"
             />
           </el-form-item>
           <el-form-item>
@@ -217,7 +217,8 @@ function downloadCsv(rows: { operateTime: string; businessType: string; business
       .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
       .join(","),
   );
-  const csv = `﻿${[header.join(","), ...body].join("\r\n")}`;
+  // CSV 加 BOM，避免 Excel 直开中文乱码；用转义写法避开 lint 的不规则空白检查
+  const csv = `\uFEFF${[header.join(","), ...body].join("\r\n")}`;
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -230,3 +231,19 @@ function downloadCsv(rows: { operateTime: string; businessType: string; business
 
 onMounted(loadList);
 </script>
+
+<style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w160 {
+  width: 160px;
+}
+
+.field-w200 {
+  width: 200px;
+}
+
+.field-w260 {
+  width: 260px;
+}
+
+</style>

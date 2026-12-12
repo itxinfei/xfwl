@@ -229,7 +229,7 @@
         </el-form-item>
 
         <el-form-item label="数据权限" prop="dataScope">
-          <el-select v-model="formData.dataScope" placeholder="请选择数据权限" style="width: 100%">
+          <el-select v-model="formData.dataScope" placeholder="请选择数据权限" class="w-full">
             <el-option
               v-for="item in dataScopeOptions"
               :key="item.value"
@@ -251,7 +251,7 @@
             v-model="formData.sort"
             controls-position="right"
             :min="0"
-            style="width: 100px"
+            class="field-w100"
           />
         </el-form-item>
       </el-form>
@@ -831,6 +831,11 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w100 {
+  width: 100px;
+}
+
 .role-page {
   --page-aside-width: 280px;
 }

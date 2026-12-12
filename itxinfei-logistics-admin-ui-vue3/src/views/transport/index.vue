@@ -7,7 +7,7 @@
           <el-input v-model="query.id" placeholder="请输入运单号" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="运单状态" prop="status">
-          <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 160px">
+          <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w160">
             <el-option
               v-for="item in ORDER_STATUS_OPTIONS"
               :key="item.value"
@@ -476,6 +476,11 @@ onMounted(loadList);
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w160 {
+  width: 160px;
+}
+
 /* 运单详情抽屉：容器作为 loading 遮罩的定位上下文；各描述区块之间留白；自定义区块标题与 el-descriptions 默认标题视觉对齐 */
 .transport-detail {
   position: relative;

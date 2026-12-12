@@ -16,7 +16,7 @@
             v-model="params.status"
             placeholder="全部"
             clearable
-            style="width: 120px"
+            class="field-w120"
             @change="handleQuery"
           >
             <el-option label="启用" :value="CommonStatus.ENABLED" />
@@ -170,7 +170,7 @@
           />
         </el-form-item>
         <el-form-item label="值类型" prop="valueType">
-          <el-select v-model="formData.valueType" style="width: 100%">
+          <el-select v-model="formData.valueType" class="w-full">
             <el-option label="字符串 string" value="string" />
             <el-option label="数字 number" value="number" />
             <el-option label="布尔 boolean" value="boolean" />
@@ -421,6 +421,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
 .config-value--secret {
   font-family: var(--el-font-family-monospace, monospace);
   color: var(--el-text-color-secondary);

@@ -16,7 +16,7 @@
             v-model="params.logType"
             placeholder="全部"
             clearable
-            style="width: 120px"
+            class="field-w120"
             @change="handleQuery"
           >
             <el-option label="登录日志" value="LOGIN" />
@@ -33,7 +33,7 @@
             start-placeholder="开始时间"
             end-placeholder="截止时间"
             value-format="YYYY-MM-DD"
-            style="width: 260px"
+            class="field-w260"
           />
         </el-form-item>
 
@@ -46,7 +46,7 @@
 
     <el-card ref="tableWrapperRef" class="page-content" shadow="never">
       <div class="page-toolbar">
-        <div class="page-toolbar__right" style="margin-left: auto">
+        <div class="page-toolbar__right toolbar-spacer">
           <el-button
             v-hasPerm="'sys:log:export'"
             type="primary"
@@ -54,7 +54,7 @@
             :loading="exporting"
             @click="handleExport"
           >
-            <el-icon style="margin-right: 4px"><Download /></el-icon>
+            <el-icon class="mr-1"><Download /></el-icon>
             导出
           </el-button>
           <el-tooltip content="刷新" placement="top">
@@ -261,3 +261,19 @@ onMounted(() => {
   handleQuery();
 });
 </script>
+
+<style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+.field-w260 {
+  width: 260px;
+}
+
+.toolbar-spacer {
+  margin-left: auto;
+}
+
+</style>

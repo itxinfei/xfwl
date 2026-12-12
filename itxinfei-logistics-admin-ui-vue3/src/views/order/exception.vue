@@ -7,7 +7,7 @@
           <el-input v-model="query.orderId" placeholder="请输入订单号" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="异常类型" prop="exceptionType">
-          <el-select v-model="query.exceptionType" placeholder="全部类型" clearable style="width: 160px">
+          <el-select v-model="query.exceptionType" placeholder="全部类型" clearable class="field-w160">
             <el-option
               v-for="item in EXCEPTION_TYPE_OPTIONS"
               :key="item.value"
@@ -17,7 +17,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="处理状态" prop="handleStatus">
-          <el-select v-model="query.handleStatus" placeholder="全部状态" clearable style="width: 140px">
+          <el-select v-model="query.handleStatus" placeholder="全部状态" clearable class="field-w140">
             <el-option label="待处理" :value="HandleStatus.PENDING" />
             <el-option label="已处理" :value="HandleStatus.HANDLED" />
           </el-select>
@@ -104,7 +104,7 @@
           <el-input v-model="registerForm.orderId" placeholder="请输入订单号" />
         </el-form-item>
         <el-form-item label="异常类型" required>
-          <el-select v-model="registerForm.exceptionType" style="width: 100%">
+          <el-select v-model="registerForm.exceptionType" class="w-full">
             <el-option
               v-for="item in EXCEPTION_TYPE_OPTIONS"
               :key="item.value"
@@ -305,6 +305,15 @@ onMounted(loadList);
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w140 {
+  width: 140px;
+}
+
+.field-w160 {
+  width: 160px;
+}
+
 /* 底部批量操作栏：与表格间距统一走 --page-gap（与标准页 toolbar→表格 10px 一致，勿硬编码） */
 .page-toolbar {
   display: flex;

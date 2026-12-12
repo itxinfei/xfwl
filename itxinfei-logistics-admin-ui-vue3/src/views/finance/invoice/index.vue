@@ -30,12 +30,12 @@
                 v-model="query.customerId"
                 placeholder="客户 id（散客=GUEST）"
                 clearable
-                style="width: 180px"
+                class="field-w180"
                 @keyup.enter="handleSearch"
               />
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部" clearable style="width: 130px">
+              <el-select v-model="query.status" placeholder="全部" clearable class="field-w130">
                 <el-option v-for="(label, value) in INVOICE_STATUS_LABELS" :key="value" :value="Number(value)" :label="label" />
               </el-select>
             </el-form-item>
@@ -528,6 +528,15 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w130 {
+  width: 130px;
+}
+
+.field-w180 {
+  width: 180px;
+}
+
 /* ---------- 统计卡（参照 transport-board stage-card 范式） ---------- */
 .stat-row {
   flex-shrink: 0;

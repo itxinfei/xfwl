@@ -10,7 +10,7 @@
       <el-scrollbar max-height="60vh">
         <el-form
           ref="importFormRef"
-          style="padding-right: var(--el-dialog-padding-primary)"
+          class="dialog-pr"
           :model="importFormData"
           :rules="importFormRules"
         >
@@ -48,7 +48,7 @@
         </el-form>
       </el-scrollbar>
       <template #footer>
-        <div style="padding-right: var(--el-dialog-padding-primary)">
+        <div class="dialog-pr">
           <el-button v-if="resultData.length > 0" type="primary" @click="showResult">
             错误信息
           </el-button>
@@ -71,7 +71,7 @@
         type="warning"
         :closable="false"
       />
-      <el-table :data="resultData as any" style="width: 100%; max-height: 400px">
+      <el-table :data="resultData as any" class="w-full import-result-table">
         <el-table-column prop="index" align="center" width="100" type="index" label="序号" />
         <el-table-column prop="message" label="错误信息" min-width="400" show-overflow-tooltip>
           <template #default="scope">
@@ -207,3 +207,15 @@ function closeDialog(): void {
   visible.value = false;
 }
 </script>
+
+<style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.dialog-pr {
+  padding-right: var(--el-dialog-padding-primary);
+}
+
+.import-result-table {
+  width: 100%;
+  max-height: 400px;
+}
+</style>

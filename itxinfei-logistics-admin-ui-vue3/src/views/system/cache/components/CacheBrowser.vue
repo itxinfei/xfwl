@@ -22,7 +22,7 @@
             v-model="params.pattern"
             placeholder="Redis glob，如 Authorization:login:*（空=全部）"
             clearable
-            style="width: 320px"
+            class="field-w320"
             @keyup.enter="handleQuery"
           />
         </el-form-item>
@@ -383,6 +383,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w320 {
+  width: 320px;
+}
+
 .cache-browser {
   display: flex;
   flex-direction: column;

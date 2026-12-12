@@ -46,12 +46,12 @@
     <el-dialog v-model="formVisible" title="人工补录附加费" width="420px" append-to-body>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="费用项" prop="feeCode">
-          <el-select v-model="form.feeCode" placeholder="选择费用项" style="width: 100%">
+          <el-select v-model="form.feeCode" placeholder="选择费用项" class="w-full">
             <el-option v-for="(label, value) in FEE_CODE_LABELS" :key="value" :value="value" :label="`${label}（${value}）`" />
           </el-select>
         </el-form-item>
         <el-form-item label="金额(元)" prop="amount">
-          <el-input-number v-model="form.amount" :min="0.01" :precision="2" :step="10" style="width: 100%" />
+          <el-input-number v-model="form.amount" :min="0.01" :precision="2" :step="10" class="w-full" />
         </el-form-item>
         <el-form-item label="事由" prop="calcBasis">
           <el-input v-model="form.calcBasis" placeholder="补录事由（如：现场确认装卸 2 次）" maxlength="200" />
@@ -177,9 +177,9 @@ async function handleSave() {
 
 .order-fee-panel__total {
   margin-top: 8px;
-  text-align: right;
   font-size: 14px;
   color: var(--el-text-color-regular);
+  text-align: right;
 }
 
 .order-fee-panel__total-amount {
