@@ -23,7 +23,7 @@
 # 部署机制（2026-12-10 校准）：
 #   本脚本只构建/同步/提交/双推，不直接调 wrangler。
 #   - GitHub Pages：仓库 master 分支 /docs 目录，由仓库自带 workflow 部署，生效 1–2 分钟
-#   - Cloudflare Pages：GHA（deploy-cf-pages.yml）在 docs/** 变更时 wrangler pages deploy docs 直传项目 itxinfei-xfwl；
+#   - Cloudflare Pages：GHA（deploy-cf-pages.yml）在 docs/** 变更时 wrangler pages deploy docs 直传项目 itxinfei-logistics；
 #     CF 侧 Git 自动构建应在控制台 Branch control 关闭（见 PUBLISHING.md §1.1），生效约 1 分钟内
 #   推 Gitee 不触发任何部署，只为镜像；触发部署的是 GitHub。
 #
@@ -145,7 +145,7 @@ if ($changed -eq 0) {
 
 Write-Host "完成，两站约 1 分钟后自动生效：" -ForegroundColor Green
 Write-Host "  GitHub     https://itxinfei.github.io/itxinfei-logistics/" -ForegroundColor Green
-Write-Host "  Cloudflare https://itxinfei-xfwl.pages.dev/itxinfei-logistics/" -ForegroundColor Green
+Write-Host "  Cloudflare https://itxinfei-logistics.pages.dev/itxinfei-logistics/" -ForegroundColor Green
 Write-Host "  后台演示   GitHub /itxinfei-logistics/demo/admin/ ；CF /itxinfei-logistics/demo/admin/" -ForegroundColor Green
 Write-Host "  客户端 H5  GitHub /itxinfei-logistics/demo/app/customer/ ；CF /itxinfei-logistics/demo/app/customer/" -ForegroundColor Green
 Write-Host "  快递员端   GitHub /itxinfei-logistics/demo/app/courier/ ；CF /itxinfei-logistics/demo/app/courier/" -ForegroundColor Green
