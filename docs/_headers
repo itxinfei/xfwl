@@ -4,66 +4,66 @@
 #       带内容哈希的 js/css/图片每次访问都要重新协商，弱网体验差。这里按扩展名给长缓存，HTML 保持短缓存。
 # 约束：_headers 每条 URL 只允许一个 *，且 * 贪婪匹配任意层级；因此用「目录 + 扩展名」表达，
 #       禁止 /demo/*/assets/* 这类多星规则（不报错但不生效）。规则上限 100 条。
-# 说明：_redirects 会把 /xfwl/** 内部重写到 /**，两套前缀各写一份，避免匹配落空。
+# 说明：_redirects 会把 /itxinfei-logistics/** 内部重写到 /**，两套前缀各写一份，避免匹配落空。
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
 # 演示端静态资源（后台 + 各端 App，任意子目录）
-/xfwl/demo/*.js
+/itxinfei-logistics/demo/*.js
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.js
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.css
+/itxinfei-logistics/demo/*.css
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.css
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.png
+/itxinfei-logistics/demo/*.png
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.png
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.jpg
+/itxinfei-logistics/demo/*.jpg
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.jpg
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.jpeg
+/itxinfei-logistics/demo/*.jpeg
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.jpeg
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.svg
+/itxinfei-logistics/demo/*.svg
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.svg
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.webp
+/itxinfei-logistics/demo/*.webp
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.webp
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.gif
+/itxinfei-logistics/demo/*.gif
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.gif
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.ico
+/itxinfei-logistics/demo/*.ico
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.ico
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.woff
+/itxinfei-logistics/demo/*.woff
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.woff
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.woff2
+/itxinfei-logistics/demo/*.woff2
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.woff2
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.ttf
+/itxinfei-logistics/demo/*.ttf
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.ttf
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.eot
+/itxinfei-logistics/demo/*.eot
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.eot
   Cache-Control: public, max-age=31536000, immutable
-/xfwl/demo/*.map
+/itxinfei-logistics/demo/*.map
   Cache-Control: public, max-age=31536000, immutable
 /demo/*.map
   Cache-Control: public, max-age=31536000, immutable
@@ -75,7 +75,7 @@
   Cache-Control: public, max-age=604800
 
 # HTML 保持短缓存，发版即生效
-/xfwl/*.html
+/itxinfei-logistics/*.html
   Cache-Control: public, max-age=0, must-revalidate
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
@@ -87,25 +87,25 @@
 # 门禁脚本与二维码不带内容哈希，禁止长缓存
 # Cloudflare Pages：命中多条规则时 Cache-Control 会以逗号拼接（冲突），必须用 ! Cache-Control 先摘再设，
 # 且窄规则要放在上面按扩展名长缓存的规则之后
-/xfwl/demo/assets/gate/*.js
+/itxinfei-logistics/demo/assets/gate/*.js
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /demo/assets/gate/*.js
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
-/xfwl/demo/admin/demo-auth.js
+/itxinfei-logistics/demo/admin/demo-auth.js
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /demo/admin/demo-auth.js
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
-/xfwl/demo/assets/gate/*.jpg
+/itxinfei-logistics/demo/assets/gate/*.jpg
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /demo/assets/gate/*.jpg
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
-/xfwl/demo/admin/images/qrcode/*.jpg
+/itxinfei-logistics/demo/admin/images/qrcode/*.jpg
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 /demo/admin/images/qrcode/*.jpg
