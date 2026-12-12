@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-SRC = Path(r"D:\MyCode\xfwl\xfwl-admin-ui-vue3\src")
+SRC = Path(r"D:\MyCode\itxinfei-logistics\itxinfei-logistics-admin-ui-vue3\src")
 VIEWS = SRC / "views"
 APIDIR = SRC / "api"
 OUT = SRC / "demo/data/pages.json"

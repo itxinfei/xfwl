@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(r"D:\MyCode\xfwl")
+ROOT = Path(r"D:\MyCode\itxinfei-logistics")
 SQL_DIR = ROOT / "sql/auth"
 OUT = ROOT / "xfwl-admin-ui-vue3/src/demo/data/routes.json"
 
