@@ -31,7 +31,7 @@
         placeholder="描述需要的表单，例如：请假申请，包含姓名、请假类型、起止日期、请假事由（必填）、附件"
       />
       <template #footer>
-        <el-button @click="aiDialogVisible = false">取 消</el-button>
+        <el-button @click="aiDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="aiGenerating" @click="handleAiGenerate">
           生 成
         </el-button>

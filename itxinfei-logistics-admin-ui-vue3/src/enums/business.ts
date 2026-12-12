@@ -42,3 +42,25 @@ export enum FormStatus {
   /** 已停用 */
   DISABLED = -1,
 }
+
+/**
+ * 通知公告发布状态枚举（0 未发布 / 1 已发布 / -1 已撤回）
+ */
+export enum NoticePublishStatus {
+  /** 未发布 */
+  DRAFT = 0,
+  /** 已发布 */
+  PUBLISHED = 1,
+  /** 已撤回 */
+  REVOKED = -1,
+}
+
+/**
+ * 操作日志执行结果枚举
+ */
+export enum OperateLogStatus {
+  /** 失败 */
+  FAIL = 0,
+  /** 成功 */
+  SUCCESS = 1,
+}

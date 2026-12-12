@@ -53,14 +53,14 @@
           <el-button type="primary" :disabled="!selectedMethods.length" @click="step = 1">
             下一步
           </el-button>
-          <el-button @click="visible = false">取 消</el-button>
+          <el-button @click="visible = false">取消</el-button>
         </template>
         <template v-else-if="step === 1">
           <el-button v-if="!isPublished" @click="step = 0">上一步</el-button>
           <el-button type="primary" :loading="saving" @click="handleSaveEntry">
             {{ saveButtonLabel }}
           </el-button>
-          <el-button @click="visible = false">取 消</el-button>
+          <el-button @click="visible = false">取消</el-button>
         </template>
         <template v-else>
           <el-button type="primary" @click="visible = false">完 成</el-button>

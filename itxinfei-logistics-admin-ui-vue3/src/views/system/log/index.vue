@@ -86,8 +86,8 @@
           <el-table-column label="操作标题" prop="title" min-width="170" show-overflow-tooltip />
           <el-table-column label="状态" prop="status" width="75" align="center">
             <template #default="{ row }">
-              <el-tag :type="row.status === LOG_STATUS_SUCCESS ? 'success' : 'danger'" size="small">
-                {{ row.status === LOG_STATUS_SUCCESS ? "成功" : "失败" }}
+              <el-tag :type="row.status === OperateLogStatus.SUCCESS ? 'success' : 'danger'" size="small">
+                {{ row.status === OperateLogStatus.SUCCESS ? "成功" : "失败" }}
               </el-tag>
             </template>
           </el-table-column>
@@ -147,10 +147,10 @@
         </el-descriptions-item>
         <el-descriptions-item label="状态">
           <el-tag
-            :type="detailData.status === LOG_STATUS_SUCCESS ? 'success' : 'danger'"
+            :type="detailData.status === OperateLogStatus.SUCCESS ? 'success' : 'danger'"
             size="small"
           >
-            {{ detailData.status === LOG_STATUS_SUCCESS ? "成功" : "失败" }}
+            {{ detailData.status === OperateLogStatus.SUCCESS ? "成功" : "失败" }}
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="执行时间">
@@ -185,6 +185,7 @@ import { Download, FullScreen, Refresh } from "@element-plus/icons-vue";
 import LogAPI from "@/api/system/log";
 import type { LogItem, LogQueryParams } from "@/api/system/log";
 import { usePageTable } from "@/composables";
+import { OperateLogStatus } from "@/enums";
 
 defineOptions({
   name: "Log",
@@ -195,9 +196,6 @@ const tableWrapperRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 
 const queryFormRef = ref<FormInstance>();
-
-// 日志状态：1=成功，0=失败
-const LOG_STATUS_SUCCESS = 1;
 
 // 分页表格数据管理
 const { loading, error, list, total, params, fetchData, handleQuery, handleResetQuery } =

@@ -295,8 +295,8 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit">确 定</el-button>
-          <el-button @click="closeDialog">取 消</el-button>
+          <el-button type="primary" @click="handleSubmit">确定</el-button>
+          <el-button @click="closeDialog">取消</el-button>
         </div>
       </template>
     </el-drawer>
@@ -341,9 +341,9 @@
             :loading="resetPasswordSubmitting"
             @click="handleResetPasswordSubmit"
           >
-            确 定
+            确定
           </el-button>
-          <el-button @click="closeResetPasswordDialog">取 消</el-button>
+          <el-button @click="closeResetPasswordDialog">取消</el-button>
         </div>
       </template>
     </el-dialog>

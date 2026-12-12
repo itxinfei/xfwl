@@ -268,6 +268,7 @@ import ECharts from "@/components/ECharts/index.vue";
 import TransportTaskAPI from "@/api/transport-task";
 import {
   TransportTaskStatus,
+  AssignedStatus,
   LoadingStatus,
   type TaskTransportRecord,
   type TaskTransportDetail,
@@ -307,7 +308,11 @@ const statusTagType = (status?: number): TagType =>
   TASK_STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 const assignedStatusLabel = (status?: number) =>
-  ({ 1: "待分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
+  ({
+    [AssignedStatus.UNASSIGNED]: "待分配",
+    [AssignedStatus.ASSIGNED]: "已分配",
+    [AssignedStatus.MANUAL]: "待人工分配",
+  } as Record<number, string>)[status ?? -1] ?? "-";
 const loadingStatusLabel = (status?: number) =>
   (
     {

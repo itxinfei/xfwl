@@ -67,6 +67,7 @@
         </el-table>
       </div>
       <Pagination
+        v-if="total > 0"
         v-model:total="total"
         v-model:page="params.pageNum"
         v-model:limit="params.pageSize"

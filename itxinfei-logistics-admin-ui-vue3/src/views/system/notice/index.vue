@@ -18,9 +18,9 @@
             placeholder="全部"
             style="width: 100px"
           >
-            <el-option :value="NOTICE_STATUS_DRAFT" label="未发布" />
-            <el-option :value="NOTICE_STATUS_PUBLISHED" label="已发布" />
-            <el-option :value="NOTICE_STATUS_REVOKED" label="已撤回" />
+            <el-option :value="NoticePublishStatus.DRAFT" label="未发布" />
+            <el-option :value="NoticePublishStatus.PUBLISHED" label="已发布" />
+            <el-option :value="NoticePublishStatus.REVOKED" label="已撤回" />
           </el-select>
         </el-form-item>
 
@@ -99,16 +99,16 @@
           </el-table-column>
           <el-table-column align="center" label="发布状态" width="85">
             <template #default="scope">
-              <el-tag v-if="scope.row.publishStatus === NOTICE_STATUS_DRAFT" type="info">
+              <el-tag v-if="scope.row.publishStatus === NoticePublishStatus.DRAFT" type="info">
                 未发布
               </el-tag>
               <el-tag
-                v-else-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED"
+                v-else-if="scope.row.publishStatus === NoticePublishStatus.PUBLISHED"
                 type="success"
               >
                 已发布
               </el-tag>
-              <el-tag v-else-if="scope.row.publishStatus === NOTICE_STATUS_REVOKED" type="warning">
+              <el-tag v-else-if="scope.row.publishStatus === NoticePublishStatus.REVOKED" type="warning">
                 已撤回
               </el-tag>
             </template>
@@ -118,13 +118,13 @@
             <template #default="scope">
               <div class="page-cell-nowrap">{{ scope.row.createTime || "-" }}</div>
               <div
-                v-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED"
+                v-if="scope.row.publishStatus === NoticePublishStatus.PUBLISHED"
                 class="page-text-sub page-cell-nowrap"
               >
                 发布 {{ scope.row.publishTime || "-" }}
               </div>
               <div
-                v-else-if="scope.row.publishStatus === NOTICE_STATUS_REVOKED"
+                v-else-if="scope.row.publishStatus === NoticePublishStatus.REVOKED"
                 class="page-text-sub page-cell-nowrap"
               >
                 撤回 {{ scope.row.revokeTime || "-" }}
@@ -138,7 +138,7 @@
                   查看
                 </el-button>
                 <el-button
-                  v-if="scope.row.publishStatus !== NOTICE_STATUS_PUBLISHED"
+                  v-if="scope.row.publishStatus !== NoticePublishStatus.PUBLISHED"
                   v-hasPerm="['sys:notice:publish']"
                   type="primary"
                   size="small"
@@ -148,7 +148,7 @@
                   发布
                 </el-button>
                 <el-button
-                  v-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED"
+                  v-if="scope.row.publishStatus === NoticePublishStatus.PUBLISHED"
                   v-hasPerm="['sys:notice:revoke']"
                   type="primary"
                   size="small"
@@ -158,7 +158,7 @@
                   撤回
                 </el-button>
                 <el-dropdown
-                  v-if="scope.row.publishStatus !== NOTICE_STATUS_PUBLISHED"
+                  v-if="scope.row.publishStatus !== NoticePublishStatus.PUBLISHED"
                   trigger="click"
                   @command="(cmd: string) => handleNoticeRowCommand(cmd, scope.row as NoticeItem)"
                 >
@@ -290,16 +290,16 @@
           {{ currentNotice.title }}
         </el-descriptions-item>
         <el-descriptions-item label="发布状态：">
-          <el-tag v-if="currentNotice.publishStatus === NOTICE_STATUS_DRAFT" type="info">
+          <el-tag v-if="currentNotice.publishStatus === NoticePublishStatus.DRAFT" type="info">
             未发布
           </el-tag>
           <el-tag
-            v-else-if="currentNotice.publishStatus === NOTICE_STATUS_PUBLISHED"
+            v-else-if="currentNotice.publishStatus === NoticePublishStatus.PUBLISHED"
             type="success"
           >
             已发布
           </el-tag>
-          <el-tag v-else-if="currentNotice.publishStatus === NOTICE_STATUS_REVOKED" type="warning">
+          <el-tag v-else-if="currentNotice.publishStatus === NoticePublishStatus.REVOKED" type="warning">
             已撤回
           </el-tag>
         </el-descriptions-item>
@@ -328,6 +328,7 @@ import type { NoticeDetail, NoticeForm, NoticeItem, NoticeQueryParams } from "@/
 import UserAPI from "@/api/system/user";
 import type { OptionItem } from "@/api/common";
 import { usePageTable, useTableSelection } from "@/composables";
+import { NoticePublishStatus } from "@/enums";
 import { hasPerm } from "@/utils/auth";
 
 defineOptions({
@@ -341,10 +342,6 @@ const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 const queryFormRef = ref<FormInstance>();
 const noticeFormRef = ref<FormInstance>();
 
-// 通知发布状态：0=未发布，1=已发布，-1=已撤回
-const NOTICE_STATUS_DRAFT = 0;
-const NOTICE_STATUS_PUBLISHED = 1;
-const NOTICE_STATUS_REVOKED = -1;
 // 通知目标类型：1=全体，2=指定用户
 const NOTICE_TARGET_ALL = 1;
 const NOTICE_TARGET_SPECIFIED = 2;

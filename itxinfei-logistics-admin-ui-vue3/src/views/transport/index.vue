@@ -239,6 +239,7 @@ import {
   type TransportOrderPageQuery,
   type TaskPickupDispatch,
 } from "@/api/transport-order";
+import { AssignedStatus, TransportTaskStatus } from "@/api/transport-task";
 import { maskPhone, maskAddress } from "@/utils/sensitive";
 
 type TagType = "primary" | "success" | "info" | "warning" | "danger";
@@ -270,15 +271,30 @@ const schedulingTagType = (status?: number): TagType =>
 
 /** 取派件任务相关文案 */
 const pickupTaskStatusLabel = (status?: number) =>
-  ({ 1: "待执行", 2: "进行中", 3: "待确认", 4: "已完成", 5: "已取消" } as Record<number, string>)[status ?? -1] ?? "-";
+  ({
+    [TransportTaskStatus.PENDING]: "待执行",
+    [TransportTaskStatus.PROCESSING]: "进行中",
+    [TransportTaskStatus.TO_CONFIRM]: "待确认",
+    [TransportTaskStatus.FINISHED]: "已完成",
+    [TransportTaskStatus.CANCELLED]: "已取消",
+  } as Record<number, string>)[status ?? -1] ?? "-";
 const assignedStatusLabel = (status?: number) =>
-  ({ 1: "待分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
+  ({
+    [AssignedStatus.UNASSIGNED]: "待分配",
+    [AssignedStatus.ASSIGNED]: "已分配",
+    [AssignedStatus.MANUAL]: "待人工分配",
+  } as Record<number, string>)[status ?? -1] ?? "-";
 
-/** 运输任务状态文案（运输信息表） */
-const taskStatusLabel = (status?: number) =>
-  ({ 1: "待执行", 2: "进行中", 3: "待确认", 4: "已完成", 5: "已取消" } as Record<number, string>)[status ?? -1] ?? "-";
-const taskStatusTagType = (status?: number): TagType =>
-  ({ 1: "warning", 2: "primary", 3: "warning", 4: "success", 5: "info" } as Record<number, TagType>)[status ?? -1] ?? "info";
+/** 运输任务状态文案/标签（运输信息表）：取值一律来自 api/transport-task 枚举，不再硬编码数字 */
+const TASK_STATUS_META: Record<number, { label: string; type: TagType }> = {
+  [TransportTaskStatus.PENDING]: { label: "待执行", type: "warning" },
+  [TransportTaskStatus.PROCESSING]: { label: "进行中", type: "primary" },
+  [TransportTaskStatus.TO_CONFIRM]: { label: "待确认", type: "warning" },
+  [TransportTaskStatus.FINISHED]: { label: "已完成", type: "success" },
+  [TransportTaskStatus.CANCELLED]: { label: "已取消", type: "info" },
+};
+const taskStatusLabel = (status?: number) => TASK_STATUS_META[status ?? -1]?.label ?? "-";
+const taskStatusTagType = (status?: number): TagType => TASK_STATUS_META[status ?? -1]?.type ?? "info";
 
 /** 表单查询条件（扁平，提交时寄件字段组装进 order 子对象） */
 const query = ref<{

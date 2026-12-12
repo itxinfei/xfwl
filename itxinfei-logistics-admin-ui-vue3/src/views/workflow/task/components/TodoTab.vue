@@ -159,7 +159,7 @@
             <el-button type="warning" :disabled="approveState.loading" @click="handleRejectClick">
               驳 回
             </el-button>
-            <el-button @click="approveState.visible = false">取 消</el-button>
+            <el-button @click="approveState.visible = false">取消</el-button>
           </template>
           <template v-else>
             <el-button type="warning" :loading="submitting" @click="handleReject">
