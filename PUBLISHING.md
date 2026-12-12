@@ -28,7 +28,7 @@
 - ✅ GHA workflow `.github/workflows/deploy-cf-pages.yml` active，`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 两个 secret 已配（2026-12-08）；最近 10 次 run 全 success，最新 `4d4e7be7` 直传 734 文件成功（run 48280318394）。
 - ✅ workflow 已带 `paths: docs/**` 过滤、`concurrency` 取消旧 run、同提交 dedupe（`wrangler pages deployment list --json` 取最近 `Source` SHA 比对）。
 - ⏳ **待人工在 CF 控制台关闭 Git 自动部署**（我无有效 token，无法代做）：Workers & Pages → `itxinfei-logistics` → **Settings → Build → Branch control**：关闭 **Enable automatic production branch deployments**，**Preview branch 选 None**，保存。关闭前先在部署记录/用量页记下本月已用 build 数作基线。官方明确：Git 集成项目关闭自动部署后仍可用 wrangler 直传同一项目，不影响历史部署、自定义域与回滚。
-- ⏳ 预览域名 `*.<project>.pages.dev` 挂 CF Access（仅本人邮箱）属 §6.3 要求；当前 GHA 只部署 master 生产、无 preview 域名，可暂缓；**生产域 `itxinfei-xfwl.pages.dev` 不挂 Access**。
+- ⏳ 预览域名 `*.<project>.pages.dev` 挂 CF Access（仅本人邮箱）属 §6.3 要求；当前 GHA 只部署 master 生产、无 preview 域名，可暂缓；**生产域 `itxinfei-logistics.pages.dev` 不挂 Access**。
 
 **省额度手段（按有效性排序）**：
 
@@ -39,8 +39,8 @@
 
 **本机救急与核查**：
 
-- 本机 wrangler 4.169.1 已装（`C:\Users\itxinfei\.npm-global\wrangler.ps1`），但 OAuth 已过期、non-interactive 无法刷新；需 `wrangler login`（交互浏览器授权）或在本机终端设 `CLOUDFLARE_API_TOKEN` 后才能 `wrangler pages deployment list --project-name=itxinfei-xfwl` 只读核查。**不要在对话里粘贴 token。**
-- 本地手工 `wrangler pages deploy docs --project-name=itxinfei-xfwl --branch=master` 仅作 GHA 故障时救急（§6.3 允许），平时走 GHA。
+- 本机 wrangler 4.169.1 已装（`C:\Users\itxinfei\.npm-global\wrangler.ps1`），但 OAuth 已过期、non-interactive 无法刷新；需 `wrangler login`（交互浏览器授权）或在本机终端设 `CLOUDFLARE_API_TOKEN` 后才能 `wrangler pages deployment list --project-name=itxinfei-logistics` 只读核查。**不要在对话里粘贴 token。**
+- 本地手工 `wrangler pages deploy docs --project-name=itxinfei-logistics --branch=master` 仅作 GHA 故障时救急（§6.3 允许），平时走 GHA。
 
 > **历史漂移说明**：2026-12-01 项目曾短暂采用「纯 CF Git 集成、脚本不调 wrangler」；2026-12-08 起 GHA+wrangler 直传已落地（commit `424f52b2`/`05e78a85`），但本文档旧版仍写 Git 集成，2026-12-10 校准为本节。`github` remote 已对齐 §6.3 的 `ssh://git@ssh.github.com:443/itxinfei/itxinfei-logistics.git`（2026-12-10 验证连通）。
 
@@ -114,7 +114,7 @@ pwsh itxinfei-logistics-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipCfBuild     #
 ```
 你负责把 itxinfei-logistics 演示站的页面改造上线，两站同步：
 GitHub https://itxinfei.github.io/itxinfei-logistics/demo/admin/
-Cloudflare https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/admin/
+Cloudflare https://itxinfei-logistics.pages.dev/itxinfei-logistics/demo/admin/
 工作目录 D:\MyCode\itxinfei-logistics。
 
 先读 D:\MyCode\itxinfei-logistics\PUBLISHING.md 与 AGENTS.md 的站点地址约定。
@@ -220,7 +220,7 @@ playwright（channel msedge，proxy http://127.0.0.1:7897）打开两站，各�
 | 构建报缺 `dist-demo\index.html` | demo 模式产物不是 `dist` | 确认命令带 `--mode demo` |
 | 推 GitHub 报 `cannot lock ref` | 重复推送或并发推送 | 先 `git ls-remote` 看远端是否已经是目标 commit，是则无需再推 |
 | CF 本月 500 构建额度用尽 / 想让某次 push 不触发 CF Git 构建 | CF Git 集成每次 push 都计一次 build（GHA 直传不占此额度） | 根治：控制台 Branch control 关闭生产自动部署 + Preview=None（见 §1.1）；过渡期 CF Git 仍开时，非 docs 提交可在 message 最前加 `[CF-Pages-Skip]`，docs 发布可临时用 `deploy-demo.ps1 -SkipCfBuild`（关闭 Git 后该开关失效） |
-| GHA 直传失败 / `wrangler` 命令失败 | secret 过期、网络或 wrangler 版本问题 | 先看 `gh run view <id> --log`；本机可 `wrangler login` 后手工 `wrangler pages deploy docs --project-name=itxinfei-xfwl --branch=master` 救急（§6.3 允许）。注意：Git 集成项目关闭自动部署后**仍可** wrangler 直传，并非"不能 Direct Upload" |
+| GHA 直传失败 / `wrangler` 命令失败 | secret 过期、网络或 wrangler 版本问题 | 先看 `gh run view <id> --log`；本机可 `wrangler login` 后手工 `wrangler pages deploy docs --project-name=itxinfei-logistics --branch=master` 救急（§6.3 允许）。注意：Git 集成项目关闭自动部署后**仍可** wrangler 直传，并非"不能 Direct Upload" |
 | Cloudflare API 报 `Authentication error` | OAuth token 过期或 `CLOUDFLARE_API_TOKEN` 失效 | 不影响已部署站点；GHA 侧检查 GitHub secret 是否有效，本机救急重新 `wrangler login`；不要在对话粘贴 token |
 
 ---

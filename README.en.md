@@ -44,11 +44,11 @@
 
 <p align="center">
   <b>Cloudflare</b>　
-  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/"><b>🌐 Home</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/admin/"><b>🖥 Admin demo</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/customer/"><b>📱 Customer H5</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/courier/"><b>📦 Courier H5</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/driver/"><b>🚚 Driver H5</b></a>
+  <a href="https://itxinfei-logistics.pages.dev/itxinfei-logistics/"><b>🌐 Home</b></a> ·
+  <a href="https://itxinfei-logistics.pages.dev/itxinfei-logistics/demo/admin/"><b>🖥 Admin demo</b></a> ·
+  <a href="https://itxinfei-logistics.pages.dev/itxinfei-logistics/demo/app/customer/"><b>📱 Customer H5</b></a> ·
+  <a href="https://itxinfei-logistics.pages.dev/itxinfei-logistics/demo/app/courier/"><b>📦 Courier H5</b></a> ·
+  <a href="https://itxinfei-logistics.pages.dev/itxinfei-logistics/demo/app/driver/"><b>🚚 Driver H5</b></a>
 </p>
 
 ---
