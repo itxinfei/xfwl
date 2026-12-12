@@ -2,6 +2,7 @@ package com.itxinfei.logistics.common.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itxinfei.logistics.common.feign.FeignResultDecoder;
+import org.springframework.beans.factory.ObjectProvider;
 import feign.codec.Decoder;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -25,7 +26,7 @@ public class FeignResultDecodeAutoConfiguration {
     @Bean
     @org.springframework.context.annotation.Primary
     @ConditionalOnMissingBean(FeignResultDecoder.class)
-    public FeignResultDecoder feignResultDecoder(ObjectMapper objectMapper) {
-        return new FeignResultDecoder(objectMapper);
+    public FeignResultDecoder feignResultDecoder(ObjectProvider<ObjectMapper> objectMapperProvider) {
+        return new FeignResultDecoder(objectMapperProvider);
     }
 }

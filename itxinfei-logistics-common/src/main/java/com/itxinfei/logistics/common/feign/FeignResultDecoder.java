@@ -2,6 +2,7 @@ package com.itxinfei.logistics.common.feign;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.ObjectProvider;
 import com.itxinfei.logistics.common.utils.Result;
 import feign.FeignException;
 import feign.Response;
@@ -32,10 +33,22 @@ public class FeignResultDecoder implements Decoder {
 
     private static final String CONTENT_TYPE_HEADER = "Content-Type";
 
-    private final ObjectMapper objectMapper;
+    /**
+     * 延迟获取 ObjectMapper：Feign 客户端在容器刷新早期即需 Decoder，此时 Boot 的
+     * JacksonAutoConfiguration 可能尚未就绪，直接注入会导致 BeanCreationException。
+     */
+    private final ObjectProvider<ObjectMapper> objectMapperProvider;
 
-    public FeignResultDecoder(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
+    public FeignResultDecoder(ObjectProvider<ObjectMapper> objectMapperProvider) {
+        this.objectMapperProvider = objectMapperProvider;
+    }
+
+    private ObjectMapper objectMapper() {
+        ObjectMapper mapper = objectMapperProvider == null ? null : objectMapperProvider.getIfAvailable();
+        if (mapper == null) {
+            throw new IllegalStateException("未找到 ObjectMapper，无法解码 Feign 响应");
+        }
+        return mapper;
     }
 
     @Override
@@ -49,7 +62,7 @@ public class FeignResultDecoder implements Decoder {
         byte[] bytes = toByteArray(response);
         JsonNode root;
         try {
-            root = objectMapper.readTree(bytes);
+            root = objectMapper().readTree(bytes);
         } catch (IOException e) {
             // 非标准 JSON：保持默认行为，避免自定义解析引入额外故障
             log.debug("Feign 响应体解析为 JSON 失败，回落通用解码：url={}", response.request().url(), e);
@@ -69,7 +82,7 @@ public class FeignResultDecoder implements Decoder {
             // 无 data 的成功响应（如 void）或声明类型本身就是 Result：按原结构解码
             return plainDecode(response, bytes, type);
         }
-        return plainDecode(response, objectMapper.writeValueAsBytes(data), type);
+        return plainDecode(response, objectMapper().writeValueAsBytes(data), type);
     }
 
     /**
@@ -95,7 +108,7 @@ public class FeignResultDecoder implements Decoder {
         if (bytes == null || bytes.length == 0) {
             return null;
         }
-        return objectMapper.readValue(bytes, objectMapper.constructType(type));
+        return objectMapper().readValue(bytes, objectMapper().constructType(type));
     }
 
     private boolean isJson(Response response) {

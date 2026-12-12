@@ -17,13 +17,15 @@ public class DroolsRulesServiceImpl implements DroolsRulesService {
      */
     public String calcFee(AddressRule addressRule) {
         //货物总重量
-        BigDecimal totalWeight = new BigDecimal(addressRule.getTotalWeight());
+        // 用 BigDecimal.valueOf(double)：它走 Double.toString，保留“用户看到的十进制值”；
+        // 直接 new BigDecimal(double) 会把 6.1 展开成 6.09999…，运费输出一长串小数。
+        BigDecimal totalWeight = BigDecimal.valueOf(addressRule.getTotalWeight());
         //首重
-        BigDecimal firstWeight = new BigDecimal(addressRule.getFirstWeight());
+        BigDecimal firstWeight = BigDecimal.valueOf(addressRule.getFirstWeight());
         //首重价格
-        BigDecimal firstFee = new BigDecimal(addressRule.getFirstFee());
+        BigDecimal firstFee = BigDecimal.valueOf(addressRule.getFirstFee());
         //续重价格
-        BigDecimal continuedFee = new BigDecimal((addressRule.getContinuedFee()));
+        BigDecimal continuedFee = BigDecimal.valueOf(addressRule.getContinuedFee());
 
         //超过首重部分重量=总重量-首重
         BigDecimal lost = totalWeight.subtract(firstWeight);//3.5
