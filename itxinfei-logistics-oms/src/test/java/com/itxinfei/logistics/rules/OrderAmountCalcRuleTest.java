@@ -90,4 +90,24 @@ public class OrderAmountCalcRuleTest {
     public void testContinuedFeeAbove500km() {
         Assertions.assertEquals("35", calc(2.0, 600));
     }
+
+    @Test
+    public void testFirstWeightBoundary() {
+        // 恰好 1kg 走首重档（含端点），>1kg 才进续重档
+        Assertions.assertEquals("20", calc(1.00, 150));
+        // 刚过首重但不足 1 个续重公斤：向下取整为 0，仍只收首重价
+        Assertions.assertEquals("20", calc(1.001, 150));
+    }
+
+    @Test
+    public void testDistanceTierBoundaries() {
+        // 距离分档端点归属由 DRL 条件 + salience 决定（同一 activation-group 只触发一条）：
+        // 200 同时满足 "<=200" 与 "<=500"，高 salience 的 6 元档胜出
+        Assertions.assertEquals("26", calc(2.0, 200), "距离 200 归 200 公里以下档");
+        Assertions.assertEquals("29", calc(2.0, 200.0001), "200 公里以上即进入 9 元档");
+        Assertions.assertEquals("29", calc(2.0, 500), "距离 500 归 200~500 档");
+        Assertions.assertEquals("35", calc(2.0, 500.0001), "500 公里以上进入 15 元档");
+        // 端点上重量照常参与续重：5kg × 9 元档 = 20 + 4×9 = 56
+        Assertions.assertEquals("56", calc(5.0, 500));
+    }
 }

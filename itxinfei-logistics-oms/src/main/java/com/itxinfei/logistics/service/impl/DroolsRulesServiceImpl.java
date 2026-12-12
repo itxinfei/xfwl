@@ -31,7 +31,9 @@ public class DroolsRulesServiceImpl implements DroolsRulesService {
         BigDecimal lost = totalWeight.subtract(firstWeight);//3.5
         //只保留整数部分
         lost = lost.setScale(0, RoundingMode.DOWN);
-        return continuedFee.multiply(lost).add(firstFee).toString();
+        // stripTrailingZeros：整数价格输出 "44" 而不是 "44.0"；toPlainString 避免科学计数法
+        return continuedFee.multiply(lost).add(firstFee)
+                .stripTrailingZeros().toPlainString();
     }
 
     public static void main(String[] args) {

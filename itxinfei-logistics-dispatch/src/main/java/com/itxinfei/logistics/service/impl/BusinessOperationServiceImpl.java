@@ -332,27 +332,35 @@ public class BusinessOperationServiceImpl implements IBusinessOperationService {
      * 登记异常调度单转人工（best-effort）
      */
     private void registerManual(OrderLineTripsTruckDriverDTO assignment, Long orgId, String reason) {
-        if (assignment == null || CollectionUtils.isEmpty(assignment.getCargoItems())) {
+        if (assignment == null) {
             return;
         }
-        for (LoadCargoItem item : assignment.getCargoItems()) {
-            try {
-                scheduleExceptionOrderService.registerExceptionOrder(item.getOrderId(), orgId, reason);
-            } catch (Exception e) {
-                log.error("[C8] 登记异常调度订单失败: orderId={}", item.getOrderId(), e);
+        boolean hasUsableOrderId = false;
+        if (!CollectionUtils.isEmpty(assignment.getCargoItems())) {
+            for (LoadCargoItem item : assignment.getCargoItems()) {
+                String orderId = item == null ? null : item.getOrderId();
+                if (StringUtils.isBlank(orderId)) {
+                    continue;
+                }
+                hasUsableOrderId = true;
+                try {
+                    scheduleExceptionOrderService.registerExceptionOrder(orderId, orgId, reason);
+                } catch (Exception e) {
+                    log.error("[C8] 登记异常调度订单失败: orderId={}", orderId, e);
+                }
             }
+        }
+        // 货量项缺失或 orderId 全为空：退到分组订单兜底，避免登记空单号或静默丢弃
+        if (!hasUsableOrderId) {
+            registerManualFallback(assignment, orgId, reason);
         }
     }
 
     /**
-     * 兜底登记：cargoItems 为空时退到分组订单，保证任何分配项都不会被静默丢弃
+     * 兜底登记：cargoItems 无可用户单号时退到分组订单，保证任何分配项都不会被静默丢弃
      */
     private void registerManualFallback(OrderLineTripsTruckDriverDTO assignment, Long orgId, String reason) {
         if (assignment == null) {
-            return;
-        }
-        if (!CollectionUtils.isEmpty(assignment.getCargoItems())) {
-            registerManual(assignment, orgId, reason);
             return;
         }
         if (CollectionUtils.isEmpty(assignment.getOrders())) {
