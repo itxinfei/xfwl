@@ -9,6 +9,7 @@ import com.itxinfei.logistics.DTO.OrderDTO;
 import com.itxinfei.logistics.DTO.TaskTransportDTO;
 import com.itxinfei.logistics.DTO.TransportOrderDTO;
 import com.itxinfei.logistics.common.context.RequestContext;
+import com.itxinfei.logistics.common.exception.XfException;
 import com.itxinfei.logistics.entity.TaskTransport;
 import com.itxinfei.logistics.entity.TransportOrderTask;
 import com.itxinfei.logistics.enums.OrderStatus;
@@ -143,6 +144,40 @@ public class TaskTransportServiceImpl extends
         }
 
         return taskTransport;
+    }
+
+    /**
+     * 重写 updateById：status 发生变化时强制走 {@link StateTransitionValidator} 校验并留痕。
+     *
+     * <p>原先直接继承 MP 默认实现，管理端编辑、司机交付等路径可把 PENDING(1) 直接写成 COMPLETED(4)，
+     * 绕过 1→2→3→4 合法链且不产生状态历史。此处统一收口；仅改非状态字段时不触发校验。</p>
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateById(TaskTransport entity) {
+        if (entity == null || entity.getId() == null) {
+            return super.updateById(entity);
+        }
+        TaskTransport current = getById(entity.getId());
+        if (current == null) {
+            log.warn("运输任务[{}]不存在，无法更新", entity.getId());
+            return false;
+        }
+        Integer targetStatus = entity.getStatus();
+        boolean statusChanging = targetStatus != null && !targetStatus.equals(current.getStatus());
+        if (statusChanging
+                && !stateTransitionValidator.validateTransportTaskTransition(current.getStatus(), targetStatus)) {
+            log.error("运输任务状态非法流转被拒绝：id={}, {} -> {}", entity.getId(), current.getStatus(), targetStatus);
+            throw new XfException("运输任务状态不允许从 " + current.getStatus() + " 变更为 " + targetStatus);
+        }
+        boolean updated = super.updateById(entity);
+        if (updated && statusChanging) {
+            statusTransitionHistoryService.recordTransition(
+                BUSINESS_TYPE_TRANSPORT_TASK, entity.getId(), String.valueOf(entity.getId()),
+                current.getStatus(), targetStatus,
+                getCurrentOperatorId(), getCurrentOperatorName(), getCurrentOperatorType(), "任务信息更新");
+        }
+        return updated;
     }
 
     @Override

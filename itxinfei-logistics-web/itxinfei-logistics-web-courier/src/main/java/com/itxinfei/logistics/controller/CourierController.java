@@ -302,6 +302,15 @@ public class CourierController {
     @PutMapping("detail/{id}")
     public Result detail(@PathVariable("id") String id, @RequestBody PickupDispatchDetailDTO pickupDispatchDetailDTO) {
         log.info("揽收：{},{}", id, pickupDispatchDetailDTO);
+        // 归属校验：取派任务必须属于当前登录快递员，防止水平越权操作他人任务
+        TaskPickupDispatchDTO ownedTask = pickupDispatchTaskFeign.findById(Long.valueOf(id));
+        if (ownedTask == null || ownedTask.getOrderId() == null) {
+            return Result.error(400, "取派件任务不存在");
+        }
+        Result deny = OwnershipAssert.checkEquals(toIdString(ownedTask.getCourierId()), RequestContext.getUserId(), "无权操作他人任务");
+        if (deny != null) {
+            return deny;
+        }
         pickupDispatchDetailDTO.getGoodsTypeId();
         // 揽收时无论是否填写支付方式，订单状态都应更新为"已取件"(23001)
         // 否则交件(warehousing)时订单仍停留在"待取件"(23000)，会因状态跳变被订单状态机拦截
@@ -417,19 +426,22 @@ public class CourierController {
             return Result.error(400, "运单号未找到");
         }
         log.info(" 交件运单 ：{}", transportOrderDto);
+        // 先定位取件任务并做归属校验，再动订单/任务状态，避免越权写入
+        TaskPickupDispatchDTO pickupDispatchTaskDto = pickupDispatchTaskFeign.findByOrderId(transportOrderDto.getOrderId(), PickupDispatchTaskType.PICKUP.getCode());
+        if (pickupDispatchTaskDto == null) {
+            log.error("交件失败：取件任务不存在 orderId={}", transportOrderDto.getOrderId());
+            return Result.error(400, "取件任务不存在");
+        }
+        Result deny = OwnershipAssert.checkEquals(toIdString(pickupDispatchTaskDto.getCourierId()), RequestContext.getUserId(), "无权操作他人任务");
+        if (deny != null) {
+            return deny;
+        }
         OrderDTO orderEditDTO = new OrderDTO();
         orderEditDTO.setStatus(OrderStatus.OUTLETS_WAREHOUSE.getCode());
         OrderDTO orderUpdateResult = orderFeign.updateById(String.valueOf(transportOrderDto.getOrderId()), orderEditDTO);
         if (orderUpdateResult == null || orderUpdateResult.getId() == null) {
             log.error("交件失败：订单状态更新未生效 orderId={}", transportOrderDto.getOrderId());
             return Result.error(500, "订单状态更新失败");
-        }
-
-
-        TaskPickupDispatchDTO pickupDispatchTaskDto = pickupDispatchTaskFeign.findByOrderId(transportOrderDto.getOrderId(), PickupDispatchTaskType.PICKUP.getCode());
-        if (pickupDispatchTaskDto == null) {
-            log.error("交件失败：取件任务不存在 orderId={}", transportOrderDto.getOrderId());
-            return Result.error(400, "取件任务不存在");
         }
         TaskPickupDispatchDTO pickupDispatchTaskDtoUpdate = new TaskPickupDispatchDTO();
         pickupDispatchTaskDtoUpdate.setStatus(PickupDispatchTaskStatus.COMPLETED.getCode());
@@ -463,6 +475,16 @@ public class CourierController {
         if (orderDto == null) {
             return Result.error(400, "订单不存在");
         }
+        // 先定位派件任务并做归属校验，再动订单/任务状态，避免越权写入
+        TaskPickupDispatchDTO pickupDispatchTaskDto = pickupDispatchTaskFeign.findByOrderId(Long.valueOf(orderId), PickupDispatchTaskType.DISPATCH.getCode());
+        if (pickupDispatchTaskDto == null) {
+            log.error("接件失败：派件任务不存在 orderId={}", orderId);
+            return Result.error(400, "派件任务不存在");
+        }
+        Result deny = OwnershipAssert.checkEquals(toIdString(pickupDispatchTaskDto.getCourierId()), RequestContext.getUserId(), "无权操作他人任务");
+        if (deny != null) {
+            return deny;
+        }
         OrderDTO orderDTOUpdate = new OrderDTO();
         orderDTOUpdate.setStatus(OrderStatus.DISPATCHING.getCode());
         OrderDTO orderUpdateResult = orderFeign.updateById(orderDto.getId(), orderDTOUpdate);
@@ -471,11 +493,6 @@ public class CourierController {
             return Result.error(500, "订单状态更新失败");
         }
         log.info("接件 修改订单状态：{} ,{}", orderDto.getId(), orderDTOUpdate);
-        TaskPickupDispatchDTO pickupDispatchTaskDto = pickupDispatchTaskFeign.findByOrderId(Long.valueOf(orderId), PickupDispatchTaskType.DISPATCH.getCode());
-        if (pickupDispatchTaskDto == null) {
-            log.error("接件失败：派件任务不存在 orderId={}", orderId);
-            return Result.error(400, "派件任务不存在");
-        }
         TaskPickupDispatchDTO pickupDispatchTaskDtoUpdate = new TaskPickupDispatchDTO();
         pickupDispatchTaskDtoUpdate.setStatus(PickupDispatchTaskStatus.CONFIRM.getCode());
         pickupDispatchTaskDtoUpdate.setActualStartTime(LocalDateTime.now());
