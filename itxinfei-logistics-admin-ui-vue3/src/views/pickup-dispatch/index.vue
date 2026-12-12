@@ -6,13 +6,13 @@
       <!-- 查询条件 -->
       <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="任务类型" prop="taskType">
-          <el-select v-model="query.taskType" placeholder="全部类型" clearable style="width: 130px">
+          <el-select v-model="query.taskType" placeholder="全部类型" clearable class="field-w130">
             <el-option label="取件任务" :value="PickupDispatchTaskType.PICKUP" />
             <el-option label="派件任务" :value="PickupDispatchTaskType.DISPATCH" />
           </el-select>
         </el-form-item>
         <el-form-item label="任务状态" prop="status">
-          <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 140px">
+          <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w140">
             <el-option
               v-for="item in STATUS_OPTIONS"
               :key="item.value"
@@ -341,7 +341,7 @@
         :remote-method="searchCouriers"
         :loading="courierLoading"
         placeholder="输入姓名搜索快递员"
-        style="width: 100%"
+        class="w-full"
       >
         <el-option
           v-for="c in courierOptions"
@@ -737,6 +737,15 @@ onMounted(loadList);
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w130 {
+  width: 130px;
+}
+
+.field-w140 {
+  width: 140px;
+}
+
 /* 取派件任务详情抽屉：各描述区块之间留白 */
 .pickup-dispatch-detail__block {
   margin-top: 16px;

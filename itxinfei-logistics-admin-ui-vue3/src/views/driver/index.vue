@@ -11,7 +11,7 @@
           <el-input v-model="query.username" placeholder="工号/账号" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="车队" prop="fleetId">
-          <el-select v-model="query.fleetId" placeholder="全部车队" clearable filterable style="width: 160px">
+          <el-select v-model="query.fleetId" placeholder="全部车队" clearable filterable class="field-w160">
             <el-option
               v-for="item in fleetOptions"
               :key="item.id"
@@ -214,10 +214,10 @@
           <el-input :model-value="editTarget?.mobile" disabled placeholder="手机号属用户账号域，请在用户管理中修改" />
         </el-form-item>
         <el-form-item label="年龄" prop="age">
-          <el-input-number v-model="editForm.age" :min="18" :max="65" controls-position="right" style="width: 200px" />
+          <el-input-number v-model="editForm.age" :min="18" :max="65" controls-position="right" class="field-w200" />
         </el-form-item>
         <el-form-item label="所属车队" prop="fleetId">
-          <el-select v-model="editForm.fleetId" placeholder="请选择车队" clearable filterable style="width: 200px">
+          <el-select v-model="editForm.fleetId" placeholder="请选择车队" clearable filterable class="field-w200">
             <el-option v-for="item in fleetOptions" :key="item.id" :value="item.id" :label="item.name" />
           </el-select>
         </el-form-item>
@@ -227,13 +227,13 @@
           <el-input v-model="editForm.licenseNumber" placeholder="请输入驾驶证号" maxlength="30" />
         </el-form-item>
         <el-form-item label="准驾车型">
-          <el-input v-model="editForm.allowableType" placeholder="如 A2/B2" maxlength="10" style="width: 200px" />
+          <el-input v-model="editForm.allowableType" placeholder="如 A2/B2" maxlength="10" class="field-w200" />
         </el-form-item>
         <el-form-item label="驾驶证类型">
-          <el-input v-model="editForm.licenseType" placeholder="请输入驾驶证类型" maxlength="20" style="width: 200px" />
+          <el-input v-model="editForm.licenseType" placeholder="请输入驾驶证类型" maxlength="20" class="field-w200" />
         </el-form-item>
         <el-form-item label="驾龄" prop="driverAge">
-          <el-input-number v-model="editForm.driverAge" :min="0" :max="50" controls-position="right" style="width: 200px" />
+          <el-input-number v-model="editForm.driverAge" :min="0" :max="50" controls-position="right" class="field-w200" />
         </el-form-item>
         <el-form-item label="初次领证日期">
           <el-date-picker
@@ -241,11 +241,11 @@
             type="date"
             value-format="YYYY-MM-DD"
             placeholder="选择日期"
-            style="width: 200px"
+            class="field-w200"
           />
         </el-form-item>
         <el-form-item label="有效期限">
-          <el-input v-model="editForm.validPeriod" placeholder="如 2028-12-31" maxlength="20" style="width: 200px" />
+          <el-input v-model="editForm.validPeriod" placeholder="如 2028-12-31" maxlength="20" class="field-w200" />
         </el-form-item>
         <el-form-item label="从业资格证">
           <el-input v-model="editForm.qualificationCertificate" placeholder="请输入从业资格证号" maxlength="30" />
@@ -562,6 +562,14 @@ async function handleDelete(row: DriverRecord) {
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w160 {
+  width: 160px;
+}
+
+.field-w200 {
+  width: 200px;
+}
 /* 使用车辆列：车牌与在线标签并排，留 6px 间距 */
 .truck-online-tag {
   margin-left: 6px;

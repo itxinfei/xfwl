@@ -10,19 +10,19 @@
                 v-model="query.transportTaskId"
                 placeholder="精确匹配运输任务ID"
                 clearable
-                style="width: 200px"
+                class="field-w200"
                 @keyup.enter="handleSearch"
               />
             </el-form-item>
             <el-form-item label="告警类型" prop="alarmType">
-              <el-select v-model="query.alarmType" placeholder="全部类型" clearable style="width: 160px">
+              <el-select v-model="query.alarmType" placeholder="全部类型" clearable class="field-w160">
                 <el-option-group v-for="group in ALARM_TYPE_GROUPS" :key="group.label" :label="group.label">
                   <el-option v-for="item in group.options" :key="item.key" :value="item.key" :label="item.label" />
                 </el-option-group>
               </el-select>
             </el-form-item>
             <el-form-item label="处理状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 120px">
+              <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w120">
                 <el-option label="未处理" :value="AlarmHandleStatus.PENDING" />
                 <el-option label="已处理" :value="AlarmHandleStatus.HANDLED" />
               </el-select>
@@ -87,8 +87,8 @@
           <el-table-column label="操作" width="95" align="center">
             <template #default="scope">
               <el-button
-                v-hasPerm="'alarm:handle'"
                 v-if="scope.row.status === AlarmHandleStatus.PENDING"
+                v-hasPerm="'alarm:handle'"
                 type="primary"
                 link
                 size="small"
@@ -304,6 +304,19 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+.field-w160 {
+  width: 160px;
+}
+
+.field-w200 {
+  width: 200px;
+}
+
 .alarm-page__done {
   color: var(--el-text-color-placeholder);
 }

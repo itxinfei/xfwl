@@ -9,7 +9,7 @@
               <el-input v-model="query.name" placeholder="车辆类型名称" clearable @keyup.enter="handleSearch" />
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 120px">
+              <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w120">
                 <el-option label="启用" :value="CommonStatus.ENABLED" />
                 <el-option label="停用" :value="CommonStatus.DISABLED" />
               </el-select>
@@ -81,15 +81,15 @@
             <template #default="scope">
               <el-button v-hasPerm="'truckType:update'" type="primary" link size="small" @click="openEdit(scope.row as TruckTypeRecord)">编辑</el-button>
               <el-button
-                v-hasPerm="'truckType:update'"
                 v-if="scope.row.status === CommonStatus.ENABLED"
+                v-hasPerm="'truckType:update'"
                 type="danger"
                 link
                 size="small"
                 @click="handleDisable(scope.row as TruckTypeRecord)"
                 >停用</el-button
               >
-              <el-button v-hasPerm="'truckType:update'" v-else type="success" link size="small" @click="handleEnable(scope.row as TruckTypeRecord)">启用</el-button>
+              <el-button v-else v-hasPerm="'truckType:update'" type="success" link size="small" @click="handleEnable(scope.row as TruckTypeRecord)">启用</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -124,7 +124,7 @@
             :value-on-clear="null"
             controls-position="right"
             placeholder="选填"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="准载体积(m³)" prop="allowableVolume">
@@ -136,7 +136,7 @@
             :value-on-clear="null"
             controls-position="right"
             placeholder="选填"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="车厢尺寸(m)">
@@ -182,7 +182,7 @@
             clearable
             filterable
             placeholder="选择该车型允许运输的货物类型（可多选）"
-            style="width: 100%"
+            class="w-full"
           >
             <el-option v-for="item in goodsTypeOptions" :key="item.id" :value="item.id" :label="item.name" />
           </el-select>
@@ -456,6 +456,10 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
 .truck-type__goods-tag {
   margin: 2px 4px 2px 0;
 }

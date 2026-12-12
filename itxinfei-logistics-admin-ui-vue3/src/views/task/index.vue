@@ -7,7 +7,7 @@
           <el-input v-model="query.id" placeholder="请输入任务号" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="任务状态" prop="status">
-          <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 150px">
+          <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w150">
             <el-option
               v-for="item in TASK_STATUS_OPTIONS"
               :key="item.value"
@@ -627,6 +627,11 @@ onMounted(loadList);
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w150 {
+  width: 150px;
+}
+
 /* 运输任务详情抽屉：容器作为 loading 遮罩定位上下文；区块留白；自定义标题；关联运单标签 flex 换行 */
 .task-detail {
   position: relative;

@@ -20,7 +20,7 @@
                 :remote-method="searchUsers"
                 :loading="userLoading"
                 placeholder="全部负责人"
-                style="width: 180px"
+                class="field-w180"
               >
                 <el-option
                   v-for="user in userOptions"
@@ -31,7 +31,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 120px">
+              <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w120">
                 <el-option label="启用" :value="CommonStatus.ENABLED" />
                 <el-option label="停用" :value="CommonStatus.DISABLED" />
               </el-select>
@@ -130,7 +130,7 @@
             filterable
             :render-after-expand="false"
             placeholder="请选择所属机构"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="负责人" prop="managerId">
@@ -142,7 +142,7 @@
             :remote-method="searchUsers"
             :loading="userLoading"
             placeholder="输入姓名搜索负责人"
-            style="width: 100%"
+            class="w-full"
           >
             <el-option
               v-for="user in userOptions"
@@ -428,3 +428,14 @@ onMounted(() => {
     });
 });
 </script>
+
+<style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+.field-w180 {
+  width: 180px;
+}
+</style>

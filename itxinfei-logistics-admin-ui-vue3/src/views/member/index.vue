@@ -10,12 +10,12 @@
                 v-model="query.phone"
                 placeholder="按手机号模糊查询"
                 clearable
-                style="width: 200px"
+                class="field-w200"
                 @keyup.enter="handleSearch"
               />
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 120px">
+              <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w120">
                 <el-option label="正常" :value="MemberStatus.ENABLED" />
                 <el-option label="禁用" :value="MemberStatus.DISABLED" />
               </el-select>
@@ -376,6 +376,15 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+.field-w200 {
+  width: 200px;
+}
+
 .member-form__hint {
   margin-top: 4px;
   font-size: 12px;

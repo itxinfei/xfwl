@@ -14,7 +14,7 @@
               <el-input v-model="query.lineNumber" placeholder="线路编号" clearable @keyup.enter="handleSearch" />
             </el-form-item>
             <el-form-item label="线路类型" prop="transportLineTypeId">
-              <el-select v-model="query.transportLineTypeId" placeholder="全部类型" clearable filterable style="width: 160px">
+              <el-select v-model="query.transportLineTypeId" placeholder="全部类型" clearable filterable class="field-w160">
                 <el-option
                   v-for="item in lineTypeOptions"
                   :key="item.id"
@@ -113,7 +113,7 @@
             filterable
             :render-after-expand="false"
             placeholder="请选择所属机构"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="起始机构" prop="startOrgId">
@@ -127,7 +127,7 @@
             clearable
             :render-after-expand="false"
             placeholder="选填，请选择起始机构"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="目的机构" prop="endOrgId">
@@ -141,11 +141,11 @@
             clearable
             :render-after-expand="false"
             placeholder="选填，请选择目的机构"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="线路类型" prop="lineTypeId">
-          <el-select v-model="form.lineTypeId" placeholder="选填，请选择线路类型" clearable filterable style="width: 100%">
+          <el-select v-model="form.lineTypeId" placeholder="选填，请选择线路类型" clearable filterable class="w-full">
             <el-option
               v-for="item in lineTypeOptions"
               :key="item.id"
@@ -162,7 +162,7 @@
             :step="1"
             controls-position="right"
             placeholder="选填"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="成本(元)" prop="cost">
@@ -173,7 +173,7 @@
             :step="100"
             controls-position="right"
             placeholder="选填"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="预计时间(分钟)" prop="estimatedTime">
@@ -184,7 +184,7 @@
             :step="30"
             controls-position="right"
             placeholder="选填，整数分钟"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
       </el-form>
@@ -479,6 +479,11 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w160 {
+  width: 160px;
+}
+
 /* 线路详情抽屉：容器作为 loading 遮罩定位上下文；区块留白 */
 .transport-line-detail {
   position: relative;

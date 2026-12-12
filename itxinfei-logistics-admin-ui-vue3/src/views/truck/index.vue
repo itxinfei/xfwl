@@ -9,7 +9,7 @@
               <el-input v-model="query.licensePlate" placeholder="请输入车牌" clearable @keyup.enter="handleSearch" />
             </el-form-item>
             <el-form-item label="车辆类型" prop="truckTypeId">
-              <el-select v-model="query.truckTypeId" placeholder="全部类型" clearable filterable style="width: 160px">
+              <el-select v-model="query.truckTypeId" placeholder="全部类型" clearable filterable class="field-w160">
                 <el-option
                   v-for="item in truckTypeOptions"
                   :key="item.id"
@@ -19,7 +19,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label="车队" prop="fleetId">
-              <el-select v-model="query.fleetId" placeholder="全部车队" clearable filterable style="width: 160px">
+              <el-select v-model="query.fleetId" placeholder="全部车队" clearable filterable class="field-w160">
                 <el-option
                   v-for="item in fleetOptions"
                   :key="item.id"
@@ -113,7 +113,7 @@
           <el-input v-model="form.brand" placeholder="选填，请输入品牌" maxlength="32" />
         </el-form-item>
         <el-form-item label="车辆类型" prop="truckTypeId">
-          <el-select v-model="form.truckTypeId" placeholder="选填，请选择车辆类型" clearable filterable style="width: 100%">
+          <el-select v-model="form.truckTypeId" placeholder="选填，请选择车辆类型" clearable filterable class="w-full">
             <el-option
               v-for="item in truckTypeOptions"
               :key="item.id"
@@ -123,7 +123,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="所属车队" prop="fleetId">
-          <el-select v-model="form.fleetId" placeholder="选填，请选择所属车队" clearable filterable style="width: 100%">
+          <el-select v-model="form.fleetId" placeholder="选填，请选择所属车队" clearable filterable class="w-full">
             <el-option
               v-for="item in fleetOptions"
               :key="item.id"
@@ -143,7 +143,7 @@
             :step="1"
             controls-position="right"
             placeholder="选填"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="准载体积(m³)" prop="allowableVolume">
@@ -154,7 +154,7 @@
             :step="1"
             controls-position="right"
             placeholder="选填"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
 
@@ -176,7 +176,7 @@
             type="date"
             value-format="YYYY-MM-DD"
             placeholder="选择注册时间"
-            style="width: 220px"
+            class="field-w220"
           />
         </el-form-item>
         <el-form-item label="强制报废日期">
@@ -185,7 +185,7 @@
             type="date"
             value-format="YYYY-MM-DD"
             placeholder="选择强制报废日期"
-            style="width: 220px"
+            class="field-w220"
           />
         </el-form-item>
         <el-form-item label="检验有效期">
@@ -194,7 +194,7 @@
             type="date"
             value-format="YYYY-MM-DD"
             placeholder="选择检验有效期"
-            style="width: 220px"
+            class="field-w220"
           />
         </el-form-item>
         <el-form-item label="行驶证有效期">
@@ -203,7 +203,7 @@
             type="date"
             value-format="YYYY-MM-DD"
             placeholder="选择行驶证有效期"
-            style="width: 220px"
+            class="field-w220"
           />
         </el-form-item>
         <el-form-item label="整备质量(kg)">
@@ -214,7 +214,7 @@
             :step="100"
             controls-position="right"
             placeholder="选填"
-            style="width: 220px"
+            class="field-w220"
           />
         </el-form-item>
         <el-form-item label="核定载质量(kg)">
@@ -225,7 +225,7 @@
             :step="100"
             controls-position="right"
             placeholder="选填"
-            style="width: 220px"
+            class="field-w220"
           />
         </el-form-item>
         <el-form-item label="外廓尺寸">
@@ -680,6 +680,14 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w160 {
+  width: 160px;
+}
+
+.field-w220 {
+  width: 220px;
+}
 /* 行驶证区分隔线下方的留空说明（后端证照更新为 NOT_NULL 策略，留空不改原值） */
 .license-tip {
   margin: -8px 0 12px 0;

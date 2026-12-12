@@ -9,7 +9,7 @@
               <el-input v-model="query.name" placeholder="货物类型名称" clearable @keyup.enter="handleSearch" />
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 120px">
+              <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w120">
                 <el-option label="启用" :value="CommonStatus.ENABLED" />
                 <el-option label="停用" :value="CommonStatus.DISABLED" />
               </el-select>
@@ -55,15 +55,15 @@
             <template #default="scope">
               <el-button v-hasPerm="'goodsType:update'" type="primary" link size="small" @click="openEdit(scope.row as GoodsTypeRecord)">编辑</el-button>
               <el-button
-                v-hasPerm="'goodsType:update'"
                 v-if="scope.row.status === CommonStatus.ENABLED"
+                v-hasPerm="'goodsType:update'"
                 type="danger"
                 link
                 size="small"
                 @click="handleDisable(scope.row as GoodsTypeRecord)"
                 >停用</el-button
               >
-              <el-button v-hasPerm="'goodsType:update'" v-else type="success" link size="small" @click="handleEnable(scope.row as GoodsTypeRecord)">启用</el-button>
+              <el-button v-else v-hasPerm="'goodsType:update'" type="success" link size="small" @click="handleEnable(scope.row as GoodsTypeRecord)">启用</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -98,7 +98,7 @@
             :value-on-clear="null"
             controls-position="right"
             placeholder="选填"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="默认体积(方)" prop="defaultVolume">
@@ -110,7 +110,7 @@
             :value-on-clear="null"
             controls-position="right"
             placeholder="选填"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="说明" prop="remark">
@@ -323,3 +323,11 @@ onMounted(() => {
   loadList();
 });
 </script>
+
+<style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+</style>
