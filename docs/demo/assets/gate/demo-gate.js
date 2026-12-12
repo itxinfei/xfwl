@@ -24,7 +24,7 @@
  * 静态资源直链与强制关注需 CF Access / B2 配对码。
  *
  * 2026-12-08 新增 · 链接带码自动放行：演示链接可带 ?code=<访问码>（短写法 ?k=），
- *   例：https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/admin/?code=itxinfei
+ *   例：https://itxinfei-logistics.pages.dev/itxinfei-logistics/demo/admin/?code=itxinfei
  *   访客点开即自动通过门禁、无需复制粘贴；命中后参数从地址栏抹掉并写 12h 会话。
  *   仅本地固定码模式生效，码不匹配按普通访问照常弹门禁；大小写不敏感。
  */
@@ -36,7 +36,7 @@
 
   var API = String(ds.demoApi || '').replace(/\/+$/, '');
   var CODE = String(ds.demoCode || '').trim(); // 一期本地固定码（如 itxinfei）；非空时走前端比对
-  var PROJECT = String(ds.demoProject || 'itxinfei-logistics').toLowerCase();
+  var PROJECT = String(ds.demoProject || 'itxinfei').toLowerCase();
   var TITLE = ds.demoTitle || '心飞系列演示';
   var MP_NAME = ds.demoMpName || '心飞为你飞';
   // 二维码内联（320×320 GIF，data URI）：门禁只依赖一个 SDK 请求，网络抖动也不会出现空白二维码
