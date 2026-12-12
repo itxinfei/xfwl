@@ -17,11 +17,11 @@
     </el-card>
 
     <el-card class="page-content" shadow="never">
-      <div class="page-toolbar" style="display: flex; align-items: center; gap: 16px">
+      <div class="page-toolbar">
         <el-tag type="success">UP：{{ overview.upCount }}</el-tag>
         <el-tag type="danger">DOWN：{{ overview.downCount }}</el-tag>
         <el-tag type="info">服务总数：{{ overview.total }}</el-tag>
-        <div class="page-toolbar__right" style="margin-left: auto">
+        <div class="page-toolbar__right">
           <el-tooltip content="重新探测" placement="top">
             <el-button class="page-icon-btn" :loading="loading" @click="fetchData">
               <el-icon><Refresh /></el-icon>
@@ -51,6 +51,12 @@
               {{ row.latency ?? "-" }}
             </template>
           </el-table-column>
+          <template #empty>
+            <el-empty v-if="loadError" description="服务健康探测失败">
+              <el-button type="primary" @click="fetchData">重试</el-button>
+            </el-empty>
+            <el-empty v-else description="暂无服务实例" :image-size="60" />
+          </template>
         </el-table>
       </div>
     </el-card>
@@ -70,12 +76,14 @@ defineOptions({
 });
 
 const loading = ref(false);
+const loadError = ref(false);
 const keywords = ref("");
 const list = ref<HealthItem[]>([]);
 const overview = ref<HealthOverview>({ total: 0, upCount: 0, downCount: 0 });
 
 const fetchData = async () => {
   loading.value = true;
+  loadError.value = false;
   try {
     const params = { keywords: keywords.value || undefined };
     const [items, ov] = await Promise.all([
@@ -84,6 +92,9 @@ const fetchData = async () => {
     ]);
     list.value = items;
     overview.value = ov;
+  } catch {
+    // 拦截器统一提示；标记错误态供表格渲染重试入口
+    loadError.value = true;
   } finally {
     loading.value = false;
   }

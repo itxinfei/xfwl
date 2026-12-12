@@ -104,7 +104,7 @@
 
         <el-descriptions title="司机与运输任务" :column="2" border class="driver-job-detail__block">
           <el-descriptions-item label="司机">{{ detail.driver?.name || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="手机号">{{ detail.driver?.mobile || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="手机号">{{ maskPhone(detail.driver?.mobile) }}</el-descriptions-item>
           <el-descriptions-item label="关联运输任务" :span="2">{{ detail.taskTransport?.id || "-" }}</el-descriptions-item>
           <el-descriptions-item label="车次">{{ detail.taskTransport?.transportTrips?.name || "-" }}</el-descriptions-item>
           <el-descriptions-item label="车牌">{{ detail.taskTransport?.truck?.licensePlate || "-" }}</el-descriptions-item>

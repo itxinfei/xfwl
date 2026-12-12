@@ -63,8 +63,8 @@
           </el-table-column>
           <el-table-column label="状态" width="80" align="center">
             <template #default="scope">
-              <el-tag :type="scope.row.status === 1 ? 'success' : 'info'" effect="plain">
-                {{ scope.row.status === 1 ? "启用" : "停用" }}
+              <el-tag :type="scope.row.status === CommonStatus.ENABLED ? 'success' : 'info'" effect="plain">
+                {{ scope.row.status === CommonStatus.ENABLED ? "启用" : "停用" }}
               </el-tag>
             </template>
           </el-table-column>
@@ -191,6 +191,7 @@ import MessageTemplateAPI, {
   type MessageTemplateDetail,
   type MessageTemplateSummary,
 } from "@/api/message-template";
+import { CommonStatus } from "@/enums";
 
 defineOptions({ name: "MessageTemplate" });
 

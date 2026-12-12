@@ -19,8 +19,8 @@
             style="width: 120px"
             @change="handleQuery"
           >
-            <el-option label="启用" :value="1" />
-            <el-option label="停用" :value="0" />
+            <el-option label="启用" :value="CommonStatus.ENABLED" />
+            <el-option label="停用" :value="CommonStatus.DISABLED" />
           </el-select>
         </el-form-item>
 
@@ -77,7 +77,7 @@
           />
           <el-table-column label="参数值" min-width="170" show-overflow-tooltip>
             <template #default="{ row }">
-              <span v-if="row.isSensitive === 1" class="config-value--secret">
+              <span v-if="row.isSensitive === CommonStatus.ENABLED" class="config-value--secret">
                 {{ row.valueMasked || "（未设置）" }}
               </span>
               <span v-else>{{ row.configValue ?? "" }}</span>
@@ -90,15 +90,15 @@
           </el-table-column>
           <el-table-column label="敏感" width="70" align="center">
             <template #default="{ row }">
-              <el-tag size="small" :type="row.isSensitive === 1 ? 'danger' : 'info'">
-                {{ row.isSensitive === 1 ? "是" : "否" }}
+              <el-tag size="small" :type="row.isSensitive === CommonStatus.ENABLED ? 'danger' : 'info'">
+                {{ row.isSensitive === CommonStatus.ENABLED ? "是" : "否" }}
               </el-tag>
             </template>
           </el-table-column>
           <el-table-column label="状态" width="75" align="center">
             <template #default="{ row }">
-              <el-tag size="small" :type="row.status === 1 ? 'success' : 'info'">
-                {{ row.status === 1 ? "启用" : "停用" }}
+              <el-tag size="small" :type="row.status === CommonStatus.ENABLED ? 'success' : 'info'">
+                {{ row.status === CommonStatus.ENABLED ? "启用" : "停用" }}
               </el-tag>
             </template>
           </el-table-column>
@@ -179,8 +179,8 @@
         </el-form-item>
         <el-form-item label="是否敏感" prop="isSensitive">
           <el-radio-group v-model="formData.isSensitive">
-            <el-radio :value="0">否</el-radio>
-            <el-radio :value="1">是（加密存储，列表脱敏）</el-radio>
+            <el-radio :value="CommonStatus.DISABLED">否</el-radio>
+            <el-radio :value="CommonStatus.ENABLED">是（加密存储，列表脱敏）</el-radio>
           </el-radio-group>
           <span v-if="!!formData.id" class="config-sensitive-hint">
             切换后存量参数值将自动按新设置重新加密/解密存储
@@ -190,13 +190,13 @@
           <div class="config-value-field">
             <el-input
               v-model="formData.configValue"
-              :type="formData.isSensitive === 1 ? 'password' : 'text'"
-              :show-password="formData.isSensitive === 1"
+              :type="formData.isSensitive === CommonStatus.ENABLED ? 'password' : 'text'"
+              :show-password="formData.isSensitive === CommonStatus.ENABLED"
               :placeholder="valuePlaceholder"
               :maxlength="500"
             />
             <el-button
-              v-if="formData.id && formData.isSensitive === 1"
+              v-if="formData.id && formData.isSensitive === CommonStatus.ENABLED"
               v-hasPerm="['sys:config:reveal']"
               class="config-value-field__reveal"
               :loading="revealing"
@@ -245,6 +245,7 @@ import { Refresh, FullScreen } from "@element-plus/icons-vue";
 import ConfigAPI from "@/api/system/config";
 import type { ConfigItem, ConfigForm, ConfigQueryParams } from "@/api/system/config";
 import { usePageTable } from "@/composables";
+import { CommonStatus } from "@/enums";
 
 defineOptions({
   name: "Config",
@@ -280,8 +281,8 @@ function createDefaultForm(): ConfigForm {
     configKey: "",
     configValue: "",
     valueType: "string",
-    isSensitive: 0,
-    status: 1,
+    isSensitive: CommonStatus.DISABLED,
+    status: CommonStatus.ENABLED,
     remark: "",
   };
 }
@@ -290,7 +291,7 @@ const formData = reactive<ConfigForm>(createDefaultForm());
 
 // 敏感项编辑时占位提示「当前脱敏值，留空不修改」
 const valuePlaceholder = computed(() => {
-  if (formData.id && formData.isSensitive === 1) {
+  if (formData.id && formData.isSensitive === CommonStatus.ENABLED) {
     return currentMasked.value
       ? `当前：${currentMasked.value}，留空则不修改`
       : "当前未设置，请输入参数值";
@@ -312,7 +313,7 @@ const rules: FormRules = {
     {
       validator: (_rule, value: string, callback) => {
         // 新增必填；编辑时非敏感必填；编辑敏感项允许留空（留空=不修改原值）
-        const isEditSensitive = !!formData.id && formData.isSensitive === 1;
+        const isEditSensitive = !!formData.id && formData.isSensitive === CommonStatus.ENABLED;
         if (!isEditSensitive && !value) {
           callback(new Error("请输入参数值"));
           return;
@@ -336,9 +337,9 @@ async function openDialog(id?: string): Promise<void> {
     // valueMasked 仅用于占位提示，不进表单提交体；敏感值不回显明文，置空由用户重新输入（留空=不改）
     const { valueMasked, ...editable } = data;
     Object.assign(formData, editable, {
-      configValue: data.isSensitive === 1 ? "" : (data.configValue ?? ""),
+      configValue: data.isSensitive === CommonStatus.ENABLED ? "" : (data.configValue ?? ""),
     });
-    currentMasked.value = data.isSensitive === 1 ? (valueMasked ?? "") : "";
+    currentMasked.value = data.isSensitive === CommonStatus.ENABLED ? (valueMasked ?? "") : "";
   } else {
     dialogState.title = "新增参数配置";
   }

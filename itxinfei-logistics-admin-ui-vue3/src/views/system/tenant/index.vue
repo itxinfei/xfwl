@@ -99,7 +99,7 @@
           <el-table-column label="联系人" min-width="120">
             <template #default="scope">
               <div>{{ scope.row.contactName || "-" }}</div>
-              <div v-if="scope.row.contactPhone" class="page-text-sub">{{ scope.row.contactPhone }}</div>
+              <div v-if="scope.row.contactPhone" class="page-text-sub">{{ maskPhone(scope.row.contactPhone) }}</div>
             </template>
           </el-table-column>
           <el-table-column label="状态" width="85" align="center">
@@ -387,6 +387,7 @@ import type { OptionItem } from "@/api/common";
 import { CommonStatus, MenuScopeEnum } from "@/enums";
 import { hasPerm } from "@/utils/auth";
 import { isBuiltinTenantId } from "@/utils/tenant";
+import { maskPhone } from "@/utils/sensitive";
 import { usePageTable, useTableSelection } from "@/composables";
 
 defineOptions({

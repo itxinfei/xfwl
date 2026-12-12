@@ -88,6 +88,13 @@
             </el-button>
           </template>
         </el-table-column>
+
+        <template #empty>
+          <el-empty v-if="error" description="字典项加载失败">
+            <el-button type="primary" @click="fetchData">重试</el-button>
+          </el-empty>
+          <el-empty v-else description="暂无字典项" :image-size="60" />
+        </template>
       </el-table>
     </div>
 
@@ -213,7 +220,7 @@ const tagTypeOptions: Exclude<NonNullable<DictItemForm["tagType"]>, "">[] = [
 ];
 
 // 分页表格数据管理
-const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable<
+const { loading, list, total, params, error, fetchData, handleQuery, handleResetQuery } = usePageTable<
   DictItem,
   DictItemQueryParams
 >({

@@ -67,7 +67,7 @@
                 size="small"
                 @click="openHandle(scope.row as OrderExceptionRecord)"
               >处理</el-button>
-              <el-button type="primary" link size="small" @click="openRegister(scope.row.orderId)">再次登记</el-button>
+              <el-button v-hasPerm="['order:exception']" type="primary" link size="small" @click="openRegister(scope.row.orderId)">再次登记</el-button>
             </template>
           </el-table-column>
           <template #empty>

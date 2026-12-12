@@ -124,8 +124,14 @@
         />
         <div v-else class="dispatch-board__map-wrap">
           <div ref="mapRef" v-loading="loading" class="dispatch-board__map"></div>
+          <!-- 加载失败：明确区分于真空态，提供重试入口 -->
+          <div v-if="boardError" class="dispatch-board__map-empty">
+            <el-empty :image-size="80" description="调度数据加载失败，请点击重试">
+              <el-button type="primary" @click="loadAll">重试</el-button>
+            </el-empty>
+          </div>
           <!-- 无订单且无车辆定位时给明确引导，避免用户面对空地图不知道要干嘛 -->
-          <div v-if="mapEmpty" class="dispatch-board__map-empty">
+          <div v-else-if="mapEmpty" class="dispatch-board__map-empty">
             <el-empty
               :image-size="80"
               description="暂无可展示的订单或车辆：请先在 OMS 入库订单，并确认车辆 GPS 正常上报"
@@ -335,6 +341,8 @@ let BMap: any = null;
 const loading = ref(false);
 const assigning = ref(false);
 const mapError = ref("");
+/** 首屏/手动刷新拉取失败：与真空态区分，避免把网络故障误报为「暂无数据」 */
+const boardError = ref(false);
 const orders = ref<DispatchOrderPoint[]>([]);
 const lines = ref<DispatchLine[]>([]);
 const trucks = ref<LocationRecordItem[]>([]);
@@ -651,8 +659,8 @@ const visibleTruckCards = computed(() =>
   assignableOnly.value ? truckCards.value.filter((card) => card.selectable) : truckCards.value
 );
 
-/** 地图空态：订单与车辆定位均无数据时给引导（加载中不显示，避免首载闪烁） */
-const mapEmpty = computed(() => !loading.value && orders.value.length === 0 && trucks.value.length === 0);
+/** 地图空态：订单与车辆定位均无数据时给引导（加载中或加载失败时不显示，避免误报空态） */
+const mapEmpty = computed(() => !loading.value && !boardError.value && orders.value.length === 0 && trucks.value.length === 0);
 
 function isActiveTruck(card: TruckCardVM): boolean {
   return Boolean(
@@ -699,6 +707,7 @@ async function loadTruckArchives() {
 
 async function loadAll() {
   loading.value = true;
+  boardError.value = false;
   try {
     await loadBoard();
     await loadTrucks();
@@ -706,6 +715,9 @@ async function loadAll() {
     await loadTruckArchives().catch(() => {});
     await nextTick();
     renderAll();
+  } catch {
+    // 主数据加载失败：拦截器统一弹提示，这里标记错误态供地图区渲染重试入口
+    boardError.value = true;
   } finally {
     loading.value = false;
   }

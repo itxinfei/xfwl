@@ -87,6 +87,17 @@
     <!-- 运输任务详情 -->
     <el-drawer v-model="detailVisible" title="运输任务详情" size="640px">
       <div v-loading="detailLoading" class="task-detail">
+        <!-- 详情接口失败：显式错误态 + 重试，避免抽冠空白无反馈 -->
+        <el-result
+          v-if="detailError && !detail"
+          icon="error"
+          title="运输任务详情加载失败"
+          sub-title="请检查网络后重试"
+        >
+          <template #extra>
+            <el-button type="primary" @click="retryLoadDetail">重试</el-button>
+          </template>
+        </el-result>
         <template v-if="detail">
           <!-- 任务闭环：5 级状态步骤条（T-046） -->
           <div class="task-detail__block">
@@ -132,7 +143,9 @@
             <div class="task-detail__title">司机信息</div>
             <el-table :data="detail.drivers ?? []" border size="small">
               <el-table-column label="姓名" prop="name" min-width="100" />
-              <el-table-column label="手机号" prop="mobile" min-width="130" />
+              <el-table-column label="手机号" min-width="130">
+                <template #default="scope">{{ maskPhone(scope.row.mobile) }}</template>
+              </el-table-column>
               <el-table-column label="岗位" min-width="90">
                 <template #default="scope">{{ scope.row.stationName || "-" }}</template>
               </el-table-column>
@@ -267,6 +280,7 @@ import LoadPlanAPI, {
   LoadOrderStatus,
   type LoadPlan,
 } from "@/api/load-plan";
+import { maskPhone } from "@/utils/sensitive";
 
 // echarts/core 为模块单例：此处 registerMap 与全局 ECharts 组件共享同一份注册表，
 // 必须在模块求值阶段（早于组件 mounted）完成 china 地图注册，供 geo 坐标系散点使用。
@@ -410,6 +424,9 @@ function handleReset() {
 /** 详情 */
 const detailVisible = ref(false);
 const detailLoading = ref(false);
+const detailError = ref(false);
+/** 最近一次打开的任务 id，供错误态重试用 */
+let lastDetailTaskId = "";
 const detail = ref<TaskTransportDetail>();
 /** 途经点（GET /point/{id}） */
 const points = ref<TransportPoint[]>([]);
@@ -566,6 +583,8 @@ const pointMapOption = computed<echarts.EChartsCoreOption>(() => {
 async function openDetail(row: TaskTransportRecord) {
   detailVisible.value = true;
   detailLoading.value = true;
+  detailError.value = false;
+  lastDetailTaskId = row.id;
   detail.value = undefined;
   points.value = [];
   loadPlan.value = undefined;
@@ -583,9 +602,20 @@ async function openDetail(row: TaskTransportRecord) {
     } catch {
       loadPlanError.value = true;
     }
+  } catch {
+    // 主详情失败：拦截器已弹提示，这里标记错误态供模板渲染重试入口
+    detailError.value = true;
   } finally {
     detailLoading.value = false;
   }
+}
+
+/** 错误态重试：用最近一次任务 id 重新拉取详情 */
+function retryLoadDetail() {
+  if (!lastDetailTaskId) {
+    return;
+  }
+  openDetail({ id: lastDetailTaskId } as TaskTransportRecord);
 }
 
 onMounted(loadList);

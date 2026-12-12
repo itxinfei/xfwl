@@ -134,7 +134,9 @@
             </el-table-column>
             <el-table-column label="组织" min-width="105" prop="deptName" show-overflow-tooltip />
             <el-table-column label="角色" prop="roleNames" min-width="110" show-overflow-tooltip />
-            <el-table-column prop="mobile" label="手机号码" width="110" />
+            <el-table-column prop="mobile" label="手机号码" width="110">
+              <template #default="scope">{{ maskPhone(scope.row.mobile) }}</template>
+            </el-table-column>
             <el-table-column label="状态" align="center" width="95">
               <template #default="scope">
                 <el-switch
@@ -363,6 +365,7 @@ import type { OptionItem } from "@/api/common";
 import { useAppStore, useUserStore } from "@/stores";
 import { usePageTable, useTableSelection } from "@/composables";
 import { CommonStatus, DeviceEnum, DialogMode, UserGender } from "@/enums";
+import { maskPhone } from "@/utils/sensitive";
 import { downloadFile } from "@/utils";
 
 import UserDeptTree from "./components/UserDeptTree.vue";

@@ -5,6 +5,7 @@
         <div class="license-header">
           <span>授权管理</span>
           <el-tag :type="statusMeta.tag" size="large">{{ statusMeta.text }}</el-tag>
+          <el-button v-if="loadError" type="primary" link size="small" :loading="loading" @click="reloadStatus">重试</el-button>
         </div>
       </template>
 
@@ -103,8 +104,15 @@ const STATUS_META: Record<LicenseStatus, StatusMeta> = {
 };
 
 const LOADING_META: StatusMeta = { tag: "info", alert: "info", text: "获取中" };
+/** 拉取失败：与「获取中」区分，避免接口故障时永久转圈式误导 */
+const ERROR_META: StatusMeta = { tag: "danger", alert: "error", text: "获取失败" };
+
+const loadError = ref(false);
 
 const statusMeta = computed<StatusMeta>(() => {
+  if (loadError.value) {
+    return ERROR_META;
+  }
   const s = info.value?.status;
   return s ? STATUS_META[s] : LOADING_META;
 });
@@ -134,8 +142,22 @@ const expiresText = computed(() => {
 });
 
 onMounted(() => {
-  licenseStore.fetchStatus().catch(() => undefined);
+  reloadStatus();
 });
+
+/** 拉取授权状态：失败时标记错误态并给重试入口，不再静默吞错 */
+async function reloadStatus() {
+  loading.value = true;
+  try {
+    await licenseStore.fetchStatus();
+    loadError.value = false;
+  } catch {
+    // 拦截器统一弹提示，这里只置错误态
+    loadError.value = true;
+  } finally {
+    loading.value = false;
+  }
+}
 
 async function handleActivate() {
   const key = licenseKey.value.trim();

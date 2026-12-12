@@ -101,6 +101,7 @@ import TraceAPI, { type LocationRecordItem } from "@/api/trace";
 import MapContainer from "@/components/MapContainer/index.vue";
 import { createMapProvider, type LngLat, type MapProvider } from "@/utils/map";
 import { MarkerClusterLayer } from "@/utils/map/cluster";
+import { maskPhone } from "@/utils/sensitive";
 
 defineOptions({ name: "Monitor" });
 
@@ -299,7 +300,7 @@ function openInfoWindow(item: LocationRecordItem, lngLat: LngLat) {
   const rows = [
     ["车牌", item.licensePlate],
     ["司机", item.name],
-    ["电话", item.phone],
+    ["电话", maskPhone(item.phone)],
     ["车队", item.team],
     ["上报时间", formatTime(item.reportTime)],
     ["数据来源", item.source],
