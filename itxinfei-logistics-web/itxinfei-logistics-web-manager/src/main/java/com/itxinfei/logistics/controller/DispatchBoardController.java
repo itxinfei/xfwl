@@ -182,10 +182,12 @@ public class DispatchBoardController {
             }
             OrderCargoDto cargo = order.getOrderCargoDto();
             Integer quantity = cargo == null || cargo.getQuantity() == null ? 0 : cargo.getQuantity();
+            // firstPositive 全部为空时返回 null，必须归零：否则下面 signum() 直接 NPE 成 500，
+            // 而语义应是"货量缺失"→ 返回 400 提示补齐（与 LoadPlanPreviewService 的 nvl 写法对齐）
             BigDecimal weight = cargo == null ? BigDecimal.ZERO
-                    : firstPositive(cargo.getTotalWeight(), cargo.getWeight());
+                    : nvl(firstPositive(cargo.getTotalWeight(), cargo.getWeight()));
             BigDecimal volume = cargo == null ? BigDecimal.ZERO
-                    : firstPositive(cargo.getTotalVolume(), cargo.getVolume());
+                    : nvl(firstPositive(cargo.getTotalVolume(), cargo.getVolume()));
             // 前端可以点按钮，但后端必须拦：货量不齐不允许建单，避免带残缺清单的方案进 WORK
             if (quantity <= 0 || weight.signum() <= 0 || volume.signum() <= 0) {
                 return Result.error(400, "订单[" + order.getId() + "]件数/重量/体积缺失，请先补录货量");
@@ -262,6 +264,11 @@ public class DispatchBoardController {
             log.warn("[DSP] 查询车辆司机绑定失败: truck={}, trips={}, err={}", truckId, tripsId, e.getMessage());
             return null;
         }
+    }
+
+    /** null 归零，保证后续 signum() 不 NPE */
+    private BigDecimal nvl(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
     }
 
     private BigDecimal firstPositive(BigDecimal... values) {

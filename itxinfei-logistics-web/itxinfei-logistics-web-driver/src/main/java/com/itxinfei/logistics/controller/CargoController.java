@@ -1,5 +1,6 @@
 package com.itxinfei.logistics.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.itxinfei.logistics.DTO.*;
@@ -463,12 +464,13 @@ public class CargoController {
         PageResponse<DriverJobDTO> processingPage = driverJobFeign.findByPage(processingQuery);
         List<DriverJobDTO> processingJobs = Rx.items(processingPage);
         if (!processingJobs.isEmpty()) {
-            // 断点续提放行条件：在途作业单有且只有当前这一单，且其运输任务并未推进到 PROCESSING
-            // （说明上次提货在"修改运输任务状态"之前 Feign 失败，作业单残留 PROCESSING，允许重试续提）
+            // 断点续提放行条件：在途作业单有且只有当前这一单即可续提。
+            // 不能附加"运输任务未推进到 PROCESSING"——WORK departure 会先把任务推到 PROCESSING，
+            // 若 BFF 在 departure 之后的步骤（凭证/交接人/订单回写）失败，重试会因任务已在途而被自己拦死，
+            // 该单永远无法补齐。后续步骤均为幂等写入（凭证覆盖、交接人补写、订单同值更新），允许续提。
             boolean onlyCurrentJob = processingJobs.stream()
                     .allMatch(item -> driverJob.getId().equals(item.getId()));
-            boolean transportNotProcessing = !TransportTaskStatus.PROCESSING.getCode().equals(taskTransport.getStatus());
-            if (!(onlyCurrentJob && transportNotProcessing)) {
+            if (!onlyCurrentJob) {
                 return Result.error(ErrorCode.ONTHEWAY, "在途任务尚未结束，无法提货");
             }
             log.info("断点续提：作业单{}上次提货中途失败，允许继续提货", driverJob.getId());
@@ -503,13 +505,19 @@ public class CargoController {
         }
 
         // 司机作业单：departure 已将状态推到 PROCESSING，这里只补交接人（不设状态，避免覆盖）
-        DriverJobDTO driverJobProof = new DriverJobDTO();
-        driverJobProof.setId(driverJob.getId());
-        driverJobProof.setStartHandover(org.getManager());
-        DriverJobDTO driverJobResult = driverJobFeign.updateById(driverJob.getId(), driverJobProof);
-        if (driverJobResult == null) {
-            log.error("提货失败：司机作业单交接人写入未生效 driverJobId={}", driverJob.getId());
-            throw new XfException("司机作业单交接人写入失败", 500);
+        // 交接人取自机构经理；机构未配经理时为空，此时调 updateById 只会带 id + 全 null 字段，
+        // MyBatis-Plus 生成空 SET 子句直接报 SQL 错误，导致已发运的提货整单失败——故有值才写
+        if (StringUtils.isNotBlank(org.getManager())) {
+            DriverJobDTO driverJobProof = new DriverJobDTO();
+            driverJobProof.setId(driverJob.getId());
+            driverJobProof.setStartHandover(org.getManager());
+            DriverJobDTO driverJobResult = driverJobFeign.updateById(driverJob.getId(), driverJobProof);
+            if (driverJobResult == null) {
+                log.error("提货失败：司机作业单交接人写入未生效 driverJobId={}", driverJob.getId());
+                throw new XfException("司机作业单交接人写入失败", 500);
+            }
+        } else {
+            log.info("提货：机构{}未配经理，跳过作业单交接人写入 driverJobId={}", startOrgId, driverJob.getId());
         }
 
         List<Long> transportOrderIds = taskTransport.getTransportOrderIds();
@@ -547,6 +555,35 @@ public class CargoController {
      * 成功后的断点重试）幂等放行；否则调用 WORK {@code departure}，由 WORK 本地事务推进
      * 任务/作业单/运单状态并写实际发车时间，BFF 不再重复写这些状态。</p>
      */
+    /** Feign 解码后的数字字段统一按值解析，兼容 Number/String（ Jackson3/其他解码器差异） */
+    private static Long toLongQuietly(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number) {
+            return ((Number) value).longValue();
+        }
+        try {
+            return Long.valueOf(String.valueOf(value).trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Integer toIntQuietly(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number) {
+            return ((Number) value).intValue();
+        }
+        try {
+            return Integer.valueOf(String.valueOf(value).trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     private Result requireSealedAndDeparture(Long taskTransportId, Integer taskStatus) {
         Result taskResult = loadPlanFeign.task(taskTransportId);
         Object data = taskResult == null ? null : taskResult.get("data");
@@ -555,13 +592,18 @@ public class CargoController {
         }
         Object statusValue = ((Map<?, ?>) data).get("status");
         Object planIdValue = ((Map<?, ?>) data).get("id");
-        if (!(planIdValue instanceof Number) || !(statusValue instanceof Number)) {
+        // Feign 解码后数字字段可能是 Number，也可能是 String（取决于解码器与序列化配置），
+        // 统一按值解析；同时打日志保留证据，避免"数据异常"这类无类型信息的黑盒报错
+        log.info("[C8] 发运门禁 task={} planIdValue={}({}), statusValue={}({})",
+                taskTransportId, planIdValue,
+                planIdValue == null ? "null" : planIdValue.getClass().getSimpleName(),
+                statusValue,
+                statusValue == null ? "null" : statusValue.getClass().getSimpleName());
+        Long planId = toLongQuietly(planIdValue);
+        Integer planStatus = toIntQuietly(statusValue);
+        if (planId == null || planId <= 0 || planStatus == null) {
             return Result.error(400, "配载方案数据异常，请刷新后重试");
         }
-        if (((Number) planIdValue).intValue() <= 0) {
-            return Result.error(400, "配载方案数据异常，请刷新后重试");
-        }
-        int planStatus = ((Number) statusValue).intValue();
         // 幂等优先：任务已在途说明上一次发运已成功（可能方案已落 DEPARTED），直接放行
         if (TransportTaskStatus.PROCESSING.getCode().equals(taskStatus)) {
             log.info("运输任务{}已在途，跳过重复发运", taskTransportId);
@@ -573,7 +615,7 @@ public class CargoController {
         if (planStatus != LoadPlanStatus.SEALED.getCode()) {
             return Result.error(400, "请先完成装车核验并封签");
         }
-        Result departureResult = loadPlanFeign.departure(((Number) planIdValue).longValue());
+        Result departureResult = loadPlanFeign.departure(planId);
         if (departureResult == null || !Integer.valueOf(0).equals(departureResult.get("code"))) {
             log.warn("[C8] 发运失败: taskId={}, msg={}", taskTransportId,
                     departureResult == null ? "itxinfei-logistics-work 无响应" : departureResult.get("msg"));
@@ -854,9 +896,25 @@ public class CargoController {
         }
         // 服务端覆盖上报人：绝不相信前端传入的 reporterId（防冒名上报）
         dto.setReporterId(driverId);
+        // 上报人姓名从 BFF 自身 token-session 取（网关不注入 name 头，避免 HTTP 头 ISO-8859-1 乱码），
+        // 经 body 透传给 netty（netty 侧无登录态，取该值落库）
+        dto.setReporterName(currentUserName());
         dto.setCourier(false);
         Result result = driverExceptionReportFeign.report(dto);
         log.info("司机在途异常上报: driverId={}, type={}, task={}", driverId, dto.getExceptionType(), dto.getTransportTaskId());
         return result;
     }
-} 
+
+    /**
+     * 取当前登录用户姓名（sa-token 会话键 "name"，由 AuthLoginService 写入）。
+     * <p>取不到时返回 null：姓名是展示字段，缺失不阻断上报，绝不能因它导致业务失败。</p>
+     */
+    private String currentUserName() {
+        try {
+            Object name = StpUtil.getTokenSession().get("name");
+            return name == null ? null : String.valueOf(name);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}

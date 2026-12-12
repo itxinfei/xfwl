@@ -111,30 +111,37 @@ public class PickupDispatchDetailDTO implements Serializable {
     @Schema(description = "入自提点时间")
     private LocalDateTime pickupArriveTime;
 
-    public PickupDispatchDetailDTO(TaskPickupDispatchDTO pickupDispatchTaskDTO, OrderDTO orderInfoDTO, OrderCargoDto orderCargoDto, GoodsTypeDto goodsType, Map<Long, AreaDTO> areaMap, TransportOrderDTO transportOrder, MemberDTO member) {
-        this.id = String.valueOf(pickupDispatchTaskDTO.getId());
-        this.amount = orderInfoDTO.getAmount() == null ? "0.00" : orderInfoDTO.getAmount().toString();
-        this.orderNumber = String.valueOf(pickupDispatchTaskDTO.getOrderId());
-        this.tranOrderId = transportOrder == null ? "" : String.valueOf(transportOrder.getId());
-        this.goodsTypeId = orderCargoDto.getGoodsTypeId();
-        this.goodsTypeName = goodsType != null ? goodsType.getName() : "";
-        this.sustenance = orderCargoDto.getName();
-        this.weight = orderCargoDto.getWeight() == null ? BigDecimal.ZERO : orderCargoDto.getWeight();
-        this.volume = orderCargoDto.getVolume() == null ? BigDecimal.ZERO : orderCargoDto.getVolume();
-        this.quantity = orderCargoDto.getQuantity();
-        this.paymentMethod = orderInfoDTO.getPaymentMethod();
-        this.idCardNoVerify = member != null ? member.getIdCardNoVerify() : 0;
+    /**
+     * 详情装配工厂。
+     * 必须是 static：本类同时存在无参构造器（JSON 反序列化用）与本方法，
+     * 若写成实例构造器，Jackson 会把它当作 property-based creator 优先选用，
+     * 反序列化请求体时 pickupDispatchTaskDTO=null 直接 NPE（揽收接口 400）。
+     */
+    public static PickupDispatchDetailDTO of(TaskPickupDispatchDTO pickupDispatchTaskDTO, OrderDTO orderInfoDTO, OrderCargoDto orderCargoDto, GoodsTypeDto goodsType, Map<Long, AreaDTO> areaMap, TransportOrderDTO transportOrder, MemberDTO member) {
+        PickupDispatchDetailDTO dto = new PickupDispatchDetailDTO();
+        dto.id = String.valueOf(pickupDispatchTaskDTO.getId());
+        dto.amount = orderInfoDTO.getAmount() == null ? "0.00" : orderInfoDTO.getAmount().toString();
+        dto.orderNumber = String.valueOf(pickupDispatchTaskDTO.getOrderId());
+        dto.tranOrderId = transportOrder == null ? "" : String.valueOf(transportOrder.getId());
+        dto.goodsTypeId = orderCargoDto.getGoodsTypeId();
+        dto.goodsTypeName = goodsType != null ? goodsType.getName() : "";
+        dto.sustenance = orderCargoDto.getName();
+        dto.weight = orderCargoDto.getWeight() == null ? BigDecimal.ZERO : orderCargoDto.getWeight();
+        dto.volume = orderCargoDto.getVolume() == null ? BigDecimal.ZERO : orderCargoDto.getVolume();
+        dto.quantity = orderCargoDto.getQuantity();
+        dto.paymentMethod = orderInfoDTO.getPaymentMethod();
+        dto.idCardNoVerify = member != null ? member.getIdCardNoVerify() : 0;
         // VLG-03：自提点自取件下发投递方式与自提点ID，供快递员端「入自提点」入口判定与回传
-        this.deliveryMode = orderInfoDTO.getDeliveryMode();
-        this.pickupOrgId = orderInfoDTO.getPickupOrgId();
-        this.pickupArriveTime = orderInfoDTO.getPickupArriveTime();
+        dto.deliveryMode = orderInfoDTO.getDeliveryMode();
+        dto.pickupOrgId = orderInfoDTO.getPickupOrgId();
+        dto.pickupArriveTime = orderInfoDTO.getPickupArriveTime();
 
         StringBuffer senderAddress = new StringBuffer();
         senderAddress.append(areaMap.containsKey(parseLong(orderInfoDTO.getSenderProvinceId())) ? areaMap.get(parseLong(orderInfoDTO.getSenderProvinceId())).getName() : "");
         senderAddress.append(areaMap.containsKey(parseLong(orderInfoDTO.getSenderCityId())) ? areaMap.get(parseLong(orderInfoDTO.getSenderCityId())).getName() : "");
         senderAddress.append(areaMap.containsKey(parseLong(orderInfoDTO.getSenderCountyId())) ? areaMap.get(parseLong(orderInfoDTO.getSenderCountyId())).getName() : "");
         senderAddress.append(orderInfoDTO.getSenderAddress());
-        this.sender = AddressInfoDTO.builder().name(orderInfoDTO.getSenderName()).phoneNumber(orderInfoDTO.getSenderPhone()).address(senderAddress.toString()).build();
+        dto.sender = AddressInfoDTO.builder().name(orderInfoDTO.getSenderName()).phoneNumber(orderInfoDTO.getSenderPhone()).address(senderAddress.toString()).build();
 
 
         StringBuffer receiverAddress = new StringBuffer();
@@ -142,11 +149,12 @@ public class PickupDispatchDetailDTO implements Serializable {
         receiverAddress.append(areaMap.containsKey(parseLong(orderInfoDTO.getReceiverCityId())) ? areaMap.get(parseLong(orderInfoDTO.getReceiverCityId())).getName() : "");
         receiverAddress.append(areaMap.containsKey(parseLong(orderInfoDTO.getReceiverCountyId())) ? areaMap.get(parseLong(orderInfoDTO.getReceiverCountyId())).getName() : "");
         receiverAddress.append(orderInfoDTO.getReceiverAddress());
-        this.receiver = AddressInfoDTO.builder().name(orderInfoDTO.getReceiverName()).phoneNumber(orderInfoDTO.getReceiverPhone()).address(receiverAddress.toString()).build();
+        dto.receiver = AddressInfoDTO.builder().name(orderInfoDTO.getReceiverName()).phoneNumber(orderInfoDTO.getReceiverPhone()).address(receiverAddress.toString()).build();
+        return dto;
     }
 
 
-    private Long parseLong(String value) {
+    private static Long parseLong(String value) {
         if (StringUtils.isNotBlank(value)) {
             return Long.parseLong(value);
         }

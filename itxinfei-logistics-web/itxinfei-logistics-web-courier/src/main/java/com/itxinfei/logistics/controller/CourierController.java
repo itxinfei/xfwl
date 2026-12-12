@@ -1,6 +1,7 @@
 package com.itxinfei.logistics.controller;
 
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.itxinfei.logistics.DTO.*;
 import com.itxinfei.logistics.DTO.base.GoodsTypeDto;
 import com.itxinfei.logistics.common.context.RequestContext;
@@ -291,7 +292,7 @@ public class CourierController {
 
         MemberDTO member = memberFeign.detail(orderDTO.getMemberId());
         log.info("查询发件人信息：{}", member);
-        return Result.ok().put("data", new PickupDispatchDetailDTO(pickupDispatchTaskDTO, orderDTO, orderCargoDto, goodsType, areaMap, transportOrder, member));
+        return Result.ok().put("data", PickupDispatchDetailDTO.of(pickupDispatchTaskDTO, orderDTO, orderCargoDto, goodsType, areaMap, transportOrder, member));
     }
 
     @SneakyThrows
@@ -1060,10 +1061,26 @@ public class CourierController {
         }
         // 服务端覆盖上报人：绝不相信前端传入的 reporterId（防冒名上报）
         dto.setReporterId(courierId);
+        // 上报人姓名从 BFF 自身 token-session 取（网关不注入 name 头，避免 HTTP 头 ISO-8859-1 乱码），
+        // 经 body 透传给 netty（netty 侧无登录态，取该值落库）
+        dto.setReporterName(currentUserName());
         dto.setCourier(true);
         Result result = exceptionReportFeign.report(dto);
         log.info("快递员异常上报: courierId={}, type={}", courierId, dto.getExceptionType());
         return result;
+    }
+
+    /**
+     * 取当前登录用户姓名（sa-token 会话键 "name"，由 AuthLoginService 写入）。
+     * <p>取不到时返回 null：姓名是展示字段，缺失不阻断上报，绝不能因它导致业务失败。</p>
+     */
+    private String currentUserName() {
+        try {
+            Object name = StpUtil.getTokenSession().get("name");
+            return name == null ? null : String.valueOf(name);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**

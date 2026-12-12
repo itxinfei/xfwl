@@ -16,6 +16,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -182,7 +183,7 @@ public class AlarmController {
      */
     @Operation(summary = "异常上报（快递员/司机）")
     @PostMapping("/report")
-    public Result report(@RequestBody ExceptionReportDTO dto) {
+    public Result report(@RequestBody ExceptionReportDTO dto, HttpServletRequest request) {
         // 1. 入参基础校验（三要素：D-46）
         if (dto == null) {
             return Result.error(400, "上报内容不能为空");
@@ -193,9 +194,6 @@ public class AlarmController {
         ExceptionType exceptionType = ExceptionType.of(dto.getExceptionType());
         if (exceptionType == null) {
             return Result.error(400, "异常类型不合法，可选值：" + Arrays.toString(ExceptionType.values()));
-        }
-        if (StringUtils.isBlank(dto.getReporterId())) {
-            return Result.error(400, "上报人ID不能为空");
         }
         if (dto.getAttachmentIds() == null || dto.getAttachmentIds().isEmpty()) {
             // 照片是合规凭证，无凭证不予受理（D-46）
@@ -215,14 +213,20 @@ public class AlarmController {
         // 人工 7 种均已在 AlarmTypeEnum（10-16），code 必非 null
         record.setAlarmType(AlarmTypeEnum.codeOfKey(exceptionType.name()));
         record.setTransportTaskId(IdConverter.toLong(dto.getTransportTaskId()));
-        // 上报人记入 driverId（快递员/司机均属”人”，与 GPS 侧车辆区分）；
-        // 取自登录态（Sa-Token loginId = sys_user.id），不采信前端传入的 reporterId，
-        // 否则前端可冒他人名义上报；姓名与 ID 同源，保证展示口径一致
-        Long reporterIdValue = StpUtil.getLoginIdAsLong();
+        // 上报人记入 driverId（快递员/司机均属“人”，与 GPS 侧车辆区分）。
+        // 取值优先级（2026-12-12 修复 BFF 转发 401：本端点排除登录校验后无 Sa-Token 登录态）：
+        //   ① 网关注入/服务间透传的 userid 头——内部调用可信来源（外部流量过不了 Same-Token 闸门）；
+        //   ② Sa-Token 登录态——管理端/终端直连场景。
+        // 不采信前端传入的 reporterId，否则前端可冒他人名义上报。
+        Long reporterIdValue = resolveReporterId(request);
+        if (reporterIdValue == null) {
+            return Result.error(400, "上报人ID不能为空");
+        }
         record.setDriverId(reporterIdValue);
-        // 上报人姓名取自登录态（与 handle()/handlerName 同款口径），不接受前端传值，避免冒名上报
-        Object reporterName = StpUtil.getTokenSession().get(SESSION_HANDLER_NAME);
-        record.setReporterName(reporterName == null ? null : String.valueOf(reporterName));
+        // 上报人姓名：有登录态时取 token-session（与 handle()/handlerName 同款口径）；
+        // 内部调用（BFF 转发）无登录态，取 BFF 从自身登录态填入并透传的 reporterName。
+        String reporterName = resolveReporterName(dto, request);
+        record.setReporterName(reporterName);
         record.setLongitude(toBigDecimal(dto.getLongitude()));
         record.setLatitude(toBigDecimal(dto.getLatitude()));
         record.setAlarmContent(truncate(dto.getRemark() + " | 凭证：" + dto.getAttachmentIds(), ALARM_CONTENT_MAX_LENGTH));
@@ -237,6 +241,46 @@ public class AlarmController {
         }
         log.info("[异常上报] 已受理: reporter={}, type={}, task={}", dto.getReporterId(), exceptionType, dto.getTransportTaskId());
         return Result.ok().put("data", record);
+    }
+
+    /**
+     * 解析上报人ID：优先取网关注入/服务间透传的 {@code userid} 头，其次取 Sa-Token 登录态。
+     *
+     * <p>本端点（/alarm/report）已排除登录校验（BFF 经 Feign 转发时不携带登录 token），
+     * 若只认登录态，BFF 链路将恒为「未登录」而 401。{@code userid} 头由网关 JWT 校验后写入、
+     * 经 BFF 的 RequestHeaderInterceptor 透传，外部流量无法伪造（过不了 Same-Token 闸门）。</p>
+     */
+    private Long resolveReporterId(HttpServletRequest request) {
+        String userIdHeader = request.getHeader("userid");
+        if (StringUtils.isNotBlank(userIdHeader)) {
+            try {
+                return Long.valueOf(userIdHeader.trim());
+            } catch (NumberFormatException e) {
+                log.warn("[异常上报] userid 头非法，回退登录态: {}", userIdHeader);
+            }
+        }
+        try {
+            return StpUtil.getLoginIdAsLong();
+        } catch (Exception e) {
+            // 无登录态（内部 Feign 调用且未透传 userid）时按空处理，由调用方给出友好报错
+            return null;
+        }
+    }
+
+    /**
+     * 解析上报人姓名：有登录态取 token-session（口径与 handle() 一致）；
+     * 无登录态（BFF 转发）取 BFF 从自身登录态填入并透传的 {@code reporterName}。
+     */
+    private String resolveReporterName(ExceptionReportDTO dto, HttpServletRequest request) {
+        try {
+            Object sessionName = StpUtil.getTokenSession().get(SESSION_HANDLER_NAME);
+            if (sessionName != null) {
+                return String.valueOf(sessionName);
+            }
+        } catch (Exception e) {
+            // 无登录态时忽略，走 BFF 透传值
+        }
+        return dto.getReporterName();
     }
 
     /**

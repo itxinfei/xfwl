@@ -213,6 +213,8 @@ public class GpsTraceController {
         wrapper.orderByDesc(LocationRecord::getCreateTime);
 
         IPage<LocationRecord> page = locationRecordService.page(new Page<>(pageNum, pageSize), wrapper);
+        // 出口归一与 replay/latest/latestAll/byTasks 同口径：lng/lat 恒 WGS84、bd09Lng/bd09Lat 恒 BD09
+        fillDisplayCoords(page.getRecords());
         Map<String, Object> data = new HashMap<>();
         data.put("items", page.getRecords());
         data.put("total", page.getTotal());

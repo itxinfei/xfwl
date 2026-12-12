@@ -25,6 +25,9 @@ public class ExceptionReportDTO implements Serializable {
     @Schema(description = "上报人ID（快递员ID / 司机ID，从 token 取，不可由前端传他人ID）", requiredMode = Schema.RequiredMode.REQUIRED)
     private String reporterId;
 
+    @Schema(description = "上报人姓名（可选）。BFF 转发场景由 BFF 从自身登录态填入并透传；终端直连时不传，服务端取 token-session")
+    private String reporterName;
+
     @Schema(description = "关联运输任务ID（可选，在途上报建议传）")
     private String transportTaskId;
 

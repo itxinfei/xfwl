@@ -26,6 +26,9 @@ public class ExceptionReportFeignDTO implements Serializable {
     /** 上报人（快递员）ID，由服务端从 token 取，不接受前端传他人 ID */
     private String reporterId;
 
+    /** 上报人姓名，由 BFF 从自身登录态（网关 name 头）填入并透传；netty 侧无登录态时取此值 */
+    private String reporterName;
+
     /** 关联运输任务ID（可选） */
     private String transportTaskId;
 

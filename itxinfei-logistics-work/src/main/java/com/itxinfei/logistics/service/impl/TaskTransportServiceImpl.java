@@ -155,18 +155,21 @@ public class TaskTransportServiceImpl extends
             return false;
         }
 
-        // 删除旧关联关系
-        transportOrderTaskService.del(null, id);
-
-        // 保存新关联关系
-        if (transportOrderIds != null && !transportOrderIds.isEmpty()) {
-            List<TransportOrderTask> transportOrderTaskList = transportOrderIds.stream().map(transportOrderId -> {
-                TransportOrderTask transportOrderTask = new TransportOrderTask();
-                transportOrderTask.setTransportOrderId(transportOrderId);
-                transportOrderTask.setTaskId(id);
-                return transportOrderTask;
-            }).collect(Collectors.toList());
-            transportOrderTaskService.batchSaveTransportOrder(transportOrderTaskList);
+        // 关联关系按"显式传入才替换"语义处理：
+        // PUT /transport-task/{id} 是部分更新接口（提货凭证、交付照片等只带少数字段），
+        // 调用方的 DTO 里 transportOrderIds 常为 null；若无条件 del 再重插，会把任务-运单关联清空，
+        // 导致后续按任务查运单为空、交付/派送整段静默跳过。故 null=不动关联，空列表=显式清空。
+        if (transportOrderIds != null) {
+            transportOrderTaskService.del(null, id);
+            if (!transportOrderIds.isEmpty()) {
+                List<TransportOrderTask> transportOrderTaskList = transportOrderIds.stream().map(transportOrderId -> {
+                    TransportOrderTask transportOrderTask = new TransportOrderTask();
+                    transportOrderTask.setTransportOrderId(transportOrderId);
+                    transportOrderTask.setTaskId(id);
+                    return transportOrderTask;
+                }).collect(Collectors.toList());
+                transportOrderTaskService.batchSaveTransportOrder(transportOrderTaskList);
+            }
         }
 
         return true;
