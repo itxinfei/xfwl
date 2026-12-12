@@ -27,6 +27,12 @@ public class FeeItemFeignFallback implements FeeItemFeign {
     }
 
     @Override
+    public Result enable(Long id) {
+        log.warn("远程调用 itxinfei-logistics-oms 失败: fee-item.enable(id={})", id);
+        return Result.error("服务降级，费用项启用失败");
+    }
+
+    @Override
     public Result page(Integer page, Integer pageSize, String feeCode, Integer status) {
         log.warn("远程调用 itxinfei-logistics-oms 失败: fee-item.page");
         return Result.error("服务降级，费用项查询失败");

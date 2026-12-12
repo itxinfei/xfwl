@@ -19,6 +19,9 @@ public interface IFeeItemService extends IService<FeeItem> {
     /** 停用费用项（status→0）；返回 false=不存在或已停用 */
     boolean disable(Long id, Long operator);
 
+    /** 启用费用项（status→1）；返回 false=不存在或已启用 */
+    boolean enable(Long id, Long operator);
+
     /** 分页查询（feeCode/status 过滤） */
     Page<FeeItem> page(Integer page, Integer pageSize, String feeCode, Integer status);
 }

@@ -106,6 +106,15 @@
               >
                 停用
               </el-button>
+              <el-button
+                v-else
+                v-hasPerm="'finance:fee-item:enable'"
+                link
+                type="success"
+                @click="handleEnable(scope.row as FeeItemRecord)"
+              >
+                启用
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -392,6 +401,18 @@ async function handleDisable(row: FeeItemRecord) {
   });
   await FeeItemAPI.disable(row.id);
   ElMessage.success("已停用");
+  loadList();
+  loadStats();
+}
+
+async function handleEnable(row: FeeItemRecord) {
+  await ElMessageBox.confirm(`确认启用「${row.feeName}」？启用后恢复自动生成与下拉选择。`, "启用确认", {
+    type: "info",
+    confirmButtonText: "确认启用",
+    cancelButtonText: "取消",
+  });
+  await FeeItemAPI.enable(row.id);
+  ElMessage.success("已启用");
   loadList();
   loadStats();
 }

@@ -66,6 +66,17 @@ public class FeeItemController {
         return ok ? Result.ok() : Result.error(400, "停用失败：费用项不存在或已停用");
     }
 
+    @Operation(summary = "启用费用项")
+    @PostMapping("/{id}/enable")
+    public Result enable(@PathVariable("id") Long id) {
+        Result deny = denyIfNoIdentity();
+        if (deny != null) {
+            return deny;
+        }
+        boolean ok = feeItemService.enable(id, currentOperator());
+        return ok ? Result.ok() : Result.error(400, "启用失败：费用项不存在或已启用");
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("/page")
     public Result page(@RequestParam(value = "page", required = false) Integer page,

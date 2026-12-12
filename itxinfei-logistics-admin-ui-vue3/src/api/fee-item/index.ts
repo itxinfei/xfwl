@@ -89,6 +89,11 @@ const FeeItemAPI = {
     return request<unknown, unknown>({ url: `${BASE_URL}/${id}/disable`, method: "post" });
   },
 
+  /** 启用（与停用对偶；后端 FeeItemController /{id}/enable） */
+  enable(id: string) {
+    return request<unknown, unknown>({ url: `${BASE_URL}/${id}/enable`, method: "post" });
+  },
+
   /** 分页查询 */
   page(params: FeeItemQuery) {
     return request<unknown, IPageResult<FeeItemRecord>>({

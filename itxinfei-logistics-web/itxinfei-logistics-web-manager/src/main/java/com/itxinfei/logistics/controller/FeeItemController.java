@@ -42,6 +42,13 @@ public class FeeItemController {
         return feeItemFeign.disable(id);
     }
 
+    @Operation(summary = "启用费用项")
+    @PostMapping("/{id}/enable")
+    @SaCheckPermission("finance:fee-item:enable")
+    public Result enable(@PathVariable("id") Long id) {
+        return feeItemFeign.enable(id);
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("/page")
     @SaCheckPermission("finance:fee-item:page")

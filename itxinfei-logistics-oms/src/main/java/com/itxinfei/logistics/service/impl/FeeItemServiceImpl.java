@@ -78,6 +78,19 @@ public class FeeItemServiceImpl extends ServiceImpl<FeeItemMapper, FeeItem> impl
     }
 
     @Override
+    public boolean enable(Long id, Long operator) {
+        FeeItem db = getById(id);
+        if (db == null || db.getStatus() != null && db.getStatus() == FeeItem.STATUS_ENABLED) {
+            return false;
+        }
+        db.setStatus(FeeItem.STATUS_ENABLED);
+        db.setUpdateBy(operator);
+        db.setUpdateTime(LocalDateTime.now());
+        updateById(db);
+        return true;
+    }
+
+    @Override
     public Page<FeeItem> page(Integer page, Integer pageSize, String feeCode, Integer status) {
         int p = page == null || page < 1 ? 1 : page;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, 500);
