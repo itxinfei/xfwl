@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 领域事件待发箱（xfwl_event_outbox，D13）
+ * 领域事件待发箱（event_outbox，D13）
  *
  * <p>落地背景：{@code EventPublisher} 位于 itxinfei-logistics-common，common 与各 BFF 均无数据源，
  * 无法落库，故 outbox 统一落在 itxinfei-logistics-dispatch（DB + RabbitMQ + xxl-job 齐备）。
@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
  * @since 2026-12-09
  */
 @Data
-@TableName("xfwl_event_outbox")
+@TableName("event_outbox")
 public class EventOutboxEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;

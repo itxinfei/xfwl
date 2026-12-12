@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.springframework.stereotype.Component;
 
 /**
- * 领域事件待发箱 Mapper（xfwl_event_outbox，D13）
+ * 领域事件待发箱 Mapper（event_outbox，D13）
  *
  * @author Claude Code
  * @since 2026-12-09

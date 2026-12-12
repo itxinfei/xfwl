@@ -199,7 +199,7 @@
       </el-form>
       <template #footer>
         <el-button @click="createVisible = false">取消</el-button>
-        <el-button type="primary" :loading="createSubmitting" @click="handleCreate">确定</el-button>
+        <el-button type="primary" :loading="createSubmitting" @click="handleCreate">保存</el-button>
       </template>
     </el-dialog>
 
@@ -259,7 +259,7 @@
       </el-form>
       <template #footer>
         <el-button @click="editVisible = false">取消</el-button>
-        <el-button type="primary" :loading="editSubmitting" @click="handleSaveEdit">确定</el-button>
+        <el-button type="primary" :loading="editSubmitting" @click="handleSaveEdit">保存</el-button>
       </template>
     </el-dialog>
   </div>

@@ -132,7 +132,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="formVisible = false">取消</el-button>
-          <el-button type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
+          <el-button type="primary" :loading="saving" @click="handleSubmit">保存</el-button>
         </div>
       </template>
     </el-dialog>
@@ -181,7 +181,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="bindVisible = false">取消</el-button>
-          <el-button type="primary" :loading="bindSaving" @click="handleBindSubmit">确定</el-button>
+          <el-button type="primary" :loading="bindSaving" @click="handleBindSubmit">保存</el-button>
         </div>
       </template>
     </el-dialog>

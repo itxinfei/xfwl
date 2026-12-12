@@ -32,14 +32,14 @@ public class MybatisPlusConfig {
 
     /**
      * disp 域租户处理器：disp_ 表全部带 tenant_id，按线程租户过滤；
-     * 唯一例外 {@code xfwl_event_outbox}（见 {@link #ignoreTable}）。
+     * 唯一例外 {@code event_outbox}（见 {@link #ignoreTable}）。
      */
     private static class DispTenantLineHandler implements TenantLineHandler {
 
         /**
          * 全局事件待发箱表名（D13）：不按线程租户过滤。
          */
-        private static final String TABLE_EVENT_OUTBOX = "xfwl_event_outbox";
+        private static final String TABLE_EVENT_OUTBOX = "event_outbox";
 
         @Override
         public Expression getTenantId() {

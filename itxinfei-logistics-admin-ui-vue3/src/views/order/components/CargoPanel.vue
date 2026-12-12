@@ -150,8 +150,8 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="formVisible = false">取消</el-button>
-          <el-button v-if="!editingId" v-hasPerm="'cargo:create'" type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
-          <el-button v-else v-hasPerm="'cargo:update'" type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
+          <el-button v-if="!editingId" v-hasPerm="'cargo:create'" type="primary" :loading="saving" @click="handleSubmit">保存</el-button>
+          <el-button v-else v-hasPerm="'cargo:update'" type="primary" :loading="saving" @click="handleSubmit">保存</el-button>
         </div>
       </template>
     </el-dialog>

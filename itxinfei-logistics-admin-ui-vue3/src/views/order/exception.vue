@@ -126,7 +126,7 @@
       </el-form>
       <template #footer>
         <el-button @click="registerVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="submitRegister">确定</el-button>
+        <el-button type="primary" :loading="submitting" @click="submitRegister">保存</el-button>
       </template>
     </el-dialog>
 
@@ -151,7 +151,7 @@
       </el-form>
       <template #footer>
         <el-button @click="handleVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="submitHandle">确定</el-button>
+        <el-button type="primary" :loading="submitting" @click="submitHandle">保存</el-button>
       </template>
     </el-dialog>
   </div>

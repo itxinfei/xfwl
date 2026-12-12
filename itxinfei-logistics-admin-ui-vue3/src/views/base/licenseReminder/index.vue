@@ -146,7 +146,7 @@
 
       <template #footer>
         <el-button @click="dealVisible = false">取消</el-button>
-        <el-button type="primary" :loading="dealing" @click="handleDealConfirm">确定</el-button>
+        <el-button type="primary" :loading="dealing" @click="handleDealConfirm">保存</el-button>
       </template>
     </el-dialog>
   </div>

@@ -59,7 +59,7 @@
         </el-form>
 
         <template #footer>
-          <el-button v-if="!formDisable" type="primary" @click="handleSubmit">确定</el-button>
+          <el-button v-if="!formDisable" type="primary" @click="handleSubmit">保存</el-button>
           <el-button @click="handleClose">关闭</el-button>
         </template>
       </el-drawer>
@@ -124,7 +124,7 @@
         </el-form>
 
         <template #footer>
-          <el-button v-if="!formDisable" type="primary" @click="handleSubmit">确定</el-button>
+          <el-button v-if="!formDisable" type="primary" @click="handleSubmit">保存</el-button>
           <el-button @click="handleClose">关闭</el-button>
         </template>
       </el-dialog>

@@ -316,7 +316,7 @@
       <template #footer>
         <span class="inline-flex gap-2">
           <el-button :disabled="submitting" @click="handleCancel">取消</el-button>
-          <el-button type="primary" :loading="submitting" @click="handleSubmit">确定</el-button>
+          <el-button type="primary" :loading="submitting" @click="handleSubmit">保存</el-button>
         </span>
       </template>
     </el-dialog>

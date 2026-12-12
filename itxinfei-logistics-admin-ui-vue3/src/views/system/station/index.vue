@@ -133,7 +133,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="dialog.visible = false">取消</el-button>
-          <el-button type="primary" :loading="submitting" @click="submitForm">确定</el-button>
+          <el-button type="primary" :loading="submitting" @click="submitForm">保存</el-button>
         </div>
       </template>
     </el-dialog>
