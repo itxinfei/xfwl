@@ -2,6 +2,7 @@ package com.itxinfei.logistics.common.advice;
 
 import com.itxinfei.logistics.common.exception.XfException;
 import com.itxinfei.logistics.common.utils.Result;
+import cn.dev33.satoken.exception.NotPermissionException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -39,6 +40,14 @@ import org.springframework.http.HttpStatus;
 @Order(Ordered.LOWEST_PRECEDENCE)
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    /** 已登录但接口权限不足（@SaCheckPermission）：403，避免落进兜底 Exception 变 500 */
+    @ExceptionHandler(NotPermissionException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Result handleNotPermission(NotPermissionException e) {
+        log.warn("[权限不足] 403: {}", e.getMessage());
+        return Result.error(HttpStatus.FORBIDDEN.value(), "无权访问该功能");
+    }
 
     /** 业务异常：透传自带 code（默认 500），HTTP 200 走统一 Result 壳 */
     @ExceptionHandler(XfException.class)

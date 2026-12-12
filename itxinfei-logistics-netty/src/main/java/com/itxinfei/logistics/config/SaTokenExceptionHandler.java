@@ -1,6 +1,7 @@
 package com.itxinfei.logistics.config;
 
 import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.SameTokenInvalidException;
 import com.itxinfei.logistics.common.utils.Result;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +35,14 @@ public class SaTokenExceptionHandler {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Result handleNotLogin(NotLoginException e) {
         return Result.error(HttpStatus.UNAUTHORIZED.value(), "未登录或登录已过期，请重新登录");
+    }
+
+    /** 已登录但接口权限不足（@SaCheckPermission）：403；本类优先级最高，若不先拦会落进下面兜底 Exception 变 500 */
+    @ExceptionHandler(NotPermissionException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Result handleNotPermission(NotPermissionException e) {
+        log.warn("[权限不足] 403: {}", e.getMessage());
+        return Result.error(HttpStatus.FORBIDDEN.value(), "无权访问该功能");
     }
 
     /** Same-Token 无效：请求未经网关转发，属于绕过网关直连子服务 */
