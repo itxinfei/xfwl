@@ -1,20 +1,15 @@
-# 仓库改名后的新前缀（GitHub Pages 原生路径），CF 侧重写到根
-/itxinfei-logistics/       /            200
-
-/itxinfei-logistics        /itxinfei-logistics/      301
-/itxinfei-logistics/*      /:splat       200
 # 站点路径规则（Cloudflare Pages）
 #
-# 背景：GitHub Pages 因仓库名，站点根天然带 /itxinfei-logistics/ 前缀；
-#       Cloudflare 以 docs/ 作为站点根，没有这一层，因此把 /itxinfei-logistics/** 内部映射回根。
+# 背景：GitHub Pages 因仓库名，站点根天然带 /xfwl/ 前缀；
+#       Cloudflare 以 docs/ 作为站点根，没有这一层，因此把 /xfwl/** 内部映射回根。
 # 顺序敏感：_redirects 逐行匹配，首条命中即生效，具体规则必须在前。
 
-# 1) 无尾斜杠 → 补 301（Cloudflare 不会给目录自动补斜杠，/itxinfei-logistics 会 404）
-/itxinfei-logistics/       /            200
+# 1) 无尾斜杠 → 补 301（Cloudflare 不会给目录自动补斜杠，/xfwl 会 404）
+/xfwl/       /            200
 
 # 2) 前缀映射回根目录
-/itxinfei-logistics        /itxinfei-logistics/      301
-/itxinfei-logistics/*      /:splat       200
+/xfwl        /xfwl/      301
+/xfwl/*      /:splat       200
 
 # ---- 内部资料（不对外发布，误投时兜底）----
 /01-技术栈说明.md    /index.html   302
