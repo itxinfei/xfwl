@@ -2,7 +2,7 @@
 
 > 真源：本文件是心飞系列四端 + 官网唯一的设计口径。颜色、字号、间距、圆角、阴影、动效、材质、图标八条线在此定死；各端令牌（CSS 变量 / SCSS 变量）只能映射到本文件，禁止各端自造色值与尺度。
 >
-> 适用范围：管理端 `xfwl-admin-ui-vue3`、移动端 `xfwl-mobile/{customer,courier,driver}`、官网 `docs/index.html`、品牌物料 `docs/brand/`。
+> 适用范围：管理端 `itxinfei-logistics-admin-ui-vue3`、移动端 `itxinfei-logistics-mobile/{customer,courier,driver}`、官网 `docs/index.html`、品牌物料 `docs/brand/`。
 > 修订：先改本文件，再同步各端令牌；改完跑样式/布局门禁，裸色与旧尺度清零。
 
 ## 1. 设计原则
@@ -156,8 +156,8 @@
 
 | 端 | 令牌位置 | 接线要求 |
 |---|---|---|
-| 管理端 | `xfwl-admin-ui-vue3/src/tokens.css` | `--el-*` 经 `theme/lib-bridge.css` 指向本文件；新页面只准用 token |
-| 移动端 | `xfwl-mobile/shared/styles/tokens.scss` | 三端共享唯一真源；各端 `variables.scss` 只做薄壳引入，不写散值 |
+| 管理端 | `itxinfei-logistics-admin-ui-vue3/src/tokens.css` | `--el-*` 经 `theme/lib-bridge.css` 指向本文件；新页面只准用 token |
+| 移动端 | `itxinfei-logistics-mobile/shared/styles/tokens.scss` | 三端共享唯一真源；各端 `variables.scss` 只做薄壳引入，不写散值 |
 | 官网 | `docs/index.html` `:root` | 颜色/圆角/阴影映射本文件；品牌红替换旧 `--amber/--brand` |
 | 品牌物料 | `docs/brand/src/` | SVG 母版先行，位图由母版导出，不手改 PNG |
 

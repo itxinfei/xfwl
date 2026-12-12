@@ -1,0 +1,124 @@
+package com.itxinfei.logistics.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.itxinfei.logistics.entity.TaskPickupDispatch;
+import com.itxinfei.logistics.enums.pickuptask.PickupDispatchTaskAssignedStatus;
+import com.itxinfei.logistics.enums.pickuptask.PickupDispatchTaskStatus;
+import com.itxinfei.logistics.mapper.TaskPickupDispatchMapper;
+import com.itxinfei.logistics.service.ITaskPickupDispatchService;
+import com.itxinfei.logistics.state.StateTransitionValidator;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 取件、派件任务信息表 服务实现类
+ */
+@Slf4j
+@Service
+public class TaskPickupDispatchServiceImpl
+        extends ServiceImpl<TaskPickupDispatchMapper, TaskPickupDispatch>
+        implements ITaskPickupDispatchService {
+
+    @Autowired
+    private StateTransitionValidator stateTransitionValidator;
+
+    /**
+     * 修改取派件任务（重写以接入状态流转校验，D7）
+     *
+     * <p>揽收、交件、接件、妥投、取消等所有状态变更最终都经过 {@code updateById}，
+     * 在此统一校验状态流转；仅当 status 真正发生变化时才校验，避免普通字段更新被误拦截。</p>
+     *
+     * @param taskPickupDispatch 待更新的任务（需包含 id）
+     * @return 是否更新成功；状态流转非法时返回 false 并记录错误日志
+     */
+    @Override
+    public boolean updateById(TaskPickupDispatch taskPickupDispatch) {
+        if (taskPickupDispatch == null || taskPickupDispatch.getId() == null) {
+            log.warn("取派件任务更新失败：任务ID为空");
+            return false;
+        }
+
+        // 读取当前持久化状态，用于校验流转合法性
+        TaskPickupDispatch existing = getById(taskPickupDispatch.getId());
+        if (existing == null) {
+            log.warn("取派件任务[{}]不存在，无法更新", taskPickupDispatch.getId());
+            return false;
+        }
+
+        // 仅在 status 发生变化时校验（D7：防 CANCELLED 被接件/妥投重新激活、防终态倒退）
+        Integer newStatus = taskPickupDispatch.getStatus();
+        if (newStatus != null && !newStatus.equals(existing.getStatus())) {
+            if (!stateTransitionValidator.validatePickupDispatchTaskTransition(existing.getStatus(), newStatus)) {
+                log.error("取派件任务[{}]状态流转非法：当前状态[{}]不能流转到[{}]",
+                    taskPickupDispatch.getId(), existing.getStatus(), newStatus);
+                return false;
+            }
+        }
+
+        return super.updateById(taskPickupDispatch);
+    }
+
+    @Override
+    public TaskPickupDispatch saveTaskPickupDispatch(TaskPickupDispatch taskPickupDispatch) {
+        // Long 雪花主键由 @TableId(ASSIGN_ID) 自动生成
+        taskPickupDispatch.setCreateTime(LocalDateTime.now());
+        taskPickupDispatch.setStatus(PickupDispatchTaskStatus.PENDING.getCode());
+        taskPickupDispatch.setAssignedStatus(PickupDispatchTaskAssignedStatus.TO_BE_DISTRIBUTED.getCode());
+        save(taskPickupDispatch);
+        return taskPickupDispatch;
+    }
+
+    @Override
+    public IPage<TaskPickupDispatch> findByPage(Integer page, Integer pageSize,
+                                                TaskPickupDispatch dispatch) {
+        Page<TaskPickupDispatch> iPage = new Page<>(page, pageSize);
+        LambdaQueryWrapper<TaskPickupDispatch> wrapper = new LambdaQueryWrapper<>();
+        if (dispatch.getCourierId() != null) {
+            wrapper.eq(TaskPickupDispatch::getCourierId, dispatch.getCourierId());
+        }
+        if (dispatch.getAssignedStatus() != null) {
+            wrapper.eq(TaskPickupDispatch::getAssignedStatus, dispatch.getAssignedStatus());
+        }
+        if (dispatch.getTaskType() != null) {
+            wrapper.eq(TaskPickupDispatch::getTaskType, dispatch.getTaskType());
+        }
+        if (dispatch.getStatus() != null) {
+            wrapper.eq(TaskPickupDispatch::getStatus, dispatch.getStatus());
+        }
+        wrapper.orderByDesc(TaskPickupDispatch::getId);
+        return page(iPage, wrapper);
+    }
+
+    @Override
+    public List<TaskPickupDispatch> findAll(List<Long> ids, List<Long> orderIds,
+                                            TaskPickupDispatch dispatch) {
+        LambdaQueryWrapper<TaskPickupDispatch> wrapper = new LambdaQueryWrapper<>();
+        if (ids != null && !ids.isEmpty()) {
+            wrapper.in(TaskPickupDispatch::getId, ids);
+        }
+        if (orderIds != null && !orderIds.isEmpty()) {
+            wrapper.in(TaskPickupDispatch::getOrderId, orderIds);
+        }
+        if (dispatch.getAssignedStatus() != null) {
+            wrapper.eq(TaskPickupDispatch::getAssignedStatus, dispatch.getAssignedStatus());
+        }
+        if (dispatch.getTaskType() != null) {
+            wrapper.eq(TaskPickupDispatch::getTaskType, dispatch.getTaskType());
+        }
+        if (dispatch.getStatus() != null) {
+            wrapper.eq(TaskPickupDispatch::getStatus, dispatch.getStatus());
+        }
+        if (dispatch.getOrderId() != null) {
+            wrapper.eq(TaskPickupDispatch::getOrderId, dispatch.getOrderId());
+        }
+        wrapper.orderByDesc(TaskPickupDispatch::getId);
+        return list(wrapper);
+    }
+}

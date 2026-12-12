@@ -1,6 +1,6 @@
 # 演示站发布流程
 
-> 适用于 xfwl 全部演示入口（后台 admin + 客户端 / 快递员端 / 司机端）。
+> 适用于 itxinfei-logistics 全部演示入口（后台 admin + 客户端 / 快递员端 / 司机端）。
 > 一句话：**改源码 → 构建 → 产物提交进 `docs/` → 推 GitHub → GitHub Pages 自动部署 + GHA 直传 Cloudflare Pages**。
 > 最后核对日期：2026-12-10（GHA+wrangler 直传已在跑，CF Git 自动部署待关闭，见 §1.1）。
 
@@ -27,7 +27,7 @@
 
 - ✅ GHA workflow `.github/workflows/deploy-cf-pages.yml` active，`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 两个 secret 已配（2026-12-08）；最近 10 次 run 全 success，最新 `4d4e7be7` 直传 734 文件成功（run 48280318394）。
 - ✅ workflow 已带 `paths: docs/**` 过滤、`concurrency` 取消旧 run、同提交 dedupe（`wrangler pages deployment list --json` 取最近 `Source` SHA 比对）。
-- ⏳ **待人工在 CF 控制台关闭 Git 自动部署**（我无有效 token，无法代做）：Workers & Pages → `xfwl` → **Settings → Build → Branch control**：关闭 **Enable automatic production branch deployments**，**Preview branch 选 None**，保存。关闭前先在部署记录/用量页记下本月已用 build 数作基线。官方明确：Git 集成项目关闭自动部署后仍可用 wrangler 直传同一项目，不影响历史部署、自定义域与回滚。
+- ⏳ **待人工在 CF 控制台关闭 Git 自动部署**（我无有效 token，无法代做）：Workers & Pages → `itxinfei-logistics` → **Settings → Build → Branch control**：关闭 **Enable automatic production branch deployments**，**Preview branch 选 None**，保存。关闭前先在部署记录/用量页记下本月已用 build 数作基线。官方明确：Git 集成项目关闭自动部署后仍可用 wrangler 直传同一项目，不影响历史部署、自定义域与回滚。
 - ⏳ 预览域名 `*.<project>.pages.dev` 挂 CF Access（仅本人邮箱）属 §6.3 要求；当前 GHA 只部署 master 生产、无 preview 域名，可暂缓；**生产域 `itxinfei-xfwl.pages.dev` 不挂 Access**。
 
 **省额度手段（按有效性排序）**：
@@ -42,7 +42,7 @@
 - 本机 wrangler 4.169.1 已装（`C:\Users\itxinfei\.npm-global\wrangler.ps1`），但 OAuth 已过期、non-interactive 无法刷新；需 `wrangler login`（交互浏览器授权）或在本机终端设 `CLOUDFLARE_API_TOKEN` 后才能 `wrangler pages deployment list --project-name=itxinfei-xfwl` 只读核查。**不要在对话里粘贴 token。**
 - 本地手工 `wrangler pages deploy docs --project-name=itxinfei-xfwl --branch=master` 仅作 GHA 故障时救急（§6.3 允许），平时走 GHA。
 
-> **历史漂移说明**：2026-12-01 项目曾短暂采用「纯 CF Git 集成、脚本不调 wrangler」；2026-12-08 起 GHA+wrangler 直传已落地（commit `424f52b2`/`05e78a85`），但本文档旧版仍写 Git 集成，2026-12-10 校准为本节。`github` remote 已对齐 §6.3 的 `ssh://git@ssh.github.com:443/itxinfei/xfwl.git`（2026-12-10 验证连通）。
+> **历史漂移说明**：2026-12-01 项目曾短暂采用「纯 CF Git 集成、脚本不调 wrangler」；2026-12-08 起 GHA+wrangler 直传已落地（commit `424f52b2`/`05e78a85`），但本文档旧版仍写 Git 集成，2026-12-10 校准为本节。`github` remote 已对齐 §6.3 的 `ssh://git@ssh.github.com:443/itxinfei/itxinfei-logistics.git`（2026-12-10 验证连通）。
 
 ---
 
@@ -52,15 +52,15 @@
 
 ```pwsh
 # 1) 构建：VITE_DEMO 模式下产物是 dist-demo（不是 dist）
-cd D:\MyCode\xfwl\xfwl-admin-ui-vue3
+cd D:\MyCode\itxinfei-logistics\itxinfei-logistics-admin-ui-vue3
 node node_modules/vite/bin/vite.js build --mode demo
 
 # 2) 同步：退出码 3 = 有差异且复制成功，>= 8 才是错误
 robocopy 'dist-demo' '..\docs\demo\admin' /MIR /NFL /NDL /NJH /NJS /NP
 
 # 3) 提交：只加源码与产物，别用 git add -A
-cd D:\MyCode\xfwl
-git add 'xfwl-admin-ui-vue3/src' 'docs/demo/admin'
+cd D:\MyCode\itxinfei-logistics
+git add 'itxinfei-logistics-admin-ui-vue3/src' 'docs/demo/admin'
 git -c core.safecrlf=false commit -m "feat: 说明本次改了什么"
 
 # 4) 双推：GitHub 那条必须带 -c 参数绕代理
@@ -71,28 +71,28 @@ git -c http.https://github.com.proxy= -c http.version=HTTP/1.1 push github maste
 需要重建三端 App 时，加 `-BuildApps` 跑脚本，脚本会把 `<端>\dist\build\h5` 合并进 `docs/demo/app/<端>`：
 
 ```pwsh
-pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipBuild -BuildApps
+pwsh itxinfei-logistics-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipBuild -BuildApps
 ```
 
 ### 2.2 移动端三端（customer / courier / driver）
 
 ```pwsh
-cd D:\MyCode\xfwl\xfwl-mobile\<端>
+cd D:\MyCode\itxinfei-logistics\itxinfei-logistics-mobile\<端>
 & ".\node_modules\.bin\uni.cmd" build --mode demo      # 产物 dist\build\h5
 robocopy 'dist\build\h5' '..\..\docs\demo\app\<端>' /MIR /NFL /NDL /NJH /NJS /NP
 ```
 
-三端的 `manifest.json` 里 `h5.router.base` 与 `.env.demo` 的 `VITE_BASE` 统一用相对 `./`：同一份产物挂 GitHub Pages（`/itxinfei-logistics/demo/app/<端>/`）或 Cloudflare（`/xfwl/demo/app/<端>/`）任意子路径都能加载，无需按域名单独构建。**不要写死 `/xfwl/demo/app/<端>/` 绝对前缀**——仓库改名后 GitHub Pages 项目站点前缀变为 `/itxinfei-logistics/`，写死旧前缀会导致资源 404 白屏。
+三端的 `manifest.json` 里 `h5.router.base` 与 `.env.demo` 的 `VITE_BASE` 统一用相对 `./`：同一份产物挂 GitHub Pages（`/itxinfei-logistics/demo/app/<端>/`）或 Cloudflare（`/itxinfei-logistics/demo/app/<端>/`）任意子路径都能加载，无需按域名单独构建。**不要写死 `/itxinfei-logistics/demo/app/<端>/` 绝对前缀**——仓库改名后 GitHub Pages 项目站点前缀变为 `/itxinfei-logistics/`，写死旧前缀会导致资源 404 白屏。
 
 ---
 
 ## 3. 手动发布一键脚本
 
 ```pwsh
-pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1                 # 构建 + 同步 + 提交 + 双推
-pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipBuild       # 复用已有 dist-demo
-pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -BuildApps       # 连带重建三端 App
-pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipCfBuild     # 本次只更 GitHub Pages，跳过 CF 构建（省额度，见 §1.1）
+pwsh itxinfei-logistics-admin-ui-vue3/scripts/deploy-demo.ps1                 # 构建 + 同步 + 提交 + 双推
+pwsh itxinfei-logistics-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipBuild       # 复用已有 dist-demo
+pwsh itxinfei-logistics-admin-ui-vue3/scripts/deploy-demo.ps1 -BuildApps       # 连带重建三端 App
+pwsh itxinfei-logistics-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipCfBuild     # 本次只更 GitHub Pages，跳过 CF 构建（省额度，见 §1.1）
 ```
 
 脚本本身**不直接调 wrangler**：它只负责构建、同步 `docs/demo`、提交并双推；推到 GitHub 后，GitHub Pages 由仓库自带 workflow 部署，Cloudflare 由 `.github/workflows/deploy-cf-pages.yml` 调 wrangler 直传（见 §1.1）。`-SkipCfBuild` 仅在 CF Git 自动部署仍开着时有效，关闭后可移除（见 §1.1）。
@@ -112,12 +112,12 @@ pwsh xfwl-admin-ui-vue3/scripts/deploy-demo.ps1 -SkipCfBuild     # 本次只更 
 ### 4.1 编排者提示词
 
 ```
-你负责把 xfwl 演示站的页面改造上线，两站同步：
+你负责把 itxinfei-logistics 演示站的页面改造上线，两站同步：
 GitHub https://itxinfei.github.io/itxinfei-logistics/demo/admin/
-Cloudflare https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/
-工作目录 D:\MyCode\xfwl。
+Cloudflare https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/admin/
+工作目录 D:\MyCode\itxinfei-logistics。
 
-先读 D:\MyCode\xfwl\PUBLISHING.md 与 AGENTS.md 的站点地址约定。
+先读 D:\MyCode\itxinfei-logistics\PUBLISHING.md 与 AGENTS.md 的站点地址约定。
 
 编排规则：
 1. 页面改造可并行，每个子 Agent 只改自己那几个文件，互不重叠。
@@ -132,7 +132,7 @@ Cloudflare https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/
 ### 4.2 页面改造 Agent 提示词
 
 ```
-你只负责 xfwl 演示站的页面改动，目录 D:\MyCode\xfwl\xfwl-admin-ui-vue3，只改 src/ 下文件。
+你只负责 itxinfei-logistics 演示站的页面改动，目录 D:\MyCode\itxinfei-logistics\itxinfei-logistics-admin-ui-vue3，只改 src/ 下文件。
 本次需求：<写具体要改什么>
 
 先读现状：src/views/<相关页面>、src/demo/index.ts、src/demo/store.ts、src/demo/mock.ts
@@ -151,11 +151,11 @@ Cloudflare https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/
 ### 4.3 构建发布 Agent 提示词
 
 ```
-你是 xfwl 演示站唯一的构建发布执行者。前置：改造已全部合并。目录 D:\MyCode\xfwl。
-先读 D:\MyCode\xfwl\PUBLISHING.md。以下命令已实测，照抄别自创。
+你是 itxinfei-logistics 演示站唯一的构建发布执行者。前置：改造已全部合并。目录 D:\MyCode\itxinfei-logistics。
+先读 D:\MyCode\itxinfei-logistics\PUBLISHING.md。以下命令已实测，照抄别自创。
 
 1) 构建（约 10 秒）
-cd D:\MyCode\xfwl\xfwl-admin-ui-vue3
+cd D:\MyCode\itxinfei-logistics\itxinfei-logistics-admin-ui-vue3
 node node_modules/vite/bin/vite.js build --mode demo
   → 产物是 dist-demo 不是 dist；成功标志：输出 "✓ built in ..." 且 dist-demo\index.html 存在
 
@@ -164,8 +164,8 @@ robocopy 'dist-demo' '..\docs\demo\admin' /MIR /NFL /NDL /NJH /NJS /NP
   → 退出码 3 = 成功，>= 8 才是错误
 
 3) 提交（只加源码与产物）
-cd D:\MyCode\xfwl
-git add 'xfwl-admin-ui-vue3/src' 'docs/demo/admin'
+cd D:\MyCode\itxinfei-logistics
+git add 'itxinfei-logistics-admin-ui-vue3/src' 'docs/demo/admin'
 git -c core.safecrlf=false commit -m "<type>: <中文简述>"
   → 不要 git add -A，会带进 _shots 截图与临时脚本
 
@@ -229,6 +229,6 @@ playwright（channel msedge，proxy http://127.0.0.1:7897）打开两站，各�
 
 - 禁止把构建产物之外的内部资料塞进 `docs/`：`docs/` 会整站公开，`.gitignore` 已忽略 `docs/**/*.md`（`README.md` 除外）与截图以外的私有文件，别用 `git add -f` 硬加。
 - 禁止手工编辑 `docs/demo/**`：下次构建 `/MIR` 会把这些改动覆盖掉，要改就改源码再构建。
-- 禁止单开演示站仓库或分支：`xfwl-demo` 项目已废弃。
-- 禁止把站点地址改回：`github.io/xfwl-demo/`、`xfwl-demo.pages.dev`、`github.com/itxinfei/xinfei-tms`。
+- 禁止单开演示站仓库或分支：`itxinfei-logistics-demo` 项目已废弃。
+- 禁止把站点地址改回：`github.io/itxinfei-logistics-demo/`、`xfwl-demo.pages.dev`、`github.com/itxinfei/xinfei-tms`。
 - 禁止在演示包里写真实密钥、真实手机号、真实企业名；演示数据一律虚构。

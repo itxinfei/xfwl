@@ -1,0 +1,3 @@
+com.itxinfei.logistics.common.config.CustomIdGeneratorAutoConfiguration
+com.itxinfei.logistics.common.config.dynamic.DynamicConfigAutoConfiguration
+com.itxinfei.logistics.common.satoken.SaTokenPermissionAutoConfiguration

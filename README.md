@@ -18,16 +18,16 @@
 
 <p align="center">
   <b>Cloudflare</b>　
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/"><b>🌐 官网</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/"><b>🖥 后台演示</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/customer/"><b>📱 客户端 H5</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/courier/"><b>📦 快递员端</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/driver/"><b>🚚 司机端</b></a>
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/"><b>🌐 官网</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/admin/"><b>🖥 后台演示</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/customer/"><b>📱 客户端 H5</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/courier/"><b>📦 快递员端</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/driver/"><b>🚚 司机端</b></a>
 </p>
 
 <p align="center">
-  <a href="https://gitee.com/itxinfei/xfwl" target="_blank">Gitee</a> ·
-  <a href="https://github.com/itxinfei/xfwl" target="_blank">GitHub</a>
+  <a href="https://gitee.com/itxinfei/logistics" target="_blank">Gitee</a> ·
+  <a href="https://github.com/itxinfei/logistics" target="_blank">GitHub</a>
 </p>
 
 <p align="center">
@@ -106,7 +106,7 @@
 | **业务自己实现，不是壳** | 订单、调度、作业、运单、轨迹、告警都有状态机和实现，不是把第三方页面套个皮 |
 | **规则外置** | 调度与计费走 Drools，改规则改配置，不用动 Java 代码重新发版 |
 | **轨迹自己扛** | Netty 长连接接设备上报，不依赖第三方轨迹平台，费用和数据都在自己手里 |
-| **单体与微服务并存** | `xfwl-monolith` 只做装配，复用全部业务模块；小客户一台机器就能跑，客户变大再切微服务 |
+| **单体与微服务并存** | `itxinfei-logistics-monolith` 只做装配，复用全部业务模块；小客户一台机器就能跑，客户变大再切微服务 |
 | **技术栈是当前版本** | JDK 25 + Spring Boot 4.0.10 + Vue 3.5，没有 JDK 8 历史包袱，也不用面对二次升级 |
 
 <details>
@@ -201,18 +201,18 @@
 <summary>展开：模块划分与单体版装配方式</summary>
 
 ```text
-xfwl-gateway/      统一网关          xfwl-base/      基础数据（机构/车辆/线路/货物）
-xfwl-auth/         认证中心          xfwl-oms/       订单管理
-xfwl-dispatch/     智能调度          xfwl-work/      作业管理
-xfwl-user/         用户与会员        xfwl-file-server/ 附件服务
-xfwl-netty/        轨迹接入          xfwl-aggregation/ 数据聚合
-xfwl-optimizer/    智能配载          xfwl-web/       BFF（4 个端各一层）
-xfwl-monolith/     单体装配层        xfwl-common/ + xfwl-service-api/  支撑库
+itxinfei-logistics-gateway/      统一网关          itxinfei-logistics-base/      基础数据（机构/车辆/线路/货物）
+itxinfei-logistics-auth/         认证中心          itxinfei-logistics-oms/       订单管理
+itxinfei-logistics-dispatch/     智能调度          itxinfei-logistics-work/      作业管理
+itxinfei-logistics-user/         用户与会员        itxinfei-logistics-file-server/ 附件服务
+itxinfei-logistics-netty/        轨迹接入          itxinfei-logistics-aggregation/ 数据聚合
+itxinfei-logistics-optimizer/    智能配载          itxinfei-logistics-web/       BFF（4 个端各一层）
+itxinfei-logistics-monolith/     单体装配层        itxinfei-logistics-common/ + itxinfei-logistics-service-api/  支撑库
 ```
 
 单体版怎么做到“零复制”：
 
-- 业务代码不复制，`xfwl-monolith` 只做装配，Controller/Service/Mapper 全复用微服务模块；
+- 业务代码不复制，`itxinfei-logistics-monolith` 只做装配，Controller/Service/Mapper 全复用微服务模块；
 - 内嵌网关 `GatewayRoutingFilter` 复刻路由表与 StripPrefix，并注入 Same-Token、userid、tenantId；
 - Feign 回环：不连 Nacos，用 SimpleDiscoveryClient 把约 49 个 Feign 客户端指向本进程；
 - 统一收口登录拦截与异常语义，兼容老版本 Redis（< 6.0）的 KEEPTTL 写法；
@@ -245,8 +245,8 @@ xfwl-monolith/     单体装配层        xfwl-common/ + xfwl-service-api/  支�
 
 ```bash
 # 前置：MySQL 8 建库 xinfei_tms 并导入建表脚本；Redis 可连
-mvn -pl xfwl-monolith package -DskipTests
-java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
+mvn -pl itxinfei-logistics-monolith package -DskipTests
+java -jar itxinfei-logistics-monolith/target/itxinfei-logistics-monolith-1.0.0-SNAPSHOT.jar
 # Tomcat 8080（HTTP）+ Netty 8192（TCP）
 # 前端代理指向 http://localhost:8080
 ```
@@ -256,17 +256,17 @@ java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
 **方式二：微服务版**
 
 ```bash
-git clone https://gitee.com/itxinfei/xfwl.git
-cd xfwl
+git clone https://gitee.com/itxinfei/logistics.git
+cd itxinfei-logistics
 docker-compose up -d          # MySQL / Redis / RabbitMQ / Nacos
-# 依次启动 xfwl-auth → xfwl-gateway → 业务微服务
-cd xfwl-admin-ui-vue3 && pnpm i && pnpm dev
+# 依次启动 itxinfei-logistics-auth → itxinfei-logistics-gateway → 业务微服务
+cd itxinfei-logistics-admin-ui-vue3 && pnpm i && pnpm dev
 ```
 
 **方式三：只看界面（不需要后端）**
 
 ```bash
-cd xfwl-admin-ui-vue3
+cd itxinfei-logistics-admin-ui-vue3
 pnpm i
 node node_modules/vite/bin/vite.js build --mode demo     # 产出 dist-demo
 node node_modules/vite/bin/vite.js preview --mode demo --port 4173

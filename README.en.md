@@ -44,11 +44,11 @@
 
 <p align="center">
   <b>Cloudflare</b>　
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/"><b>🌐 Home</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/admin/"><b>🖥 Admin demo</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/customer/"><b>📱 Customer H5</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/courier/"><b>📦 Courier H5</b></a> ·
-  <a href="https://itxinfei-xfwl.pages.dev/xfwl/demo/app/driver/"><b>🚚 Driver H5</b></a>
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/"><b>🌐 Home</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/admin/"><b>🖥 Admin demo</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/customer/"><b>📱 Customer H5</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/courier/"><b>📦 Courier H5</b></a> ·
+  <a href="https://itxinfei-xfwl.pages.dev/itxinfei-logistics/demo/app/driver/"><b>🚚 Driver H5</b></a>
 </p>
 
 ---
@@ -95,7 +95,7 @@ Xinfei TMS puts resource preparation, ordering, dispatch, transport, delivery, s
 | 1 | **4 ends, one backend** | Admin, customer, courier and driver apps; most open-source TMS ship only an admin console |
 | 2 | **JDK 25 + Spring Boot 4.0.10 + Vue 3.5** | Current stack; most similar projects still sit on JDK 8 + SB 2.x + Vue 2 |
 | 3 | **Dispatch via Drools + XXL-Job** | Rules and freight calculation sit in a rule engine instead of if-else; distributed scheduling replaces Quartz |
-| 4 | **Self-built Netty tracking ingestion** | `xfwl-netty` is a separate service with no third-party SDK |
+| 4 | **Self-built Netty tracking ingestion** | `itxinfei-logistics-netty` is a separate service with no third-party SDK |
 | 5 | **Sa-Token multi-tenancy** | One codebase serving several tenants |
 | 6 | **Roadmap in the repo** | Kafka, TDengine / Yingyan, OR-Tools and Spring AI are planned; see §6.4 |
 
@@ -214,32 +214,32 @@ Booking → Order creation → Intelligent dispatch (Drools) → Driver accepts
 ### 6.0 Project Structure
 
 ```
-xfwl/
+itxinfei-logistics/
 ├── Microservices (15)
-│   ├── xfwl-gateway/           # Unified gateway (Spring Cloud Gateway)
-│   ├── xfwl-auth/              # Auth center (Sa-Token + multi-tenant)
-│   ├── xfwl-base/              # Master data (org / vehicle / line / cargo)
-│   ├── xfwl-oms/               # Order management (OMS)
-│   ├── xfwl-dispatch/          # Intelligent dispatch (Drools + XXL-Job)
-│   ├── xfwl-work/              # Operations (pickup/delivery & transport tasks)
-│   ├── xfwl-user/              # Users & members
-│   ├── xfwl-file-server/       # Attachments (POD photos upload/view, no DB)
-│   ├── xfwl-netty/             # Tracking ingestion (Netty TCP)
-│   ├── xfwl-aggregation/       # Data aggregation
-│   ├── xfwl-optimizer/         # Load planning (OR-Tools + rule engine)
-│   └── xfwl-web/               # BFF layer (4-end APIs)
-│       ├── xfwl-web-manager/   #   Admin BFF
-│       ├── xfwl-web-courier/   #   Courier BFF
-│       ├── xfwl-web-customer/  #   Customer BFF
-│       └── xfwl-web-driver/    #   Driver BFF
+│   ├── itxinfei-logistics-gateway/           # Unified gateway (Spring Cloud Gateway)
+│   ├── itxinfei-logistics-auth/              # Auth center (Sa-Token + multi-tenant)
+│   ├── itxinfei-logistics-base/              # Master data (org / vehicle / line / cargo)
+│   ├── itxinfei-logistics-oms/               # Order management (OMS)
+│   ├── itxinfei-logistics-dispatch/          # Intelligent dispatch (Drools + XXL-Job)
+│   ├── itxinfei-logistics-work/              # Operations (pickup/delivery & transport tasks)
+│   ├── itxinfei-logistics-user/              # Users & members
+│   ├── itxinfei-logistics-file-server/       # Attachments (POD photos upload/view, no DB)
+│   ├── itxinfei-logistics-netty/             # Tracking ingestion (Netty TCP)
+│   ├── itxinfei-logistics-aggregation/       # Data aggregation
+│   ├── itxinfei-logistics-optimizer/         # Load planning (OR-Tools + rule engine)
+│   └── itxinfei-logistics-web/               # BFF layer (4-end APIs)
+│       ├── itxinfei-logistics-web-manager/   #   Admin BFF
+│       ├── itxinfei-logistics-web-courier/   #   Courier BFF
+│       ├── itxinfei-logistics-web-customer/  #   Customer BFF
+│       └── itxinfei-logistics-web-driver/    #   Driver BFF
 ├── Monolith (coexists, zero code copy)
-│   └── xfwl-monolith/          # Single-process assembly: embedded gateway + Feign loopback
+│   └── itxinfei-logistics-monolith/          # Single-process assembly: embedded gateway + Feign loopback
 ├── Support libs (2 jars)
-│   ├── xfwl-common/            # Common components (utils / context / interceptors)
-│   └── xfwl-service-api/       # Inter-service API contracts (Feign)
+│   ├── itxinfei-logistics-common/            # Common components (utils / context / interceptors)
+│   └── itxinfei-logistics-service-api/       # Inter-service API contracts (Feign)
 ├── Frontend (4 ends)
-│   ├── xfwl-admin-ui-vue3/     # Admin (Vue3 + Element Plus)
-│   └── xfwl-mobile/            # Mobile 3 ends (uni-app Vue3)
+│   ├── itxinfei-logistics-admin-ui-vue3/     # Admin (Vue3 + Element Plus)
+│   └── itxinfei-logistics-mobile/            # Mobile 3 ends (uni-app Vue3)
 │       ├── customer/         #   Customer · Xinfei Logistics
 │       ├── courier/          #   Courier · Xinfei Logistics
 │       └── driver/           #   Driver · Xinfei Logistics
@@ -257,13 +257,13 @@ xfwl/
 
 ![Microservice architecture](docs/microservice-arch.png)
 
-> Microservices split by business domain: `xfwl-auth`, `xfwl-gateway`, `xfwl-base`, `xfwl-oms`, `xfwl-dispatch`, `xfwl-work`, `xfwl-netty`, `xfwl-aggregation`, `xfwl-optimizer`, etc., communicating via OpenFeign, registered and discovered through Nacos.
+> Microservices split by business domain: `itxinfei-logistics-auth`, `itxinfei-logistics-gateway`, `itxinfei-logistics-base`, `itxinfei-logistics-oms`, `itxinfei-logistics-dispatch`, `itxinfei-logistics-work`, `itxinfei-logistics-netty`, `itxinfei-logistics-aggregation`, `itxinfei-logistics-optimizer`, etc., communicating via OpenFeign, registered and discovered through Nacos.
 
-### 6.2.1 Monolith (xfwl-monolith)
+### 6.2.1 Monolith (itxinfei-logistics-monolith)
 
 To lower the deployment and ops barrier for small and mid-sized customers, the repo also ships a **monolith** alongside the microservices, coexisting without interference:
 
-- **Zero business-code copy**: `xfwl-monolith` only does assembly; all Controller/Service/Mapper/Entity are reused from the microservice modules;
+- **Zero business-code copy**: `itxinfei-logistics-monolith` only does assembly; all Controller/Service/Mapper/Entity are reused from the microservice modules;
 - **Microservices untouched**: every adaptation lives in the monolith assembly layer, no microservice business or config files are changed;
 - **Zero frontend change**: the same Vue3 admin and uni-app, identical API contracts; only switch the proxy target from gateway `8760` to monolith `8080`;
 - **Embedded gateway**: `GatewayRoutingFilter` replicates the gateway routes and StripPrefix, injecting Same-Token, userid and tenantId headers;
@@ -329,7 +329,7 @@ To lower the deployment and ops barrier for small and mid-sized customers, the r
 | **Sa-Token + JWT multi-tenant auth** | Unified login, stateless auth, multi-tenant &amp; captcha |
 | **Spring Cloud Gateway** | Routing, login-state validation &amp; anti-direct-access |
 | **Netty** | High-concurrency TCP channel for tracking reporting &amp; device access |
-| **OR-Tools 9.12 (`xfwl-optimizer`)** | Load-plan solving; falls back to the rule engine when OR-Tools is unavailable |
+| **OR-Tools 9.12 (`itxinfei-logistics-optimizer`)** | Load-plan solving; falls back to the rule engine when OR-Tools is unavailable |
 | **Baidu Map** | Address resolution, distance calculation, track display |
 | **Druid connection pool** | Connection management &amp; SQL monitoring |
 
@@ -345,7 +345,7 @@ To lower the deployment and ops barrier for small and mid-sized customers, the r
 
 #### 6.4.3 Code Snippets
 
-**Drools dispatch rule** (`xfwl-dispatch`) — rules are configuration, hot-reloaded without redeploy:
+**Drools dispatch rule** (`itxinfei-logistics-dispatch`) — rules are configuration, hot-reloaded without redeploy:
 
 ```java
 rule "same-city order priority"
@@ -357,7 +357,7 @@ then
 end
 ```
 
-**Netty tracking ingestion** (`xfwl-netty`) — self-built TCP channel, no third-party SDK:
+**Netty tracking ingestion** (`itxinfei-logistics-netty`) — self-built TCP channel, no third-party SDK:
 
 ```java
 @ChannelHandler.Sharable
@@ -382,7 +382,7 @@ Reviewed and approved, not yet landed, grouped by priority:
 | **Kafka** | Track pipeline (Netty → Kafka → time-series store) | P2 mid-term |
 | **Debezium CDC** | binlog change capture, MySQL → Kafka → ES / Doris sync | P2 mid-term |
 | **Elasticsearch** | Waybill multi-condition &amp; fuzzy search | P2 mid-term |
-| **Google OR-Tools** | VRP optimization (CVRP / VRPTW); load-plan solving already runs in `xfwl-optimizer` | P2 mid-term |
+| **Google OR-Tools** | VRP optimization (CVRP / VRPTW); load-plan solving already runs in `itxinfei-logistics-optimizer` | P2 mid-term |
 | **Apache Doris OLAP** | Reports &amp; analytics, MySQL-protocol compatible | P2 mid-term |
 | **Baidu Yingyan** | Track correction &amp; geofencing | P2 mid-term |
 | **Spring AI 2.0** | LLM chat / RAG / agent orchestration for smart customer service | P3 long-term |
@@ -412,19 +412,19 @@ Business tables all live in **one MySQL database** (`xinfei_tms`), prefixed by b
 ### 7.1 Environment &amp; Stack
 
 - **Backend**: JDK 25 + Spring Boot 4.0.10 + Spring Cloud 2025.1.5 (Spring Cloud Alibaba 2025.1.0.0), Nacos registry/config, OpenFeign, Spring Cloud Gateway auth, Sa-Token multi-tenant auth, XXL-Job, Drools.
-- **Frontend**: Admin `xfwl-admin-ui-vue3` (Vue 3 + Vite + Element Plus + Pinia + ECharts); Mobile uni-app (Vue 3 / Vite + uview-plus) for 3 apps.
+- **Frontend**: Admin `itxinfei-logistics-admin-ui-vue3` (Vue 3 + Vite + Element Plus + Pinia + ECharts); Mobile uni-app (Vue 3 / Vite + uview-plus) for 3 apps.
 - **Storage &amp; middleware**: MySQL (single-db-by-domain), Redis cache, RabbitMQ, Druid; RustFS &amp; ES are planned (see §6.4).
 - **Support**: unified auth center (Sa-Token multi-tenant + captcha), gateway anti-direct-access, Netty tracking ingestion.
 
 ### 7.2 Run in Five Minutes
 
 ```bash
-git clone https://gitee.com/itxinfei/xfwl.git
-cd xfwl
+git clone https://gitee.com/itxinfei/logistics.git
+cd itxinfei-logistics
 docker-compose up -d        # start middleware: MySQL / Redis / RabbitMQ / Nacos
 # ① Initialize the database: DDL & seed scripts are bundled in the pre-built VM image (see "10. Pre-built VM Image");
 #    the sql/ directory is not distributed with this repo — contact the author if needed
-# ② start xfwl-auth → xfwl-gateway → business microservices (mvn spring-boot:run or deploy scripts)
+# ② start itxinfei-logistics-auth → itxinfei-logistics-gateway → business microservices (mvn spring-boot:run or deploy scripts)
 # ③ start admin (pnpm i && pnpm dev) and mobile (run uni-app in HBuilderX)
 ```
 
@@ -434,8 +434,8 @@ docker-compose up -d        # start middleware: MySQL / Redis / RabbitMQ / Nacos
 
 ```bash
 # Prereq: reachable MySQL 8 (create xinfei_tms and import sql/ DDL & seed) and Redis
-mvn -pl xfwl-monolith package -DskipTests      # build the monolith fat jar
-java -jar xfwl-monolith/target/xfwl-monolith-1.0.0-SNAPSHOT.jar
+mvn -pl itxinfei-logistics-monolith package -DskipTests      # build the monolith fat jar
+java -jar itxinfei-logistics-monolith/target/itxinfei-logistics-monolith-1.0.0-SNAPSHOT.jar
 # Tomcat 8080 (HTTP) + Netty 8192 (TCP); point the frontend proxy to http://localhost:8080
 ```
 
@@ -671,7 +671,7 @@ This project is licensed under **AGPL-3.0** and dual-licensed: free to use, modi
 
 <br>
 
-Repo: [gitee.com/itxinfei/xfwl](https://gitee.com/itxinfei/xfwl)<br/>
+Repo: [gitee.com/itxinfei/logistics](https://gitee.com/itxinfei/logistics)<br/>
 Author: [gitee.com/itxinfei](https://gitee.com/itxinfei)
 
 </td>

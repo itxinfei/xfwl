@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>itxinfei-logistics</artifactId>
+        <groupId>com.itxinfei</groupId>
+        <version>1.0.0</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>itxinfei-logistics-web</artifactId>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>itxinfei-logistics-web-manager</module>
+        <module>itxinfei-logistics-web-driver</module>
+        <module>itxinfei-logistics-web-courier</module>
+        <module>itxinfei-logistics-web-customer</module>
+    </modules>
+
+    <properties>
+        <itxinfei-logistics-common.version>1.0.0</itxinfei-logistics-common.version>
+        <itxinfei-logistics-service-base-api.version>1.0.0</itxinfei-logistics-service-base-api.version>
+        <itxinfei-logistics-service-work-api.version>1.0.0</itxinfei-logistics-service-work-api.version>
+        <itxinfei-logistics-service-oms-api.version>1.0.0</itxinfei-logistics-service-oms-api.version>
+        <itxinfei-logistics-service-user-api.version>1.0.0</itxinfei-logistics-service-user-api.version>
+        <itxinfei-logistics-service-aggregation-api.version>1.0.0</itxinfei-logistics-service-aggregation-api.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.itxinfei</groupId>
+                <artifactId>itxinfei-logistics-common</artifactId>
+                <version>${itxinfei-logistics-common.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.itxinfei</groupId>
+                <artifactId>itxinfei-logistics-service-base-api</artifactId>
+                <version>${itxinfei-logistics-service-base-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.itxinfei</groupId>
+                <artifactId>itxinfei-logistics-service-work-api</artifactId>
+                <version>${itxinfei-logistics-service-work-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.itxinfei</groupId>
+                <artifactId>itxinfei-logistics-service-oms-api</artifactId>
+                <version>${itxinfei-logistics-service-oms-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.itxinfei</groupId>
+                <artifactId>itxinfei-logistics-service-user-api</artifactId>
+                <version>${itxinfei-logistics-service-user-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.itxinfei</groupId>
+                <artifactId>itxinfei-logistics-service-aggregation-api</artifactId>
+                <version>${itxinfei-logistics-service-aggregation-api.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

@@ -11,26 +11,26 @@
     </parent>
 
     <groupId>com.itxinfei</groupId>
-    <artifactId>xinfei-tms</artifactId>
+    <artifactId>itxinfei-logistics</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
 
     <modules>
-        <module>xfwl-common</module>
-        <module>xfwl-base</module>
-        <module>xfwl-oms</module>
-        <module>xfwl-work</module>
-        <module>xfwl-user</module>
-        <module>xfwl-file-server</module>
-        <module>xfwl-service-api</module>
-        <module>xfwl-web</module>
-        <module>xfwl-dispatch</module>
-        <module>xfwl-optimizer</module>
-        <module>xfwl-aggregation</module>
-        <module>xfwl-netty</module>
-        <module>xfwl-gateway</module>
-        <module>xfwl-auth</module>
-        <module>xfwl-monolith</module>
+        <module>itxinfei-logistics-common</module>
+        <module>itxinfei-logistics-base</module>
+        <module>itxinfei-logistics-oms</module>
+        <module>itxinfei-logistics-work</module>
+        <module>itxinfei-logistics-user</module>
+        <module>itxinfei-logistics-file-server</module>
+        <module>itxinfei-logistics-service-api</module>
+        <module>itxinfei-logistics-web</module>
+        <module>itxinfei-logistics-dispatch</module>
+        <module>itxinfei-logistics-optimizer</module>
+        <module>itxinfei-logistics-aggregation</module>
+        <module>itxinfei-logistics-netty</module>
+        <module>itxinfei-logistics-gateway</module>
+        <module>itxinfei-logistics-auth</module>
+        <module>itxinfei-logistics-monolith</module>
     </modules>
 
     <properties>
@@ -60,11 +60,11 @@
         <guava.version>33.7.2-jre</guava.version>
         <!-- Commons IO（Spring Boot 3.x BOM 不再托管，需统一显式版本） -->
         <commons-io.version>2.22.0</commons-io.version>
-        <!-- Drools（xfwl-oms 运费规则；8.38 为 8.x 最高、已 jakarta 化，纯 KIE API 编程式装配） -->
+        <!-- Drools（itxinfei-logistics-oms 运费规则；8.38 为 8.x 最高、已 jakarta 化，纯 KIE API 编程式装配） -->
         <drools.version>8.38.0.Final</drools.version>
-        <!-- Google OR-Tools（xfwl-optimizer 智能配载/排线；Apache-2.0，含平台原生库） -->
+        <!-- Google OR-Tools（itxinfei-logistics-optimizer 智能配载/排线；Apache-2.0，含平台原生库） -->
         <ortools.version>9.12.4544</ortools.version>
-        <!-- HttpClient 4（xfwl-oms HttpRequestUtil 过渡使用，Boot4 BOM 已不托管；迁 5 需重写工具类） -->
+        <!-- HttpClient 4（itxinfei-logistics-oms HttpRequestUtil 过渡使用，Boot4 BOM 已不托管；迁 5 需重写工具类） -->
         <httpclient.version>4.5.14</httpclient.version>
         <!-- MapStruct：编译期 DTO/Entity 映射，替代 BeanUtils.copyProperties（全栈 238 处，逐步迁移） -->
         <mapstruct.version>1.6.3</mapstruct.version>
@@ -157,7 +157,7 @@
                 <artifactId>mybatis-plus-extension</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
-            <!-- MyBatis-Plus 核心（IdentifierGenerator 等；xfwl-common 以 optional 引入做 ID 适配） -->
+            <!-- MyBatis-Plus 核心（IdentifierGenerator 等；itxinfei-logistics-common 以 optional 引入做 ID 适配） -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-core</artifactId>
@@ -221,7 +221,7 @@
                 <artifactId>mvel2</artifactId>
                 <version>2.5.2.Final</version>
             </dependency>
-            <!-- Google OR-Tools（xfwl-optimizer 约束求解/容量配载；版本统一在此锁定） -->
+            <!-- Google OR-Tools（itxinfei-logistics-optimizer 约束求解/容量配载；版本统一在此锁定） -->
             <dependency>
                 <groupId>com.google.ortools</groupId>
                 <artifactId>ortools-java</artifactId>

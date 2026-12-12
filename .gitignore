@@ -36,7 +36,7 @@ logs/
 log.path_IS_UNDEFINED/
 *.log
 
-# 前端依赖目录（全仓库任意层级，覆盖 xfwl-admin-ui-vue3 / xfwl-mobile 各端及包内嵌套 node_modules）
+# 前端依赖目录（全仓库任意层级，覆盖 itxinfei-logistics-admin-ui-vue3 / itxinfei-logistics-mobile 各端及包内嵌套 node_modules）
 node_modules/
 # 前端构建产物
 dist/
@@ -58,11 +58,11 @@ Thumbs.db
 # 构建必需：VITE_API_BASE 等构建期变量，Docker 构建从 git 拉代码时必须存在，
 # 否则产物 baseURL 为 undefined、/api/* 落进 SPA fallback（2026-10-10 线上故障根因）。
 # 仅放行生产构建所需文件；.env / .env.development 仍禁止入库。
-!xfwl-admin-ui-vue3/.env.production
+!itxinfei-logistics-admin-ui-vue3/.env.production
 # 演示站构建必备（VITE_DEMO / VITE_BASE），不含任何密钥，需要入库才能复现产线
-!xfwl-admin-ui-vue3/.env.demo
+!itxinfei-logistics-admin-ui-vue3/.env.demo
 # 移动三端 App 演示（VITE_DEMO / VITE_BASE），同样不含密钥
-!xfwl-mobile/*/.env.demo
+!itxinfei-logistics-mobile/*/.env.demo
 
 # IDE/工具配置（本地个人工具，非项目代码）
 .codebuddy/
@@ -323,7 +323,7 @@ _shots/
 !/docs/sitemap-*.xml
 !/docs/robots.txt
 !/docs/brand-mark.png
-!/docs/xfwl-workbench.png
+!/docs/itxinfei-logistics-workbench.png
 !/docs/favicon.ico
 !/docs/404.html
 

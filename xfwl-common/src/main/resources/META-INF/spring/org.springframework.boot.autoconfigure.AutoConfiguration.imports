@@ -1,3 +1,0 @@
-com.itxinfei.xfwl.common.config.CustomIdGeneratorAutoConfiguration
-com.itxinfei.xfwl.common.config.dynamic.DynamicConfigAutoConfiguration
-com.itxinfei.xfwl.common.satoken.SaTokenPermissionAutoConfiguration

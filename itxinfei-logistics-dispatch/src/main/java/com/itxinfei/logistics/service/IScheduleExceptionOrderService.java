@@ -1,0 +1,48 @@
+package com.itxinfei.logistics.service;
+
+import com.baomidou.mybatisplus.spring.service.IService;
+import com.itxinfei.logistics.entity.ScheduleExceptionOrder;
+
+import java.util.List;
+
+/**
+ * 异常调度订单 Service
+ */
+public interface IScheduleExceptionOrderService extends IService<ScheduleExceptionOrder> {
+
+    /**
+     * 登记无法调度的订单（幂等：同一订单存在待处理记录时不重复登记）
+     *
+     * @param orderId 订单ID（itxinfei-logistics-oms String 边界）
+     * @param orgId   当前机构ID
+     * @param reason  异常原因
+     * @return 是否新增登记
+     */
+    boolean registerExceptionOrder(String orderId, Long orgId, String reason);
+
+    /**
+     * 查询所有待处理的异常订单（用于自动重试调度）
+     *
+     * @return 待处理异常订单列表
+     */
+    List<ScheduleExceptionOrder> listPending();
+
+    /**
+     * 标记异常订单为已处理（重试成功后调用）
+     *
+     * @param id     记录ID
+     * @param remark 处理备注
+     * @return 是否成功
+     */
+    boolean markHandled(Long id, String remark);
+
+    /**
+     * 按订单收敛其所有待处理异常登记（D3：订单已推进/异常消除时调用，
+     * 使定时重试任务不再反复捞起该订单所属机构）
+     *
+     * @param orderId 订单ID（itxinfei-logistics-oms String 边界）
+     * @param remark  处理备注
+     * @return 实际标记条数
+     */
+    int markHandledByOrderId(String orderId, String remark);
+}
