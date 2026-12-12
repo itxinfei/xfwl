@@ -319,6 +319,7 @@ import {
   wgs84ToBd09,
 } from "@/utils/baidu-map";
 import { parseBackendTime } from "@/utils/datetime";
+import { maskPhone } from "@/utils/sensitive";
 import { formatDistanceKm, haversineKm } from "@/utils/geo";
 
 /** 车辆轮询间隔外部化（红线：轮询间隔禁硬编码），与在途监控共用同一 env，缺省兜底仅防 env 漏配 */
@@ -788,7 +789,7 @@ function openTruckInfo(item: LocationRecordItem): void {
   openInfoWindow(point, truckLabel(item), [
     ["状态", TRUCK_STATE_LABEL[truckState(item)]],
     ["司机", item.name],
-    ["联系电话", item.phone],
+    ["联系电话", maskPhone(item.phone)],
     ["所属车队", item.team],
     ["上报时间", formatReportTime(item.reportTime)],
     ["定位来源", item.source],

@@ -69,8 +69,8 @@
           </el-table-column>
           <el-table-column label="在线状态" width="145" align="center">
             <template #default="scope">
-              <el-tag :type="scope.row.onlineStatus === 1 ? 'success' : 'info'" size="small">
-                {{ scope.row.onlineStatus === 1 ? "在线" : "离线" }}
+              <el-tag :type="truckOnlineTagType(scope.row.onlineStatus)" size="small">
+                {{ truckOnlineLabel(scope.row.onlineStatus) }}
               </el-tag>
               <div v-if="scope.row.lastHeartbeatTime" class="online-cell__time">
                 心跳 {{ formatHeartbeat(scope.row.lastHeartbeatTime) }}
@@ -105,7 +105,7 @@
 
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="formVisible" :title="formTitle" width="680px" @closed="resetForm">
-      <el-form v-loading="formLoading" ref="formRef" :model="form" :rules="rules" label-width="100px" @submit.prevent>
+      <el-form ref="formRef" v-loading="formLoading" :model="form" :rules="rules" label-width="100px" @submit.prevent>
         <el-form-item label="车牌" prop="licensePlate">
           <el-input v-model="form.licensePlate" placeholder="请输入车牌" maxlength="20" />
         </el-form-item>
@@ -304,7 +304,7 @@
 import { ref, reactive, computed, onMounted } from "vue";
 import { Plus } from "@element-plus/icons-vue";
 import type { FormInstance, FormRules } from "element-plus";
-import TruckAPI from "@/api/truck";
+import TruckAPI, { truckOnlineLabel, truckOnlineTagType } from "@/api/truck";
 import type { TruckRecord, TruckLicenseRecord, TruckPageQuery, TruckSavePayload } from "@/api/truck";
 import CommonSimpleAPI from "@/api/common-simple";
 import type { FleetSimple, TruckTypeSimple } from "@/api/common-simple";

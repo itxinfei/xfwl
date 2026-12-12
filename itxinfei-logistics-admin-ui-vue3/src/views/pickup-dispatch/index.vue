@@ -87,8 +87,8 @@
               <div class="table-actions">
                 <el-button type="primary" link size="small" @click="openDetail(scope.row as PickupDispatchRecord)">详情</el-button>
                 <el-button
-                  v-hasPerm="'pickup:update'"
                   v-if="canAssign(scope.row as PickupDispatchRecord)"
+                  v-hasPerm="'pickup:update'"
                   type="primary"
                   link
                   size="small"
@@ -261,21 +261,21 @@
 
         <el-descriptions title="寄件信息" :column="2" border class="pickup-dispatch-detail__block">
           <el-descriptions-item label="寄件人">{{ detail.order?.senderName || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="电话">{{ detail.order?.senderPhone || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="电话">{{ maskPhone(detail.order?.senderPhone) }}</el-descriptions-item>
           <el-descriptions-item label="所在地区" :span="2">{{ senderArea }}</el-descriptions-item>
-          <el-descriptions-item label="详细地址" :span="2">{{ detail.order?.senderAddress || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="详细地址" :span="2">{{ maskAddress(detail.order?.senderAddress) }}</el-descriptions-item>
         </el-descriptions>
 
         <el-descriptions title="收件信息" :column="2" border class="pickup-dispatch-detail__block">
           <el-descriptions-item label="收件人">{{ detail.order?.receiverName || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="电话">{{ detail.order?.receiverPhone || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="电话">{{ maskPhone(detail.order?.receiverPhone) }}</el-descriptions-item>
           <el-descriptions-item label="所在地区" :span="2">{{ receiverArea }}</el-descriptions-item>
-          <el-descriptions-item label="详细地址" :span="2">{{ detail.order?.receiverAddress || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="详细地址" :span="2">{{ maskAddress(detail.order?.receiverAddress) }}</el-descriptions-item>
         </el-descriptions>
 
         <el-descriptions title="快递员与网点" :column="2" border class="pickup-dispatch-detail__block">
           <el-descriptions-item label="快递员">{{ detail.courier?.name || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="手机号">{{ detail.courier?.mobile || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="手机号">{{ maskPhone(detail.courier?.mobile) }}</el-descriptions-item>
           <el-descriptions-item label="所属网点" :span="2">{{ detail.agency?.name || "-" }}</el-descriptions-item>
         </el-descriptions>
 
@@ -347,7 +347,7 @@
           v-for="c in courierOptions"
           :key="c.userId"
           :value="c.userId"
-          :label="`${c.name || c.username || c.userId}${c.mobile ? '（' + c.mobile + '）' : ''}`"
+          :label="`${c.name || c.username || c.userId}${c.mobile ? '（' + maskPhone(c.mobile) + '）' : ''}`"
         />
       </el-select>
       <template #footer>
@@ -370,11 +370,12 @@ import PickupDispatchAPI from "@/api/pickup-dispatch";
 import {
   PickupDispatchTaskType,
   PickupDispatchStatus,
+  SignStatus,
   type PickupDispatchRecord,
   type PickupDispatchPageQuery,
   type VillagePendingOrder,
 } from "@/api/pickup-dispatch";
-import type { SysUser } from "@/api/transport-task";
+import { AssignedStatus, type SysUser } from "@/api/transport-task";
 import AreaAPI, { type Area } from "@/api/area";
 import { OrderStatus } from "@/api/order";
 import { OrderDeliveryMode, ORDER_DELIVERY_MODE_LABELS } from "@/enums/order";
@@ -401,17 +402,13 @@ const statusTagType = (status?: number): TagType =>
   STATUS_OPTIONS.value.find((item) => item.value === status)?.type ?? "info";
 
 const signStatusLabel = (status?: number) =>
-  ({ 1: "已签收", 2: "拒收" } as Record<number, string>)[status ?? -1] ?? "-";
+  ({ [SignStatus.SIGNED]: "已签收", [SignStatus.REJECTED]: "拒收" } as Record<number, string>)[status ?? -1] ?? "-";
 const assignedStatusLabel = (status?: number) =>
-  ({ 1: "待分配", 2: "已分配", 3: "待人工分配" } as Record<number, string>)[status ?? -1] ?? "-";
-
-/** 预计时间区间 */
-const estimatedRange = (row: PickupDispatchRecord) => {
-  const start = row.estimatedStartTime;
-  const end = row.estimatedEndTime;
-  if (!start && !end) return "-";
-  return `${start ?? ""} ~ ${end ?? ""}`;
-};
+  ({
+    [AssignedStatus.UNASSIGNED]: "待分配",
+    [AssignedStatus.ASSIGNED]: "已分配",
+    [AssignedStatus.MANUAL]: "待人工分配",
+  } as Record<number, string>)[status ?? -1] ?? "-";
 
 /** 表单查询条件（扁平，提交时组装进后端子对象） */
 const query = ref<{
@@ -788,16 +785,16 @@ onMounted(loadList);
   width: 56px;
   height: 56px;
   margin: 0 8px 8px 0;
-  border-radius: 4px;
-  border: 1px solid var(--el-border-color-lighter);
   cursor: pointer;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 4px;
 }
 .pod-sign {
   width: 160px;
   height: 80px;
+  cursor: pointer;
+  background: #fff;
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
 }
 </style>

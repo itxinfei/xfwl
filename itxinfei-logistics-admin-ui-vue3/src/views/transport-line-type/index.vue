@@ -35,10 +35,10 @@
             <template #default="scope">{{ scope.row.typeNumber || "-" }}</template>
           </el-table-column>
           <el-table-column label="起始机构类型" min-width="125" show-overflow-tooltip>
-            <template #default="scope">{{ scope.row.startAgencyTypeName || agencyTypeText(scope.row.startAgencyType) }}</template>
+            <template #default="scope">{{ scope.row.startAgencyTypeName || orgTypeLabel(scope.row.startAgencyType) }}</template>
           </el-table-column>
           <el-table-column label="目的机构类型" min-width="125" show-overflow-tooltip>
-            <template #default="scope">{{ scope.row.endAgencyTypeName || agencyTypeText(scope.row.endAgencyType) }}</template>
+            <template #default="scope">{{ scope.row.endAgencyTypeName || orgTypeLabel(scope.row.endAgencyType) }}</template>
           </el-table-column>
           <el-table-column label="更新人" width="100" show-overflow-tooltip>
             <template #default="scope">{{ scope.row.updater?.name || "-" }}</template>
@@ -60,15 +60,15 @@
               <div class="table-actions">
                 <el-button v-hasPerm="'transportLineType:update'" type="primary" link size="small" @click="openEdit(scope.row as TransportLineTypeRecord)">编辑</el-button>
                 <el-button
-                  v-hasPerm="'transportLineType:update'"
                   v-if="scope.row.status === CommonStatus.ENABLED"
+                  v-hasPerm="'transportLineType:update'"
                   type="danger"
                   link
                   size="small"
                   @click="handleDisable(scope.row as TransportLineTypeRecord)"
                   >停用</el-button
                 >
-                <el-button v-hasPerm="'transportLineType:update'" v-else type="success" link size="small" @click="handleEnable(scope.row as TransportLineTypeRecord)">启用</el-button>
+                <el-button v-else v-hasPerm="'transportLineType:update'" type="success" link size="small" @click="handleEnable(scope.row as TransportLineTypeRecord)">启用</el-button>
               </div>
             </template>
           </el-table-column>
@@ -117,12 +117,12 @@
             style="width: 100%"
             @change="handleStartAgencyTypeChange"
           >
-            <el-option v-for="item in AGENCY_TYPE_OPTIONS" :key="item.value" :value="item.value" :label="item.label" />
+            <el-option v-for="item in ORG_TYPE_OPTIONS" :key="item.value" :value="item.value" :label="item.label" />
           </el-select>
         </el-form-item>
         <el-form-item label="目的机构类型" prop="endAgencyType">
           <el-select v-model="form.endAgencyType" placeholder="请选择目的机构类型" clearable style="width: 100%">
-            <el-option v-for="item in AGENCY_TYPE_OPTIONS" :key="item.value" :value="item.value" :label="item.label" />
+            <el-option v-for="item in ORG_TYPE_OPTIONS" :key="item.value" :value="item.value" :label="item.label" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -143,24 +143,7 @@ import type { FormInstance, FormRules } from "element-plus";
 import TransportLineTypeAPI from "@/api/transport-line-type";
 import type { TransportLineTypeRecord, TransportLineTypePageQuery } from "@/api/transport-line-type";
 import { CommonStatus } from "@/enums";
-
-/**
- * 机构类型枚举，与后端 com.itxinfei.logistics.enums.org.OrgType 保持一致
- * 1 分公司 / 2 一级转运中心 / 3 二级转运中心 / 4 网点
- */
-const AGENCY_TYPE_OPTIONS = [
-  { value: 1, label: "分公司" },
-  { value: 2, label: "一级转运中心" },
-  { value: 3, label: "二级转运中心" },
-  { value: 4, label: "网点" },
-] as const;
-
-function agencyTypeText(value?: number): string {
-  if (value === null || value === undefined) {
-    return "-";
-  }
-  return AGENCY_TYPE_OPTIONS.find((item) => item.value === value)?.label ?? "-";
-}
+import { ORG_TYPE_OPTIONS, orgTypeLabel } from "@/api/org";
 
 /** 查询与列表状态 */
 const loading = ref(false);

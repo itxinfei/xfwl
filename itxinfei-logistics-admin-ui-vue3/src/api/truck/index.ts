@@ -5,6 +5,36 @@ import type { FleetSimple, TruckTypeSimple } from "@/api/common-simple";
 
 const TRUCK_BASE_URL = "/api/manager/transfor-center/bussiness/truck";
 
+/** 车辆在线状态：0-离线 1-在线（北斗/GPS 心跳维护，分页与详情均返回） */
+export enum TruckOnlineStatus {
+  OFFLINE = 0,
+  ONLINE = 1,
+}
+
+/** 在线状态文案 */
+export const TRUCK_ONLINE_LABEL: Record<TruckOnlineStatus, string> = {
+  [TruckOnlineStatus.OFFLINE]: "离线",
+  [TruckOnlineStatus.ONLINE]: "在线",
+};
+
+/** 在线状态标签配色 */
+export const TRUCK_ONLINE_TAG_TYPE: Record<TruckOnlineStatus, "success" | "info"> = {
+  [TruckOnlineStatus.OFFLINE]: "info",
+  [TruckOnlineStatus.ONLINE]: "success",
+};
+
+/** 在线状态文案（缺省返回 "-"） */
+export function truckOnlineLabel(value?: number): string {
+  if (value === undefined || value === null) return "-";
+  return TRUCK_ONLINE_LABEL[value as TruckOnlineStatus] ?? "-";
+}
+
+/** 在线状态标签配色（缺省按离线处理） */
+export function truckOnlineTagType(value?: number): "success" | "info" {
+  if (value === undefined || value === null) return "info";
+  return TRUCK_ONLINE_TAG_TYPE[value as TruckOnlineStatus] ?? "info";
+}
+
 /** 车辆信息（列表项） */
 export interface TruckRecord {
   id: string;

@@ -83,15 +83,15 @@
             <template #default="scope">
               <el-button v-hasPerm="'fleet:update'" type="primary" link size="small" @click="openEdit(scope.row as FleetRecord)">编辑</el-button>
               <el-button
-                v-hasPerm="'fleet:update'"
                 v-if="scope.row.status === CommonStatus.ENABLED"
+                v-hasPerm="'fleet:update'"
                 type="danger"
                 link
                 size="small"
                 @click="handleDisable(scope.row as FleetRecord)"
                 >停用</el-button
               >
-              <el-button v-hasPerm="'fleet:update'" v-else type="success" link size="small" @click="handleEnable(scope.row as FleetRecord)">启用</el-button>
+              <el-button v-else v-hasPerm="'fleet:update'" type="success" link size="small" @click="handleEnable(scope.row as FleetRecord)">启用</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -184,7 +184,8 @@ const userOptions = ref<SysUserSimple[]>([]);
 const userLoading = ref(false);
 
 function managerLabel(user: SysUserSimple): string {
-  const displayName = user.name || user.username || user.mobile || user.userId;
+  // 脱敏口径：不下沉展示手机号，缺姓名/账号时用 userId 兜底
+  const displayName = user.name || user.username || user.userId;
   return user.workNumber ? `${displayName}（${user.workNumber}）` : displayName;
 }
 

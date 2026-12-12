@@ -178,31 +178,15 @@
 import { ref, computed, onMounted, watch } from "vue";
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules, type CascaderProps } from "element-plus";
 import { Refresh } from "@element-plus/icons-vue";
-import OrgAPI from "@/api/org";
-import type { OrgNode, OrgForm, OrgType } from "@/api/org";
+import OrgAPI, {
+  ORG_TYPE_OPTIONS,
+  orgTagType,
+  orgTypeLabel,
+  type OrgForm,
+  type OrgNode,
+} from "@/api/org";
 import AreaAPI, { type Area, type AreaLevel } from "@/api/area";
 import { CommonStatus } from "@/enums";
-
-/** 组织类型枚举（与后端 CoreOrg 注释口径一致；5=自提点 VLG-02） */
-const ORG_TYPE_OPTIONS: { value: OrgType; label: string }[] = [
-  { value: 1, label: "分公司" },
-  { value: 2, label: "一级转运中心" },
-  { value: 3, label: "二级转运中心" },
-  { value: 4, label: "网点" },
-  { value: 5, label: "自提点" },
-];
-
-const orgTypeLabel = (type: OrgType) =>
-  ORG_TYPE_OPTIONS.find((item) => item.value === type)?.label ?? "未知";
-
-const ORG_TAG_TYPE: Record<OrgType, "primary" | "success" | "warning" | "info" | "danger"> = {
-  1: "primary",
-  2: "success",
-  3: "warning",
-  4: "info",
-  5: "danger",
-};
-const orgTagType = (type: OrgType) => ORG_TAG_TYPE[type] ?? "info";
 
 const loading = ref(false);
 const loadError = ref(false);
@@ -303,12 +287,7 @@ function onRegionChange(path: number[]) {
 /** 编辑回显：只有 villageId 入库，需向上回溯出省/市/区以重建级联与村选项 */
 async function resolveRegionByVillage(villageId: number) {
   const chain: Area[] = [];
-  let cur: Area | null = null;
-  try {
-    cur = await AreaAPI.detail(villageId);
-  } catch {
-    cur = null;
-  }
+  let cur: Area | null = await AreaAPI.detail(villageId).catch(() => null);
   while (cur && chain.length < 8) {
     chain.unshift(cur);
     if (cur.level === 0 || cur.parentId == null) break;
