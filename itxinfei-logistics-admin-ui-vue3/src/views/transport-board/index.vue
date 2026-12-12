@@ -143,6 +143,17 @@
     <!-- 二级详情抽屉（读操作，关联对象浏览） -->
     <el-drawer v-model="detailVisible" :title="detailTitle" size="560px" append-to-body modal-class="board-detail-modal">
       <div v-loading="detailLoading" element-loading-text="加载中…" class="detail-body">
+        <!-- 详情加载失败：明确提示与重试入口，而不是空白抽屉 -->
+        <el-alert
+          v-if="detailError"
+          type="error"
+          :closable="false"
+          show-icon
+          title="详情加载失败，请重试"
+        >
+          <el-button link type="primary" @click="retryLoadDetail">重新加载</el-button>
+        </el-alert>
+
         <!-- 运输任务详情 -->
         <template v-if="taskDetail">
           <el-descriptions title="基本信息" :column="2" border>
@@ -358,6 +369,9 @@ function onChartClick(params: unknown, type: "task" | "transportOrder") {
 /** 二级详情抽屉 */
 const detailVisible = ref(false);
 const detailLoading = ref(false);
+const detailError = ref(false);
+/** 记录上次打开详情的加载函数，供失败后原样重试 */
+const lastDetailLoader = ref<(() => Promise<void>) | undefined>(undefined);
 const taskDetail = ref<TaskTransportDetail>();
 const orderDetail = ref<TransportOrderDetail>();
 const detailTitle = computed(() =>
@@ -367,10 +381,17 @@ const detailTitle = computed(() =>
 async function openTaskDetail(row: TaskTransportRecord) {
   detailVisible.value = true;
   detailLoading.value = true;
+  detailError.value = false;
   taskDetail.value = undefined;
   orderDetail.value = undefined;
-  try {
+  const loader = async () => {
     taskDetail.value = await TransportTaskAPI.getDetail(row.id);
+  };
+  lastDetailLoader.value = loader;
+  try {
+    await loader();
+  } catch {
+    detailError.value = true;
   } finally {
     detailLoading.value = false;
   }
@@ -379,13 +400,25 @@ async function openTaskDetail(row: TaskTransportRecord) {
 async function openOrderDetail(row: TransportOrderRecord) {
   detailVisible.value = true;
   detailLoading.value = true;
+  detailError.value = false;
   orderDetail.value = undefined;
   taskDetail.value = undefined;
-  try {
+  const loader = async () => {
     orderDetail.value = await TransportOrderAPI.getDetail(row.id);
+  };
+  lastDetailLoader.value = loader;
+  try {
+    await loader();
+  } catch {
+    detailError.value = true;
   } finally {
     detailLoading.value = false;
   }
+}
+
+/** 按上次打开的记录重试加载详情 */
+function retryLoadDetail(): void {
+  lastDetailLoader.value?.();
 }
 
 onMounted(loadBoard);

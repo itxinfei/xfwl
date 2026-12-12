@@ -154,7 +154,7 @@
       </el-form>
       <template #footer>
         <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSave">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -264,7 +264,12 @@ function openForm(row?: TruckMaintenanceRecord) {
 }
 
 async function handleSave() {
-  await formRef.value?.validate();
+  try {
+    await formRef.value?.validate();
+  } catch {
+    // 校验未通过：错误已在字段下方展示，直接返回
+    return;
+  }
   saving.value = true;
   try {
     if (form.id) {
@@ -281,8 +286,16 @@ async function handleSave() {
 }
 
 async function handleRemove(row: TruckMaintenanceRecord) {
-  await ElMessageBox.confirm(`确认删除「${row.item}」这条登记记录？`, "删除确认", { type: "warning" });
-  await TruckMaintenanceAPI.remove(row.id);
+  try {
+    await ElMessageBox.confirm(`确认删除「${row.item}」这条登记记录？`, "删除确认", { type: "warning" });
+  } catch {
+    return; // 用户取消
+  }
+  try {
+    await TruckMaintenanceAPI.remove(row.id);
+  } catch {
+    return; // 失败提示由请求拦截器统一弹出
+  }
   ElMessage.success("删除成功");
   loadList();
 }

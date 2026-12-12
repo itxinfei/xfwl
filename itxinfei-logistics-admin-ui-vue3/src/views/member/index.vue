@@ -71,8 +71,8 @@
                 >明文</el-button
               >
               <el-button
-                v-hasPerm="'member:update'"
                 v-if="scope.row.status === MemberStatus.ENABLED"
+                v-hasPerm="'member:update'"
                 type="danger"
                 link
                 size="small"
@@ -80,8 +80,8 @@
                 >禁用</el-button
               >
               <el-button
-                v-hasPerm="'member:update'"
                 v-else
+                v-hasPerm="'member:update'"
                 type="success"
                 link
                 size="small"
@@ -245,15 +245,26 @@ function openCreate() {
 /** 查看身份证明文（敏感操作，后端独立权限+审计） */
 async function handleRevealIdCard(row: MemberRecord) {
   if (!row.id) return;
-  const plain = await MemberAPI.getPlaintext(row.id);
-  await ElMessageBox.alert(`身份证号：${plain.idCardNo || "-"}`, "证件明文", { confirmButtonText: "关闭" });
+  try {
+    const plain = await MemberAPI.getPlaintext(row.id);
+    await ElMessageBox.alert(`身份证号：${plain.idCardNo || "-"}`, "证件明文", { confirmButtonText: "关闭" });
+  } catch {
+    // 接口失败或用户关闭提示框：不再向下执行，避免未捕获 rejection
+    return;
+  }
 }
 
 async function openEdit(row: MemberRecord) {
-  const detail = await MemberAPI.getDetail(row.id!);
-  editingId.value = row.id;
-  Object.assign(form, createDefaultForm(), detail);
-  formVisible.value = true;
+  if (!row.id) return;
+  try {
+    const detail = await MemberAPI.getDetail(row.id);
+    editingId.value = row.id;
+    Object.assign(form, createDefaultForm(), detail);
+    formVisible.value = true;
+  } catch {
+    // 加载失败提示由请求拦截器统一弹出
+    return;
+  }
 }
 
 /** 提交体只取表单字段，避免 id/status 等回显字段透传到后端 */

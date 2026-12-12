@@ -168,7 +168,7 @@
       </el-form>
       <template #footer>
         <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSave">确定</el-button>
       </template>
     </el-dialog>
 
@@ -307,7 +307,7 @@
       </el-form>
       <template #footer>
         <el-button @click="truckFormVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSaveTruck">保存</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSaveTruck">确定</el-button>
       </template>
     </el-dialog>
 
@@ -331,7 +331,7 @@
       </el-form>
       <template #footer>
         <el-button @click="driverFormVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSaveDriver">保存</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSaveDriver">确定</el-button>
       </template>
     </el-dialog>
 

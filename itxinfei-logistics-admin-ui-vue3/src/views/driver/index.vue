@@ -106,6 +106,17 @@
     <!-- 司机详情 -->
     <el-drawer v-model="detailVisible" title="司机详情" size="640px">
       <div v-loading="detailLoading" class="driver-detail">
+        <!-- 详情加载失败：明确提示与重试入口，而不是空白抽屉 -->
+        <el-alert
+          v-if="detailError"
+          type="error"
+          :closable="false"
+          show-icon
+          title="司机详情加载失败，请重试"
+        >
+          <el-button link type="primary" @click="retryLoadDetail">重新加载</el-button>
+        </el-alert>
+
         <template v-if="detail">
           <el-descriptions title="基本信息" :column="2" border>
             <el-descriptions-item label="姓名">{{ detail.name || "-" }}</el-descriptions-item>
@@ -188,7 +199,7 @@
       </el-form>
       <template #footer>
         <el-button @click="createVisible = false">取消</el-button>
-        <el-button type="primary" :loading="createSubmitting" @click="handleCreate">保存</el-button>
+        <el-button type="primary" :loading="createSubmitting" @click="handleCreate">确定</el-button>
       </template>
     </el-dialog>
 
@@ -248,7 +259,7 @@
       </el-form>
       <template #footer>
         <el-button @click="editVisible = false">取消</el-button>
-        <el-button type="primary" :loading="editSubmitting" @click="handleSaveEdit">保存</el-button>
+        <el-button type="primary" :loading="editSubmitting" @click="handleSaveEdit">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -319,6 +330,8 @@ function handleReset() {
 /** 详情（司机基本信息 + 驾驶证并行加载） */
 const detailVisible = ref(false);
 const detailLoading = ref(false);
+const detailError = ref(false);
+const lastDetailUserId = ref<string>();
 const detail = ref<DriverRecord>();
 const license = ref<DriverLicenseRecord>();
 /** 证件明文查看状态（仅本次会话内显示，刷新/重开详情即回落脱敏） */
@@ -337,8 +350,10 @@ async function handleRevealLicense() {
 }
 
 async function openDetail(row: DriverRecord) {
+  lastDetailUserId.value = row.userId;
   detailVisible.value = true;
   detailLoading.value = true;
+  detailError.value = false;
   detail.value = undefined;
   license.value = undefined;
   licenseRevealed.value = false;
@@ -349,8 +364,17 @@ async function openDetail(row: DriverRecord) {
     ]);
     detail.value = detailRes;
     license.value = licenseRes;
+  } catch {
+    detailError.value = true;
   } finally {
     detailLoading.value = false;
+  }
+}
+
+/** 按上次打开的司机重试加载详情 */
+function retryLoadDetail(): void {
+  if (lastDetailUserId.value) {
+    openDetail({ userId: lastDetailUserId.value } as DriverRecord);
   }
 }
 

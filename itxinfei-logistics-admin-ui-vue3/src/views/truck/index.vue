@@ -250,6 +250,17 @@
     <!-- 车辆详情 -->
     <el-drawer v-model="detailVisible" title="车辆详情" size="640px">
       <div v-loading="detailLoading" class="truck-detail">
+        <!-- 详情加载失败：明确提示与重试入口，而不是空白抽屉 -->
+        <el-alert
+          v-if="detailError"
+          type="error"
+          :closable="false"
+          show-icon
+          title="车辆详情加载失败，请重试"
+        >
+          <el-button link type="primary" @click="retryLoadDetail">重新加载</el-button>
+        </el-alert>
+
         <template v-if="detail">
           <el-descriptions title="基本信息" :column="2" border>
             <el-descriptions-item label="车牌">{{ detail.licensePlate || "-" }}</el-descriptions-item>
@@ -610,6 +621,8 @@ async function handleDelete(row: TruckRecord) {
 /** 详情（车辆详情 + 行驶证并行加载） */
 const detailVisible = ref(false);
 const detailLoading = ref(false);
+const detailError = ref(false);
+const lastDetailId = ref<string>();
 const detail = ref<TruckRecord>();
 const license = ref<TruckLicenseRecord>();
 /** 证件明文查看状态（仅本次会话内显示，刷新/重开详情即回落脱敏） */
@@ -627,8 +640,10 @@ async function handleRevealLicense() {
 }
 
 async function openDetail(row: TruckRecord) {
+  lastDetailId.value = row.id;
   detailVisible.value = true;
   detailLoading.value = true;
+  detailError.value = false;
   detail.value = undefined;
   license.value = undefined;
   licenseRevealed.value = false;
@@ -639,8 +654,17 @@ async function openDetail(row: TruckRecord) {
     ]);
     detail.value = detailRes;
     license.value = licenseRes;
+  } catch {
+    detailError.value = true;
   } finally {
     detailLoading.value = false;
+  }
+}
+
+/** 按上次打开的车辆重试加载详情 */
+function retryLoadDetail(): void {
+  if (lastDetailId.value != null) {
+    openDetail({ id: lastDetailId.value } as TruckRecord);
   }
 }
 

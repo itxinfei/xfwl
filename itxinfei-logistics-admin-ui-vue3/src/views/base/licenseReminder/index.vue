@@ -146,7 +146,7 @@
 
       <template #footer>
         <el-button @click="dealVisible = false">取消</el-button>
-        <el-button type="primary" :loading="dealing" @click="handleDealConfirm">保存</el-button>
+        <el-button type="primary" :loading="dealing" @click="handleDealConfirm">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -268,7 +268,12 @@ function openDeal(row: LicenseReminderRecord) {
 }
 
 async function handleDealConfirm() {
-  await dealFormRef.value?.validate();
+  try {
+    await dealFormRef.value?.validate();
+  } catch {
+    // 校验未通过：错误已在字段下方展示，直接返回
+    return;
+  }
   if (!current.value) return;
   dealing.value = true;
   try {
