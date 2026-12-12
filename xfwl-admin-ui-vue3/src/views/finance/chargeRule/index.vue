@@ -47,7 +47,8 @@
           </template>
           <el-table-column prop="ruleKey" label="规则标识" width="120" />
           <el-table-column prop="version" label="版本" width="100" />
-          <el-table-column label="脚本摘要" min-width="320" show-overflow-tooltip>
+          <!-- 列宽预算：1280 档内容区 1014px，其余固定列合计 700px，摘要列上限约 300px，超预算会把操作列挤出 -->
+          <el-table-column label="脚本摘要" min-width="240" show-overflow-tooltip>
             <template #default="scope">{{ (scope.row as ChargeRuleSummary).contentPreview || "-" }}</template>
           </el-table-column>
           <el-table-column label="脚本长度" width="110" align="right">
