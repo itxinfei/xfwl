@@ -102,8 +102,8 @@ itxinfei-logistics:
 Compose 中开启 OR-Tools：
 
 ```bash
-XFWL_OPTIMIZER_ORTOOLS_ENABLED=true \
-XFWL_OPTIMIZER_ORTOOLS_SMOKE_ON_STARTUP=true \
+ITXINFEI_LOGISTICS_OPTIMIZER_ORTOOLS_ENABLED=true \
+ITXINFEI_LOGISTICS_OPTIMIZER_ORTOOLS_SMOKE_ON_STARTUP=true \
 docker compose -f deploy/apps/docker-compose.app.yml up -d itxinfei-logistics-optimizer
 ```
 

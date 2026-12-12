@@ -64,9 +64,9 @@ itxinfei-logistics:
     full-threshold-percent: 90
     engines:
       ortools:
-        enabled: ${XFWL_OPTIMIZER_ORTOOLS_ENABLED:false}
+        enabled: ${ITXINFEI_LOGISTICS_OPTIMIZER_ORTOOLS_ENABLED:false}
         version: 9.12.4544
-        smoke-on-startup: ${XFWL_OPTIMIZER_ORTOOLS_SMOKE_ON_STARTUP:false}
+        smoke-on-startup: ${ITXINFEI_LOGISTICS_OPTIMIZER_ORTOOLS_SMOKE_ON_STARTUP:false}
       timefold:
         enabled: false
         version: not-bundled

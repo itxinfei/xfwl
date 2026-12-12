@@ -17,11 +17,11 @@ public final class SensitiveMasker {
 
     /** password/token/secret 类键值对（query 串 / JSON / yml 风格），值整体替换为 *** */
     private static final Pattern KV_SENSITIVE = Pattern.compile(
-            "(?i)((?:password|passwd|pwd|token|captcha|secret|access_?key|api_?key)\\s*[=:]\\s*)(\"?)([^\"&\\s,}]+)\\2");
+            "(?i)(\"?(?:password|passwd|pwd|token|captcha|secret|access_?key|api_?key)\"?\\s*[=:]\\s*)(\"?)([^\"&\\s,}]+)\\2");
 
     /** 验证码/code 键值对（泛化键名较易误伤，仅匹配常见写法） */
     private static final Pattern KV_CODE = Pattern.compile(
-            "(?i)((?:captcha|verify_?code|sms_?code|code)\\s*[=:]\\s*)(\"?)([A-Za-z0-9]{4,8})\\2");
+            "(?i)(\"?(?:captcha|verify_?code|sms_?code|code)\"?\\s*[=:]\\s*)(\"?)([A-Za-z0-9]{4,8})\\2");
 
     /** 11 位手机号（1[3-9] 开头），保留前 3 后 4 */
     private static final Pattern MOBILE = Pattern.compile("(?<![0-9])(1[3-9]\\d)\\d{4}(\\d{4})(?![0-9])");
