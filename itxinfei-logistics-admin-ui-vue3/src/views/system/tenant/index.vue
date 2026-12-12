@@ -12,7 +12,7 @@
         </el-form-item>
 
         <el-form-item prop="status" label="状态">
-          <el-select v-model="params.status" placeholder="全部" clearable style="width: 120px">
+          <el-select v-model="params.status" placeholder="全部" clearable class="field-w120">
             <el-option label="正常" :value="CommonStatus.ENABLED" />
             <el-option label="禁用" :value="CommonStatus.DISABLED" />
           </el-select>
@@ -193,7 +193,7 @@
           label="租户套餐"
           prop="planId"
         >
-          <el-select v-model="formData.planId" placeholder="请选择租户套餐" style="width: 100%">
+          <el-select v-model="formData.planId" placeholder="请选择租户套餐" class="w-full">
             <el-option
               v-for="item in planOptions"
               :key="item.value"
@@ -221,7 +221,7 @@
             type="datetime"
             placeholder="不填表示永不过期"
             value-format="YYYY-MM-DD HH:mm:ss"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
 
@@ -272,7 +272,7 @@
           <el-select
             v-model="tenantPlanId"
             placeholder="请选择租户套餐"
-            style="width: 100%"
+            class="w-full"
             @change="handlePlanChange"
           >
             <el-option
@@ -1045,3 +1045,11 @@ onMounted(() => {
   fetchPlanOptions();
 });
 </script>
+
+<style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+</style>

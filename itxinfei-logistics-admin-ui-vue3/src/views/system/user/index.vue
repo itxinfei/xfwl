@@ -25,13 +25,13 @@
               v-model="params.keywords"
               placeholder="用户名/昵称/手机号"
               clearable
-              style="width: 180px"
+              class="field-w180"
               @keyup.enter="handleQuery"
             />
           </el-form-item>
 
           <el-form-item label="状态" prop="status">
-            <el-select v-model="params.status" placeholder="全部" clearable style="width: 112px">
+            <el-select v-model="params.status" placeholder="全部" clearable class="field-w112">
               <el-option label="正常" :value="CommonStatus.ENABLED" />
               <el-option label="禁用" :value="CommonStatus.DISABLED" />
             </el-select>
@@ -46,7 +46,7 @@
               start-placeholder="开始日期"
               end-placeholder="结束日期"
               value-format="YYYY-MM-DD"
-              style="width: 240px"
+              class="field-w240"
             />
           </el-form-item>
 
@@ -239,7 +239,7 @@
             :loading="stationLoading"
             clearable
             filterable
-            style="width: 100%"
+            class="w-full"
           >
             <el-option
               v-for="item in stationOptions"
@@ -255,7 +255,7 @@
             v-model="formData.gender"
             placeholder="请选择性别"
             clearable
-            style="width: 100%"
+            class="w-full"
           >
             <el-option label="男" :value="UserGender.MALE" />
             <el-option label="女" :value="UserGender.FEMALE" />
@@ -729,6 +729,19 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w112 {
+  width: 112px;
+}
+
+.field-w180 {
+  width: 180px;
+}
+
+.field-w240 {
+  width: 240px;
+}
+
 .user-name-cell {
   display: inline-flex;
   gap: 8px;

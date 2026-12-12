@@ -4,13 +4,13 @@
       <!-- 查询条件 -->
       <el-form class="page-search" :model="query" inline @submit.prevent>
         <el-form-item label="编码" prop="code">
-          <el-input v-model="query.code" placeholder="承运商编码" clearable style="width: 160px" @keyup.enter="handleSearch" />
+          <el-input v-model="query.code" placeholder="承运商编码" clearable class="field-w160" @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="名称" prop="name">
-          <el-input v-model="query.name" placeholder="承运商名称（模糊）" clearable style="width: 180px" @keyup.enter="handleSearch" />
+          <el-input v-model="query.name" placeholder="承运商名称（模糊）" clearable class="field-w180" @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-select v-model="query.status" placeholder="全部" clearable style="width: 120px">
+          <el-select v-model="query.status" placeholder="全部" clearable class="field-w120">
             <el-option v-for="(label, value) in CARRIER_STATUS_LABELS" :key="value" :value="value" :label="label" />
           </el-select>
         </el-form-item>
@@ -149,7 +149,7 @@
           <el-input v-model="form.licenseNo" placeholder="道路运输许可证号" />
         </el-form-item>
         <el-form-item label="许可证有效期" prop="licenseExpiry">
-          <el-date-picker v-model="form.licenseExpiry" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          <el-date-picker v-model="form.licenseExpiry" type="date" value-format="YYYY-MM-DD" class="w-full" />
         </el-form-item>
         <el-form-item label="联系人" prop="contactName">
           <el-input v-model="form.contactName" />
@@ -158,7 +158,7 @@
           <el-input v-model="form.contactPhone" />
         </el-form-item>
         <el-form-item label="结算方式" prop="settleType">
-          <el-select v-model="form.settleType" style="width: 100%">
+          <el-select v-model="form.settleType" class="w-full">
             <el-option v-for="(label, value) in SETTLE_TYPE_LABELS" :key="value" :value="value" :label="label" />
           </el-select>
         </el-form-item>
@@ -289,18 +289,18 @@
           <el-input v-model="truckForm.licensePlate" placeholder="如 冀A12345" />
         </el-form-item>
         <el-form-item label="车型" prop="truckTypeId">
-          <el-select v-model="truckForm.truckTypeId" placeholder="选填" clearable style="width: 100%">
+          <el-select v-model="truckForm.truckTypeId" placeholder="选填" clearable class="w-full">
             <el-option v-for="t in truckTypes" :key="t.id" :value="t.id" :label="t.name" />
           </el-select>
         </el-form-item>
         <el-form-item label="准载重量(kg)" prop="allowableLoad">
-          <el-input-number v-model="truckForm.allowableLoad" :min="0" :precision="2" controls-position="right" style="width: 100%" />
+          <el-input-number v-model="truckForm.allowableLoad" :min="0" :precision="2" controls-position="right" class="w-full" />
         </el-form-item>
         <el-form-item label="准载体积(m³)" prop="allowableVolume">
-          <el-input-number v-model="truckForm.allowableVolume" :min="0" :precision="2" controls-position="right" style="width: 100%" />
+          <el-input-number v-model="truckForm.allowableVolume" :min="0" :precision="2" controls-position="right" class="w-full" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-select v-model="truckForm.status" style="width: 100%">
+          <el-select v-model="truckForm.status" class="w-full">
             <el-option v-for="(label, value) in CARRIER_MEMBER_STATUS_LABELS" :key="value" :value="value" :label="label" />
           </el-select>
         </el-form-item>
@@ -324,7 +324,7 @@
           <el-input v-model="driverForm.licenseNo" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-select v-model="driverForm.status" style="width: 100%">
+          <el-select v-model="driverForm.status" class="w-full">
             <el-option v-for="(label, value) in CARRIER_MEMBER_STATUS_LABELS" :key="value" :value="value" :label="label" />
           </el-select>
         </el-form-item>
@@ -339,10 +339,10 @@
     <el-drawer v-model="capacityVisible" title="外协运力池查询" size="560px" append-to-body>
       <el-form inline @submit.prevent>
         <el-form-item label="关键词">
-          <el-input v-model="capacityQuery.keyword" placeholder="车牌/承运商名/编码" clearable style="width: 180px" @keyup.enter="loadCapacity" />
+          <el-input v-model="capacityQuery.keyword" placeholder="车牌/承运商名/编码" clearable class="field-w180" @keyup.enter="loadCapacity" />
         </el-form-item>
         <el-form-item label="车型">
-          <el-select v-model="capacityQuery.truckTypeId" placeholder="全部" clearable style="width: 130px">
+          <el-select v-model="capacityQuery.truckTypeId" placeholder="全部" clearable class="field-w130">
             <el-option v-for="t in truckTypes" :key="t.id" :value="t.id" :label="t.name" />
           </el-select>
         </el-form-item>
@@ -609,6 +609,23 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+.field-w130 {
+  width: 130px;
+}
+
+.field-w160 {
+  width: 160px;
+}
+
+.field-w180 {
+  width: 180px;
+}
+
 .status-dropdown {
   margin-left: 12px;
   vertical-align: middle;

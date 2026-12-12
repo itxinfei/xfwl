@@ -12,7 +12,7 @@
           <el-input v-model="query.id" placeholder="请输入订单号" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="订单状态" prop="status">
-          <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 150px">
+          <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w150">
             <el-option
               v-for="item in ORDER_STATUS_OPTIONS"
               :key="item.value"
@@ -22,7 +22,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="订单类型" prop="orderType">
-          <el-select v-model="query.orderType" placeholder="全部类型" clearable style="width: 150px">
+          <el-select v-model="query.orderType" placeholder="全部类型" clearable class="field-w150">
             <el-option
               v-for="item in ORDER_TYPE_OPTIONS"
               :key="item.value"
@@ -38,7 +38,7 @@
           <el-input v-model="query.receiverPhone" placeholder="收件人电话" clearable @keyup.enter="handleSearch" />
         </el-form-item>
         <el-form-item label="付款方式" prop="paymentMethod">
-          <el-select v-model="query.paymentMethod" placeholder="全部方式" clearable style="width: 150px">
+          <el-select v-model="query.paymentMethod" placeholder="全部方式" clearable class="field-w150">
             <el-option
               v-for="item in PAYMENT_METHOD_OPTIONS"
               :key="item.value"
@@ -354,8 +354,8 @@
             改价
           </el-button>
           <el-button
-            v-hasPerm="'order:cancel'"
             v-if="detail && canCancel(detail.status)"
+            v-hasPerm="'order:cancel'"
             type="danger"
             :loading="cancellingId === detail.id"
             @click="handleCancel(detail)"
@@ -373,7 +373,7 @@
         type="info"
         :closable="false"
         title="按订单地址与货物明细由服务端重算运费（百度测距 + Drools 计价），金额以重算结果为准"
-        style="margin-bottom: 16px"
+        class="mb-4"
       />
       <el-form :model="repriceForm" label-width="90px" @submit.prevent>
         <el-form-item label="订单号">
@@ -383,7 +383,7 @@
           <el-input :model-value="repriceTarget?.amount != null ? `¥${repriceTarget.amount}` : '-'" disabled />
         </el-form-item>
         <el-form-item label="改价理由" required>
-          <el-select v-model="repriceForm.reasonEnum" placeholder="请选择改价理由" style="width: 100%">
+          <el-select v-model="repriceForm.reasonEnum" placeholder="请选择改价理由" class="w-full">
             <el-option label="成本修正" value="COST_CORRECTION" />
             <el-option label="报价错误" value="QUOTATION_ERROR" />
             <el-option label="客户优惠" value="CUSTOMER_DISCOUNT" />
@@ -417,7 +417,7 @@
                 v-model="senderAreaPath"
                 :props="areaCascaderProps"
                 placeholder="省 / 市 / 区县 / 乡镇 / 村"
-                style="width: 100%"
+                class="w-full"
               />
             </el-form-item>
           </el-col>
@@ -446,7 +446,7 @@
                 v-model="receiverAreaPath"
                 :props="areaCascaderProps"
                 placeholder="省 / 市 / 区县 / 乡镇 / 村"
-                style="width: 100%"
+                class="w-full"
               />
             </el-form-item>
           </el-col>
@@ -461,7 +461,7 @@
         <el-row :gutter="12">
           <el-col :span="12">
             <el-form-item label="货物类型" required>
-              <el-select v-model="createForm.orderCargoDto.goodsTypeId" placeholder="请选择" style="width: 100%">
+              <el-select v-model="createForm.orderCargoDto.goodsTypeId" placeholder="请选择" class="w-full">
                 <el-option
                   v-for="g in goodsTypeOptions"
                   :key="g.id"
@@ -478,7 +478,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="件数" required>
-              <el-input-number v-model="createForm.orderCargoDto.quantity" :min="1" :max="9999" style="width: 100%" />
+              <el-input-number v-model="createForm.orderCargoDto.quantity" :min="1" :max="9999" class="w-full" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -488,14 +488,14 @@
                 :min="0.01"
                 :precision="2"
                 :step="1"
-                style="width: 100%"
+                class="w-full"
                 @change="recalcTotalWeight"
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="单件体积">
-              <el-input-number v-model="createForm.orderCargoDto.volume" :min="0" :precision="2" :step="0.1" style="width: 100%" />
+              <el-input-number v-model="createForm.orderCargoDto.volume" :min="0" :precision="2" :step="0.1" class="w-full" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -541,7 +541,7 @@
                 filterable
                 clearable
                 placeholder="请选择收件村下的自提点"
-                style="width: 100%"
+                class="w-full"
               >
                 <el-option
                   v-for="o in pickupPointOptions"
@@ -1312,6 +1312,11 @@ onMounted(loadList);
 </script>
 
 <style lang="scss" scoped>
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w150 {
+  width: 150px;
+}
+
 /* 订单类型：同城是主业务量，用主色文字点出；城际保持常规文字色，避免整列彩色标签堆叠 */
 .is-incity {
   color: var(--el-color-primary);
@@ -1353,17 +1358,17 @@ onMounted(loadList);
   width: 56px;
   height: 56px;
   margin: 0 8px 8px 0;
-  border-radius: 4px;
-  border: 1px solid var(--el-border-color-lighter);
   cursor: pointer;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 4px;
 }
 .pod-sign {
   width: 160px;
   height: 80px;
+  cursor: pointer;
+  background: #fff;
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
 }
 
 /* 复制按钮贴在编号/ID 文本之后，去除按钮自身的高度与左右内边距 */

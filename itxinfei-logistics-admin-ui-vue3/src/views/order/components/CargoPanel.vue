@@ -93,7 +93,7 @@
           <el-input v-model="form.name" placeholder="请输入货物名称" maxlength="64" show-word-limit />
         </el-form-item>
         <el-form-item label="货物类型" prop="goodsTypeId">
-          <el-select v-model="form.goodsTypeId" placeholder="请选择货物类型" filterable style="width: 100%">
+          <el-select v-model="form.goodsTypeId" placeholder="请选择货物类型" filterable class="w-full">
             <el-option v-for="gt in goodsTypeOptions" :key="gt.id" :label="gt.name" :value="gt.id" />
           </el-select>
         </el-form-item>
@@ -104,11 +104,11 @@
             :precision="0"
             :value-on-clear="null"
             controls-position="right"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="单位" prop="unit">
-          <el-input v-model="form.unit" placeholder="如：件/箱/吨" maxlength="16" style="width: 100%" />
+          <el-input v-model="form.unit" placeholder="如：件/箱/吨" maxlength="16" class="w-full" />
         </el-form-item>
         <el-form-item label="重量(kg)" prop="weight">
           <el-input-number
@@ -117,7 +117,7 @@
             :precision="2"
             :value-on-clear="null"
             controls-position="right"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="体积(方)" prop="volume">
@@ -127,7 +127,7 @@
             :precision="2"
             :value-on-clear="null"
             controls-position="right"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="货值(元)" prop="cargoValue">
@@ -137,11 +137,11 @@
             :precision="2"
             :value-on-clear="null"
             controls-position="right"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="条码" prop="cargoBarcode">
-          <el-input v-model="form.cargoBarcode" placeholder="选填" maxlength="64" style="width: 100%" />
+          <el-input v-model="form.cargoBarcode" placeholder="选填" maxlength="64" class="w-full" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" :rows="3" maxlength="200" show-word-limit placeholder="选填" />

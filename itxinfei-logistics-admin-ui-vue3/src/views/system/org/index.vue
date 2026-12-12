@@ -102,14 +102,14 @@
             check-strictly
             :render-after-expand="false"
             placeholder="请选择上级组织"
-            style="width: 100%"
+            class="w-full"
           />
         </el-form-item>
         <el-form-item label="组织名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入组织名称" />
         </el-form-item>
         <el-form-item label="组织类型" prop="orgType">
-          <el-select v-model="form.orgType" placeholder="请选择组织类型" style="width: 100%">
+          <el-select v-model="form.orgType" placeholder="请选择组织类型" class="w-full">
             <el-option
               v-for="item in ORG_TYPE_OPTIONS"
               :key="item.value"
@@ -125,7 +125,7 @@
             :props="regionCascaderProps"
             placeholder="请选择省/市/区"
             clearable
-            style="width: 100%"
+            class="w-full"
             @change="onRegionChange"
           />
         </el-form-item>
@@ -136,7 +136,7 @@
             placeholder="请先选择区县，再选择村"
             filterable
             clearable
-            style="width: 100%"
+            class="w-full"
           >
             <el-option v-for="v in villageOptions" :key="v.id" :value="v.id" :label="v.label" />
           </el-select>

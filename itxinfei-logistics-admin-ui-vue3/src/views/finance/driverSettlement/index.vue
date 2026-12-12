@@ -30,12 +30,12 @@
                 v-model="query.settleNo"
                 placeholder="DJS 结算单号"
                 clearable
-                style="width: 170px"
+                class="field-w170"
                 @keyup.enter="handleSearch"
               />
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 120px">
+              <el-select v-model="query.status" placeholder="全部状态" clearable class="field-w120">
                 <el-option v-for="(label, value) in SETTLEMENT_STATUS_LABELS" :key="value" :value="Number(value)" :label="label" />
               </el-select>
             </el-form-item>
@@ -47,7 +47,7 @@
                 start-placeholder="开始"
                 end-placeholder="结束"
                 value-format="YYYY-MM-DD"
-                style="width: 240px"
+                class="field-w240"
               />
             </el-form-item>
             <el-form-item>
@@ -166,7 +166,7 @@
             start-placeholder="账期起"
             end-placeholder="账期止"
             value-format="YYYY-MM-DD"
-            style="width: 100%"
+            class="w-full"
             @change="loadCandidates"
           />
         </el-form-item>
@@ -177,7 +177,7 @@
             :disabled="!generateForm.period"
             :loading="candidatesLoading"
             :placeholder="generateForm.period ? '选择可结算司机' : '请先选择账期'"
-            style="width: 100%"
+            class="w-full"
           >
             <el-option
               v-for="d in candidates"
@@ -619,6 +619,19 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+.field-w170 {
+  width: 170px;
+}
+
+.field-w240 {
+  width: 240px;
+}
+
 /* ---------- 统计卡（参照 transport-board stage-card 范式） ---------- */
 .stat-row {
   flex-shrink: 0;

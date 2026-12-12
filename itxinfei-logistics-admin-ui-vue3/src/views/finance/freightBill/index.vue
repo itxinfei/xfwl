@@ -30,7 +30,7 @@
                 v-model="query.billNo"
                 placeholder="账单号（FB 开头）"
                 clearable
-                style="width: 180px"
+                class="field-w180"
                 @keyup.enter="handleSearch"
               />
             </el-form-item>
@@ -39,12 +39,12 @@
                 v-model="query.customerId"
                 placeholder="客户 id（散客=GUEST）"
                 clearable
-                style="width: 180px"
+                class="field-w180"
                 @keyup.enter="handleSearch"
               />
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-select v-model="query.status" placeholder="全部" clearable style="width: 120px">
+              <el-select v-model="query.status" placeholder="全部" clearable class="field-w120">
                 <el-option v-for="(label, value) in FREIGHT_BILL_STATUS_LABELS" :key="value" :value="Number(value)" :label="label" />
               </el-select>
             </el-form-item>
@@ -203,7 +203,7 @@
             :closable="false"
             show-icon
             title="账实相符：账单总额与结算单应收合计一致"
-            style="margin-bottom: 12px"
+            class="mb-3"
           />
           <el-alert
             v-else
@@ -211,7 +211,7 @@
             :closable="false"
             show-icon
             :title="`存在差异：账单总额比结算单应收合计${view.diff > 0 ? '多' : '少'} ${money(Math.abs(view.diff))} 元，请核实`"
-            style="margin-bottom: 12px"
+            class="mb-3"
           />
 
           <el-descriptions :column="2" border size="small">
@@ -530,6 +530,15 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 查询与表单控件固定宽度（原模板内联 style 收口为类） */
+.field-w120 {
+  width: 120px;
+}
+
+.field-w180 {
+  width: 180px;
+}
+
 /* ---------- 统计卡（参照 transport-board stage-card 范式） ---------- */
 .stat-row {
   flex-shrink: 0;
