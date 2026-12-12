@@ -6,6 +6,7 @@ import com.itxinfei.logistics.DTO.TaskTransportDTO;
 import com.itxinfei.logistics.DTO.webManager.TaskTransportQueryDTO;
 import com.itxinfei.logistics.DTO.webManager.TransportBoardDTO;
 import com.itxinfei.logistics.common.utils.PageResponse;
+import com.itxinfei.logistics.common.utils.Result;
 import com.itxinfei.logistics.feign.AreaFeign;
 import com.itxinfei.logistics.feign.DriverJobFeign;
 import com.itxinfei.logistics.feign.OrderFeign;
@@ -148,8 +149,15 @@ public class TransportTaskController {
     @Operation(summary = "更新运输任务")
     @PutMapping("/{id}")
     @SaCheckPermission("task:update")
-    public TaskTransportVo update(@PathVariable(name = "id") String id, @RequestBody TaskTransportVo vo) {
+    public Object update(@PathVariable(name = "id") String id, @RequestBody TaskTransportVo vo) {
         TaskTransportDTO dto = transportTaskFeign.updateById(Long.valueOf(id), BeanUtil.parseTaskTransportVo2DTO(vo));
+        // work 下游校验失败时返回 {"code":500,"msg":"...","data":null}，而 Feign 声明裸 DTO，
+        // Jackson 把 code/msg/data 全部忽略后得到「全字段 null 对象」；若不判空，会被 GlobalResponseAdvice
+        // 包成 code=0 success 对外谎报成功（实测踩中）。此处显式透出失败。
+        if (dto == null || dto.getId() == null) {
+            log.error("运输任务更新失败，work 未返回有效数据：id={}", id);
+            return Result.error(500, "运输任务更新失败，请稍后重试");
+        }
         return BeanUtil.parseTaskTransportDTO2Vo(dto, transportTripsFeign, orgFeign, userFeign, truckFeign, transportOrderFeign, orderFeign, areaFeign, driverJobFeign);
     }
 }

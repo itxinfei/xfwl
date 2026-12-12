@@ -129,6 +129,11 @@ public class AuthLoginService {
         if (user.getOrgId() != null) {
             session.set("orgId", user.getOrgId());
         }
+        // stationId（岗位）同样写入 token-session：网关不注入 stationid 头，下游按 RequestContext.getStationId()
+        // 推导操作人类型（1后台/2司机/3快递员）时只能从共享会话读取，缺失会导致审计字段失真
+        if (user.getStationId() != null) {
+            session.set("stationId", user.getStationId());
+        }
         // 角色 code 与权限码写入 token-session，供下游 BFF 经共享 Redis 直接读取做 @SaCheckPermission
         // （SharedSessionStpInterface），无需 BFF 反查库/Feign；ADMIN 时 perms=["*"]
         session.set("roles", stpInterface.getRoleList(user.getId(), null));

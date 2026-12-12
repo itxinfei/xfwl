@@ -1,6 +1,7 @@
 package com.itxinfei.logistics.common.feign;
 
 import cn.dev33.satoken.same.SaSameUtil;
+import cn.dev33.satoken.stp.StpUtil;
 import com.itxinfei.logistics.common.context.TenantContextHolder;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
@@ -28,6 +29,11 @@ public class SameTokenRequestInterceptor implements RequestInterceptor {
 
     public static final String TENANT_HEADER = "tenantId";
 
+    /**
+     * 登录 token 请求头（与网关注入的 JWT 头字段一致），服务间透传后下游可复用共享 token-session
+     */
+    public static final String TOKEN_HEADER = "token";
+
     @Override
     public void apply(RequestTemplate template) {
         // 1. 注入 Same-Token
@@ -37,7 +43,30 @@ public class SameTokenRequestInterceptor implements RequestInterceptor {
             // Redis 暂不可用不阻断请求构造；下游强校验失败会以 401 触发 fallback，可被感知
             log.debug("注入 Same-Token 失败: {}", e.getMessage());
         }
-        // 2. 透传租户ID
+        // 2. 透传原始登录 token：网关只注入 userid/tenantId，不注入 name/stationid，
+        // 下游（work/oms 等）审计字段依赖共享 token-session 的操作人姓名/岗位，
+        // 没有 token 头则 StpUtil.getTokenSession() 无上下文可读（实测 operator_name 落库为 system）
+        try {
+            String token = null;
+            ServletRequestAttributes tokenAttrs =
+                    (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            if (tokenAttrs != null) {
+                token = tokenAttrs.getRequest().getHeader(TOKEN_HEADER);
+            }
+            if (!StringUtils.hasText(token)) {
+                try {
+                    token = StpUtil.getTokenValue();
+                } catch (Throwable ignored) {
+                    // 系统态无登录上下文，跳过
+                }
+            }
+            if (StringUtils.hasText(token)) {
+                template.header(TOKEN_HEADER, token);
+            }
+        } catch (Exception e) {
+            log.debug("透传 token 失败: {}", e.getMessage());
+        }
+        // 3. 透传租户ID
         // 用户态（HTTP 链路）：优先读网关注入的 tenantId 请求头；
         // 系统态（XXL-Job 等无线程请求的场景）：请求头缺失时回退读 TenantContextHolder。
         try {

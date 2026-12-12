@@ -1,5 +1,6 @@
 package com.itxinfei.logistics.common.context;
 
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -38,10 +39,12 @@ public class RequestContext {
      */
     public static String getUserName() {
         HttpServletRequest request = getCurrentRequest();
-        if (request == null) {
-            return null;
+        String username = request == null ? null : request.getHeader(USER_NAME);
+        // 网关 ForwardSameTokenFilter 只注入 userid/tenantId，不注入 name 头（且 HTTP 头按 ISO-8859-1
+        // 解码会损坏中文）；统一回退到 sa-token 共享 token-session 读取真实姓名
+        if (username == null || username.trim().isEmpty()) {
+            username = getSessionValue(USER_NAME);
         }
-        String username = request.getHeader(USER_NAME);
         log.debug("获取上下文用户名：{}", username);
         return username;
     }
@@ -61,12 +64,31 @@ public class RequestContext {
         }
         String stationId = request.getHeader(STATION_ID);
         if (stationId == null || stationId.trim().isEmpty()) {
+            // 同上：头缺失时回退 token-session（登录时由 auth 写入 stationId）
+            stationId = getSessionValue(STATION_ID);
+        }
+        if (stationId == null || stationId.trim().isEmpty()) {
             return null;
         }
         try {
             return Long.valueOf(stationId);
         } catch (NumberFormatException e) {
             log.warn("解析岗位ID失败：{}", stationId);
+            return null;
+        }
+    }
+
+    /**
+     * 从 sa-token 共享 token-session 读取上下文值。
+     *
+     * <p>sa-token-core 在 common 中为 optional 依赖，未引入 starter 的调用方运行期无该容器，
+     * 因此整体 try/catch(Throwable) 兜底返回 null，保证不影响原有请求头口径。</p>
+     */
+    private static String getSessionValue(String key) {
+        try {
+            Object value = StpUtil.getTokenSession().get(key);
+            return value == null ? null : String.valueOf(value);
+        } catch (Throwable ignored) {
             return null;
         }
     }
